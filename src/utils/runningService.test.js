@@ -16,6 +16,9 @@ import {
   GpsKalmanFilter2D,
   calculateRollingPace,
   computeSplits,
+  createSplitState,
+  advanceSplitState,
+  initSplitStateFromPoints,
   simplifyRoute,
   generateSimulatedStep,
   estimateVO2Max
@@ -224,6 +227,35 @@ describe('AB Running Club — Motor GPS, Filtro de Ruído, Distância e Pace', (
       assert.equal(splits.length, 1);
       assert.ok(Math.abs(splits[0].durationSeconds - 300) <= 2, `Esperado ~300s líquidos, obtido ${splits[0].durationSeconds}s`);
       assert.equal(splits[0].pace, `5'00" /km`);
+    });
+
+    it('ignora a deslocação durante uma pausa marcada com segmentBreak: true', () => {
+      const t0 = 1700000000000;
+      const dLat500m = 500 / 111195;
+      const dLat200m = 200 / 111195;
+      const dLat600m = 600 / 111195;
+      const pts = [
+        { lat: 38.7000, lng: -9.1500, timestamp: t0 },
+        { lat: 38.7000 + dLat500m, lng: -9.1500, timestamp: t0 + 150000 },
+        // Retoma 200m à frente após pausa de 60s: não pode somar esses 200m aos splits
+        { lat: 38.7000 + dLat500m + dLat200m, lng: -9.1500, timestamp: t0 + 210000, segmentBreak: true },
+        { lat: 38.7000 + dLat500m + dLat200m + dLat600m, lng: -9.1500, timestamp: t0 + 390000 }
+      ];
+      const pausedIntervals = [{ start: t0 + 150000, end: t0 + 210000 }];
+
+      const { splits, partial } = computeSplits(pts, pausedIntervals);
+      assert.equal(splits.length, 1);
+      assert.ok(Math.abs(splits[0].durationSeconds - 300) <= 2, `Esperado ~300s líquidos, obtido ${splits[0].durationSeconds}s`);
+      assert.ok(partial.meters >= 95 && partial.meters <= 105, `Parcial esperado ~100m (e não ~300m), obtido ${partial.meters}m`);
+
+      // Equivalência do motor incremental
+      const state = createSplitState(pts[0].timestamp);
+      for (let i = 1; i < pts.length; i++) {
+        advanceSplitState(state, pts[i - 1], pts[i], pausedIntervals);
+      }
+      assert.deepEqual(state.splits, splits);
+      const reinit = initSplitStateFromPoints(pts, pausedIntervals);
+      assert.deepEqual(reinit.splits, splits);
     });
   });
 

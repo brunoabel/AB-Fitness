@@ -12,8 +12,16 @@ import {
 
 /** Gere preferências locais da corrida, meta semanal e sincronização do histórico. */
 export default function useRunPreferences(userId) {
-  const [voiceEnabled, setVoiceEnabled] = useState(() => getVoiceCuesPreference());
+  const [voiceEnabled, setVoiceEnabledState] = useState(() => getVoiceCuesPreference());
   const voiceEnabledRef = useRef(voiceEnabled);
+
+  const setVoiceEnabled = useCallback((updater) => {
+    setVoiceEnabledState((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      voiceEnabledRef.current = next;
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     voiceEnabledRef.current = voiceEnabled;

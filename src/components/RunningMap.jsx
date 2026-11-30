@@ -75,6 +75,7 @@ function getSegmentPaceColor(p1, p2) {
 
 function RunningMapComponent({ 
   coordinates = [], 
+  coordsVersion = 0,
   splits = [],
   currentPosition = null,
   isLive = true, 
@@ -94,6 +95,8 @@ function RunningMapComponent({
   const finishMarkerRef = useRef(null);
   const paceSegmentsRef = useRef([]);
   const renderedCoordsCountRef = useRef(0);
+  const renderedHeatmapCountRef = useRef(0);
+  const renderedHeatmapModeRef = useRef(false);
   const renderedSplitsCountRef = useRef(-1);
   const hasCenteredOnUserRef = useRef(false);
   const animFrameRef = useRef(null);
@@ -217,11 +220,36 @@ function RunningMapComponent({
     };
     window.addEventListener('resize', handleResize);
 
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.contentRect.width > 0 && entry.contentRect.height > 0 && mapInstanceRef.current) {
+            requestAnimationFrame(() => {
+              mapInstanceRef.current?.invalidateSize({ pan: false });
+            });
+          }
+        }
+      });
+      resizeObserver.observe(container);
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && mapInstanceRef.current) {
+        requestAnimationFrame(() => {
+          mapInstanceRef.current?.invalidateSize({ pan: false });
+        });
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     return () => {
       clearTimeout(timer1);
       clearTimeout(timer2);
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       window.removeEventListener('resize', handleResize);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (resizeObserver) resizeObserver.disconnect();
       if (mapInstanceRef.current) {
         try {
           mapInstanceRef.current.remove();
@@ -238,6 +266,8 @@ function RunningMapComponent({
         paceSegmentsRef.current = [];
       }
       renderedCoordsCountRef.current = 0;
+      renderedHeatmapCountRef.current = 0;
+      renderedHeatmapModeRef.current = false;
       renderedSplitsCountRef.current = -1;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -364,11 +394,18 @@ function RunningMapComponent({
     if (
       isLive &&
       renderedCoordsCountRef.current > 0 &&
-      effectiveCoordinates.length === renderedCoordsCountRef.current + 1
+      effectiveCoordinates.length > renderedCoordsCountRef.current
     ) {
-      casingPolylineRef.current?.addLatLng(latestPos);
-      corePolylineRef.current?.addLatLng(latestPos);
-    } else {
+      for (let i = renderedCoordsCountRef.current; i < effectiveCoordinates.length; i++) {
+        const pt = effectiveCoordinates[i];
+        const pos = [pt.lat, pt.lng];
+        casingPolylineRef.current?.addLatLng(pos);
+        corePolylineRef.current?.addLatLng(pos);
+      }
+    } else if (
+      !isLive ||
+      effectiveCoordinates.length !== renderedCoordsCountRef.current
+    ) {
       const latLngs = effectiveCoordinates.map((c) => [c.lat, c.lng]);
       casingPolylineRef.current?.setLatLngs(latLngs);
       if (corePolylineRef.current) {
@@ -509,37 +546,6 @@ function RunningMapComponent({
         }
       }
 
-      // Renderização do Mapa de Ritmo (Pace Heatmap editorial)
-      if (paceSegmentsRef.current.length > 0) {
-        paceSegmentsRef.current.forEach((layer) => {
-          try { map.removeLayer(layer); } catch {}
-        });
-        paceSegmentsRef.current = [];
-      }
-
-      if (paceHeatmapMode && effectiveCoordinates.length >= 2) {
-        if (corePolylineRef.current) {
-          corePolylineRef.current.setStyle({ opacity: 0 });
-        }
-        for (let i = 0; i < effectiveCoordinates.length - 1; i++) {
-          const p1 = effectiveCoordinates[i];
-          const p2 = effectiveCoordinates[i + 1];
-          const color = getSegmentPaceColor(p1, p2);
-          const seg = L.polyline([[p1.lat, p1.lng], [p2.lat, p2.lng]], {
-            color,
-            weight: 6,
-            opacity: 0.98,
-            lineJoin: 'round',
-            lineCap: 'round'
-          }).addTo(map);
-          paceSegmentsRef.current.push(seg);
-        }
-      } else {
-        if (corePolylineRef.current) {
-          corePolylineRef.current.setStyle({ opacity: 0.98, color: routeColor });
-        }
-      }
-
       if (effectiveCoordinates.length > 1 && corePolylineRef.current) {
         try {
           const bounds = corePolylineRef.current.getBounds();
@@ -549,7 +555,50 @@ function RunningMapComponent({
         } catch {}
       }
     }
-  }, [effectiveCoordinates, currentPosition, autoFollow, isLive, routeColor, paceHeatmapMode]);
+
+    // Renderização do Mapa de Ritmo (Pace Heatmap editorial) tanto ao vivo como finalizado
+    const clearPaceHeatmap = () => {
+      if (paceSegmentsRef.current.length > 0) {
+        paceSegmentsRef.current.forEach((layer) => {
+          try { map.removeLayer(layer); } catch {}
+        });
+        paceSegmentsRef.current = [];
+      }
+      renderedHeatmapCountRef.current = 0;
+    };
+
+    if (paceHeatmapMode && effectiveCoordinates.length >= 2) {
+      if (corePolylineRef.current) {
+        corePolylineRef.current.setStyle({ opacity: 0 });
+      }
+      if (!renderedHeatmapModeRef.current || effectiveCoordinates.length < renderedHeatmapCountRef.current || !isLive) {
+        clearPaceHeatmap();
+      }
+      const startSegIdx = Math.max(0, renderedHeatmapCountRef.current - 1);
+      for (let i = startSegIdx; i < effectiveCoordinates.length - 1; i++) {
+        const p1 = effectiveCoordinates[i];
+        const p2 = effectiveCoordinates[i + 1];
+        if (p2.segmentBreak) continue;
+        const color = getSegmentPaceColor(p1, p2);
+        const seg = L.polyline([[p1.lat, p1.lng], [p2.lat, p2.lng]], {
+          color,
+          weight: 6,
+          opacity: 0.98,
+          lineJoin: 'round',
+          lineCap: 'round'
+        }).addTo(map);
+        paceSegmentsRef.current.push(seg);
+      }
+      renderedHeatmapCountRef.current = effectiveCoordinates.length;
+      renderedHeatmapModeRef.current = true;
+    } else {
+      clearPaceHeatmap();
+      renderedHeatmapModeRef.current = false;
+      if (corePolylineRef.current) {
+        corePolylineRef.current.setStyle({ opacity: 0.98, color: routeColor });
+      }
+    }
+  }, [effectiveCoordinates, coordsVersion, currentPosition, autoFollow, isLive, routeColor, paceHeatmapMode]);
 
   // Atualizar Marcadores de KM (Splits) apenas quando a lista de splits muda
   useEffect(() => {

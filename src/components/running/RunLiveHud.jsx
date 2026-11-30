@@ -3,7 +3,7 @@ import { AlertTriangle, Flame, Map as MapIcon, Navigation2, Pause, Play, Square,
 import { formatDuration, formatPace } from '../../utils/runningService';
 import { computeTargetProgress } from '../../utils/runGoals';
 import { AUTO_PAUSE_PREF_KEY } from './runPrefs';
-import { getVoiceCuesPreference, saveVoiceCuesPreference } from '../../utils/speech';
+import { saveVoiceCuesPreference } from '../../utils/speech';
 import { triggerHaptic } from '../../utils/audio';
 
 const RunningMap = lazy(() => import('../RunningMap'));
@@ -14,6 +14,7 @@ function RunLiveHudComponent({
   avgPaceSeconds,
   calories,
   coordinates,
+  coordsVersion,
   currentFix,
   currentPaceSeconds,
   distanceKm,
@@ -34,11 +35,12 @@ function RunLiveHudComponent({
   selectedTarget,
   sessionStatus,
   setAutoPauseEnabled,
+  setVoiceEnabled,
   signalBadge,
   speedKmh,
-  splits
+  splits,
+  voiceEnabled
 }) {
-  const [voiceEnabled, setVoiceEnabled] = useState(getVoiceCuesPreference);
   const [showMobileMap, setShowMobileMap] = useState(false);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -55,6 +57,7 @@ function RunLiveHudComponent({
           <Suspense fallback={<div className="h-[320px] w-full bg-surface-2 animate-pulse" />}>
             <RunningMap
               coordinates={coordinates}
+              coordsVersion={coordsVersion}
               splits={splits}
               currentPosition={currentFix}
               isLive={sessionStatus === 'running' || sessionStatus === 'paused'}

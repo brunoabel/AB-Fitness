@@ -55,6 +55,8 @@ import { exchangeStravaCodeForToken } from './services/wearables/stravaService';
 import { exchangeGarminCodeForToken } from './services/wearables/garminService';
 
 import { isNativeApp, publicOrigin } from './platform/native.js';
+import { endRestLiveActivity } from './platform/nativeLiveActivity.js';
+import { cancelRestEndNotification } from './platform/nativeNotifications.js';
 // Ecrãs secundários em chunks separados: a primeira abertura do app fica mais leve.
 // Depois do arranque são pré-carregados em segundo plano, para ficarem em cache (offline).
 const lazyImports = {
@@ -474,6 +476,8 @@ function AppContent() {
       if (!ok) return;
       saveActiveDraft(null);
       setResumableDraft(null);
+      cancelRestEndNotification();
+      endRestLiveActivity({ immediate: true });
     }
     setActiveWorkout(workout);
     setCurrentView('active-workout');
@@ -736,6 +740,8 @@ function AppContent() {
                         onClick={() => {
                           saveActiveDraft(null);
                           setResumableDraft(null);
+                          cancelRestEndNotification();
+                          endRestLiveActivity({ immediate: true });
                         }}
                         aria-label="Descartar treino em curso"
                         title="Descartar"

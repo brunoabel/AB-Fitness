@@ -289,10 +289,12 @@ export default function RestTimer({
     if (isActive && endAtRef.current) {
       endAtRef.current += seconds * 1000;
       const remaining = Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000));
+      const nextTotal = Math.max(remaining, totalSeconds + seconds, 1);
       if (remaining > 10) announcedTenRef.current = false;
+      setTotalSeconds(nextTotal);
       setTimeLeft(remaining);
       lastReportedSecondRef.current = remaining;
-      onRestStateChangeRef.current?.({ endAt: endAtRef.current, totalSeconds, pausedRemaining: null });
+      onRestStateChangeRef.current?.({ endAt: endAtRef.current, totalSeconds: nextTotal, pausedRemaining: null });
       if (remaining > 0) {
         scheduleRestEndNotification({
           endAt: endAtRef.current,
@@ -301,7 +303,7 @@ export default function RestTimer({
         });
         syncRestLiveActivity({
           endAt: endAtRef.current,
-          totalSeconds: Math.max(totalSeconds, remaining),
+          totalSeconds: nextTotal,
           exerciseName: exerciseNameRef.current,
           nextSetInfo: nextSetInfoRef.current
         });
@@ -311,26 +313,26 @@ export default function RestTimer({
       }
       restMediaSessionService.updateRestSession({
         timeLeft: remaining,
-        totalSeconds,
+        totalSeconds: nextTotal,
         exerciseName: exerciseNameRef.current,
         nextSetInfo: nextSetInfoRef.current
       });
     } else {
-      setTimeLeft((prev) => {
-        const nextVal = Math.max(0, prev + seconds);
-        onRestStateChangeRef.current?.(nextVal > 0 ? { endAt: null, totalSeconds, pausedRemaining: nextVal } : null);
-        if (nextVal > 0) {
-          syncRestLiveActivity({
-            totalSeconds: Math.max(totalSeconds, nextVal),
-            pausedRemainingSeconds: nextVal,
-            exerciseName: exerciseNameRef.current,
-            nextSetInfo: nextSetInfoRef.current
-          });
-        } else {
-          endRestLiveActivity({ immediate: true });
-        }
-        return nextVal;
-      });
+      const nextVal = Math.max(0, timeLeftRef.current + seconds);
+      const nextTotal = Math.max(nextVal, totalSeconds + seconds, 1);
+      setTotalSeconds(nextTotal);
+      setTimeLeft(nextVal);
+      onRestStateChangeRef.current?.(nextVal > 0 ? { endAt: null, totalSeconds: nextTotal, pausedRemaining: nextVal } : null);
+      if (nextVal > 0) {
+        syncRestLiveActivity({
+          totalSeconds: nextTotal,
+          pausedRemainingSeconds: nextVal,
+          exerciseName: exerciseNameRef.current,
+          nextSetInfo: nextSetInfoRef.current
+        });
+      } else {
+        endRestLiveActivity({ immediate: true });
+      }
     }
     triggerHaptic(10);
   };
@@ -371,7 +373,7 @@ export default function RestTimer({
   }, []);
 
   const progressPercent = totalSeconds > 0 && timeLeft > 0
-    ? ((totalSeconds - timeLeft) / totalSeconds) * 100
+    ? Math.min(100, Math.max(0, ((totalSeconds - timeLeft) / totalSeconds) * 100))
     : 0;
   const ringRadius = 8;
   const ringCircumference = 2 * Math.PI * ringRadius;

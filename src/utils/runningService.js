@@ -321,6 +321,7 @@ export function calculateRollingPace({
 
     for (let i = points.length - 1; i > 0; i--) {
       const curr = points[i];
+      if (curr.segmentBreak) break;
       const prev = points[i - 1];
       const prevT = prev.t !== undefined ? prev.t : (prev.timestamp || latestTime);
 
@@ -382,6 +383,73 @@ export function computePausedOverlapMs(fromMs, toMs, pausedIntervals = []) {
   return total;
 }
 
+function pointTimestamp(p) {
+  return p?.t !== undefined ? p.t : (p?.timestamp || Date.now());
+}
+
+/** Cria o estado incremental dos parciais por quilómetro (custo O(1) por ponto GPS). */
+export function createSplitState(initialT = null) {
+  return {
+    splits: [],
+    dist: 0,
+    nextKm: 1000,
+    lastT: initialT
+  };
+}
+
+/**
+ * Avança o estado incremental dos splits com um novo segmento [prevPt -> nextPt].
+ * Pontos marcados com `segmentBreak: true` (retoma de pausa) não somam distância aos splits.
+ * Devolve `true` se pelo menos um quilómetro completo foi fechado neste passo.
+ */
+export function advanceSplitState(state, prevPt, nextPt, pausedIntervals = []) {
+  if (!state || !prevPt || !nextPt) return false;
+  const t0 = pointTimestamp(prevPt);
+  const t1 = pointTimestamp(nextPt);
+  if (state.lastT === null) state.lastT = t0;
+  if (nextPt.segmentBreak) return false;
+
+  const seg = haversine(prevPt, nextPt);
+  if (seg <= 0) return false;
+
+  let closedAny = false;
+  while (state.dist + seg >= state.nextKm) {
+    const f = (state.nextKm - state.dist) / seg;
+    const t = t0 + f * (t1 - t0);
+    const lat = prevPt.lat + f * (nextPt.lat - prevPt.lat);
+    const lng = prevPt.lng + f * (nextPt.lng - prevPt.lng);
+    const pausedMs = computePausedOverlapMs(state.lastT, t, pausedIntervals);
+    const splitMs = Math.max(1000, Math.round((t - state.lastT) - pausedMs));
+    const splitSec = Math.round(splitMs / 1000);
+    const paceFormatted = formatPace(splitSec);
+
+    state.splits.push({
+      km: state.nextKm / 1000,
+      ms: splitMs,
+      durationSeconds: splitSec,
+      pace: paceFormatted,
+      paceStr: paceFormatted,
+      lat: Number(lat.toFixed(6)),
+      lng: Number(lng.toFixed(6))
+    });
+    state.lastT = t;
+    state.nextKm += 1000;
+    closedAny = true;
+  }
+  state.dist += seg;
+  return closedAny;
+}
+
+/** Reconstrói o estado incremental a partir de uma lista completa de pontos (ex.: retoma de rascunho). */
+export function initSplitStateFromPoints(points, pausedIntervals = []) {
+  if (!points || points.length === 0) return createSplitState();
+  const state = createSplitState(pointTimestamp(points[0]));
+  for (let i = 1; i < points.length; i++) {
+    advanceSplitState(state, points[i - 1], points[i], pausedIntervals);
+  }
+  return state;
+}
+
 /**
  * Interpolação precisa de Splits (parciais) por quilómetro, incluindo a coordenada exata (lat, lng)
  * onde cada quilómetro foi concluído para posicionamento fiel dos marcadores no mapa.
@@ -395,52 +463,18 @@ export function computeSplits(points, pausedIntervals = []) {
   const normalized = points.map((p) => ({
     lat: p.lat,
     lng: p.lng,
-    t: p.t !== undefined ? p.t : (p.timestamp || Date.now())
+    t: pointTimestamp(p),
+    segmentBreak: Boolean(p.segmentBreak)
   }));
 
-  const splits = [];
-  let dist = 0;
-  let nextKm = 1000;
-  let lastT = normalized[0].t;
-
-  for (let i = 1; i < normalized.length; i++) {
-    const p0 = normalized[i - 1];
-    const p1 = normalized[i];
-    const seg = haversine(p0, p1);
-    if (seg <= 0) continue;
-
-    while (dist + seg >= nextKm) {
-      const f = (nextKm - dist) / seg;
-      const t = p0.t + f * (p1.t - p0.t);
-      const lat = p0.lat + f * (p1.lat - p0.lat);
-      const lng = p0.lng + f * (p1.lng - p0.lng);
-      const pausedMs = computePausedOverlapMs(lastT, t, pausedIntervals);
-      const splitMs = Math.max(1000, Math.round((t - lastT) - pausedMs));
-      const splitSec = Math.round(splitMs / 1000);
-      const paceFormatted = formatPace(splitSec);
-
-      splits.push({
-        km: nextKm / 1000,
-        ms: splitMs,
-        durationSeconds: splitSec,
-        pace: paceFormatted,
-        paceStr: paceFormatted,
-        lat: Number(lat.toFixed(6)),
-        lng: Number(lng.toFixed(6))
-      });
-      lastT = t;
-      nextKm += 1000;
-    }
-    dist += seg;
-  }
-
+  const state = initSplitStateFromPoints(normalized, pausedIntervals);
   const lastPoint = normalized[normalized.length - 1];
-  const partialPausedMs = computePausedOverlapMs(lastT, lastPoint.t, pausedIntervals);
+  const partialPausedMs = computePausedOverlapMs(state.lastT, lastPoint.t, pausedIntervals);
   return {
-    splits,
+    splits: state.splits,
     partial: {
-      meters: Math.max(0, Math.round(dist - (nextKm - 1000))),
-      ms: Math.max(0, Math.round((lastPoint.t - lastT) - partialPausedMs))
+      meters: Math.max(0, Math.round(state.dist - (state.nextKm - 1000))),
+      ms: Math.max(0, Math.round((lastPoint.t - state.lastT) - partialPausedMs))
     }
   };
 }

@@ -20,6 +20,8 @@ import { registerSessionAndCheckDue } from '../utils/sessionCheckin';
 import { getHomeAlternative, hasExerciseVideo as hasVerifiedExerciseVideo } from '../data/exerciseMedia';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { sound, triggerHaptic } from '../utils/audio';
+import { cancelRestEndNotification } from '../platform/nativeNotifications.js';
+import { endRestLiveActivity } from '../platform/nativeLiveActivity.js';
 import {
   getSavedWeights,
   saveExerciseWeights,
@@ -431,14 +433,34 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   };
 
   const savedSetsRef = useRef(exercisesData);
+  const saveWeightsTimerRef = useRef(null);
+
+  const flushSavedWeights = (data) => {
+    if (saveWeightsTimerRef.current) {
+      clearTimeout(saveWeightsTimerRef.current);
+      saveWeightsTimerRef.current = null;
+    }
+    if (!data) return;
+    Object.entries(data).forEach(([exId, sets]) => {
+      if (savedSetsRef.current[exId] !== sets) saveExerciseWeights(exId, sets);
+    });
+    savedSetsRef.current = data;
+  };
+
   useEffect(() => {
-    const timer = setTimeout(() => {
+    saveWeightsTimerRef.current = setTimeout(() => {
+      saveWeightsTimerRef.current = null;
       Object.entries(exercisesData).forEach(([exId, sets]) => {
         if (savedSetsRef.current[exId] !== sets) saveExerciseWeights(exId, sets);
       });
       savedSetsRef.current = exercisesData;
     }, 400);
-    return () => clearTimeout(timer);
+    return () => {
+      if (saveWeightsTimerRef.current) {
+        clearTimeout(saveWeightsTimerRef.current);
+        saveWeightsTimerRef.current = null;
+      }
+    };
   }, [exercisesData]);
 
   const {
@@ -453,6 +475,10 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
     finishingRef.current = true;
     setIsFinishing(true);
     setIsTimerRunning(false);
+    flushSavedWeights(exercisesData);
+    cancelRestEndNotification();
+    endRestLiveActivity({ immediate: true });
+    setRestTimerState(null);
     triggerHaptic([30, 80, 30]);
 
     const runsForStreak = getRunsHistory();
@@ -551,6 +577,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   };
 
   const handlePauseAndExit = () => {
+    flushSavedWeights(exercisesData);
     const pausedAt = computeElapsed();
     saveActiveDraft({
       workoutDayId: currentWorkoutDayId,
@@ -744,14 +771,16 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
         )}
       </main>
 
-      <RestTimer
-        initialTime={currentRestDefault}
-        autoStartTrigger={restTimerTrigger}
-        exerciseName={activeExercise?.name}
-        nextSetInfo={nextSetInfo}
-        initialRestState={activeDraft?.restTimerState || null}
-        onRestStateChange={setRestTimerState}
-      />
+      {!isFinishing && (
+        <RestTimer
+          initialTime={currentRestDefault}
+          autoStartTrigger={restTimerTrigger}
+          exerciseName={activeExercise?.name}
+          nextSetInfo={nextSetInfo}
+          initialRestState={activeDraft?.restTimerState || null}
+          onRestStateChange={setRestTimerState}
+        />
+      )}
 
       {currentExercisesList.length > 0 && (
         <WorkoutDock

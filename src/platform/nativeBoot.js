@@ -7,6 +7,8 @@
  *   (sessão vinda do e-mail de confirmação, repor palavra-passe, ?u= perfil, ?trainer= convite, callback de wearables).
  */
 import { isNativeApp, PUBLIC_ORIGIN } from './native.js';
+import { getActiveDraft } from '../utils/storage.js';
+import { endRestLiveActivity } from './nativeLiveActivity.js';
 
 const PUBLIC_HOSTS = new Set(['www.abfitness.app', 'abfitness.app']);
 
@@ -102,6 +104,10 @@ function openInternal(path) {
 
 export async function initNativeApp() {
   if (!isNativeApp()) return;
+  const draftEndAt = getActiveDraft()?.restTimerState?.endAt;
+  if (!(Number.isFinite(draftEndAt) && draftEndAt > Date.now())) {
+    endRestLiveActivity({ immediate: true });
+  }
   routeInternalLinksToSafari();
   const [{ App }, { StatusBar, Style }, { SplashScreen }, { Keyboard }] = await Promise.all([
     import('@capacitor/app'),

@@ -6,11 +6,43 @@ import ActivityKit
 
 @available(iOS 16.2, *)
 private actor RestLiveActivityCoordinator {
+    private var lastTask: Task<Void, Never>?
+
+    private func enqueue<T: Sendable>(_ op: @escaping () async -> T) async -> T {
+        let previous = lastTask
+        let current = Task<T, Never> {
+            _ = await previous?.value
+            return await op()
+        }
+        lastTask = Task {
+            _ = await current.value
+        }
+        return await current.value
+    }
+
     func isSupported() -> Bool {
         ActivityAuthorizationInfo().areActivitiesEnabled
     }
 
     func startOrUpdate(
+        endAtMs: Double?,
+        totalSeconds: Int,
+        pausedRemainingSeconds: Int?,
+        exerciseName: String,
+        nextSetInfo: String
+    ) async -> Bool {
+        await enqueue {
+            await self.startOrUpdateInternal(
+                endAtMs: endAtMs,
+                totalSeconds: totalSeconds,
+                pausedRemainingSeconds: pausedRemainingSeconds,
+                exerciseName: exerciseName,
+                nextSetInfo: nextSetInfo
+            )
+        }
+    }
+
+    private func startOrUpdateInternal(
         endAtMs: Double?,
         totalSeconds: Int,
         pausedRemainingSeconds: Int?,
@@ -32,9 +64,15 @@ private actor RestLiveActivityCoordinator {
             startDate = endDate.addingTimeInterval(-TimeInterval(max(safeTotal, clampedPaused)))
             staleDate = Date().addingTimeInterval(3600)
         } else {
-            guard let endAtMs else { return false }
+            guard let endAtMs else {
+                await endInternal(immediate: true)
+                return false
+            }
             endDate = Date(timeIntervalSince1970: endAtMs / 1000.0)
-            guard endDate > Date() else { return false }
+            guard endDate > Date() else {
+                await endInternal(immediate: true)
+                return false
+            }
             let remaining = max(1, Int(ceil(endDate.timeIntervalSinceNow)))
             startDate = endDate.addingTimeInterval(-TimeInterval(max(safeTotal, remaining)))
             // Fica obsoleta no fim do descanso: o widget mostra "concluído" mesmo com a app suspensa
@@ -51,10 +89,14 @@ private actor RestLiveActivityCoordinator {
         )
         let content = ActivityContent(state: state, staleDate: staleDate)
 
-        let existing = Activity<RestTimerAttributes>.activities
-        if let current = existing.first {
+        let all = Activity<RestTimerAttributes>.activities
+        for stale in all where stale.activityState == .stale {
+            await stale.end(nil, dismissalPolicy: .immediate)
+        }
+        let active = all.filter { $0.activityState == .active }
+        if let current = active.first {
             await current.update(content)
-            for extra in existing.dropFirst() {
+            for extra in active.dropFirst() {
                 await extra.end(nil, dismissalPolicy: .immediate)
             }
             return true
@@ -69,10 +111,16 @@ private actor RestLiveActivityCoordinator {
     }
 
     func end(immediate: Bool) async {
+        await enqueue {
+            await self.endInternal(immediate: immediate)
+        }
+    }
+
+    private func endInternal(immediate: Bool) async {
         let policy: ActivityUIDismissalPolicy = immediate
             ? .immediate
             : .after(Date().addingTimeInterval(4))
-        for activity in Activity<RestTimerAttributes>.activities {
+        for activity in Activity<RestTimerAttributes>.activities where activity.activityState == .active || activity.activityState == .stale {
             await activity.end(nil, dismissalPolicy: policy)
         }
     }

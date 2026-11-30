@@ -18,7 +18,7 @@ private struct RestTimerLockScreenView: View {
         let safeEnd = max(state.endDate, state.startDate.addingTimeInterval(1))
         let pausedSeconds = state.pausedRemainingSeconds ?? 0
         let pausedProgress: Double = state.totalSeconds > 0
-            ? min(1, max(0, Double(state.totalSeconds - pausedSeconds) / Double(state.totalSeconds)))
+            ? min(1, max(0, Double(pausedSeconds) / Double(state.totalSeconds)))
             : 0
 
         VStack(alignment: .leading, spacing: 12) {
@@ -60,12 +60,16 @@ private struct RestTimerLockScreenView: View {
                         .font(.system(size: 32, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .multilineTextAlignment(.trailing)
                 } else {
                     Text(timerInterval: state.startDate...safeEnd, countsDown: true)
                         .font(.system(size: 32, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .multilineTextAlignment(.trailing)
                 }
             }
@@ -105,7 +109,7 @@ struct RestTimerLiveActivity: Widget {
             let safeEnd = max(state.endDate, state.startDate.addingTimeInterval(1))
             let pausedSeconds = state.pausedRemainingSeconds ?? 0
             let pausedProgress: Double = state.totalSeconds > 0
-                ? min(1, max(0, Double(state.totalSeconds - pausedSeconds) / Double(state.totalSeconds)))
+                ? min(1, max(0, Double(pausedSeconds) / Double(state.totalSeconds)))
                 : 0
 
             return DynamicIsland {
@@ -135,6 +139,8 @@ struct RestTimerLiveActivity: Widget {
                     .font(.title2.weight(.bold))
                     .monospacedDigit()
                     .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .multilineTextAlignment(.trailing)
                     .padding(.trailing, 4)
                 }
@@ -181,8 +187,10 @@ struct RestTimerLiveActivity: Widget {
                 .font(.caption.weight(.bold))
                 .monospacedDigit()
                 .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .multilineTextAlignment(.trailing)
-                .frame(maxWidth: 46, alignment: .trailing)
+                .frame(maxWidth: 56, alignment: .trailing)
             } minimal: {
                 Image(systemName: state.isPaused ? "pause.fill" : "timer")
                     .font(.system(size: 12, weight: .semibold))

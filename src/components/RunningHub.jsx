@@ -4,9 +4,11 @@ import confetti from 'canvas-confetti';
 import {
   DEFAULT_TRACKING_CONFIG,
   GpsKalmanFilter2D,
+  advanceSplitState,
   calculateRollingPace,
-  computeSplits,
+  createSplitState,
   haversine,
+  initSplitStateFromPoints,
   simplifyRoute
 } from '../utils/runningService';
 import { getLocalCustomPlan } from '../services/workoutService';
@@ -102,7 +104,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
   const [speedKmh, setSpeedKmh] = useState(0);
   const [calories, setCalories] = useState(() => initialDraft?.calories ?? 0);
   const [elevationGainM, setElevationGainM] = useState(() => initialDraft?.elevationGainM ?? 0);
-  const [coordinates, setCoordinates] = useState(() => initialDraft?.coordinates ?? []);
+  const [coordinates, setCoordinates] = useState(() => (Array.isArray(initialDraft?.coordinates) ? [...initialDraft.coordinates] : []));
+  const [coordsVersion, setCoordsVersion] = useState(0);
   const [splits, setSplits] = useState(() => initialDraft?.splits ?? []);
 
   const [showPermissionModal, setShowPermissionModal] = useState(false);
@@ -112,9 +115,10 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
   const timerIntervalRef = useRef(null);
   const countdownIntervalRef = useRef(null);
   const lastCoordRef = useRef(null);
-  const coordinatesRef = useRef(initialDraft?.coordinates ?? []);
+  const coordinatesRef = useRef(coordinates);
   const distanceKmRef = useRef(initialDraft?.distanceKm ?? 0);
   const splitsRef = useRef(initialDraft?.splits ?? []);
+  const splitStateRef = useRef(null);
   const elevationRef = useRef(initialDraft?.elevationGainM ?? 0);
   const lastAltitudeAnchorRef = useRef(null);
   const kalmanFilterRef = useRef(new GpsKalmanFilter2D(3.0));
@@ -177,18 +181,22 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       }
       isAutoPausedRef.current = false;
       setIsAutoPaused(false);
-      lastCoordRef.current = rawPoint;
-      kalmanFilterRef.current.process(rawPoint);
+      kalmanFilterRef.current.Reset();
+      const smoothedAnchor = kalmanFilterRef.current.process(rawPoint);
+      const resumedPoint = { ...smoothedAnchor, segmentBreak: true };
+      lastCoordRef.current = resumedPoint;
+      coordinatesRef.current.push(resumedPoint);
+      setCoordsVersion((v) => v + 1);
       return;
     }
 
     if (justResumedRef.current) {
       justResumedRef.current = false;
       const smoothedAnchor = kalmanFilterRef.current.process(rawPoint);
-      lastCoordRef.current = smoothedAnchor;
-      const nextCoords = [...coordinatesRef.current, smoothedAnchor];
-      coordinatesRef.current = nextCoords;
-      setCoordinates(nextCoords);
+      const resumedPoint = { ...smoothedAnchor, segmentBreak: true };
+      lastCoordRef.current = resumedPoint;
+      coordinatesRef.current.push(resumedPoint);
+      setCoordsVersion((v) => v + 1);
       return;
     }
 
@@ -212,17 +220,23 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     }
     lastAltitudeAnchorRef.current = telemetry.nextAltitudeAnchor;
 
+    const prevSplitPoint = coordinatesRef.current[coordinatesRef.current.length - 1] || lastCoordRef.current;
     lastCoordRef.current = smoothedPoint;
-    const updatedCoords = [...coordinatesRef.current, smoothedPoint];
-    coordinatesRef.current = updatedCoords;
-    setCoordinates(updatedCoords);
+    coordinatesRef.current.push(smoothedPoint);
+    setCoordsVersion((v) => v + 1);
 
-    const { splits: calculatedSplits } = computeSplits(updatedCoords, pausedIntervalsRef.current);
-    if (calculatedSplits.length > splitsRef.current.length) {
-      const latestSplit = calculatedSplits[calculatedSplits.length - 1];
-      const prevSplit = calculatedSplits.length >= 2 ? calculatedSplits[calculatedSplits.length - 2] : null;
-      splitsRef.current = calculatedSplits;
-      setSplits(calculatedSplits);
+    if (!splitStateRef.current) {
+      splitStateRef.current = initSplitStateFromPoints(
+        prevSplitPoint ? [prevSplitPoint] : [smoothedPoint],
+        pausedIntervalsRef.current
+      );
+    }
+    if (prevSplitPoint && advanceSplitState(splitStateRef.current, prevSplitPoint, smoothedPoint, pausedIntervalsRef.current)) {
+      const updatedSplits = splitStateRef.current.splits.slice();
+      const latestSplit = updatedSplits[updatedSplits.length - 1];
+      const prevSplit = updatedSplits.length >= 2 ? updatedSplits[updatedSplits.length - 2] : null;
+      splitsRef.current = updatedSplits;
+      setSplits(updatedSplits);
 
       try { sound.playSuccess(); } catch {}
       try { triggerHaptic(25); } catch {}
@@ -239,7 +253,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     }
 
     const rollingPaceSec = calculateRollingPace({
-      points: updatedCoords.slice(-25),
+      points: coordinatesRef.current.slice(-25),
       nowTimestamp: now,
       gnssSpeedMs,
       previousPaceSec: currentPaceRef.current
@@ -276,9 +290,16 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     coordinatesRef,
     kalmanFilterRef,
     setCoordinates,
+    setCoordsVersion,
     setSpeedKmh,
     onAcceptedPoint: processAcceptedPoint
   });
+
+  const computeCurrentElapsedSeconds = useCallback((now = Date.now()) => {
+    if (!startTimestampRef.current) return elapsedSecondsRef.current;
+    const ongoingPauseMs = pauseStartedAtRef.current ? Math.max(0, now - pauseStartedAtRef.current) : 0;
+    return Math.floor(Math.max(0, now - startTimestampRef.current - accumulatedPausedMsRef.current - ongoingPauseMs) / 1000);
+  }, []);
 
   const hydrateFromDraft = useCallback((draft) => {
     if (!draft || (draft.sessionStatus !== 'running' && draft.sessionStatus !== 'paused')) return;
@@ -289,7 +310,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
 
     const restoredDist = draft.distanceKm ?? 0;
     const restoredElapsed = draft.elapsedSeconds ?? 0;
-    const restoredCoords = Array.isArray(draft.coordinates) ? draft.coordinates : [];
+    const restoredCoords = Array.isArray(draft.coordinates) ? [...draft.coordinates] : [];
     const restoredSplits = Array.isArray(draft.splits) ? draft.splits : [];
     const restoredElev = draft.elevationGainM ?? 0;
 
@@ -311,6 +332,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     elevationRef.current = restoredElev;
     setCoordinates(restoredCoords);
     coordinatesRef.current = restoredCoords;
+    setCoordsVersion((v) => v + 1);
+    splitStateRef.current = initSplitStateFromPoints(restoredCoords, pausedIntervalsRef.current);
     setSplits(restoredSplits);
     splitsRef.current = restoredSplits;
     setIsSimulation(draft.isSimulation ?? false);
@@ -346,13 +369,24 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     return () => {
       // Ao desmontar com corrida em curso grava o estado mais recente (as gravações periódicas são de 5 em 5 s)
       if (latestDraftPayloadRef.current) {
-        saveActiveRunDraft({ ...latestDraftPayloadRef.current, timestamp: Date.now() });
+        const now = Date.now();
+        const liveElapsed = computeCurrentElapsedSeconds(now);
+        const dist = distanceKmRef.current;
+        const liveAvg = dist > 0.03 && liveElapsed > 0
+          ? Math.round(liveElapsed / dist)
+          : latestDraftPayloadRef.current.avgPaceSeconds;
+        saveActiveRunDraft({
+          ...latestDraftPayloadRef.current,
+          elapsedSeconds: liveElapsed,
+          avgPaceSeconds: liveAvg,
+          timestamp: now
+        });
       }
       if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       stopSensors();
     };
-  }, [stopSensors]);
+  }, [stopSensors, computeCurrentElapsedSeconds]);
 
   // Avisa a App de que há corrida em curso: ela mantém este ecrã montado (escondido) noutros separadores,
   // para o GPS e o cronómetro não pararem quando o atleta muda de separador.
@@ -450,11 +484,13 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
   useEffect(() => {
     if (sessionStatus === 'running' || sessionStatus === 'paused') {
       const now = Date.now();
+      const liveElapsed = computeCurrentElapsedSeconds(now);
+      const liveAvgPace = distanceKm > 0.03 && liveElapsed > 0 ? Math.round(liveElapsed / distanceKm) : livePaceSeconds;
       const payload = {
         sessionStatus,
         distanceKm,
-        elapsedSeconds,
-        avgPaceSeconds: livePaceSeconds,
+        elapsedSeconds: liveElapsed,
+        avgPaceSeconds: liveAvgPace,
         calories,
         elevationGainM,
         coordinates,
@@ -472,12 +508,23 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     } else {
       latestDraftPayloadRef.current = null;
     }
-  }, [sessionStatus, distanceKm, elapsedSeconds, livePaceSeconds, calories, elevationGainM, coordinates, splits, isSimulation]);
+  }, [sessionStatus, distanceKm, elapsedSeconds, livePaceSeconds, calories, elevationGainM, coordinates, coordsVersion, splits, isSimulation, computeCurrentElapsedSeconds]);
 
   useEffect(() => {
     const flushRunDraft = () => {
       if (latestDraftPayloadRef.current) {
-        const payload = { ...latestDraftPayloadRef.current, timestamp: Date.now() };
+        const now = Date.now();
+        const liveElapsed = computeCurrentElapsedSeconds(now);
+        const dist = distanceKmRef.current;
+        const liveAvg = dist > 0.03 && liveElapsed > 0
+          ? Math.round(liveElapsed / dist)
+          : latestDraftPayloadRef.current.avgPaceSeconds;
+        const payload = {
+          ...latestDraftPayloadRef.current,
+          elapsedSeconds: liveElapsed,
+          avgPaceSeconds: liveAvg,
+          timestamp: now
+        };
         saveActiveRunDraft(payload);
         saveActiveRunDraftSync(payload);
       }
@@ -491,7 +538,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       window.removeEventListener('pagehide', flushRunDraft);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, [computeCurrentElapsedSeconds]);
 
   const resetMetricsState = useCallback(() => {
     targetReachedNotifiedRef.current = false;
@@ -507,8 +554,11 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     setElevationGainM(0);
     elevationRef.current = 0;
     lastAltitudeAnchorRef.current = null;
-    setCoordinates([]);
-    coordinatesRef.current = [];
+    const emptyCoords = [];
+    setCoordinates(emptyCoords);
+    coordinatesRef.current = emptyCoords;
+    setCoordsVersion(0);
+    splitStateRef.current = createSplitState();
     setSplits([]);
     splitsRef.current = [];
     lastCoordRef.current = null;
@@ -621,6 +671,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     lastValidMoveTimestampRef.current = Date.now();
     isAutoPausedRef.current = false;
     setIsAutoPaused(false);
+    kalmanFilterRef.current.Reset();
     justResumedRef.current = true;
     setSessionStatus('running');
     try { sound.playTap(); } catch {}
@@ -647,7 +698,10 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     }
 
     const finalDistance = Number(distanceKmRef.current.toFixed(2));
-    const finalSeconds = elapsedSecondsRef.current;
+    const finalSeconds = computeCurrentElapsedSeconds();
+    const finalLivePaceSeconds = finalDistance > 0.03 && finalSeconds > 0
+      ? Math.round(finalSeconds / finalDistance)
+      : livePaceSeconds;
 
     if (voiceEnabledRef.current) {
       try { announceFinish(finalDistance, finalSeconds); } catch {}
@@ -657,7 +711,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     const runRecord = buildCompletedRunRecord({
       finalDistance,
       finalSeconds,
-      livePaceSeconds,
+      livePaceSeconds: finalLivePaceSeconds,
       calories,
       elevationGainM: elevationRef.current,
       splits: splitsRef.current,
@@ -712,7 +766,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     setLastCompletedRun(runRecord);
     setSelectedRunForShare(runRecord);
     setSessionStatus('completed');
-  }, [calories, isSimulation, livePaceSeconds, reduceMotion, reloadHistory, selectedTarget, stopSensors, userId, voiceEnabledRef]);
+  }, [calories, computeCurrentElapsedSeconds, isSimulation, livePaceSeconds, reduceMotion, reloadHistory, selectedTarget, stopSensors, userId, voiceEnabledRef]);
 
   const handleResetSession = useCallback(() => {
     clearActiveRunDraft();
@@ -746,9 +800,10 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
         {...{
           isDark,
           autoPauseEnabled,
-          avgPaceSeconds,
+          avgPaceSeconds: livePaceSeconds,
           calories,
           coordinates,
+          coordsVersion,
           currentFix,
           currentPaceSeconds,
           distanceKm,
@@ -768,9 +823,11 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
           selectedTarget,
           sessionStatus,
           setAutoPauseEnabled,
+          setVoiceEnabled,
           signalBadge,
           speedKmh,
-          splits
+          splits,
+          voiceEnabled
         }}
       />
       <RunSummary

@@ -97,11 +97,16 @@ export default function FocusExerciseCard({
   const [selectedSetIdx, setSelectedSetIdx] = useState(null);
   const [invalidWeight, setInvalidWeight] = useState(false);
 
-  // Cronómetro ao vivo de isometria
+  // Cronómetro ao vivo de isometria baseado no relógio (não congela em segundo plano)
   const [isHoldingTimer, setIsHoldingTimer] = useState(false);
   const [holdTimerSeconds, setHoldTimerSeconds] = useState(0);
-  const holdIntervalRef = useRef(null);
-  const holdSecRef = useRef(0);
+  const holdStartedAtRef = useRef(null);
+  const lastReportedHoldSecRef = useRef(-1);
+  const holdTargetRef = useRef({ exId: null, setIdx: null });
+  const onSetUpdateRef = useRef(onSetUpdate);
+  useEffect(() => {
+    onSetUpdateRef.current = onSetUpdate;
+  }, [onSetUpdate]);
   const weightInputRef = useRef(null);
 
   const isSimpleMode = isBeginnerProfile(getLocalFitnessProfile());
@@ -118,12 +123,32 @@ export default function FocusExerciseCard({
   const latestWeight = sets.find((s) => s.weight > 0)?.weight || exercise.suggestedWeight || 60;
   const isLastExercise = index >= total - 1;
 
-  // Limpeza do intervalo no unmount (o estado local reinicia por key={exercise.id})
+  // Mantém o cronómetro de isometria certo mesmo com o ecrã bloqueado
   useEffect(() => {
-    return () => {
-      if (holdIntervalRef.current) clearInterval(holdIntervalRef.current);
+    if (!isHoldingTimer) return undefined;
+    const syncHold = () => {
+      if (!holdStartedAtRef.current) return;
+      const nextSec = Math.max(0, Math.floor((Date.now() - holdStartedAtRef.current) / 1000));
+      if (nextSec !== lastReportedHoldSecRef.current) {
+        lastReportedHoldSecRef.current = nextSec;
+        setHoldTimerSeconds(nextSec);
+        const { exId, setIdx } = holdTargetRef.current;
+        if (exId !== null && setIdx !== null) {
+          onSetUpdateRef.current(exId, setIdx, { seconds: nextSec, reps: nextSec });
+        }
+      }
     };
-  }, []);
+    syncHold();
+    const id = setInterval(syncHold, 250);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') syncHold();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [isHoldingTimer]);
 
   // Fecha menu (...) com Escape
   useEffect(() => {
@@ -167,10 +192,20 @@ export default function FocusExerciseCard({
   };
 
   const stopHoldTimer = () => {
-    if (holdIntervalRef.current) {
-      clearInterval(holdIntervalRef.current);
-      holdIntervalRef.current = null;
+    if (holdStartedAtRef.current) {
+      const nextSec = Math.max(0, Math.floor((Date.now() - holdStartedAtRef.current) / 1000));
+      if (nextSec !== lastReportedHoldSecRef.current) {
+        lastReportedHoldSecRef.current = nextSec;
+        setHoldTimerSeconds(nextSec);
+        const { exId, setIdx } = holdTargetRef.current;
+        if (exId !== null && setIdx !== null) {
+          onSetUpdateRef.current(exId, setIdx, { seconds: nextSec, reps: nextSec });
+        }
+      }
     }
+    holdStartedAtRef.current = null;
+    lastReportedHoldSecRef.current = -1;
+    holdTargetRef.current = { exId: null, setIdx: null };
     setIsHoldingTimer(false);
   };
 
@@ -182,15 +217,11 @@ export default function FocusExerciseCard({
       return;
     }
     triggerHaptic(15);
-    holdSecRef.current = 0;
+    holdStartedAtRef.current = Date.now();
+    lastReportedHoldSecRef.current = 0;
+    holdTargetRef.current = { exId: exercise.id, setIdx: activeIdx };
     setHoldTimerSeconds(0);
     setIsHoldingTimer(true);
-    holdIntervalRef.current = setInterval(() => {
-      holdSecRef.current += 1;
-      const nextSec = holdSecRef.current;
-      setHoldTimerSeconds(nextSec);
-      onSetUpdate(exercise.id, activeIdx, { seconds: nextSec, reps: nextSec });
-    }, 1000);
   };
 
   const adjustWeight = (delta) => {

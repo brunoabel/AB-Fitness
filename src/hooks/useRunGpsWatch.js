@@ -23,6 +23,7 @@ export default function useRunGpsWatch({
   coordinatesRef,
   kalmanFilterRef,
   setCoordinates,
+  setCoordsVersion,
   setSpeedKmh,
   onAcceptedPoint
 }) {
@@ -308,6 +309,7 @@ export default function useRunGpsWatch({
       lastCoordRef.current = smoothedStart;
       coordinatesRef.current = [smoothedStart];
       setCoordinates([smoothedStart]);
+      setCoordsVersion?.((v) => v + 1);
       setCurrentFix(smoothedStart);
       currentFixRef.current = smoothedStart;
       setGpsAccuracy(4);
@@ -335,7 +337,7 @@ export default function useRunGpsWatch({
         simIntervalRef.current = null;
       }
     };
-  }, [sessionStatus, isSimulation, simulationMode, onAcceptedPoint, lastCoordRef, coordinatesRef, kalmanFilterRef, setCoordinates]);
+  }, [sessionStatus, isSimulation, simulationMode, onAcceptedPoint, lastCoordRef, coordinatesRef, kalmanFilterRef, setCoordinates, setCoordsVersion]);
 
   const applyPrewarmPosition = useCallback((pos) => {
     const acc = Math.round(pos.coords.accuracy || 0);
