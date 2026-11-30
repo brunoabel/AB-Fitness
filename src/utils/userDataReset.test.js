@@ -22,6 +22,14 @@ describe('Dados locais por conta (privacidade em aparelho partilhado)', () => {
     assert.equal(isUserScopedKey('sb-xyz-auth-token'), false);
     assert.equal(isUserScopedKey('ab_fitness_runs_sync_queue_v1'), false);
     assert.equal(isUserScopedKey('ab_fitness_runs_sync_queue_v1', { keepPendingSync: false }), true);
+    assert.equal(isUserScopedKey('ab_fitness_checkin_sync_queue_v1'), false);
+    assert.equal(isUserScopedKey('ab_fitness_checkin_sync_queue_v1', { keepPendingSync: false }), true);
+    assert.equal(isUserScopedKey('la_workout_history_v1'), true);
+    assert.equal(isUserScopedKey('la_workout_weights_v1'), true);
+    assert.equal(isUserScopedKey('la_workout_completed_days_v1'), true);
+    assert.equal(isUserScopedKey('la_workout_active_draft_v1'), true);
+    assert.equal(isUserScopedKey('la_workout_sound_enabled_v1'), false);
+    assert.equal(isUserScopedKey('la_pwa_dismissed'), false);
   });
 
   it('logout apaga histórico e mantém preferências e filas por enviar', async () => {

@@ -5,7 +5,16 @@
 
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { upsertJob, removeJobByKey } from './syncQueue.js';
+import {
+  upsertJob,
+  removeJobByKey,
+  removeJobIfUnchanged,
+  enqueueJob,
+  readQueue,
+  flushQueue,
+  registerPermanentFailure,
+  MAX_PERMANENT_ATTEMPTS
+} from './syncQueue.js';
 
 describe('syncQueue — upsertJob', () => {
   it('acrescenta um job novo a uma lista vazia', () => {
@@ -45,8 +54,6 @@ describe('syncQueue — removeJobByKey', () => {
   });
 });
 
-import { registerPermanentFailure, MAX_PERMANENT_ATTEMPTS } from './syncQueue.js';
-
 describe('syncQueue — erros definitivos não bloqueiam a fila', () => {
   it('conta tentativas e move para a dead-letter à última', () => {
     let state = { queue: [{ key: 'a' }, { key: 'b' }], deadLetter: [] };
@@ -58,5 +65,45 @@ describe('syncQueue — erros definitivos não bloqueiam a fila', () => {
     assert.deepEqual(state.queue.map((j) => j.key), ['b']);
     assert.equal(state.deadLetter[0].key, 'a');
     assert.equal(state.deadLetter[0].lastError, 'check violado');
+  });
+});
+
+describe('syncQueue — race condition com queuedAt', () => {
+  it('removeJobIfUnchanged não remove um job mais recente com a mesma key', () => {
+    const list = [{ key: 'a', queuedAt: 200, v: 2 }, { key: 'b', queuedAt: 150 }];
+    assert.deepEqual(removeJobIfUnchanged(list, 'a', 100), list);
+    assert.deepEqual(removeJobIfUnchanged(list, 'a', 200), [{ key: 'b', queuedAt: 150 }]);
+  });
+
+  it('flushQueue preserva uma versão mais recente enfileirada durante o envio em curso', async () => {
+    const store = new Map();
+    const prevWindow = globalThis.window;
+    const prevLocalStorage = globalThis.localStorage;
+    const mockStorage = {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k)
+    };
+    globalThis.window = { localStorage: mockStorage };
+    globalThis.localStorage = mockStorage;
+    try {
+      const storageKey = 'test_queue_race_v1';
+      enqueueJob(storageKey, { key: 'job-1', payload: 'antigo' });
+
+      const sent = await flushQueue(storageKey, {
+        sendFn: async () => {
+          enqueueJob(storageKey, { key: 'job-1', payload: 'novo' });
+          return true;
+        }
+      });
+
+      assert.equal(sent, 1);
+      const remaining = readQueue(storageKey);
+      assert.equal(remaining.length, 1);
+      assert.equal(remaining[0].payload, 'novo');
+    } finally {
+      globalThis.window = prevWindow;
+      globalThis.localStorage = prevLocalStorage;
+    }
   });
 });

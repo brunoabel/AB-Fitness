@@ -15,6 +15,11 @@ export function removeJobByKey(list, key) {
   return (Array.isArray(list) ? list : []).filter((j) => j.key !== key);
 }
 
+/** Remove apenas se o job na fila tiver o mesmo `queuedAt` do que foi enviado (evita apagar uma atualização posterior). */
+export function removeJobIfUnchanged(list, key, queuedAt) {
+  return (Array.isArray(list) ? list : []).filter((j) => !(j.key === key && j.queuedAt === queuedAt));
+}
+
 export function readQueue(storageKey) {
   if (typeof window === 'undefined') return [];
   try {
@@ -35,9 +40,14 @@ function writeQueue(storageKey, list) {
   }
 }
 
-/** Adiciona/substitui um job na fila persistida (idempotente por `job.key`). */
+/** Adiciona/substitui um job na fila persistida (idempotente por `job.key`), garantindo `queuedAt` monotónico. */
 export function enqueueJob(storageKey, job) {
-  writeQueue(storageKey, upsertJob(readQueue(storageKey), job));
+  const current = readQueue(storageKey);
+  const existing = current.find((j) => j.key === job.key);
+  const now = Date.now();
+  const prevQueuedAt = Number(existing?.queuedAt) || 0;
+  const queuedAt = job.queuedAt ?? (prevQueuedAt >= now ? prevQueuedAt + 1 : now);
+  writeQueue(storageKey, upsertJob(current, { ...job, queuedAt }));
 }
 
 export function getQueuedJobs(storageKey, filterFn) {
@@ -96,14 +106,19 @@ async function flushQueueOnce(storageKey, { filterFn, sendFn } = {}) {
     // eslint-disable-next-line no-await-in-loop
     const result = await sendFn(job);
     if (result === true) {
-      writeQueue(storageKey, removeJobByKey(readQueue(storageKey), job.key));
+      writeQueue(storageKey, removeJobIfUnchanged(readQueue(storageKey), job.key, job.queuedAt));
       sent += 1;
       continue;
     }
     const isSkip = result === SKIP_JOB || (result && typeof result === 'object' && result.skip);
     if (!isSkip) break;
+    const currentQueue = readQueue(storageKey);
+    const latestSameKey = currentQueue.find((j) => j.key === job.key);
+    if (!latestSameKey || latestSameKey.queuedAt !== job.queuedAt) {
+      continue;
+    }
     const deadKey = `${storageKey}_deadletter`;
-    const next = registerPermanentFailure(readQueue(storageKey), readQueue(deadKey), job.key, result?.error);
+    const next = registerPermanentFailure(currentQueue, readQueue(deadKey), job.key, result?.error);
     writeQueue(storageKey, next.queue);
     writeQueue(deadKey, next.deadLetter);
   }

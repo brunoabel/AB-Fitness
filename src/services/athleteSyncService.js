@@ -7,6 +7,7 @@
 
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { enqueueJob, flushQueue } from '../utils/syncQueue.js';
+import { isPermanentSyncError } from '../utils/syncErrors.js';
 import { getExercisePreferences, replaceExercisePreferences } from '../utils/exercisePreferences.js';
 import { getSubjectiveReadinessToday, saveSubjectiveReadinessToday } from '../utils/subjectiveReadiness.js';
 import { localDateKey } from '../utils/dateKey.js';
@@ -16,6 +17,14 @@ import { mergeFootballSessions } from '../utils/football.js';
 export const ATHLETE_SYNC_QUEUE_KEY = 'ab_fitness_athlete_sync_queue_v1';
 
 const canSync = (userId) => Boolean(isSupabaseConfigured() && supabase && userId && userId !== 'guest-local-user');
+
+function classifySupabaseResult(error) {
+  if (!error) return true;
+  if (isPermanentSyncError(error)) {
+    return { skip: true, error: error.message || error.code || 'erro_definitivo' };
+  }
+  return false;
+}
 
 async function sendJob(job) {
   try {
@@ -33,7 +42,7 @@ async function sendJob(job) {
         },
         { onConflict: 'user_id,checkin_date' }
       );
-      return !error;
+      return classifySupabaseResult(error);
     }
     if (job.type === 'exercise_prefs') {
       const { error } = await supabase.from('athlete_exercise_preferences').upsert(
@@ -45,25 +54,23 @@ async function sendJob(job) {
         },
         { onConflict: 'user_id' }
       );
-      return !error;
+      return classifySupabaseResult(error);
     }
     if (job.type === 'football_session') {
       const { error } = await supabase.from('football_sessions').upsert(
         { id: job.id, user_id: job.userId, session_date: job.date, kind: job.kind, minutes: job.minutes, rpe: job.rpe },
         { onConflict: 'id' }
       );
-      return !error;
+      return classifySupabaseResult(error);
     }
     if (job.type === 'football_session_delete') {
       const { error } = await supabase.from('football_sessions').delete().eq('id', job.id).eq('user_id', job.userId);
-      return !error;
+      return classifySupabaseResult(error);
     }
     if (job.type === 'streak_shield') {
       const { error } = await supabase.from('streak_shields').insert({ user_id: job.userId, shield_date: job.date });
       if (!error || error.code === '23505') return true; // já existe: nada a fazer
-      // RLS (não PRO no servidor ou fora da janela): não adianta repetir
-      if (error.code === '42501') return { skip: true, error: error.message };
-      return false;
+      return classifySupabaseResult(error);
     }
     return true; // tipo desconhecido: descarta
   } catch {
@@ -72,9 +79,9 @@ async function sendJob(job) {
 }
 
 async function sendOrQueue(job) {
-  const ok = await sendJob(job);
-  if (!ok) enqueueJob(ATHLETE_SYNC_QUEUE_KEY, job);
-  return ok;
+  const result = await sendJob(job);
+  if (result === false) enqueueJob(ATHLETE_SYNC_QUEUE_KEY, job);
+  return result === true;
 }
 
 /** Envia o check-in de hoje (já gravado no aparelho). */

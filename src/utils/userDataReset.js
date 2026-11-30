@@ -23,7 +23,8 @@ const DEVICE_KEYS = new Set([
   'ab_fitness_marketing_capture_v1',
   'ab_marketing_waitlist_v1',
   'ab_waitlist_sync_queue_v1',
-  'la_pwa_dismissed'
+  'la_pwa_dismissed',
+  'la_workout_sound_enabled_v1'
 ]);
 
 // Filas de treinos/corridas/plano ainda por enviar: filtradas por userId no envio, nunca aparecem a outra conta.
@@ -36,7 +37,9 @@ const PENDING_SYNC_KEYS = new Set([
   'ab_fitness_plan_sync_queue_v1',
   'ab_fitness_plan_sync_queue_v1_deadletter',
   'ab_fitness_athlete_sync_queue_v1',
-  'ab_fitness_athlete_sync_queue_v1_deadletter'
+  'ab_fitness_athlete_sync_queue_v1_deadletter',
+  'ab_fitness_checkin_sync_queue_v1',
+  'ab_fitness_checkin_sync_queue_v1_deadletter'
 ]);
 
 // Bases IndexedDB com dados da conta (rascunho da corrida e fotos do corpo)
@@ -45,7 +48,7 @@ const USER_IDB_DATABASES = ['ab_fitness_idb_v1', 'ab_fitness_body_v1'];
 /** Decide se uma chave do localStorage pertence à conta (lógica pura, testável). */
 export function isUserScopedKey(key, { keepPendingSync = true } = {}) {
   if (typeof key !== 'string') return false;
-  if (!(key.startsWith('ab_') || key.startsWith('ab-'))) return false;
+  if (!(key.startsWith('ab_') || key.startsWith('ab-') || key.startsWith('la_workout_'))) return false;
   if (DEVICE_KEYS.has(key) || key === LOCAL_OWNER_KEY) return false;
   if (keepPendingSync && PENDING_SYNC_KEYS.has(key)) return false;
   return true;

@@ -237,13 +237,14 @@ export function AuthProvider({ children }) {
 
     if (isRealAccount && !accountDeleted && configured && supabase) {
       try {
-        const [{ flushWorkoutSyncQueue, flushPlanSyncQueue }, { flushRunsSyncQueue }] = await Promise.all([
+        const [{ flushWorkoutSyncQueue, flushPlanSyncQueue }, { flushRunsSyncQueue }, { flushPostWorkoutCheckinQueue }] = await Promise.all([
           import('../services/workoutService'),
-          import('../services/runningSyncService')
+          import('../services/runningSyncService'),
+          import('../services/trainerService')
         ]);
         await Promise.race([
           Promise.allSettled([
-            flushWorkoutSyncQueue(previousUserId),
+            flushWorkoutSyncQueue(previousUserId).then(() => flushPostWorkoutCheckinQueue(previousUserId)),
             flushRunsSyncQueue(previousUserId),
             flushPlanSyncQueue(previousUserId)
           ]),

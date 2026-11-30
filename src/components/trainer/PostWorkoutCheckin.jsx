@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { submitPostWorkoutCheckin } from '../../services/trainerService';
 import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
 import { isBeginnerProfile } from '../onboarding/profileSchema';
+import { useAuth } from '../../context';
 import { triggerHaptic } from '../../utils/audio';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -17,6 +18,7 @@ const describeEffort = (rpe) => {
 
 /** Check-in rápido (10s) de uma sessão prescrita pelo PT: esforço percebido, dor e nota opcional. */
 export default function PostWorkoutCheckin({ sessionId, onDone }) {
+  const { user } = useAuth();
   const reducedMotion = useReducedMotion();
   const isSimple = isBeginnerProfile(getLocalFitnessProfile());
   const [rpe, setRpe] = useState(7);
@@ -31,7 +33,8 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
       await submitPostWorkoutCheckin(sessionId, {
         actualRpe: rpe,
         painFlag: pain,
-        athleteFeedback: feedback.trim() || null
+        athleteFeedback: feedback.trim() || null,
+        userId: user?.id || null
       });
     } catch {
       // Não bloqueia o atleta se houver falha temporária de rede

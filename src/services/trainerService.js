@@ -5,6 +5,10 @@
  */
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
 import { escapeHtml } from '../utils/ogAthleteHtml.js';
+import { enqueueJob, flushQueue, readQueue, removeJobIfUnchanged } from '../utils/syncQueue.js';
+import { isPermanentSyncError } from '../utils/syncErrors.js';
+
+export const CHECKIN_SYNC_QUEUE_KEY = 'ab_fitness_checkin_sync_queue_v1';
 
 const GUEST_ID = 'guest-local-user';
 export const canUseTrainerHub = (userId, env = { configured: isSupabaseConfigured(), client: supabase }) =>
@@ -326,13 +330,79 @@ export function assignedProgramToWorkout(program, trainerName, options = {}) {
   };
 }
 
-/** Grava o check-in pós-treino (RPE percebido, dor, feedback) numa sessão prescrita. */
-export async function submitPostWorkoutCheckin(sessionId, { actualRpe, painFlag, athleteFeedback }) {
-  if (!canUseTrainerHub() || !sessionId) return fail('Sem sessão');
-  const { error } = await supabase
-    .from('workout_sessions')
-    .update({ actual_rpe: actualRpe ?? null, pain_flag: Boolean(painFlag), athlete_feedback: athleteFeedback || null })
-    .eq('id', sessionId);
-  if (error) return fail(error);
-  return { data: true, error: null };
+/** Classifica a resposta de atualização do check-in pós-treino para fila/retry (lógica pura). */
+export function classifyPostWorkoutCheckinResult({ data, error }) {
+  if (error) {
+    if (isPermanentSyncError(error)) {
+      return { skip: true, error: error.message || error.code || 'erro_definitivo' };
+    }
+    return false;
+  }
+  if (!Array.isArray(data) || data.length === 0) {
+    // Sessão ainda em fila offline ou inexistente no servidor: tenta novamente após sincronizar sessões
+    return false;
+  }
+  return true;
+}
+
+async function sendPostWorkoutCheckinJob(job) {
+  if (!canUseTrainerHub(job?.userId || undefined) || !job?.sessionId) return false;
+  try {
+    const { data, error } = await supabase
+      .from('workout_sessions')
+      .update({
+        actual_rpe: job.actualRpe ?? null,
+        pain_flag: Boolean(job.painFlag),
+        athlete_feedback: job.athleteFeedback || null
+      })
+      .eq('id', job.sessionId)
+      .select('id');
+    return classifyPostWorkoutCheckinResult({ data, error });
+  } catch {
+    return false;
+  }
+}
+
+/** Grava o check-in pós-treino (RPE percebido, dor, feedback) numa sessão prescrita, com fila offline. */
+export async function submitPostWorkoutCheckin(sessionId, { actualRpe, painFlag, athleteFeedback, userId = null } = {}) {
+  if (!canUseTrainerHub(userId || undefined) || !sessionId) return fail('Sem sessão');
+  const job = {
+    key: `checkin:${sessionId}`,
+    sessionId,
+    userId: userId || null,
+    actualRpe: actualRpe ?? null,
+    painFlag: Boolean(painFlag),
+    athleteFeedback: athleteFeedback || null
+  };
+  enqueueJob(CHECKIN_SYNC_QUEUE_KEY, job);
+  const queued = readQueue(CHECKIN_SYNC_QUEUE_KEY).find((j) => j.key === job.key) || job;
+  const result = await sendPostWorkoutCheckinJob(queued);
+  if (result === true) {
+    try {
+      if (typeof window !== 'undefined') {
+        const nextList = removeJobIfUnchanged(readQueue(CHECKIN_SYNC_QUEUE_KEY), queued.key, queued.queuedAt);
+        localStorage.setItem(CHECKIN_SYNC_QUEUE_KEY, JSON.stringify(nextList));
+      }
+    } catch {}
+    return { data: true, queued: false, error: null };
+  }
+  if (result && typeof result === 'object' && result.skip) {
+    try {
+      if (typeof window !== 'undefined') {
+        const nextList = removeJobIfUnchanged(readQueue(CHECKIN_SYNC_QUEUE_KEY), queued.key, queued.queuedAt);
+        localStorage.setItem(CHECKIN_SYNC_QUEUE_KEY, JSON.stringify(nextList));
+      }
+    } catch {}
+    return fail(result.error);
+  }
+  return { data: true, queued: true, error: null };
+}
+
+/** Reenvia check-ins pendentes depois da sincronização das sessões de treino. */
+export async function flushPostWorkoutCheckinQueue(userId) {
+  if (!canUseTrainerHub(userId)) return 0;
+  return flushQueue(CHECKIN_SYNC_QUEUE_KEY, {
+    filterFn: (job) => !job.userId || job.userId === userId,
+    sendFn: sendPostWorkoutCheckinJob
+  });
 }

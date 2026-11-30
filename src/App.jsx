@@ -13,6 +13,7 @@ import TrainModeSwitch from './components/TrainModeSwitch';
 import { animate, stagger } from 'motion';
 import { AuthProvider, useAuth } from './context';
 import { fetchUserSchedule, saveCustomUserPlan, getLocalCustomPlan, flushWorkoutSyncQueue, flushPlanSyncQueue } from './services/workoutService';
+import { flushPostWorkoutCheckinQueue } from './services/trainerService';
 import { flushRunsSyncQueue } from './services/runningSyncService';
 import { flushWearableSyncQueue } from './services/wearables/wearableManager';
 import { syncAthleteData, applyStreakShields } from './services/athleteSyncService';
@@ -405,6 +406,8 @@ function AppContent() {
     const flushUserQueues = () => {
       // Primeiro envia o que está pendente, depois traz da nuvem o que falta neste aparelho
       flushWorkoutSyncQueue(user.id)
+        .catch(() => {})
+        .then(() => flushPostWorkoutCheckinQueue(user.id))
         .catch(() => {})
         .then(() => hydrateWorkoutHistory(user.id))
         .then((added) => {

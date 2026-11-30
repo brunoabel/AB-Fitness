@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { canUseTrainerHub, assignedProgramToWorkout } from './trainerService.js';
+import { canUseTrainerHub, assignedProgramToWorkout, classifyPostWorkoutCheckinResult } from './trainerService.js';
 
 describe('trainerService — validações de sessão e conversão de prescrição', () => {
   const mockEnv = { configured: true, client: {} };
@@ -54,5 +54,16 @@ describe('trainerService — validações de sessão e conversão de prescriçã
 
     const begWorkout = assignedProgramToWorkout(program, 'Coach Miguel', { isBeginner: true });
     assert.equal(begWorkout.exercises[0].badge, 'Esforço 8/10');
+  });
+
+  it('classifyPostWorkoutCheckinResult distingue sessão ausente (retry), erro de schema (skip) e sucesso', () => {
+    assert.equal(classifyPostWorkoutCheckinResult({ data: [{ id: 's1' }], error: null }), true);
+    assert.equal(classifyPostWorkoutCheckinResult({ data: [], error: null }), false);
+    assert.equal(classifyPostWorkoutCheckinResult({ data: null, error: null }), false);
+    assert.equal(classifyPostWorkoutCheckinResult({ data: null, error: { code: '503', message: 'timeout' } }), false);
+    assert.deepEqual(
+      classifyPostWorkoutCheckinResult({ data: null, error: { code: '23514', message: 'check_violation' } }),
+      { skip: true, error: 'check_violation' }
+    );
   });
 });
