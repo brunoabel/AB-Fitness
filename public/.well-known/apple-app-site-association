@@ -2,7 +2,7 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["TEAMID.app.abfitness"],
+        "appIDs": ["SL743YKBUB.app.abfitness"],
         "components": [
           { "/": "/auth/*", "comment": "Confirmação de e-mail, repor palavra-passe e regresso dos wearables" },
           { "/": "/", "comment": "Página inicial: sessão do e-mail, perfis (?u=) e convites (?trainer=)" }

@@ -38,7 +38,7 @@ Decisões: Bundle ID `app.abfitness`, conta Individual, 3,99 €/mês.
   - hápticos nativos;
   - denunciar e bloquear (folha no feed e na ficha do amigo, separador Moderação no admin, migration `20261152`).
 - **Passa para a Fase 1 (precisa da conta Apple e de um iPhone real):**
-  - trocar `TEAMID` no ficheiro `apple-app-site-association` pelo Team ID da conta;
+  - Team ID `SL743YKBUB` já no ficheiro `apple-app-site-association` (feito em 2026-11-30);
   - ativar Associated Domains e a capability **HealthKit** no Xcode;
   - login dos wearables dentro da app (abrir a Strava ou a WHOOP numa janela segura do iOS e voltar à app).
 - **Comandos:** `npm run ios:sync` (compila a web e copia para o Xcode) e `npm run ios:open` (abre o projeto no Xcode).
