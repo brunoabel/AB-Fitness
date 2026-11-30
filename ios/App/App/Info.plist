@@ -70,8 +70,11 @@
 	<string>A AB Fitness lê o teu sono, variabilidade cardíaca (HRV), frequência cardíaca em repouso, peso e passos no Apple Health para calcular a tua prontidão diária.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>A AB Fitness guarda os teus treinos de força e corridas concluídas no Apple Health para manter o teu histórico sincronizado.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>A AB Fitness precisa de acesso à localização em segundo plano durante a corrida para continuar a medir distância e ritmo com o ecrã bloqueado.</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>RunTracking</key>
+		<string>A AB Fitness precisa da localização precisa durante a corrida para medir distância, ritmo e percurso no mapa com exatidão.</string>
+	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>A AB Fitness usa a tua localização durante a corrida para medir distância, ritmo e percurso no mapa.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

@@ -102,7 +102,7 @@ export async function stopNativeRunLocationWatch() {
 // quando a contagem acabou) não pode desligar o GPS de uma sessão nova.
 let activeWatchToken = 0;
 
-export async function startNativeRunLocationWatch({ onPosition, onError } = {}) {
+export async function startNativeRunLocationWatch({ onPosition, onError, onPermission } = {}) {
   if (!isNativeBackgroundLocationAvailable()) return () => {};
   const plugin = getPlugin();
   const token = ++activeWatchToken;
@@ -120,11 +120,12 @@ export async function startNativeRunLocationWatch({ onPosition, onError } = {}) 
   });
 
   try {
-    const perm = await getNativeLocationPermission();
+    let perm = await getNativeLocationPermission();
     if (perm.state !== 'granted') {
-      await requestNativeLocationPermission({ background: true });
+      perm = await requestNativeLocationPermission({ background: true });
     }
     if (!stopped && token === activeWatchToken) {
+      onPermission?.(perm);
       await plugin.startTracking();
     }
   } catch (err) {

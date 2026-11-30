@@ -571,6 +571,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
       name: workoutTitle,
       sportType: 'WeightTraining',
       startDateIso: new Date(Date.now() - finalSeconds * 1000).toISOString(),
+      endDateIso: now.toISOString(),
       elapsedSeconds: finalSeconds,
       description: `${completedWorkingSetsCount} séries · ${Math.round(totalVolumeKg)} kg — AB Fitness`
     }, user?.id).catch(() => {});

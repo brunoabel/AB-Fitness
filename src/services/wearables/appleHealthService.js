@@ -167,6 +167,7 @@ export async function fetchLiveAppleHealthBiometrics(dateKey = localDateKey()) {
 export async function pushActivityToAppleHealth({
   sportType = 'WeightTraining',
   startDateIso,
+  endDateIso,
   elapsedSeconds,
   distanceMeters = 0,
   calories = 0
@@ -178,6 +179,7 @@ export async function pushActivityToAppleHealth({
     const res = await getPlugin().saveWorkout({
       sportType,
       startDateIso,
+      endDateIso,
       elapsedSeconds,
       distanceMeters,
       calories

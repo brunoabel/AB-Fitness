@@ -81,8 +81,13 @@ export default function useRunGpsWatch({
         if (!alive) return;
         setPermissionState(perm.state);
         if (perm.state === 'granted') {
-          setGpsError(null);
-          setGpsErrorCode(null);
+          if (perm.accurate === false) {
+            setGpsErrorCode('COARSE');
+            setGpsError('A localização está em modo aproximado. Ativa a Localização Precisa para medir a corrida com exatidão.');
+          } else {
+            setGpsError(null);
+            setGpsErrorCode(null);
+          }
         }
       });
       return () => {
@@ -249,7 +254,18 @@ export default function useRunGpsWatch({
       }
       startNativeRunLocationWatch({
         onPosition: handleIncomingPosition,
-        onError: handlePositionError
+        onError: handlePositionError,
+        onPermission: (perm) => {
+          if (!alive || !perm) return;
+          setPermissionState(perm.state);
+          if (perm.state === 'granted' && perm.accurate === false) {
+            setGpsErrorCode('COARSE');
+            setGpsError('A localização está em modo aproximado. Ativa a Localização Precisa para medir a corrida com exatidão.');
+          } else if (perm.state === 'granted') {
+            setGpsError(null);
+            setGpsErrorCode(null);
+          }
+        }
       }).then((stopFn) => {
         if (!alive) {
           stopFn?.();

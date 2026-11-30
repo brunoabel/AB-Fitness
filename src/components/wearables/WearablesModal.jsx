@@ -23,6 +23,7 @@ import {
   computeReadinessIndex
 } from '../../services/wearables/wearableManager';
 import {
+  isAppleHealthAvailable,
   isAppleHealthPlatform,
   requestAppleHealthAuthorization,
   getAppleHealthCoachConsent,
@@ -75,24 +76,39 @@ export default function WearablesModal({ isOpen, onClose }) {
   const [appleHealthAiConsent, setAppleHealthAiConsent] = useState(() => getAppleHealthCoachConsent().granted);
   const [appleHealthError, setAppleHealthError] = useState('');
   const [nativeOauthNotice, setNativeOauthNotice] = useState('');
-  const appleHealthOnIos = isAppleHealthPlatform();
+  const [appleHealthOnIos, setAppleHealthOnIos] = useState(false);
+
+  const hasAnyAppleHealthReading = (bio) =>
+    Boolean(
+      bio &&
+        (bio.hrv_ms != null ||
+          bio.resting_hr_bpm != null ||
+          bio.sleep_duration_seconds != null ||
+          bio.weight_kg != null ||
+          bio.steps != null)
+    );
 
   const loadData = async () => {
     const conns = await getConnectedWearables(userId);
     const bios = getLocalBiometrics();
     setConnections(conns);
     setBiometrics(bios);
+    return bios;
   };
 
   useEffect(() => {
     if (!isOpen) return undefined;
     let alive = true;
     (async () => {
-      const conns = await getConnectedWearables(userId);
+      const [conns, available] = await Promise.all([
+        getConnectedWearables(userId),
+        isAppleHealthPlatform() ? isAppleHealthAvailable() : Promise.resolve(false)
+      ]);
       const bios = getLocalBiometrics();
       if (alive) {
         setConnections(conns);
         setBiometrics(bios);
+        setAppleHealthOnIos(available);
       }
     })();
     return () => {
@@ -161,7 +177,12 @@ export default function WearablesModal({ isOpen, onClose }) {
       return;
     }
     await connectWearable(userId, 'apple_health', 'connected');
-    await loadData();
+    const bios = await loadData();
+    if (!hasAnyAppleHealthReading(bios?.apple_health)) {
+      setAppleHealthError(
+        'Não foi possível ler dados do Apple Health. Se recusaste alguma categoria, abre a app Saúde, toca em Perfil, depois em Aplicações, escolhe AB Fitness e ativa a leitura das métricas.'
+      );
+    }
     setSyncingProvider(null);
   };
 
@@ -341,7 +362,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                   {appleConn && appleBio && (
                     appleBio.is_stale && appleBio.steps == null ? (
                       <p className="mt-4 pt-3.5 border-t border-white/[0.06] text-[12px] text-zinc-400">
-                        Sem leituras recentes no Apple Health — toca em sincronizar ou verifica as permissões na app Saúde.
+                        Sem leituras recentes no Apple Health. Toca em sincronizar ou verifica as permissões na app Saúde (Perfil, Aplicações, AB Fitness).
                       </p>
                     ) : (
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 mt-4 pt-3.5 border-t border-white/[0.06]">

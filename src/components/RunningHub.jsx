@@ -748,8 +748,9 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       pushWorkoutToConnectedWearables({
         name: `Corrida AB Fitness · ${finalDistance.toFixed(2)} km`,
         sportType: 'Run',
-        // Início real da corrida (com pausas pelo meio), não "agora menos o tempo em movimento"
+        // Início e fim reais da corrida (com pausas pelo meio), não "agora menos o tempo em movimento"
         startDateIso: new Date(startTimestampRef.current || Date.now() - finalSeconds * 1000).toISOString(),
+        endDateIso: new Date().toISOString(),
         elapsedSeconds: finalSeconds,
         distanceMeters: Math.round(finalDistance * 1000),
         description: `Pace médio ${runRecord.avgPace} · +${Math.round(elevationRef.current)} m — AB Fitness`

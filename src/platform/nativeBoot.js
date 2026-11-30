@@ -102,6 +102,14 @@ function openInternal(path) {
   window.location.replace(`${url.pathname}${url.search}${url.hash}`);
 }
 
+export async function hideNativeSplash() {
+  if (!isNativeApp()) return;
+  try {
+    const { SplashScreen } = await import('@capacitor/splash-screen');
+    await SplashScreen.hide({ fadeOutDuration: 150 });
+  } catch {}
+}
+
 export async function initNativeApp() {
   if (!isNativeApp()) return;
   const draftEndAt = getActiveDraft()?.restTimerState?.endAt;
@@ -109,17 +117,15 @@ export async function initNativeApp() {
     endRestLiveActivity({ immediate: true });
   }
   routeInternalLinksToSafari();
-  const [{ App }, { StatusBar, Style }, { SplashScreen }, { Keyboard }] = await Promise.all([
+  const [{ App }, { StatusBar, Style }, { Keyboard }] = await Promise.all([
     import('@capacitor/app'),
     import('@capacitor/status-bar'),
-    import('@capacitor/splash-screen'),
     import('@capacitor/keyboard')
   ]);
 
   StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
   StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
   Keyboard.setAccessoryBarVisible({ isVisible: false }).catch(() => {});
-  requestAnimationFrame(() => SplashScreen.hide({ fadeOutDuration: 150 }).catch(() => {}));
 
   App.addListener('appUrlOpen', ({ url }) => {
     rememberHandledLink(url);

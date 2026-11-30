@@ -6,13 +6,13 @@
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#000000",
-    "scheme": "AB Fitness",
+    "scheme": "App",
     "limitsNavigationsToAppBoundDomains": false
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 0,
-      "launchAutoHide": true,
+      "launchShowDuration": 3000,
+      "launchAutoHide": false,
       "backgroundColor": "#000000",
       "showSpinner": false
     },

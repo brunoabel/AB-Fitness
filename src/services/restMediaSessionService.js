@@ -6,13 +6,16 @@
 
 // Silêncio ultraleve (WAV 8-bit/8kHz, 0.1s, ~850 bytes): mantém a sessão de media
 // "a tocar" para o SO continuar a mostrar os controlos com o ecrã bloqueado.
+import { isNativeApp } from '../platform/native.js';
+
 const SILENT_WAV_DATA_URI =
   'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
 
 const LOCKSCREEN_MEDIA_KEY = 'ab_fitness_lockscreen_media_v1';
 
-/** Opt-in explícito: desativado por omissão para não pausar Spotify/Apple Music no descanso. */
+/** Opt-in explícito: desativado na app nativa (usa Live Activity) e por omissão na web. */
 export function isLockScreenMediaEnabled() {
+  if (isNativeApp()) return false;
   try {
     return localStorage.getItem(LOCKSCREEN_MEDIA_KEY) === 'true';
   } catch {
@@ -112,8 +115,16 @@ class RestMediaSessionService {
     }
   }
 
-  // Descanso terminou: título de celebração no ecrã de bloqueio
+  // Descanso terminou: título de celebração no ecrã de bloqueio e pausa do áudio silencioso
   markFinished({ exerciseName } = {}) {
+    if (this.audioEl) {
+      try {
+        this.audioEl.pause();
+        this.audioEl.currentTime = 0;
+      } catch {
+        // falha silenciosa
+      }
+    }
     if (!this.supported || !isLockScreenMediaEnabled()) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({

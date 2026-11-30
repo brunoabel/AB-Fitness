@@ -5,8 +5,9 @@ import Capacitor
 private final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
     private var manager: CLLocationManager?
     private var isTracking = false
-    private var pendingPermCall: CAPPluginCall?
+    private var pendingPermCalls: [CAPPluginCall] = []
     private var pendingPositionCall: CAPPluginCall?
+    private var awaitingAuthForPosition = false
 
     var onLocation: (([String: Any]) -> Void)?
     var onError: ((Int, String) -> Void)?
@@ -40,17 +41,22 @@ private final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
 
             switch status {
             case .notDetermined:
-                if let previous = self.pendingPermCall {
-                    previous.resolve(Self.permissionPayload(for: mgr))
+                let shouldRequest = self.pendingPermCalls.isEmpty
+                self.pendingPermCalls.append(call)
+                if shouldRequest {
+                    mgr.requestWhenInUseAuthorization()
                 }
-                self.pendingPermCall = call
-                mgr.requestWhenInUseAuthorization()
-            case .authorizedWhenInUse:
-                if background {
-                    mgr.requestAlwaysAuthorization()
+            case .authorizedWhenInUse, .authorizedAlways:
+                if mgr.accuracyAuthorization == .reducedAccuracy {
+                    mgr.requestTemporaryFullAccuracyAuthorization(withPurposeKey: "RunTracking") { _ in
+                        DispatchQueue.main.async {
+                            call.resolve(Self.permissionPayload(for: mgr))
+                        }
+                    }
+                } else {
+                    call.resolve(Self.permissionPayload(for: mgr))
                 }
-                call.resolve(Self.permissionPayload(for: mgr))
-            case .authorizedAlways, .denied, .restricted:
+            case .denied, .restricted:
                 call.resolve(Self.permissionPayload(for: mgr))
             @unknown default:
                 call.resolve(Self.permissionPayload(for: mgr))
@@ -69,15 +75,27 @@ private final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
                 return
             }
 
-            if status == .notDetermined {
-                mgr.requestWhenInUseAuthorization()
-            }
-
             if let previous = self.pendingPositionCall {
                 previous.reject("Pedido de localização substituído.", "3")
             }
             self.pendingPositionCall = call
-            mgr.requestLocation()
+
+            if status == .notDetermined {
+                self.awaitingAuthForPosition = true
+                mgr.requestWhenInUseAuthorization()
+                return
+            }
+
+            if mgr.accuracyAuthorization == .reducedAccuracy {
+                mgr.requestTemporaryFullAccuracyAuthorization(withPurposeKey: "RunTracking") { _ in
+                    DispatchQueue.main.async {
+                        guard self.pendingPositionCall != nil else { return }
+                        mgr.requestLocation()
+                    }
+                }
+            } else {
+                mgr.requestLocation()
+            }
         }
     }
 
@@ -94,8 +112,8 @@ private final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
 
             if status == .notDetermined {
                 mgr.requestWhenInUseAuthorization()
-            } else if status == .authorizedWhenInUse {
-                mgr.requestAlwaysAuthorization()
+            } else if mgr.accuracyAuthorization == .reducedAccuracy {
+                mgr.requestTemporaryFullAccuracyAuthorization(withPurposeKey: "RunTracking")
             }
 
             self.isTracking = true
@@ -129,15 +147,52 @@ private final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        guard manager.authorizationStatus != .notDetermined else { return }
-        if let call = pendingPermCall {
-            pendingPermCall = nil
-            call.resolve(Self.permissionPayload(for: manager))
+        let status = manager.authorizationStatus
+        guard status != .notDetermined else { return }
+
+        let granted = status == .authorizedWhenInUse || status == .authorizedAlways
+
+        if !pendingPermCalls.isEmpty {
+            let calls = pendingPermCalls
+            pendingPermCalls.removeAll()
+            if granted && manager.accuracyAuthorization == .reducedAccuracy {
+                manager.requestTemporaryFullAccuracyAuthorization(withPurposeKey: "RunTracking") { _ in
+                    DispatchQueue.main.async {
+                        let payload = Self.permissionPayload(for: manager)
+                        for c in calls { c.resolve(payload) }
+                    }
+                }
+            } else {
+                let payload = Self.permissionPayload(for: manager)
+                for c in calls { c.resolve(payload) }
+            }
+        }
+
+        if awaitingAuthForPosition {
+            awaitingAuthForPosition = false
+            if let posCall = pendingPositionCall {
+                if granted {
+                    if manager.accuracyAuthorization == .reducedAccuracy {
+                        manager.requestTemporaryFullAccuracyAuthorization(withPurposeKey: "RunTracking") { _ in
+                            DispatchQueue.main.async {
+                                guard self.pendingPositionCall != nil else { return }
+                                manager.requestLocation()
+                            }
+                        }
+                    } else {
+                        manager.requestLocation()
+                    }
+                } else {
+                    pendingPositionCall = nil
+                    posCall.reject("Permissão de localização negada.", "1")
+                }
+            }
         }
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let latest = locations.last, latest.horizontalAccuracy >= 0 else { return }
+        let fresh = locations.filter { $0.horizontalAccuracy >= 0 && -$0.timestamp.timeIntervalSinceNow <= 10.0 }
+        guard !fresh.isEmpty, let latest = fresh.last else { return }
         let payload = Self.locationPayload(for: latest)
 
         if let call = pendingPositionCall {
@@ -146,7 +201,7 @@ private final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
         }
 
         if isTracking {
-            for loc in locations where loc.horizontalAccuracy >= 0 {
+            for loc in fresh {
                 onLocation?(Self.locationPayload(for: loc))
             }
         }

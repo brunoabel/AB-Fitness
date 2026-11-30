@@ -5,6 +5,7 @@ import { computeTargetProgress } from '../../utils/runGoals';
 import { AUTO_PAUSE_PREF_KEY } from './runPrefs';
 import { saveVoiceCuesPreference } from '../../utils/speech';
 import { triggerHaptic } from '../../utils/audio';
+import { isNativeApp } from '../../platform/native.js';
 
 const RunningMap = lazy(() => import('../RunningMap'));
 
@@ -152,7 +153,7 @@ function RunLiveHudComponent({
               <p className="font-semibold">{gpsError}</p>
               {(gpsErrorCode === 'DENIED' || gpsErrorCode === 'COARSE') && (
                 <p className="text-rose-200/80">
-                  Ativa a &ldquo;Localização Precisa&rdquo; nas definições do navegador.
+                  Ativa a &ldquo;Localização Precisa&rdquo; {isNativeApp() ? 'nas Definições do dispositivo.' : 'nas definições do navegador.'}
                 </p>
               )}
             </div>

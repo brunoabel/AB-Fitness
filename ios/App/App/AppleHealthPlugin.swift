@@ -68,11 +68,15 @@ public final class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             lock.unlock()
         }
 
-        // 1. Sono (últimas 36h, com merge de intervalos sobrepostos)
+        // 1. Sono da última noite (18:00 de ontem até ao meio-dia de hoje, com merge de intervalos sobrepostos)
         if let sleepType = HKObjectType.categoryType(forIdentifier: .sleepAnalysis) {
             group.enter()
-            let windowStart = now.addingTimeInterval(-36 * 3600)
-            let predicate = HKQuery.predicateForSamples(withStart: windowStart, end: now, options: [])
+            let cal = Calendar.current
+            let startOfToday = cal.startOfDay(for: now)
+            let windowStart = cal.date(byAdding: .hour, value: -6, to: startOfToday) ?? now.addingTimeInterval(-18 * 3600)
+            let noonToday = cal.date(byAdding: .hour, value: 12, to: startOfToday) ?? now
+            let windowEnd = min(now, noonToday)
+            let predicate = HKQuery.predicateForSamples(withStart: windowStart, end: windowEnd, options: [])
             let sort = [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
             let query = HKSampleQuery(
                 sampleType: sleepType,
@@ -82,7 +86,7 @@ public final class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             ) { _, samples, _ in
                 defer { group.leave() }
                 guard let categorySamples = samples as? [HKCategorySample], !categorySamples.isEmpty else { return }
-                let seconds = Self.computeSleepDurationSeconds(samples: categorySamples, windowStart: windowStart, windowEnd: now)
+                let seconds = Self.computeSleepDurationSeconds(samples: categorySamples, windowStart: windowStart, windowEnd: windowEnd)
                 if seconds > 0 {
                     setValue("sleepDurationSeconds", seconds)
                 }
@@ -180,7 +184,8 @@ public final class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         let sportType = call.getString("sportType") ?? "WeightTraining"
         let elapsedSeconds = max(1.0, call.getDouble("elapsedSeconds") ?? 60.0)
         let startDate = Self.parseIsoDate(call.getString("startDateIso")) ?? Date().addingTimeInterval(-elapsedSeconds)
-        let endDate = startDate.addingTimeInterval(elapsedSeconds)
+        let parsedEnd = Self.parseIsoDate(call.getString("endDateIso"))
+        let endDate = (parsedEnd != nil && parsedEnd! > startDate) ? parsedEnd! : startDate.addingTimeInterval(elapsedSeconds)
         let distanceMeters = call.getDouble("distanceMeters") ?? 0
         let calories = call.getDouble("calories") ?? 0
 
@@ -232,7 +237,12 @@ public final class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             if samples.isEmpty {
                 finalize()
             } else {
-                builder.add(samples) { _, _ in
+                builder.add(samples) { added, addError in
+                    guard added else {
+                        builder.discardWorkout()
+                        call.reject(addError?.localizedDescription ?? "Falha ao adicionar amostras ao treino.")
+                        return
+                    }
                     finalize()
                 }
             }
