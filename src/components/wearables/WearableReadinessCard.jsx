@@ -6,12 +6,13 @@ import {
   getLocalBiometrics,
   computeReadinessIndex
 } from '../../services/wearables/wearableManager';
-import { WhoopMark, FitbitMark, GarminMark, StravaMark } from './WearableLogos';
+import { WhoopMark, FitbitMark, GarminMark, StravaMark, AppleHealthMark } from './WearableLogos';
 
 const WearablesModal = lazy(() => import('./WearablesModal'));
 
 function formatProviderName(providerUsed) {
   if (providerUsed === 'composite') return 'Fusão Multi-Sensor';
+  if (providerUsed === 'apple_health') return 'Apple Health';
   if (providerUsed === 'whoop') return 'WHOOP';
   if (providerUsed === 'fitbit') return 'Fitbit';
   if (providerUsed === 'strava') return 'Strava';
@@ -21,7 +22,7 @@ function formatProviderName(providerUsed) {
 
 function readLocalWearableSnapshot() {
   const conns = getLocalConnections();
-  const activeProviders = ['whoop', 'fitbit', 'garmin', 'strava'].filter((p) => Boolean(conns?.[p]));
+  const activeProviders = ['apple_health', 'whoop', 'fitbit', 'garmin', 'strava'].filter((p) => Boolean(conns?.[p]));
   if (activeProviders.length === 0) {
     return { hasAny: false, readiness: null, activeProviders: [] };
   }
@@ -30,6 +31,7 @@ function readLocalWearableSnapshot() {
     hasAny: true,
     activeProviders,
     readiness: computeReadinessIndex({
+      apple_health: conns.apple_health ? bios.apple_health : null,
       whoop: conns.whoop ? bios.whoop : null,
       fitbit: conns.fitbit ? bios.fitbit : null,
       strava: conns.strava ? bios.strava : null,
@@ -164,6 +166,9 @@ export default function WearableReadinessCard({ onOpenWearables, compact = false
                 </span>
                 <span className="text-zinc-600 text-[10px]" aria-hidden="true">•</span>
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400">
+                  {(readiness.providerUsed === 'apple_health' || (readiness.providerUsed === 'composite' && activeProviders.includes('apple_health'))) && (
+                    <AppleHealthMark size={15} className="rounded-[4px]" />
+                  )}
                   {(readiness.providerUsed === 'whoop' || (readiness.providerUsed === 'composite' && activeProviders.includes('whoop'))) && (
                     <WhoopMark size={15} className="rounded-[4px]" />
                   )}

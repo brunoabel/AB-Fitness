@@ -28,6 +28,7 @@ import { useAthleteIdentity } from '../hooks/useAthleteIdentity';
 import { triggerHaptic } from '../utils/audio';
 import { useAuth } from '../context';
 import { openBillingPortal } from '../services/billingService';
+import { canSellOnWeb } from '../platform/native.js';
 import { getWeeklyRecapOptIn, setWeeklyRecapOptIn } from '../services/recapService';
 
 const DeleteAccountSheet = lazy(() => import('./legal/DeleteAccountSheet'));
@@ -429,7 +430,7 @@ export default function SidebarDrawer({
 
               <div>
                 <SectionLabel>Conta &amp; Segurança</SectionLabel>
-                {hasSubscription && (
+                {hasSubscription && canSellOnWeb() && (
                   <DrawerRow
                     icon={CreditCard}
                     label="Gerir subscrição"

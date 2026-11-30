@@ -10,6 +10,10 @@ import { validateAndSanitizeCoachResponse } from './schema';
 import { getSavedWeights, getWorkoutHistory } from '../../utils/storage';
 import { getLocalFitnessProfile } from '../fitnessProfileService';
 import { getExercisePreferences } from '../../utils/exercisePreferences';
+import { getLocalBiometrics, getLocalConnections, buildWearableContextForCoach } from '../wearables/wearableManager.js';
+import { hasAppleHealthCoachConsent } from '../wearables/appleHealthService.js';
+
+export { buildWearableContextForCoach };
 
 /** Perfil estruturado para o motor de prescrição da função ab-coach (supabase/functions/ab-coach/engine.ts). */
 function motorContext() {
@@ -60,6 +64,12 @@ export async function getAthleteContextSummary(perfil = null) {
       data: h.completedAt ? new Date(h.completedAt).toLocaleDateString('pt-BR') : 'recente'
     }));
 
+    const wearableReadiness = buildWearableContextForCoach({
+      biometrics: getLocalBiometrics(),
+      connections: getLocalConnections(),
+      appleHealthAiConsent: hasAppleHealthCoachConsent()
+    });
+
     return {
       ...perfil,
       recentWeights,
@@ -67,7 +77,8 @@ export async function getAthleteContextSummary(perfil = null) {
       // Check-ins pós-treino (carga percebida, desconforto, o que mudar)
       recentCheckins: getCheckinContext(3),
       fadigaMuscular,
-      motor: motorContext()
+      motor: motorContext(),
+      ...(wearableReadiness ? { wearableReadiness } : {})
     };
   } catch (err) {
     console.warn('Erro ao montar contexto do atleta para o coach:', err);

@@ -5,6 +5,7 @@
  */
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
+import { publicOrigin } from '../platform/native.js';
 const GUEST_ID = 'guest-local-user';
 export const canUseSocial = (userId) => Boolean(isSupabaseConfigured() && supabase && userId && userId !== GUEST_ID);
 
@@ -240,8 +241,8 @@ const PENDING_INVITE_KEY = 'ab_pending_invite_username';
 
 export function athleteLink(username) {
   const clean = String(username || '').trim().replace(/^@+/, '').toLowerCase();
-  if (!clean) return window.location.origin;
-  return `${window.location.origin}/?u=${encodeURIComponent(clean)}`;
+  if (!clean) return publicOrigin();
+  return `${publicOrigin()}/?u=${encodeURIComponent(clean)}`;
 }
 
 export function savePendingInviteUsername(username) {

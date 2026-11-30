@@ -1,0 +1,151 @@
+import Foundation
+import Capacitor
+
+#if canImport(ActivityKit)
+import ActivityKit
+
+@available(iOS 16.2, *)
+private actor RestLiveActivityCoordinator {
+    func isSupported() -> Bool {
+        ActivityAuthorizationInfo().areActivitiesEnabled
+    }
+
+    func startOrUpdate(
+        endAtMs: Double?,
+        totalSeconds: Int,
+        pausedRemainingSeconds: Int?,
+        exerciseName: String,
+        nextSetInfo: String
+    ) async -> Bool {
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+            return false
+        }
+
+        let safeTotal = max(1, totalSeconds)
+        let startDate: Date
+        let endDate: Date
+        let staleDate: Date
+
+        if let paused = pausedRemainingSeconds {
+            let clampedPaused = max(1, paused)
+            endDate = Date().addingTimeInterval(TimeInterval(clampedPaused))
+            startDate = endDate.addingTimeInterval(-TimeInterval(max(safeTotal, clampedPaused)))
+            staleDate = Date().addingTimeInterval(3600)
+        } else {
+            guard let endAtMs else { return false }
+            endDate = Date(timeIntervalSince1970: endAtMs / 1000.0)
+            guard endDate > Date() else { return false }
+            let remaining = max(1, Int(ceil(endDate.timeIntervalSinceNow)))
+            startDate = endDate.addingTimeInterval(-TimeInterval(max(safeTotal, remaining)))
+            staleDate = endDate.addingTimeInterval(30)
+        }
+
+        let state = RestTimerAttributes.ContentState(
+            startDate: startDate,
+            endDate: endDate,
+            totalSeconds: safeTotal,
+            pausedRemainingSeconds: pausedRemainingSeconds.map { max(1, $0) },
+            exerciseName: exerciseName,
+            nextSetInfo: nextSetInfo
+        )
+        let content = ActivityContent(state: state, staleDate: staleDate)
+
+        let existing = Activity<RestTimerAttributes>.activities
+        if let current = existing.first {
+            await current.update(content)
+            for extra in existing.dropFirst() {
+                await extra.end(nil, dismissalPolicy: .immediate)
+            }
+            return true
+        }
+
+        do {
+            _ = try Activity.request(attributes: RestTimerAttributes(), content: content, pushType: nil)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    func end(immediate: Bool) async {
+        let policy: ActivityUIDismissalPolicy = immediate
+            ? .immediate
+            : .after(Date().addingTimeInterval(4))
+        for activity in Activity<RestTimerAttributes>.activities {
+            await activity.end(nil, dismissalPolicy: policy)
+        }
+    }
+}
+#endif
+
+@objc(RestLiveActivityPlugin)
+public final class RestLiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "RestLiveActivityPlugin"
+    public let jsName = "RestLiveActivity"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "isSupported", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "startOrUpdate", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise)
+    ]
+
+    private let coordinatorStorage: Any? = {
+        #if canImport(ActivityKit)
+        if #available(iOS 16.2, *) {
+            return RestLiveActivityCoordinator()
+        }
+        #endif
+        return nil
+    }()
+
+    @objc public func isSupported(_ call: CAPPluginCall) {
+        #if canImport(ActivityKit)
+        if #available(iOS 16.2, *), let coordinator = coordinatorStorage as? RestLiveActivityCoordinator {
+            Task {
+                let supported = await coordinator.isSupported()
+                call.resolve(["supported": supported])
+            }
+            return
+        }
+        #endif
+        call.resolve(["supported": false])
+    }
+
+    @objc public func startOrUpdate(_ call: CAPPluginCall) {
+        #if canImport(ActivityKit)
+        if #available(iOS 16.2, *), let coordinator = coordinatorStorage as? RestLiveActivityCoordinator {
+            let endAtMs = call.getDouble("endAt")
+            let totalSeconds = call.getInt("totalSeconds") ?? 60
+            let pausedRemainingSeconds = call.getInt("pausedRemainingSeconds")
+            let exerciseName = call.getString("exerciseName") ?? ""
+            let nextSetInfo = call.getString("nextSetInfo") ?? ""
+
+            Task {
+                let active = await coordinator.startOrUpdate(
+                    endAtMs: endAtMs,
+                    totalSeconds: totalSeconds,
+                    pausedRemainingSeconds: pausedRemainingSeconds,
+                    exerciseName: exerciseName,
+                    nextSetInfo: nextSetInfo
+                )
+                call.resolve(["active": active])
+            }
+            return
+        }
+        #endif
+        call.resolve(["active": false])
+    }
+
+    @objc public func end(_ call: CAPPluginCall) {
+        #if canImport(ActivityKit)
+        if #available(iOS 16.2, *), let coordinator = coordinatorStorage as? RestLiveActivityCoordinator {
+            let immediate = call.getBool("immediate") ?? true
+            Task {
+                await coordinator.end(immediate: immediate)
+                call.resolve()
+            }
+            return
+        }
+        #endif
+        call.resolve()
+    }
+}

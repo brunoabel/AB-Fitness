@@ -6,6 +6,7 @@
 import { localDateKey } from '../../utils/dateKey.js';
 import { buildWearableTokenHeaders } from './wearableAuthHeader.js';
 
+import { apiUrl } from '../../platform/native.js';
 const FITBIT_AUTH_URL = 'https://www.fitbit.com/oauth2/authorize';
 const FITBIT_API_BASE = 'https://api.fitbit.com';
 
@@ -56,7 +57,7 @@ export function buildFitbitAuthUrl(redirectUri) {
  */
 export async function exchangeFitbitCodeForToken(code, redirectUri) {
   const headers = await buildWearableTokenHeaders();
-  const res = await fetch('/api/fitbit-token', {
+  const res = await fetch(apiUrl('/api/fitbit-token'), {
     method: 'POST',
     headers,
     body: JSON.stringify({ code, redirectUri })
@@ -75,7 +76,7 @@ export async function exchangeFitbitCodeForToken(code, redirectUri) {
  */
 export async function refreshFitbitToken(refreshToken) {
   const headers = await buildWearableTokenHeaders();
-  const res = await fetch('/api/fitbit-token', {
+  const res = await fetch(apiUrl('/api/fitbit-token'), {
     method: 'POST',
     headers,
     body: JSON.stringify({ refreshToken })

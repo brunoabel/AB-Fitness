@@ -3,10 +3,13 @@
  * Transmite avisos auditivos nos fones de ouvido durante a corrida (splits, pausas e metas).
  */
 
+import { isNativeApp, nativeSpeak, nativeStopSpeech } from '../platform/native.js';
+
 const STORAGE_VOICE_KEY = 'ab_fitness_voice_cues_enabled_v1';
 const STORAGE_REST_VOICE_KEY = 'ab_fitness_rest_voice_cues_v1';
 
 export const isSpeechSupported = () => {
+  if (isNativeApp()) return true;
   return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 };
 
@@ -43,7 +46,7 @@ export const saveRestVoiceCuesPreference = (enabled) => {
  * Desbloqueia o sintetizador de voz no iOS Safari (deve ser invocado em resposta a um gesto do utilizador)
  */
 export const unlockSpeechIOS = () => {
-  if (!isSpeechSupported()) return;
+  if (isNativeApp() || !isSpeechSupported()) return;
   try {
     const synth = window.speechSynthesis;
     const utterance = new SpeechSynthesisUtterance(' ');
@@ -52,9 +55,18 @@ export const unlockSpeechIOS = () => {
   } catch {}
 };
 
+export const stopSpeaking = () => {
+  if (nativeStopSpeech()) return;
+  if (!isSpeechSupported()) return;
+  try {
+    window.speechSynthesis.cancel();
+  } catch {}
+};
 
 function speakRaw(text) {
-  if (!isSpeechSupported() || !text) return;
+  if (!text) return;
+  if (nativeSpeak(text, { lang: 'pt-PT' })) return;
+  if (!isSpeechSupported()) return;
 
   try {
     const synth = window.speechSynthesis;

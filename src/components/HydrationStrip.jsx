@@ -10,8 +10,10 @@ import {
   getHydrationPrefs,
   saveHydrationPrefs,
   getNotificationSupport,
-  requestHydrationNotificationPermission
+  requestHydrationNotificationPermission,
+  syncHydrationReminders
 } from '../utils/hydration';
+import { isNativeApp } from '../platform/native.js';
 import { getLocalFitnessProfile, subscribeFitnessProfile } from '../services/fitnessProfileService';
 import { sound, triggerHaptic } from '../utils/audio';
 
@@ -68,7 +70,9 @@ export default function HydrationStrip() {
     triggerHaptic(10);
     setPermMessage(null);
     if (prefs.enabled) {
-      setPrefs(saveHydrationPrefs({ enabled: false }));
+      const next = saveHydrationPrefs({ enabled: false });
+      setPrefs(next);
+      syncHydrationReminders(next, targetMl);
       return;
     }
     const { supported } = getNotificationSupport();
@@ -79,16 +83,26 @@ export default function HydrationStrip() {
     }
     const result = await requestHydrationNotificationPermission();
     if (result === 'granted') {
-      setPrefs(saveHydrationPrefs({ enabled: true, lastNotifiedAt: new Date().toISOString() }));
+      const next = saveHydrationPrefs({ enabled: true, lastNotifiedAt: new Date().toISOString() });
+      setPrefs(next);
+      syncHydrationReminders(next, targetMl);
     } else {
       setPrefs(saveHydrationPrefs({ enabled: false }));
-      setPermMessage('Notificações bloqueadas no navegador. Ativa nas definições para receber alertas.');
+      setPermMessage(
+        isNativeApp()
+          ? 'Notificações desativadas. Ativa nas Definições do iPhone para receber alertas.'
+          : 'Notificações bloqueadas no navegador. Ativa nas definições para receber alertas.'
+      );
     }
   };
 
   const handleSelectInterval = (minutes) => {
     triggerHaptic(6);
-    setPrefs(saveHydrationPrefs({ intervalMinutes: minutes }));
+    const next = saveHydrationPrefs({ intervalMinutes: minutes });
+    setPrefs(next);
+    if (next.enabled) {
+      syncHydrationReminders(next, targetMl);
+    }
   };
 
   return (

@@ -27,6 +27,11 @@ import {
   fetchLiveGarminBiometrics,
   refreshGarminToken
 } from './garminService.js';
+import {
+  fetchLiveAppleHealthBiometrics,
+  pushActivityToAppleHealth,
+  isAppleHealthPlatform
+} from './appleHealthService.js';
 import { enqueueJob, flushQueue } from '../../utils/syncQueue.js';
 import { localDateKey } from '../../utils/dateKey.js';
 
@@ -320,9 +325,12 @@ export async function syncWearableData(userId, provider, options = {}) {
   const conn = options.connectionOverride || currentConns[provider] || null;
   let bioData = null;
 
-  if (conn && conn.status === 'connected' && conn.access_token) {
+  const isLiveOAuth = Boolean(conn && conn.status === 'connected' && conn.access_token);
+  const isLiveAppleHealth = Boolean(conn && conn.status === 'connected' && provider === 'apple_health');
+
+  if (isLiveOAuth || isLiveAppleHealth) {
     let activeToken = conn.access_token;
-    const isExpired = conn.expires_at
+    const isExpired = isLiveOAuth && conn.expires_at
       ? new Date(conn.expires_at).getTime() <= Date.now() + 60000
       : false;
 
@@ -351,7 +359,8 @@ export async function syncWearableData(userId, provider, options = {}) {
         whoop: fetchLiveWhoopBiometrics,
         fitbit: fetchLiveFitbitBiometrics,
         strava: fetchLiveStravaBiometrics,
-        garmin: fetchLiveGarminBiometrics
+        garmin: fetchLiveGarminBiometrics,
+        apple_health: (_token, dateKey) => fetchLiveAppleHealthBiometrics(dateKey)
       };
       const liveFetcher = options.liveFetcher || fetcherMap[provider] || fetchLiveFitbitBiometrics;
       const live = await liveFetcher(activeToken, today, { localSessions: readLocalSessionsForDedupe() });
@@ -452,8 +461,9 @@ export function computeReadinessIndex(biometrics = {}) {
   const fitbit = biometrics.fitbit;
   const strava = biometrics.strava;
   const garmin = biometrics.garmin;
+  const appleHealth = biometrics.apple_health;
 
-  const connectedKeys = ['whoop', 'fitbit', 'strava', 'garmin'].filter((k) => Boolean(biometrics[k]));
+  const connectedKeys = ['whoop', 'fitbit', 'strava', 'garmin', 'apple_health'].filter((k) => Boolean(biometrics[k]));
   if (connectedKeys.length === 0) {
     return null;
   }
@@ -463,9 +473,12 @@ export function computeReadinessIndex(biometrics = {}) {
   const stravaValid = Boolean(strava && !strava.is_stale && typeof strava.recovery_score === 'number');
   const garminScoreVal = garmin?.recovery_score ?? garmin?.sleep_score ?? null;
   const garminValid = Boolean(garmin && !garmin.is_stale && typeof garminScoreVal === 'number');
+  const appleScoreVal = appleHealth?.recovery_score ?? appleHealth?.sleep_score ?? null;
+  const appleValid = Boolean(appleHealth && !appleHealth.is_stale && typeof appleScoreVal === 'number');
 
   const validEntries = [
     whoopValid && { id: 'whoop', val: whoop.recovery_score, weight: 0.6 },
+    appleValid && { id: 'apple_health', val: appleScoreVal, weight: 0.58 },
     garminValid && { id: 'garmin', val: garminScoreVal, weight: 0.55 },
     fitbitValid && { id: 'fitbit', val: fitbit.sleep_score, weight: 0.4 },
     stravaValid && { id: 'strava', val: strava.recovery_score, weight: 0.35 }
@@ -532,15 +545,21 @@ export function computeReadinessIndex(biometrics = {}) {
     color,
     advice,
     providerUsed,
-    hrv: (whoopValid ? whoop?.hrv_ms : null) ?? (garminValid ? garmin?.hrv_ms : null) ?? null,
+    hrv:
+      (whoopValid ? whoop?.hrv_ms : null) ??
+      (appleValid ? appleHealth?.hrv_ms : null) ??
+      (garminValid ? garmin?.hrv_ms : null) ??
+      null,
     restingHr:
       (whoopValid ? whoop?.resting_hr_bpm : null) ??
+      (appleValid ? appleHealth?.resting_hr_bpm : null) ??
       (garminValid ? garmin?.resting_hr_bpm : null) ??
       (fitbitValid ? fitbit?.resting_hr_bpm : null) ??
       null,
     strain: (whoopValid ? whoop?.day_strain : null) ?? (stravaValid ? strava?.day_strain : null) ?? null,
     sleepScore:
       (whoopValid ? whoop?.sleep_score : null) ??
+      (appleValid ? appleHealth?.sleep_score : null) ??
       (garminValid ? garmin?.sleep_score : null) ??
       (fitbitValid ? fitbit?.sleep_score : null) ??
       null
@@ -550,31 +569,81 @@ export function computeReadinessIndex(biometrics = {}) {
 export { deduplicateWearableActivities };
 
 /**
+ * Monta um resumo seguro da prontidão de wearables para o AB Coach.
+ * Guideline 5.1.3: métricas do Apple Health só são incluídas se o utilizador tiver
+ * dado consentimento explícito dedicado dentro da app.
+ */
+export function buildWearableContextForCoach({ biometrics = {}, connections = {}, appleHealthAiConsent = false } = {}) {
+  const allowed = {};
+  for (const key of ['whoop', 'fitbit', 'strava', 'garmin']) {
+    if (connections?.[key] && biometrics?.[key]) {
+      allowed[key] = biometrics[key];
+    }
+  }
+  if (appleHealthAiConsent === true && connections?.apple_health && biometrics?.apple_health) {
+    allowed.apple_health = biometrics.apple_health;
+  }
+
+  const readiness = computeReadinessIndex(allowed);
+  if (!readiness || readiness.isStale || readiness.score == null) return null;
+
+  return {
+    score: readiness.score,
+    status: readiness.status,
+    label: readiness.label,
+    hrv: readiness.hrv,
+    restingHr: readiness.restingHr,
+    sleepScore: readiness.sleepScore,
+    providerUsed: readiness.providerUsed
+  };
+}
+
+/**
  * Envia uma atividade concluída na AB Fitness (treino de força ou corrida) para wearables
- * conectados com suporte a escrita (atualmente Strava `activity:write`). Falha silenciosa.
+ * conectados com suporte a escrita (Strava `activity:write` e Apple Health no iOS). Falha silenciosa.
  */
 export async function pushWorkoutToConnectedWearables(activity, userId = null) {
   const conns = getLocalConnections();
   const strava = conns?.strava;
-  if (!strava || strava.mode === 'simulated' || !strava.access_token) {
+  const appleHealth = conns?.apple_health;
+  const canStrava = Boolean(strava && strava.mode !== 'simulated' && strava.access_token);
+  const canApple = Boolean(appleHealth && appleHealth.status === 'connected' && isAppleHealthPlatform());
+
+  if (!canStrava && !canApple) {
     return { pushed: false, reason: 'no_live_provider' };
   }
 
-  try {
-    let token = strava.access_token;
-    const expired = strava.expires_at ? new Date(strava.expires_at).getTime() <= Date.now() + 60000 : false;
-    if (expired && strava.refresh_token) {
-      const next = await refreshAndPersistConnection(userId, 'strava', strava, refreshStravaToken).catch(() => null);
-      if (next) token = next.access_token;
+  let stravaRes = null;
+  let appleRes = null;
+
+  if (canStrava) {
+    try {
+      let token = strava.access_token;
+      const expired = strava.expires_at ? new Date(strava.expires_at).getTime() <= Date.now() + 60000 : false;
+      if (expired && strava.refresh_token) {
+        const next = await refreshAndPersistConnection(userId, 'strava', strava, refreshStravaToken).catch(() => null);
+        if (next) token = next.access_token;
+      }
+      stravaRes = await pushActivityToStrava(token, activity);
+      if (!stravaRes.pushed && stravaRes.status === 401 && strava.refresh_token) {
+        const next = await refreshAndPersistConnection(userId, 'strava', strava, refreshStravaToken);
+        if (next) stravaRes = await pushActivityToStrava(next.access_token, activity);
+      }
+    } catch (err) {
+      console.warn('Write-back Strava ignorado:', err?.message || err);
+      stravaRes = { pushed: false, error: err?.message || 'network_error' };
     }
-    let res = await pushActivityToStrava(token, activity);
-    if (!res.pushed && res.status === 401 && strava.refresh_token) {
-      const next = await refreshAndPersistConnection(userId, 'strava', strava, refreshStravaToken);
-      if (next) res = await pushActivityToStrava(next.access_token, activity);
-    }
-    return res;
-  } catch (err) {
-    console.warn('Write-back Strava ignorado:', err?.message || err);
-    return { pushed: false, error: err?.message || 'network_error' };
   }
+
+  if (canApple) {
+    appleRes = await pushActivityToAppleHealth(activity).catch(() => ({ pushed: false }));
+  }
+
+  return {
+    pushed: Boolean(stravaRes?.pushed || appleRes?.pushed),
+    providers: {
+      ...(stravaRes ? { strava: stravaRes } : {}),
+      ...(appleRes ? { apple_health: appleRes } : {})
+    }
+  };
 }

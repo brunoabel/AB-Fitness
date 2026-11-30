@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Play, Pause, RotateCcw, Bell, ChevronUp, ChevronDown, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { sound, triggerHaptic } from '../utils/audio';
 import { restMediaSessionService } from '../services/restMediaSessionService';
+import { scheduleRestEndNotification, cancelRestEndNotification } from '../platform/nativeNotifications.js';
+import { syncRestLiveActivity, endRestLiveActivity } from '../platform/nativeLiveActivity.js';
 import {
   isSpeechSupported,
   getRestVoiceCuesPreference,
@@ -90,6 +92,8 @@ export default function RestTimer({
       announceRestComplete(nextSetInfoRef.current);
     }
     onRestStateChangeRef.current?.(null);
+    cancelRestEndNotification();
+    endRestLiveActivity({ immediate: true });
     restMediaSessionService.markFinished({ exerciseName: exerciseNameRef.current });
     if (onFinishRef.current) onFinishRef.current();
   };
@@ -107,6 +111,17 @@ export default function RestTimer({
     sound.playStartRest();
     triggerHaptic(20);
     onRestStateChangeRef.current?.({ endAt, totalSeconds: seconds, pausedRemaining: null });
+    scheduleRestEndNotification({
+      endAt,
+      exerciseName: exerciseNameRef.current,
+      nextSetInfo: nextSetInfoRef.current
+    });
+    syncRestLiveActivity({
+      endAt,
+      totalSeconds: seconds,
+      exerciseName: exerciseNameRef.current,
+      nextSetInfo: nextSetInfoRef.current
+    });
 
     lastReportedSecondRef.current = seconds;
     restMediaSessionService.primeAudio();
@@ -196,6 +211,13 @@ export default function RestTimer({
       setIslandExpanded(false);
       triggerHaptic(10);
       onRestStateChangeRef.current?.({ endAt: null, totalSeconds, pausedRemaining: remaining });
+      cancelRestEndNotification();
+      syncRestLiveActivity({
+        totalSeconds,
+        pausedRemainingSeconds: remaining,
+        exerciseName: exerciseNameRef.current,
+        nextSetInfo: nextSetInfoRef.current
+      });
       restMediaSessionService.updateRestSession({
         timeLeft: remaining,
         totalSeconds,
@@ -209,6 +231,17 @@ export default function RestTimer({
       setIsActive(true);
       triggerHaptic(10);
       onRestStateChangeRef.current?.({ endAt, totalSeconds, pausedRemaining: null });
+      scheduleRestEndNotification({
+        endAt,
+        exerciseName: exerciseNameRef.current,
+        nextSetInfo: nextSetInfoRef.current
+      });
+      syncRestLiveActivity({
+        endAt,
+        totalSeconds,
+        exerciseName: exerciseNameRef.current,
+        nextSetInfo: nextSetInfoRef.current
+      });
       restMediaSessionService.updateRestSession({
         timeLeft,
         totalSeconds,
@@ -229,6 +262,8 @@ export default function RestTimer({
     setIslandExpanded(false);
     triggerHaptic(15);
     onRestStateChangeRef.current?.(null);
+    cancelRestEndNotification();
+    endRestLiveActivity({ immediate: true });
     restMediaSessionService.clearRestSession();
   };
 
@@ -252,6 +287,22 @@ export default function RestTimer({
       setTimeLeft(remaining);
       lastReportedSecondRef.current = remaining;
       onRestStateChangeRef.current?.({ endAt: endAtRef.current, totalSeconds, pausedRemaining: null });
+      if (remaining > 0) {
+        scheduleRestEndNotification({
+          endAt: endAtRef.current,
+          exerciseName: exerciseNameRef.current,
+          nextSetInfo: nextSetInfoRef.current
+        });
+        syncRestLiveActivity({
+          endAt: endAtRef.current,
+          totalSeconds: Math.max(totalSeconds, remaining),
+          exerciseName: exerciseNameRef.current,
+          nextSetInfo: nextSetInfoRef.current
+        });
+      } else {
+        cancelRestEndNotification();
+        endRestLiveActivity({ immediate: true });
+      }
       restMediaSessionService.updateRestSession({
         timeLeft: remaining,
         totalSeconds,
@@ -262,6 +313,16 @@ export default function RestTimer({
       setTimeLeft((prev) => {
         const nextVal = Math.max(0, prev + seconds);
         onRestStateChangeRef.current?.(nextVal > 0 ? { endAt: null, totalSeconds, pausedRemaining: nextVal } : null);
+        if (nextVal > 0) {
+          syncRestLiveActivity({
+            totalSeconds: Math.max(totalSeconds, nextVal),
+            pausedRemainingSeconds: nextVal,
+            exerciseName: exerciseNameRef.current,
+            nextSetInfo: nextSetInfoRef.current
+          });
+        } else {
+          endRestLiveActivity({ immediate: true });
+        }
         return nextVal;
       });
     }
@@ -280,9 +341,28 @@ export default function RestTimer({
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  // Para o áudio de fundo e limpa a media session quando o temporizador desmonta
+  // Para o áudio de fundo e limpa a media session + notificação nativa quando o temporizador desmonta
   // (ex.: o atleta fecha o treino) — nunca deixa nada a correr em segundo plano.
-  useEffect(() => () => restMediaSessionService.clearRestSession(), []);
+  useEffect(() => {
+    if (endAtRef.current && endAtRef.current > Date.now()) {
+      scheduleRestEndNotification({
+        endAt: endAtRef.current,
+        exerciseName: exerciseNameRef.current,
+        nextSetInfo: nextSetInfoRef.current
+      });
+      syncRestLiveActivity({
+        endAt: endAtRef.current,
+        totalSeconds,
+        exerciseName: exerciseNameRef.current,
+        nextSetInfo: nextSetInfoRef.current
+      });
+    }
+    return () => {
+      restMediaSessionService.clearRestSession();
+      cancelRestEndNotification();
+      endRestLiveActivity({ immediate: true });
+    };
+  }, []);
 
   const progressPercent = totalSeconds > 0 && timeLeft > 0
     ? ((totalSeconds - timeLeft) / totalSeconds) * 100

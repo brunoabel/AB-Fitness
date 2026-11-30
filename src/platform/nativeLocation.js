@@ -1,0 +1,137 @@
+/**
+ * Ponte JS para GPS nativo em segundo plano no iOS (CoreLocation via BackgroundLocationPlugin).
+ * Na web devolve no-ops seguros para que navigator.geolocation continue intacto.
+ */
+import { registerPlugin } from '@capacitor/core';
+import { isNativeApp, platformName } from './native.js';
+
+let bgLocationPlugin = null;
+function getPlugin() {
+  return bgLocationPlugin || (bgLocationPlugin = registerPlugin('BackgroundLocation'));
+}
+
+export function isNativeBackgroundLocationAvailable() {
+  return isNativeApp() && platformName() === 'ios';
+}
+
+export function normalizeNativeLocation(loc) {
+  if (!loc || typeof loc !== 'object') return null;
+  const latitude = Number(loc.latitude);
+  const longitude = Number(loc.longitude);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+
+  const accuracy = Number.isFinite(Number(loc.accuracy)) ? Number(loc.accuracy) : 10;
+  const altitude = Number.isFinite(Number(loc.altitude)) ? Number(loc.altitude) : 0;
+  const speed = loc.speed !== null && loc.speed !== undefined && Number.isFinite(Number(loc.speed)) && Number(loc.speed) >= 0
+    ? Number(loc.speed)
+    : null;
+  const timestamp = Number.isFinite(Number(loc.timestamp)) && Number(loc.timestamp) > 0
+    ? Number(loc.timestamp)
+    : Date.now();
+
+  return {
+    coords: {
+      latitude,
+      longitude,
+      accuracy,
+      altitude,
+      speed
+    },
+    timestamp
+  };
+}
+
+export function mapNativeLocationError(err) {
+  const rawCode = Number(err?.code);
+  const code = rawCode === 1 || rawCode === 2 || rawCode === 3 ? rawCode : 2;
+  const message = typeof err?.message === 'string' && err.message ? err.message : 'Erro de localização nativa.';
+  return { code, message };
+}
+
+export async function getNativeLocationPermission() {
+  if (!isNativeBackgroundLocationAvailable()) return { state: 'unsupported', always: false, accurate: true };
+  try {
+    const res = await getPlugin().checkPermissions();
+    return {
+      state: res?.state || 'prompt',
+      always: Boolean(res?.always),
+      accurate: res?.accurate !== false
+    };
+  } catch {
+    return { state: 'prompt', always: false, accurate: true };
+  }
+}
+
+export async function requestNativeLocationPermission({ background = true } = {}) {
+  if (!isNativeBackgroundLocationAvailable()) return { state: 'unsupported', always: false, accurate: true };
+  try {
+    const res = await getPlugin().requestPermissions({ background });
+    return {
+      state: res?.state || 'prompt',
+      always: Boolean(res?.always),
+      accurate: res?.accurate !== false
+    };
+  } catch {
+    return { state: 'denied', always: false, accurate: false };
+  }
+}
+
+export async function getNativeCurrentPosition() {
+  if (!isNativeBackgroundLocationAvailable()) {
+    throw mapNativeLocationError({ code: 2, message: 'Localização nativa indisponível.' });
+  }
+  try {
+    const raw = await getPlugin().getCurrentPosition();
+    const normalized = normalizeNativeLocation(raw);
+    if (!normalized) throw mapNativeLocationError({ code: 2, message: 'Coordenadas inválidas.' });
+    return normalized;
+  } catch (err) {
+    throw mapNativeLocationError(err);
+  }
+}
+
+export async function stopNativeRunLocationWatch() {
+  if (!isNativeBackgroundLocationAvailable()) return;
+  try {
+    await getPlugin().stopTracking();
+  } catch {}
+}
+
+export async function startNativeRunLocationWatch({ onPosition, onError } = {}) {
+  if (!isNativeBackgroundLocationAvailable()) return () => {};
+  const plugin = getPlugin();
+  let stopped = false;
+
+  const locHandle = await plugin.addListener('location', (loc) => {
+    if (stopped) return;
+    const normalized = normalizeNativeLocation(loc);
+    if (normalized) onPosition?.(normalized);
+  });
+
+  const errHandle = await plugin.addListener('locationError', (err) => {
+    if (stopped) return;
+    onError?.(mapNativeLocationError(err));
+  });
+
+  try {
+    const perm = await getNativeLocationPermission();
+    if (perm.state !== 'granted') {
+      await requestNativeLocationPermission({ background: true });
+    }
+    if (!stopped) {
+      await plugin.startTracking();
+    }
+  } catch (err) {
+    if (!stopped) onError?.(mapNativeLocationError(err));
+  }
+
+  return async () => {
+    if (stopped) return;
+    stopped = true;
+    await Promise.all([
+      locHandle?.remove?.().catch(() => {}),
+      errHandle?.remove?.().catch(() => {}),
+      plugin.stopTracking().catch(() => {})
+    ]);
+  };
+}

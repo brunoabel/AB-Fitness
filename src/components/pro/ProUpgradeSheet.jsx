@@ -4,6 +4,14 @@ import { ModalBackdrop, ModalPanel } from '../ui/Modal';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { startProCheckout, openBillingPortal, getPlanPrices } from '../../services/billingService';
 import { annualSavingsPct, formatPrice } from '../../utils/stripeEntitlements';
+import { canSellOnWeb } from '../../platform/native.js';
+import {
+  isNativePurchasesConfigured,
+  fetchNativeOfferings,
+  purchaseNativePlan,
+  restoreNativePurchases
+} from '../../platform/nativePurchases.js';
+import { useAuth } from '../../context';
 import { triggerHaptic } from '../../utils/audio';
 
 // Só o que o PRO desbloqueia hoje no app; nada de promessas de funcionalidades por lançar
@@ -36,27 +44,51 @@ const REASON_TITLES = {
  * `plan`: 'pro' (por omissão) ou 'trainer' (Personal Trainer).
  */
 export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', onClose }) {
+  const { user, refreshProfile } = useAuth();
   const [status, setStatus] = useState('idle');
+  const [restoreStatus, setRestoreStatus] = useState('idle');
   const [error, setError] = useState('');
+  const [restoreMessage, setRestoreMessage] = useState('');
   const [alreadySubscribed, setAlreadySubscribed] = useState(false);
   const [prices, setPrices] = useState(null);
+  const [nativeOfferings, setNativeOfferings] = useState(null);
   const [billing, setBilling] = useState('annual'); // 'annual' | 'monthly' (só no PRO, quando há preço anual)
   const isTrainerPlan = plan === 'trainer';
+  // Dentro da app iOS a subscrição é vendida pela Apple (Guideline 3.1.1): sem checkout Stripe nem preços web
+  const webCheckout = canSellOnWeb();
+  const nativePurchasesReady = !webCheckout && isNativePurchasesConfigured();
   const benefits = isTrainerPlan ? TRAINER_BENEFITS : PRO_BENEFITS;
   const title = isTrainerPlan ? REASON_TITLES.trainer : (REASON_TITLES[reason] || REASON_TITLES.mesocycles);
 
   useEffect(() => {
+    if (!webCheckout) return undefined;
     let alive = true;
     getPlanPrices().then((p) => alive && setPrices(p));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [webCheckout]);
 
-  const hasAnnual = !isTrainerPlan && Boolean(prices?.proAnnual);
+  useEffect(() => {
+    if (!nativePurchasesReady) return undefined;
+    let alive = true;
+    fetchNativeOfferings(user?.id).then((o) => alive && setNativeOfferings(o));
+    return () => {
+      alive = false;
+    };
+  }, [nativePurchasesReady, user?.id]);
+
+  const hasWebAnnual = webCheckout && !isTrainerPlan && Boolean(prices?.proAnnual);
+  const hasNativeAnnual = !webCheckout && !isTrainerPlan && Boolean(nativeOfferings?.proAnnual?.priceString);
+  const hasAnnual = hasWebAnnual || hasNativeAnnual;
   const chosen = isTrainerPlan ? 'trainer' : hasAnnual && billing === 'annual' ? 'pro_annual' : 'pro';
   const savings = annualSavingsPct(prices?.pro, prices?.proAnnual);
   const chosenPrice = chosen === 'trainer' ? prices?.trainer : chosen === 'pro_annual' ? prices?.proAnnual : prices?.pro;
+  const chosenNativePrice = chosen === 'trainer'
+    ? nativeOfferings?.trainer?.priceString
+    : chosen === 'pro_annual'
+      ? nativeOfferings?.proAnnual?.priceString
+      : nativeOfferings?.pro?.priceString;
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -84,6 +116,37 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
       setStatus('idle');
       setError(err);
     }
+  };
+
+  const handleNativePurchase = async () => {
+    triggerHaptic(12);
+    setStatus('loading');
+    setError('');
+    setRestoreMessage('');
+    const res = await purchaseNativePlan(chosen, user?.id);
+    setStatus('idle');
+    if (res.purchased && res.isPro) {
+      refreshProfile?.();
+      setRestoreMessage('Subscrição ativada na tua conta.');
+      onClose?.();
+      return;
+    }
+    if (res.error) setError(res.error);
+  };
+
+  const handleRestorePurchases = async () => {
+    triggerHaptic(10);
+    setRestoreStatus('loading');
+    setError('');
+    setRestoreMessage('');
+    const res = await restoreNativePurchases(user?.id);
+    setRestoreStatus('idle');
+    if (res.restored && res.isPro) {
+      refreshProfile?.();
+      setRestoreMessage('Compras restauradas com sucesso.');
+      return;
+    }
+    if (res.error) setError(res.error);
   };
 
   return (
@@ -121,10 +184,25 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
         {hasAnnual && (
           <div role="radiogroup" aria-label="Periodicidade" className="grid grid-cols-2 gap-2">
             {[
-              { id: 'annual', label: 'Anual', price: prices.proAnnual, note: savings > 0 ? `Poupa ${savings}%` : null },
-              { id: 'monthly', label: 'Mensal', price: prices.pro, note: null }
+              {
+                id: 'annual',
+                label: 'Anual',
+                price: prices?.proAnnual,
+                nativePrice: nativeOfferings?.proAnnual?.priceString,
+                note: webCheckout && savings > 0 ? `Poupa ${savings}%` : null
+              },
+              {
+                id: 'monthly',
+                label: 'Mensal',
+                price: prices?.pro,
+                nativePrice: nativeOfferings?.pro?.priceString,
+                note: null
+              }
             ].map((opt) => {
               const on = billing === opt.id;
+              const priceLabel = webCheckout
+                ? (opt.price ? formatPrice(opt.price.amount, opt.price.currency) : '–')
+                : (opt.nativePrice || '–');
               return (
                 <button
                   key={opt.id}
@@ -141,7 +219,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
                 >
                   <span className="block text-[12px] font-semibold text-zinc-300">{opt.label}</span>
                   <span className="block text-[15px] font-bold text-white tabular-nums">
-                    {opt.price ? formatPrice(opt.price.amount, opt.price.currency) : '–'}
+                    {priceLabel}
                     <span className="text-[11px] font-medium text-zinc-400">{opt.id === 'annual' ? ' /ano' : ' /mês'}</span>
                   </span>
                   {opt.note && (
@@ -153,23 +231,74 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
           </div>
         )}
 
-        <p className="text-[12px] text-zinc-400">
-          {chosenPrice
-            ? `Começa com 14 dias grátis. Depois, ${formatPrice(chosenPrice.amount, chosenPrice.currency)} ${chosenPrice.interval === 'year' ? 'por ano' : 'por mês'}. Cancelas quando quiseres.`
-            : 'A subscrição começa com 14 dias grátis. O preço aparece na página de pagamento, antes de confirmares.'}
-        </p>
+        {webCheckout && (
+          <p className="text-[12px] text-zinc-400">
+            {chosenPrice
+              ? `Começa com 14 dias grátis. Depois, ${formatPrice(chosenPrice.amount, chosenPrice.currency)} ${chosenPrice.interval === 'year' ? 'por ano' : 'por mês'}. Cancelas quando quiseres.`
+              : 'A subscrição começa com 14 dias grátis. O preço aparece na página de pagamento, antes de confirmares.'}
+          </p>
+        )}
+
+        {!webCheckout && (
+          <p className="text-[12px] text-zinc-400">
+            {chosenNativePrice
+              ? `Subscrição App Store (${chosenNativePrice} ${chosen === 'pro_annual' ? 'por ano' : 'por mês'}). Renovação automática; podes cancelar a qualquer momento nas Definições da conta Apple.`
+              : 'Subscrição gerida pela App Store com renovação automática. Podes cancelar a qualquer momento nas Definições da conta Apple.'}
+          </p>
+        )}
 
         {error && <p role="alert" className="text-[12px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2">{error}</p>}
+        {restoreMessage && <p role="status" className="text-[12px] text-emerald-300 bg-emerald-500/10 border-l-2 border-emerald-400 rounded-r-lg px-3 py-2">{restoreMessage}</p>}
 
-        <button
-          type="button"
-          onClick={alreadySubscribed ? handleManage : handleCheckout}
-          disabled={status === 'loading'}
-          className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-app font-semibold text-sm rounded-xl px-4 py-3.5 disabled:opacity-60"
-        >
-          {status === 'loading' && <Loader2 className="w-4 h-4 animate-spin" />}
-          {alreadySubscribed ? 'Gerir subscrição' : isTrainerPlan ? 'Assinar Personal Trainer' : 'Assinar PRO'}
-        </button>
+        {webCheckout ? (
+          <button
+            type="button"
+            onClick={alreadySubscribed ? handleManage : handleCheckout}
+            disabled={status === 'loading'}
+            className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-app font-semibold text-sm rounded-xl px-4 py-3.5 disabled:opacity-60"
+          >
+            {status === 'loading' && <Loader2 className="w-4 h-4 animate-spin" />}
+            {alreadySubscribed ? 'Gerir subscrição' : isTrainerPlan ? 'Assinar Personal Trainer' : 'Assinar PRO'}
+          </button>
+        ) : (
+          <div className="space-y-2.5">
+            {nativePurchasesReady ? (
+              <button
+                type="button"
+                onClick={handleNativePurchase}
+                disabled={status === 'loading' || restoreStatus === 'loading'}
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-app font-semibold text-sm rounded-xl px-4 py-3.5 disabled:opacity-60 cursor-pointer"
+              >
+                {status === 'loading' && <Loader2 className="w-4 h-4 animate-spin" />}
+                {isTrainerPlan ? 'Assinar Personal Trainer' : 'Assinar PRO'}
+              </button>
+            ) : (
+              <p className="text-[13px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2.5">
+                As subscrições App Store ficam disponíveis assim que os planos forem ativados na loja. Se já assinaste na web, inicia sessão com a mesma conta.
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={handleRestorePurchases}
+              disabled={restoreStatus === 'loading' || status === 'loading'}
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 font-medium text-[13px] rounded-xl px-4 py-2.5 disabled:opacity-60 cursor-pointer transition-colors"
+            >
+              {restoreStatus === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              Restaurar compras
+            </button>
+
+            <div className="flex items-center justify-center gap-4 pt-1 text-[11px] text-zinc-500">
+              <a href="/termos" className="hover:text-zinc-300 underline underline-offset-2">
+                Termos de Utilização
+              </a>
+              <span aria-hidden="true">·</span>
+              <a href="/privacidade" className="hover:text-zinc-300 underline underline-offset-2">
+                Política de Privacidade
+              </a>
+            </div>
+          </div>
+        )}
       </ModalPanel>
     </ModalBackdrop>
   );

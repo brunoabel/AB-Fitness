@@ -4,6 +4,7 @@ import { X, Copy, Check, Share2 } from 'lucide-react';
 import { getMyInviteCode } from '../../services/trainerService';
 import { triggerHaptic } from '../../utils/audio';
 
+import { publicOrigin } from '../../platform/native.js';
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
 
 /** Folha com o código de convite do trainer, cópia rápida e partilha nativa. */
@@ -19,7 +20,7 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [trainerId, onClose]);
 
-  const link = code ? `${window.location.origin}/?trainer=${code}` : '';
+  const link = code ? `${publicOrigin()}/?trainer=${code}` : '';
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   const copy = async (text, type) => {

@@ -6,6 +6,7 @@
 import { localDateKey } from '../../utils/dateKey.js';
 import { buildWearableTokenHeaders } from './wearableAuthHeader.js';
 
+import { apiUrl } from '../../platform/native.js';
 const WHOOP_AUTH_URL = 'https://api.prod.whoop.com/oauth/oauth2/auth';
 const WHOOP_API_BASE = 'https://api.prod.whoop.com/developer/v1';
 
@@ -58,7 +59,7 @@ export function buildWhoopAuthUrl(redirectUri) {
  */
 export async function exchangeWhoopCodeForToken(code, redirectUri) {
   const headers = await buildWearableTokenHeaders();
-  const res = await fetch('/api/whoop-token', {
+  const res = await fetch(apiUrl('/api/whoop-token'), {
     method: 'POST',
     headers,
     body: JSON.stringify({ code, redirectUri })
@@ -77,7 +78,7 @@ export async function exchangeWhoopCodeForToken(code, redirectUri) {
  */
 export async function refreshWhoopToken(refreshToken) {
   const headers = await buildWearableTokenHeaders();
-  const res = await fetch('/api/whoop-token', {
+  const res = await fetch(apiUrl('/api/whoop-token'), {
     method: 'POST',
     headers,
     body: JSON.stringify({ refreshToken })

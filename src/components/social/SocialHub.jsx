@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context';
 import HeadToHeadSheet from './HeadToHeadSheet';
+import ModerationSheet from './ModerationSheet';
 import DirectMessageSheet from './DirectMessageSheet';
 import NewPostModal from './NewPostModal';
 import ClubFeedView from './ClubFeedView';
@@ -42,6 +43,7 @@ import {
 } from '../../services/socialService';
 import { triggerHaptic } from '../../utils/audio';
 
+import { loadBlockedIds, withoutBlocked } from '../../services/moderationService';
 function readAddParam() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -140,6 +142,7 @@ export default function SocialHub({ onNavigateTab }) {
   const [h2h, setH2h] = useState(null);
   const [notice, setNotice] = useState('');
   const [activeChatFriend, setActiveChatFriend] = useState(null);
+  const [moderationTarget, setModerationTarget] = useState(null);
   const [newPostOpen, setNewPostOpen] = useState(false);
 
   useEffect(() => {
@@ -173,13 +176,15 @@ export default function SocialHub({ onNavigateTab }) {
       listFriendships(),
       getFriendsWeeklySummary(),
       getFriendFeed(30),
-      listFeedPosts()
+      listFeedPosts(),
+      loadBlockedIds().catch(() => null)
     ]);
     setFriendships(f.data || []);
     setSummary(s.data || []);
 
-    const workouts = (fd.data || []).map((w) => ({ ...w, _type: 'workout' }));
-    const photos = (fp.data || []).map((p) => ({ ...p, _type: 'photo' }));
+    // Pessoas bloqueadas não aparecem no feed (moderationService)
+    const workouts = withoutBlocked(fd.data || [], (w) => w.friend_id).map((w) => ({ ...w, _type: 'workout' }));
+    const photos = withoutBlocked(fp.data || [], (p) => p.user_id).map((p) => ({ ...p, _type: 'photo' }));
     const merged = [...workouts, ...photos].sort((a, b) => {
       const timeA = new Date(a.completed_at || a.created_at || 0).getTime();
       const timeB = new Date(b.completed_at || b.created_at || 0).getTime();
@@ -211,7 +216,7 @@ export default function SocialHub({ onNavigateTab }) {
     let alive = true;
     const t = setTimeout(async () => {
       const { data } = await searchAthletes(q);
-      if (alive) setResults({ q, items: data || [] });
+      if (alive) setResults({ q, items: withoutBlocked(data || [], (a) => a.id) });
     }, 300);
     return () => {
       alive = false;
@@ -539,6 +544,14 @@ export default function SocialHub({ onNavigateTab }) {
         onNewPost={() => setNewPostOpen(true)}
         onRespect={respect}
         onOpenChat={(friend) => setActiveChatFriend(friend)}
+        onModerate={({ item, friendId }) =>
+          setModerationTarget({
+            type: item._type === 'photo' ? 'post' : 'profile',
+            id: item._type === 'photo' ? item.id : friendId,
+            userId: friendId,
+            name: item.full_name || (item.username ? `@${item.username}` : 'este atleta')
+          })
+        }
       />
 
       {/* Botão flutuante Liquid Glass estilo iOS 26 para publicar foto/evolução */}
@@ -584,6 +597,31 @@ export default function SocialHub({ onNavigateTab }) {
             onOpenChat={(fr) => {
               setH2h(null);
               setActiveChatFriend(fr);
+            }}
+            onModerate={() => {
+              const fr = h2h;
+              setH2h(null);
+              setModerationTarget({
+                type: 'profile',
+                id: fr.friend_id || fr.id,
+                userId: fr.friend_id || fr.id,
+                friendshipId: fr.friendship_id,
+                name: fr.full_name || (fr.username ? `@${fr.username}` : 'este atleta')
+              });
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {moderationTarget && (
+          <ModerationSheet
+            currentUserId={userId}
+            target={moderationTarget}
+            onClose={() => setModerationTarget(null)}
+            onBlocked={() => {
+              setActiveChatFriend(null);
+              refreshSocial();
             }}
           />
         )}

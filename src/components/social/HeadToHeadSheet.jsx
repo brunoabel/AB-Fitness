@@ -24,7 +24,7 @@ const Bar = ({ ratio, tone }) => (
   </span>
 );
 
-export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat }) {
+export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat, onModerate }) {
   const [days, setDays] = useState(7);
   const [result, setResult] = useState({ days: null, data: null, error: '' });
 
@@ -119,6 +119,15 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
           </ul>
         )}
 
+        {onModerate && (
+          <button
+            type="button"
+            onClick={onModerate}
+            className="w-full min-h-[48px] rounded-2xl text-[14px] font-semibold text-zinc-400 hover:text-white cursor-pointer"
+          >
+            Denunciar ou bloquear
+          </button>
+        )}
         <button
           type="button"
           onClick={async () => {

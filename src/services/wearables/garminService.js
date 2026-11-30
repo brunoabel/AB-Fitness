@@ -6,6 +6,7 @@
 import { localDateKey } from '../../utils/dateKey.js';
 import { buildWearableTokenHeaders } from './wearableAuthHeader.js';
 
+import { apiUrl } from '../../platform/native.js';
 const GARMIN_AUTH_URL = 'https://connect.garmin.com/oauthConfirm';
 const GARMIN_API_BASE = 'https://apis.garmin.com/wellness-api/rest';
 
@@ -39,7 +40,7 @@ export function buildGarminAuthUrl(redirectUri) {
 
 export async function exchangeGarminCodeForToken(code, redirectUri) {
   const headers = await buildWearableTokenHeaders();
-  const res = await fetch('/api/garmin-token', {
+  const res = await fetch(apiUrl('/api/garmin-token'), {
     method: 'POST',
     headers,
     body: JSON.stringify({ code, redirectUri })
@@ -55,7 +56,7 @@ export async function exchangeGarminCodeForToken(code, redirectUri) {
 
 export async function refreshGarminToken(refreshToken) {
   const headers = await buildWearableTokenHeaders();
-  const res = await fetch('/api/garmin-token', {
+  const res = await fetch(apiUrl('/api/garmin-token'), {
     method: 'POST',
     headers,
     body: JSON.stringify({ refreshToken })

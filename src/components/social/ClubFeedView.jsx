@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Activity, Camera, Crown, HandMetal, MessageCircle } from 'lucide-react';
+import { Activity, Camera, Crown, HandMetal, MessageCircle, MoreHorizontal } from 'lucide-react';
 import { Avatar, SPRING, exerciseLabel, fmtDuration, fmtKg, timeAgo } from './ui';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { SkeletonList } from '../ui/Skeleton';
@@ -37,7 +37,7 @@ function RespectActionBar({ count, respected, athleteName, onRespect, reducedMot
   );
 }
 
-function FeedPhotoEntry({ item, onRespect, onOpenChat, reducedMotion }) {
+function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }) {
   const name = item.full_name || (item.username ? `@${item.username}` : 'Atleta');
   const ceo = isAthleteCeo(item);
 
@@ -61,16 +61,31 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, reducedMotion }) {
           </div>
         </div>
 
-        {onOpenChat && (
-          <button
-            type="button"
-            onClick={onOpenChat}
-            aria-label={`Conversar com ${name}`}
-            className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
-          >
-            <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} />
-          </button>
-        )}
+        <div className="flex items-center shrink-0">
+          {onOpenChat && (
+            <button
+              type="button"
+              onClick={onOpenChat}
+              aria-label={`Conversar com ${name}`}
+              className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
+            >
+              <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            </button>
+          )}
+          {onModerate && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(8);
+                onModerate();
+              }}
+              aria-label={`Denunciar ou bloquear ${name}`}
+              className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-500 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
+            >
+              <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            </button>
+          )}
+        </div>
       </header>
 
       {item.image_url && (
@@ -103,7 +118,7 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, reducedMotion }) {
   );
 }
 
-function FeedWorkoutEntry({ item, onRespect, onOpenChat, reducedMotion }) {
+function FeedWorkoutEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }) {
   const name = item.full_name || (item.username ? `@${item.username}` : 'Atleta');
 
   return (
@@ -121,16 +136,31 @@ function FeedWorkoutEntry({ item, onRespect, onOpenChat, reducedMotion }) {
           </div>
         </div>
 
-        {onOpenChat && (
-          <button
-            type="button"
-            onClick={onOpenChat}
-            aria-label={`Conversar com ${name}`}
-            className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
-          >
-            <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} />
-          </button>
-        )}
+        <div className="flex items-center shrink-0">
+          {onOpenChat && (
+            <button
+              type="button"
+              onClick={onOpenChat}
+              aria-label={`Conversar com ${name}`}
+              className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
+            >
+              <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            </button>
+          )}
+          {onModerate && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(8);
+                onModerate();
+              }}
+              aria-label={`Denunciar ou bloquear ${name}`}
+              className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-500 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
+            >
+              <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            </button>
+          )}
+        </div>
       </header>
 
       <h3 className="mt-3.5 font-heading text-[21px] font-bold tracking-tight text-white">
@@ -184,7 +214,8 @@ export default function ClubFeedView({
   currentUserId,
   onNewPost,
   onRespect,
-  onOpenChat
+  onOpenChat,
+  onModerate
 }) {
   const reducedMotion = useReducedMotion();
 
@@ -240,6 +271,7 @@ export default function ClubFeedView({
                 item={item}
                 onRespect={() => onRespect(item)}
                 onOpenChat={openChat}
+                onModerate={canChat && onModerate ? () => onModerate({ item, friendId }) : null}
                 reducedMotion={reducedMotion}
               />
             ) : (
@@ -248,6 +280,7 @@ export default function ClubFeedView({
                 item={item}
                 onRespect={() => onRespect(item)}
                 onOpenChat={openChat}
+                onModerate={canChat && onModerate ? () => onModerate({ item, friendId }) : null}
                 reducedMotion={reducedMotion}
               />
             );

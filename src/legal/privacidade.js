@@ -29,14 +29,15 @@ export default {
               ['Conta e perfil', 'Nome, e-mail, palavra-passe (guardada cifrada pelo Supabase Auth, nunca em texto simples), fotografia, nome de utilizador, biografia, ginásio habitual, etiqueta de atleta', 'Fornecidos por si'],
               ['Dados biométricos e de saúde (categoria especial)', 'Peso, altura, idade, sexo, objetivo, nível de experiência, lesões ou dores articulares e musculares que indique, músculos prioritários, avaliações de esforço e desconforto nos check-ins pós-treino, nível estimado de fadiga muscular', 'Fornecidos por si e calculados pela aplicação'],
               ['Treino', 'Planos, sessões, exercícios, cargas, repetições, duração, recordes, sequência de treinos', 'Registados por si'],
-              ['Corrida e localização', 'Percurso GPS (coordenadas), distância, ritmo, parciais, altimetria, calorias estimadas', 'Dispositivo, durante uma corrida ativa e com a sua permissão'],
+              ['Corrida e localização', 'Percurso GPS (coordenadas), distância, ritmo, parciais, altimetria, calorias estimadas', 'Dispositivo, durante uma corrida ativa e com a sua permissão (na app iOS, pode continuar em segundo plano com o ecrã bloqueado enquanto a corrida decorre)'],
+              ['Apple Health (HealthKit) e wearables opcionais', 'Sono, variabilidade cardíaca (HRV), frequência cardíaca em repouso, peso, passos e registo opcional de treinos e corridas', 'Apple Health no iPhone (apenas com a sua autorização explícita na app iOS) ou wearables que decida ligar'],
               ['Social', 'Pedidos e lista de amigos, "respeitos" dados a treinos, opções de privacidade', 'Gerados pelo uso'],
               ['Conversas com o AB Coach', 'Mensagens que escreve e um resumo do seu perfil de treino', 'Fornecidos por si'],
               ['Técnicos', 'Endereço IP, tipo de navegador e dispositivo, registos de erros e de segurança', 'Recolhidos automaticamente pelos fornecedores de alojamento']
             ]
           }
         },
-        'O peso, a altura e as informações sobre lesões e fadiga são considerados **dados relativos à saúde** (artigo 9.º do RGPD; artigo 11.º da LGPD, dados pessoais sensíveis). A localização só é lida quando inicia uma corrida e o navegador lhe pede permissão; pode revogá-la a qualquer momento nas definições do navegador.'
+        'O peso, a altura e as informações sobre lesões, fadiga e métricas do Apple Health são considerados **dados relativos à saúde** (artigo 9.º do RGPD; artigo 11.º da LGPD, dados pessoais sensíveis). A localização só é lida quando inicia uma corrida e autoriza o acesso; na app iOS, pode optar por manter o registo com o ecrã bloqueado durante a corrida ativa. Pode revogar qualquer permissão a qualquer momento nas definições do navegador ou do iPhone.'
       ]
     },
     {
@@ -51,7 +52,8 @@ export default {
               ['Registar treinos e calcular a sobrecarga progressiva, cargas sugeridas, recordes e sequência', 'Execução do contrato (art. 6.º, n.º 1, al. b)); para os dados de saúde envolvidos, consentimento explícito (art. 9.º, n.º 2, al. a))'],
               ['Calcular o Mapa de Recuperação Muscular e sugerir mobilidade e prevenção de lesões', 'Consentimento explícito para dados de saúde (art. 9.º, n.º 2, al. a))'],
               ['Personalizar planos e respostas do AB Coach com o seu perfil, lesões e check-ins', 'Consentimento explícito (art. 9.º, n.º 2, al. a))'],
-              ['Registar e mostrar corridas com percurso GPS', 'Execução do contrato (art. 6.º, n.º 1, al. b)); permissão de localização do navegador'],
+              ['Registar e mostrar corridas com percurso GPS', 'Execução do contrato (art. 6.º, n.º 1, al. b)); permissão de localização do navegador ou do iOS (incluindo em segundo plano durante corrida ativa)'],
+              ['Ler métricas do Apple Health (HealthKit) para prontidão e registar treinos concluídos', 'Consentimento explícito (art. 9.º, n.º 2, al. a)) e permissão do sistema HealthKit no iOS'],
               ['Perfil de atleta, amigos, feed e comparação entre amigos, conforme as suas opções de privacidade', 'Execução do contrato (art. 6.º, n.º 1, al. b)); a visibilidade é controlada por si'],
               ['Segurança, prevenção de abuso e fraude, diagnóstico de erros', 'Interesse legítimo (art. 6.º, n.º 1, al. f))'],
               ['Cumprir obrigações legais e responder a autoridades', 'Obrigação legal (art. 6.º, n.º 1, al. c))'],
@@ -60,6 +62,7 @@ export default {
           }
         },
         '**Consentimento para dados de saúde.** Pedimo-lo de forma separada, no registo, com uma caixa que não vem pré-selecionada. Sem ele não criamos conta com sincronização, mas pode usar o modo convidado, em que os dados ficam só no aparelho. Pode retirar o consentimento a qualquer momento (por exemplo, eliminando a conta); a retirada não afeta a licitude do tratamento anterior. Registamos a versão e a data do consentimento.',
+        '**Apple Health (HealthKit).** Os dados obtidos através do Apple Health nunca são usados para publicidade, marketing nem vendidos a terceiros. Por omissão, estas métricas ficam apenas no aparelho para calcular a sua prontidão; só são incluídas nos pedidos ao AB Coach (Google Gemini) se ativar explicitamente a opção dedicada dentro de Dispositivos & Wearables, podendo desativá-la a qualquer momento.',
         'Não tomamos decisões exclusivamente automatizadas com efeitos jurídicos ou semelhantes sobre si. As sugestões do AB Coach e do Mapa de Recuperação são apoio informativo; consulte o [Aviso Médico e de IA](/aviso-medico).'
       ]
     },
@@ -74,7 +77,8 @@ export default {
             rows: [
               ['Supabase Inc.', 'Base de dados, autenticação, armazenamento de fotografias, funções de servidor', 'Conta, perfil, saúde, treinos, corridas, social, fotografia', 'Infraestrutura na região configurada para o projeto; cláusulas contratuais-tipo e certificações do fornecedor'],
               ['Vercel Inc.', 'Alojamento e entrega da aplicação (CDN)', 'IP e dados técnicos de pedido', 'EUA e rede global; Quadro de Privacidade UE-EUA e cláusulas contratuais-tipo'],
-              ['Google LLC (Gemini API)', 'Geração das respostas do AB Coach', 'Mensagens da conversa e resumo do perfil de treino (cargas, últimos treinos, objetivos, check-ins, lesões indicadas)', 'EUA; Quadro de Privacidade UE-EUA e cláusulas contratuais-tipo'],
+              ['Google LLC (Gemini API)', 'Geração das respostas do AB Coach', 'Mensagens da conversa e resumo do perfil de treino (cargas, últimos treinos, objetivos, check-ins, lesões indicadas; dados do Apple Health só quando o utilizador ativa essa autorização explícita)', 'EUA; Quadro de Privacidade UE-EUA e cláusulas contratuais-tipo'],
+              ['Apple Inc. (App Store) e RevenueCat, Inc.', 'Processamento e validação de compras dentro da app iOS', 'Identificador de conta de subscrição e recibos de compra na App Store (sem dados de saúde)', 'EUA e rede global; cláusulas contratuais-tipo'],
               ['Cloudflare, Inc. (R2)', 'Entrega de vídeos e imagens de exercícios', 'IP e dados técnicos de pedido', 'Rede global; cláusulas contratuais-tipo'],
               ['Google Fonts', 'Tipos de letra da interface', 'IP e dados técnicos de pedido', 'EUA; Quadro de Privacidade UE-EUA'],
               ['Esri e OpenStreetMap Foundation', 'Imagens do mapa nas corridas', 'IP e coordenadas das áreas do mapa pedidas (não o seu percurso nem a sua identidade)', 'EUA e Reino Unido']

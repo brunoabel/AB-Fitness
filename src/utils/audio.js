@@ -1,3 +1,4 @@
+import { nativeHaptic } from '../platform/native.js';
 // Web Audio API sintetizador de sons suaves e elegantes para o AB Fitness
 // Não depende de arquivos externos, funciona 100% offline e com toque premium
 
@@ -164,6 +165,8 @@ export const sound = new SoundService();
 
 // Haptic feedback suave para smartphones
 export const triggerHaptic = (duration = 15) => {
+  // App nativa: motor háptico do iOS (o Safari ignora navigator.vibrate)
+  if (nativeHaptic(duration)) return;
   if (typeof window !== 'undefined' && 'navigator' in window && navigator.vibrate) {
     try {
       navigator.vibrate(duration);

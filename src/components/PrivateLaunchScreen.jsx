@@ -21,6 +21,7 @@ import { triggerHaptic } from '../utils/audio';
 import ABLogo from './ABLogo';
 import { flushWaitlistSyncQueue, joinWaitlist } from '../services/waitlistService';
 
+import { publicOrigin } from '../platform/native.js';
 const GOALS = [
   { id: 'hipertrofia', label: 'Hipertrofia Muscular', icon: Dumbbell },
   { id: 'hibrido', label: 'Atleta Híbrido & Desportos', icon: Activity },
@@ -100,7 +101,7 @@ export default function PrivateLaunchScreen() {
     }
   };
 
-  const referralLink = queueInfo?.referralCode ? `${window.location.origin}/?ref=${queueInfo.referralCode}` : '';
+  const referralLink = queueInfo?.referralCode ? `${publicOrigin()}/?ref=${queueInfo.referralCode}` : '';
 
   const handleShareReferral = async () => {
     if (!referralLink) return;

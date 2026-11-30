@@ -54,6 +54,7 @@ import { exchangeFitbitCodeForToken } from './services/wearables/fitbitService';
 import { exchangeStravaCodeForToken } from './services/wearables/stravaService';
 import { exchangeGarminCodeForToken } from './services/wearables/garminService';
 
+import { isNativeApp, publicOrigin } from './platform/native.js';
 // Ecrãs secundários em chunks separados: a primeira abertura do app fica mais leve.
 // Depois do arranque são pré-carregados em segundo plano, para ficarem em cache (offline).
 const lazyImports = {
@@ -263,9 +264,24 @@ function AppContent() {
     return () => clearTimeout(t);
   }, []);
 
-  // Agendador leve de lembretes de hidratação (corre enquanto a app está aberta/visível)
+  // Agendador leve de lembretes de hidratação (na app nativa sincroniza com LocalNotifications; na web corre enquanto a app está visível)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
+    if (isNativeApp()) {
+      (async () => {
+        try {
+          const { getHydrationPrefs, computeDailyWaterTargetMl, syncHydrationReminders } = await import('./utils/hydration');
+          const prefs = getHydrationPrefs();
+          if (!prefs.enabled) return;
+          const profile = getLocalFitnessProfile();
+          const targetMl = Number.isFinite(prefs.customTargetMl) && prefs.customTargetMl >= 1000
+            ? prefs.customTargetMl
+            : computeDailyWaterTargetMl(profile?.weightKg, profile?.primaryGoal);
+          await syncHydrationReminders(prefs, targetMl);
+        } catch {}
+      })();
+      return undefined;
+    }
     let alive = true;
     const checkHydration = async () => {
       if (!alive || document.visibilityState !== 'visible') return;
@@ -316,7 +332,7 @@ function AppContent() {
       sessionStorage.removeItem('fitbit_oauth_state');
       sessionStorage.removeItem('strava_oauth_state');
       sessionStorage.removeItem('garmin_oauth_state');
-      const redirectUri = `${window.location.origin}/auth/callback/wearable`;
+      const redirectUri = `${publicOrigin()}/auth/callback/wearable`;
 
       const callbackMap = [
         { provider: 'whoop', state: expectedWhoopState, exchange: exchangeWhoopCodeForToken },
@@ -652,7 +668,7 @@ function AppContent() {
                 }}
               />
 
-              <InstallPrompt />
+              {!isNativeApp() && <InstallPrompt />}
 
               {checkoutNotice && (
                 <div role="status" className="max-w-5xl mx-auto w-full px-4 mt-3">

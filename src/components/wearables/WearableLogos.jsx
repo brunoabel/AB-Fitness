@@ -111,3 +111,25 @@ export function GarminMark({ size = 40, className = '' }) {
     </span>
   );
 }
+
+export function AppleHealthMark({ size = 40, className = '' }) {
+  const iconSize = Math.round(size * 0.54);
+
+  return (
+    <span
+      className={`inline-flex items-center justify-center rounded-xl bg-white/[0.06] border border-white/[0.14] text-rose-400 shrink-0 ${className}`}
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+    >
+      <svg
+        width={iconSize}
+        height={iconSize}
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path d="M12 20.6C12 20.6 4.2 15.6 4.2 9.4C4.2 6.8 6.2 4.8 8.7 4.8C10.2 4.8 11.4 5.5 12 6.6C12.6 5.5 13.8 4.8 15.3 4.8C17.8 4.8 19.8 6.8 19.8 9.4C19.8 15.6 12 20.6 12 20.6Z" />
+      </svg>
+    </span>
+  );
+}

@@ -16,20 +16,29 @@ import { useAuth } from '../../context';
 import {
   getConnectedWearables,
   getLocalBiometrics,
+  connectWearable,
   disconnectWearable,
   syncWearableData,
   computeReadinessIndex
 } from '../../services/wearables/wearableManager';
+import {
+  isAppleHealthPlatform,
+  requestAppleHealthAuthorization,
+  getAppleHealthCoachConsent,
+  setAppleHealthCoachConsent
+} from '../../services/wearables/appleHealthService';
 import { buildWhoopAuthUrl, getWhoopClientId } from '../../services/wearables/whoopService';
 import { buildFitbitAuthUrl, getFitbitClientId } from '../../services/wearables/fitbitService';
 import { buildStravaAuthUrl, getStravaClientId } from '../../services/wearables/stravaService';
 import { buildGarminAuthUrl, getGarminClientId } from '../../services/wearables/garminService';
-import { WhoopMark, FitbitMark, StravaMark, GarminMark } from './WearableLogos';
+import { WhoopMark, FitbitMark, StravaMark, GarminMark, AppleHealthMark } from './WearableLogos';
 
+import { publicOrigin } from '../../platform/native.js';
 const SPRING = { type: 'spring', stiffness: 400, damping: 36 };
 
 function formatProviderName(providerUsed) {
   if (providerUsed === 'composite') return 'Fusão Multi-Sensor';
+  if (providerUsed === 'apple_health') return 'Apple Health';
   if (providerUsed === 'whoop') return 'WHOOP';
   if (providerUsed === 'fitbit') return 'Fitbit';
   if (providerUsed === 'strava') return 'Strava';
@@ -62,6 +71,9 @@ export default function WearablesModal({ isOpen, onClose }) {
   const [connections, setConnections] = useState({});
   const [biometrics, setBiometrics] = useState({});
   const [syncingProvider, setSyncingProvider] = useState(null);
+  const [appleHealthAiConsent, setAppleHealthAiConsent] = useState(() => getAppleHealthCoachConsent().granted);
+  const [appleHealthError, setAppleHealthError] = useState('');
+  const appleHealthOnIos = isAppleHealthPlatform();
 
   const loadData = async () => {
     const conns = await getConnectedWearables(userId);
@@ -100,7 +112,7 @@ export default function WearablesModal({ isOpen, onClose }) {
 
   const handleConnectOfficial = (provider) => {
     triggerHaptic(10);
-    const redirectUri = `${window.location.origin}/auth/callback/wearable`;
+    const redirectUri = `${publicOrigin()}/auth/callback/wearable`;
     const builders = {
       whoop: buildWhoopAuthUrl,
       fitbit: buildFitbitAuthUrl,
@@ -128,16 +140,40 @@ export default function WearablesModal({ isOpen, onClose }) {
     setSyncingProvider(null);
   };
 
+  const handleConnectAppleHealth = async () => {
+    triggerHaptic(10);
+    setAppleHealthError('');
+    setSyncingProvider('apple_health');
+    const auth = await requestAppleHealthAuthorization();
+    if (!auth.authorized) {
+      setAppleHealthError(auth.error || 'Autorização do Apple Health recusada. Ativa em Definições > Saúde.');
+      setSyncingProvider(null);
+      return;
+    }
+    await connectWearable(userId, 'apple_health', 'connected');
+    await loadData();
+    setSyncingProvider(null);
+  };
+
+  const handleToggleAppleHealthConsent = () => {
+    triggerHaptic(8);
+    const next = setAppleHealthCoachConsent(!appleHealthAiConsent);
+    setAppleHealthAiConsent(next.granted);
+  };
+
+  const appleConn = connections.apple_health;
   const whoopConn = connections.whoop;
   const fitbitConn = connections.fitbit;
   const stravaConn = connections.strava;
   const garminConn = connections.garmin;
+  const appleBio = biometrics.apple_health;
   const whoopBio = biometrics.whoop;
   const fitbitBio = biometrics.fitbit;
   const stravaBio = biometrics.strava;
   const garminBio = biometrics.garmin;
 
   const readiness = computeReadinessIndex({
+    apple_health: appleConn ? appleBio : null,
     whoop: whoopConn ? whoopBio : null,
     fitbit: fitbitConn ? fitbitBio : null,
     strava: stravaConn ? stravaBio : null,
@@ -254,6 +290,136 @@ export default function WearablesModal({ isOpen, onClose }) {
 
             {/* Lista de Dispositivos */}
             <div className="mt-5 space-y-4">
+              {appleHealthOnIos && (
+                <div className="rounded-2xl bg-white/[0.025] border border-white/[0.08] p-4 transition-all">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <AppleHealthMark size={40} />
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-heading text-[15px] font-semibold text-white tracking-tight">Apple Health</h3>
+                          {appleConn ? (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1">
+                              <CheckCircle2 className="w-3 h-3" />
+                              Conectado
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-zinc-500 font-medium">Desconectado</span>
+                          )}
+                        </div>
+                        <p className="text-[12px] text-zinc-400">
+                          Sono, HRV, FC em repouso, peso, passos e registo de treinos
+                        </p>
+                      </div>
+                    </div>
+
+                    {appleConn && (
+                      <button
+                        type="button"
+                        onClick={() => handleSync('apple_health')}
+                        disabled={syncingProvider === 'apple_health'}
+                        className="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
+                        title="Sincronizar agora"
+                      >
+                        <RefreshCw
+                          className={`w-4 h-4 ${syncingProvider === 'apple_health' ? 'animate-spin text-white' : ''}`}
+                        />
+                      </button>
+                    )}
+                  </div>
+
+                  {appleConn && appleBio && (
+                    appleBio.is_stale && appleBio.steps == null ? (
+                      <p className="mt-4 pt-3.5 border-t border-white/[0.06] text-[12px] text-zinc-400">
+                        Sem leituras recentes no Apple Health — toca em sincronizar ou verifica as permissões na app Saúde.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 mt-4 pt-3.5 border-t border-white/[0.06]">
+                        <MetricBadge
+                          icon={Activity}
+                          label="Recuperação"
+                          value={appleBio.recovery_score != null ? `${appleBio.recovery_score}%` : '--'}
+                        />
+                        <MetricBadge
+                          icon={HeartPulse}
+                          label="HRV"
+                          value={appleBio.hrv_ms ?? '--'}
+                          sub={appleBio.hrv_ms != null ? 'ms' : undefined}
+                        />
+                        <MetricBadge
+                          icon={Flame}
+                          label="FC Repouso"
+                          value={appleBio.resting_hr_bpm ?? '--'}
+                          sub={appleBio.resting_hr_bpm != null ? 'bpm' : undefined}
+                        />
+                        <MetricBadge
+                          icon={Moon}
+                          label={appleBio.sleep_duration_seconds != null ? 'Sono' : 'Passos'}
+                          value={
+                            appleBio.sleep_duration_seconds != null
+                              ? `${Math.floor(appleBio.sleep_duration_seconds / 3600)}h ${Math.floor((appleBio.sleep_duration_seconds % 3600) / 60)}m`
+                              : (appleBio.steps != null ? appleBio.steps.toLocaleString('pt-PT') : '--')
+                          }
+                        />
+                      </div>
+                    )
+                  )}
+
+                  {appleConn && (
+                    <div className="mt-4 pt-3.5 border-t border-white/[0.06] flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold text-white">Partilhar com o AB Coach (IA)</p>
+                        <p className="text-[11px] text-zinc-400 leading-relaxed mt-0.5">
+                          Opcional: autoriza incluir prontidão, sono e HRV do Apple Health nos pedidos ao AB Coach (Google Gemini). Nunca usado para publicidade.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={appleHealthAiConsent}
+                        aria-label="Autorizar partilha do Apple Health com o AB Coach"
+                        onClick={handleToggleAppleHealthConsent}
+                        className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 mt-0.5 ${
+                          appleHealthAiConsent ? 'bg-accent' : 'bg-white/[0.12]'
+                        }`}
+                      >
+                        <span
+                          className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
+                            appleHealthAiConsent ? 'translate-x-5' : 'translate-x-0'
+                          }`}
+                        />
+                      </button>
+                    </div>
+                  )}
+
+                  {appleHealthError && (
+                    <p className="mt-3 text-[11px] text-amber-300 leading-relaxed">{appleHealthError}</p>
+                  )}
+
+                  <div className="mt-4 space-y-2">
+                    {!appleConn ? (
+                      <button
+                        type="button"
+                        onClick={handleConnectAppleHealth}
+                        disabled={syncingProvider === 'apple_health'}
+                        className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      >
+                        <Link2 className="w-4 h-4" />
+                        {syncingProvider === 'apple_health' ? 'A ligar Apple Health...' : 'Conectar Apple Health'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleDisconnect('apple_health')}
+                        className="w-full min-h-[40px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
+                      >
+                        Desconectar Apple Health
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Card WHOOP */}
               <div className="rounded-2xl bg-white/[0.025] border border-white/[0.08] p-4 transition-all">
                 <div className="flex items-center justify-between gap-3">

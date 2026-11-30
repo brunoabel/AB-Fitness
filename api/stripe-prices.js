@@ -5,6 +5,7 @@
  */
 
 import { summarizeStripePrice } from '../src/utils/stripeEntitlements.js';
+import { applyCors } from './_cors.js';
 
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 const PRICES = {
@@ -28,6 +29,7 @@ async function fetchPrice(priceId) {
 }
 
 export default async function handler(req, res) {
+  if (applyCors(req, res, 'GET, OPTIONS')) return;
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Método não permitido' });
   }

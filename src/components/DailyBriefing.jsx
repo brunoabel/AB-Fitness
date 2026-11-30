@@ -81,6 +81,7 @@ export default function DailyBriefing({ todayWorkout }) {
     if (!conns || Object.keys(conns).length === 0) return null;
     const bios = getLocalBiometrics();
     return computeReadinessIndex({
+      apple_health: conns.apple_health ? bios.apple_health : null,
       whoop: conns.whoop ? bios.whoop : null,
       fitbit: conns.fitbit ? bios.fitbit : null,
       strava: conns.strava ? bios.strava : null,

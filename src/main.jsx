@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
+import { isNativeApp } from './platform/native.js';
+import { initNativeApp } from './platform/nativeBoot.js';
 
 const LEGAL_PATHS = new Set(['/termos', '/privacidade', '/aviso-medico']);
 
@@ -40,8 +42,12 @@ page.then((element) => {
   createRoot(document.getElementById('root')).render(<StrictMode>{element}</StrictMode>);
 });
 
-// Service Worker apenas em produção; em dev limpa registos antigos para evitar cache desatualizada no localhost.
-if ('serviceWorker' in navigator) {
+// App nativa (Capacitor): barra de estado, ecrã de arranque e Universal Links. Na web não faz nada.
+initNativeApp().catch(() => {});
+
+// Service Worker apenas em produção web; em dev limpa registos antigos para evitar cache desatualizada no localhost.
+// Dentro da app nativa os ficheiros já vêm no pacote, por isso não há service worker.
+if ('serviceWorker' in navigator && !isNativeApp()) {
   window.addEventListener('load', () => {
     if (!import.meta.env.PROD) {
       navigator.serviceWorker.getRegistrations().then((regs) => {

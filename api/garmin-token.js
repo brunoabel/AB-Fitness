@@ -5,6 +5,7 @@
 
 import { requireSupabaseUser } from './_auth.js';
 
+import { applyCors } from './_cors.js';
 const ALLOWED_REDIRECT_URI_PATTERNS = [
   /^https:\/\/(www\.)?abfitness\.app\/auth\/callback\/wearable$/,
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/auth\/callback\/wearable$/
@@ -15,11 +16,7 @@ function isAllowedRedirectUri(uri) {
 }
 
 export default async function handler(req, res) {
-  if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-    return res.status(200).end();
-  }
+  if (applyCors(req, res, 'POST, OPTIONS')) return;
 
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Método não permitido' });

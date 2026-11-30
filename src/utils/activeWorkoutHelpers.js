@@ -50,6 +50,7 @@ export function getCurrentReadinessScore({ applyLoadLock = true } = {}) {
   if (conns && Object.keys(conns).length > 0) {
     const bios = getLocalBiometrics();
     const readiness = computeReadinessIndex({
+      apple_health: conns.apple_health ? bios.apple_health : null,
       whoop: conns.whoop ? bios.whoop : null,
       fitbit: conns.fitbit ? bios.fitbit : null,
       strava: conns.strava ? bios.strava : null,

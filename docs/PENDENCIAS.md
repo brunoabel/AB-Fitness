@@ -1,5 +1,7 @@
 # Pendências Finais — AB Fitness
 
+> **Substituído em 30/11/2026 por [`PENDENCIAS_POR_FAZER.md`](PENDENCIAS_POR_FAZER.md)**, com a lista atualizada e ordenada por importância. Este ficheiro fica como histórico.
+
 > **Atualizado:** 27/11/2026 · **Responsável:** Bruno Araújo / Bruno Abel Studio (`NIF 297261983`)
 > **Supabase:** `tegdtjmglvrvgerrtivx` · **Vercel:** `bafitness` · **Produção:** https://www.abfitness.app
 

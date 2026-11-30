@@ -1,10 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeReadinessIndex, syncWearableData } from './wearableManager.js';
+import { computeReadinessIndex, syncWearableData, buildWearableContextForCoach } from './wearableManager.js';
 import { generateSimulatedWhoopData } from './whoopService.js';
 import { generateSimulatedFitbitData } from './fitbitService.js';
 import { generateSimulatedStravaData } from './stravaService.js';
 import { generateSimulatedGarminData } from './garminService.js';
+import { normalizeAppleHealthBiometrics, getAppleHealthCoachConsent, setAppleHealthCoachConsent } from './appleHealthService.js';
 import { canAccessFeature } from '../../utils/userVerification.js';
 import { computeLocalFatigue, parseSessionTime } from '../../utils/muscleFatigue.js';
 
@@ -203,6 +204,63 @@ describe('AB Wearables Engine — Gestão de Biometria e Prontidão Fisiológica
     assert.ok(fatigue.muscles.posteriores.fatigue > 20);
     assert.ok(fatigue.muscles.gemeos.fatigue > 30);
     assert.equal(fatigue.muscles.peito.fatigue, 0);
+  });
+
+  it('Apple Health: normaliza métricas, calcula prontidão e respeita consentimento 5.1.3 para o AB Coach', () => {
+    const full = normalizeAppleHealthBiometrics(
+      { hrvMs: 78.4, restingHrBpm: 50, sleepDurationSeconds: 7.5 * 3600, weightKg: 74.2, steps: 8420 },
+      '2026-11-30'
+    );
+    assert.equal(full.provider, 'apple_health');
+    assert.equal(full.is_stale, false);
+    assert.ok(full.recovery_score >= 70 && full.recovery_score <= 100);
+    assert.ok(full.sleep_score >= 80 && full.sleep_score <= 100);
+    assert.equal(full.weight_kg, 74.2);
+    assert.equal(full.steps, 8420);
+
+    const partial = normalizeAppleHealthBiometrics({ steps: 4100 }, '2026-11-30');
+    assert.equal(partial.is_stale, true);
+    assert.equal(partial.recovery_score, null);
+    assert.equal(partial.steps, 4100);
+
+    const empty = normalizeAppleHealthBiometrics({}, '2026-11-30');
+    assert.equal(empty.is_stale, true);
+
+    const single = computeReadinessIndex({ apple_health: full });
+    assert.equal(single.providerUsed, 'apple_health');
+    assert.equal(single.score, full.recovery_score);
+    assert.equal(single.hrv, 78.4);
+
+    const composite = computeReadinessIndex({
+      apple_health: full,
+      whoop: { recovery_score: 90, is_stale: false }
+    });
+    assert.equal(composite.providerUsed, 'composite');
+
+    // Guideline 5.1.3: sem consentimento explícito, Apple Health não vai ao AB Coach
+    const map = new Map();
+    const memStore = {
+      getItem: (k) => (map.has(k) ? map.get(k) : null),
+      setItem: (k, v) => map.set(k, String(v))
+    };
+    assert.equal(getAppleHealthCoachConsent(memStore).granted, false);
+    assert.equal(
+      buildWearableContextForCoach({
+        biometrics: { apple_health: full },
+        connections: { apple_health: { status: 'connected' } },
+        appleHealthAiConsent: getAppleHealthCoachConsent(memStore).granted
+      }),
+      null
+    );
+
+    setAppleHealthCoachConsent(true, memStore);
+    const allowed = buildWearableContextForCoach({
+      biometrics: { apple_health: full },
+      connections: { apple_health: { status: 'connected' } },
+      appleHealthAiConsent: getAppleHealthCoachConsent(memStore).granted
+    });
+    assert.equal(allowed.providerUsed, 'apple_health');
+    assert.equal(allowed.score, full.recovery_score);
   });
 });
 

@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
+import { apiUrl } from '../platform/native.js';
 async function getAccessToken() {
   if (!isSupabaseConfigured() || !supabase) return { token: null, error: 'Pagamentos indisponíveis neste momento.' };
   const { data } = await supabase.auth.getSession();
@@ -17,7 +18,7 @@ export async function startProCheckout(plan = 'pro') {
   if (!token) return { error };
 
   try {
-    const res = await fetch('/api/stripe-checkout', {
+    const res = await fetch(apiUrl('/api/stripe-checkout'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify({ plan })
@@ -39,7 +40,7 @@ export async function openBillingPortal() {
   if (!token) return { error };
 
   try {
-    const res = await fetch('/api/stripe-portal', {
+    const res = await fetch(apiUrl('/api/stripe-portal'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: '{}'
@@ -61,7 +62,7 @@ let pricesPromise = null;
  */
 export function getPlanPrices() {
   if (!pricesPromise) {
-    pricesPromise = fetch('/api/stripe-prices')
+    pricesPromise = fetch(apiUrl('/api/stripe-prices'))
       .then((res) => (res.ok ? res.json() : null))
       .then((body) => ({ pro: body?.pro || null, proAnnual: body?.proAnnual || null, trainer: body?.trainer || null }))
       .catch(() => {

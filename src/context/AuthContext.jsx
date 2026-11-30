@@ -5,6 +5,7 @@ import { CONSENT_VERSION } from '../legal/config';
 import { PRIVATE_LAUNCH_MODE } from '../config/launchMode';
 import { claimLocalDataOwner, clearUserScopedData, GUEST_USER_ID } from '../utils/userDataReset';
 
+import { publicOrigin } from '../platform/native.js';
 const GUEST_STORAGE_KEY = 'ab_fitness_guest_mode_v1';
 
 export function AuthProvider({ children }) {
@@ -135,7 +136,7 @@ export function AuthProvider({ children }) {
 
     // Redirecionamento explícito para o AB Fitness após confirmação de e-mail
     const redirectUrl = typeof window !== 'undefined' && window.location.origin
-      ? `${window.location.origin}/`
+      ? `${publicOrigin()}/`
       : 'https://www.abfitness.app/';
 
     const { data, error } = await supabase.auth.signUp({
@@ -172,7 +173,7 @@ export function AuthProvider({ children }) {
       throw new Error('Indique o e-mail para o qual pretende reenviar a confirmação.');
     }
     const redirectUrl = typeof window !== 'undefined' && window.location.origin
-      ? `${window.location.origin}/`
+      ? `${publicOrigin()}/`
       : 'https://www.abfitness.app/';
 
     const { data, error } = await supabase.auth.resend({

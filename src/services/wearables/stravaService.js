@@ -6,6 +6,7 @@
 import { localDateKey } from '../../utils/dateKey.js';
 import { buildWearableTokenHeaders } from './wearableAuthHeader.js';
 
+import { apiUrl } from '../../platform/native.js';
 const STRAVA_AUTH_URL = 'https://www.strava.com/oauth/authorize';
 const STRAVA_API_BASE = 'https://www.strava.com/api/v3';
 
@@ -43,7 +44,7 @@ export function buildStravaAuthUrl(redirectUri) {
 
 export async function exchangeStravaCodeForToken(code, redirectUri) {
   const headers = await buildWearableTokenHeaders();
-  const res = await fetch('/api/strava-token', {
+  const res = await fetch(apiUrl('/api/strava-token'), {
     method: 'POST',
     headers,
     body: JSON.stringify({ code, redirectUri })
@@ -59,7 +60,7 @@ export async function exchangeStravaCodeForToken(code, redirectUri) {
 
 export async function refreshStravaToken(refreshToken) {
   const headers = await buildWearableTokenHeaders();
-  const res = await fetch('/api/strava-token', {
+  const res = await fetch(apiUrl('/api/strava-token'), {
     method: 'POST',
     headers,
     body: JSON.stringify({ refreshToken })

@@ -27,6 +27,7 @@ import { PRIVATE_LAUNCH_MODE } from '../config/launchMode';
 import { localDateKey } from '../utils/dateKey';
 
 const EngineMetricsPanel = lazy(() => import('./admin/EngineMetricsPanel'));
+const ModerationPanel = lazy(() => import('./admin/ModerationPanel'));
 
 export default function AdminDashboard({ onBackToWorkout }) {
   const { isCeo } = useAuth();
@@ -36,7 +37,7 @@ export default function AdminDashboard({ onBackToWorkout }) {
   const [sessions, setSessions] = useState([]);
   const [stats, setStats] = useState({ totalLogs: 0, totalVolume: 0, totals: null });
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('athletes'); // 'athletes' | 'sessions' | 'waitlist' | 'engine'
+  const [activeTab, setActiveTab] = useState('athletes'); // 'athletes' | 'sessions' | 'waitlist' | 'engine' | 'moderation'
   const [waitlistLeads, setWaitlistLeads] = useState(() => getLocalWaitlist());
   const [selectedAthlete, setSelectedAthlete] = useState(null);
   const [athleteDetailsLoading, setAthleteDetailsLoading] = useState(false);
@@ -316,7 +317,7 @@ export default function AdminDashboard({ onBackToWorkout }) {
           </div>
 
           {/* Abas: Atletas / Histórico Geral / Waitlist VIP Marketing */}
-          <div className="grid grid-cols-4 p-1 bg-zinc-900 rounded-xl border border-white/10 text-xs font-bold tabular-nums">
+          <div className="grid grid-cols-5 p-1 bg-zinc-900 rounded-xl border border-white/10 text-xs font-bold tabular-nums">
             <button
               onClick={() => {
                 setActiveTab('athletes');
@@ -369,7 +370,27 @@ export default function AdminDashboard({ onBackToWorkout }) {
             >
               Motor
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('moderation');
+                triggerHaptic(10);
+              }}
+              className={`min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
+                activeTab === 'moderation'
+                  ? 'bg-zinc-800 text-white shadow-xs'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              Moderação
+            </button>
           </div>
+
+          {activeTab === 'moderation' && (
+            <Suspense fallback={<SkeletonList />}>
+              <ModerationPanel />
+            </Suspense>
+          )}
 
           {activeTab === 'engine' && (
             <Suspense fallback={<SkeletonList />}>

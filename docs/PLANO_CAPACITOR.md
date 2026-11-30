@@ -1,5 +1,7 @@
 # Plano Técnico — Projeto Nativo Separado com Capacitor (iOS & Android)
 
+> **Substituído em 30/11/2026 por [`PLANO_APP_STORE.md`](PLANO_APP_STORE.md):** um só repositório em vez de dois, e Sign in with Apple deixa de ser obrigatório (a app não tem login social). A matriz de plugins abaixo continua válida.
+
 > **Princípio arquitetural:** A codebase Web/PWA (`AB-Fitness-main`) continua limpa e independente. O wrapper nativo vive num repositório/diretório irmão (`ab-fitness-native`) que consome o bundle estático (`dist/`) produzido por `npm run build` e ativa capacidades nativas em tempo de execução sem duplicar regras de negócio.
 
 ---

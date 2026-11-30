@@ -3,7 +3,12 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "ba-fitness.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "ba-fitness.vercel.app"
+        }
+      ],
       "destination": "https://www.abfitness.app/:path*",
       "permanent": true
     }
@@ -12,7 +17,10 @@
     {
       "source": "/",
       "has": [
-        { "type": "query", "key": "u" },
+        {
+          "type": "query",
+          "key": "u"
+        },
         {
           "type": "header",
           "key": "user-agent",
@@ -22,17 +30,22 @@
       "destination": "/api/og-athlete"
     },
     {
-      "source": "/((?!api/|assets/|favicon|robots\\.txt|sitemap\\.xml).*)",
+      "source": "/((?!api/|assets/|\\.well-known/|favicon|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
     {
-      "source": "/api/(.*)",
+      "source": "/.well-known/apple-app-site-association",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "https://www.abfitness.app" },
-        { "key": "Access-Control-Allow-Methods", "value": "GET,POST,OPTIONS,HEAD" },
-        { "key": "Access-Control-Allow-Headers", "value": "X-Requested-With, Content-Type, Authorization" }
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
       ]
     }
   ]

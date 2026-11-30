@@ -5,6 +5,8 @@
  */
 
 import { localDateKey } from './dateKey.js';
+import { isNativeApp } from '../platform/native.js';
+import { ensureNativeNotificationPermission, syncNativeHydrationReminders } from '../platform/nativeNotifications.js';
 
 const LOG_KEY_PREFIX = 'ab_hydration_log_v1_';
 const PREFS_KEY = 'ab_hydration_prefs_v1';
@@ -141,6 +143,9 @@ export function shouldTriggerHydrationReminder({
 }
 
 export function getNotificationSupport() {
+  if (isNativeApp()) {
+    return { supported: true, permission: 'default' };
+  }
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return { supported: false, permission: 'unsupported' };
   }
@@ -148,6 +153,9 @@ export function getNotificationSupport() {
 }
 
 export async function requestHydrationNotificationPermission() {
+  if (isNativeApp()) {
+    return ensureNativeNotificationPermission();
+  }
   const { supported, permission } = getNotificationSupport();
   if (!supported) return 'unsupported';
   if (permission === 'granted' || permission === 'denied') return permission;
@@ -156,6 +164,13 @@ export async function requestHydrationNotificationPermission() {
   } catch {
     return 'denied';
   }
+}
+
+export function syncHydrationReminders(prefs, targetMl) {
+  if (isNativeApp()) {
+    return syncNativeHydrationReminders(prefs, targetMl);
+  }
+  return Promise.resolve(0);
 }
 
 export async function sendHydrationNotification({ remainingMl }) {
