@@ -1,11 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { animate, motion, stagger, useAnimate, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import { animate, motion, useAnimate, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import { LOGO_STROKES, LOGO_STROKE_WIDTH, LOGO_VIEWBOX } from './logoPaths';
 
 export const BOOT_SEEN_KEY = 'ab_boot_seen_v1';
 
 // Saída expo para traços; "aterragem" com ligeiro overshoot para discos com peso
 const EASE = [0.22, 1, 0.36, 1];
 const LAND = [0.3, 1.35, 0.55, 1];
+// Traço de caneta: arranca suave, acelera e pousa
+const DRAW = [0.65, 0, 0.35, 1];
+/** Duração (s) de cada traço do logótipo: o A é o mais longo */
+const STROKE_TIMING = [
+  { at: 1.5, duration: 0.6 },
+  { at: 2.0, duration: 0.38 },
+  { at: 2.3, duration: 0.36 }
+];
 const TOTAL_KG = 105; // barra 20 + 2×25 + 2×15 + 2×2,5
 
 /** Discos de cada lado, de dentro para fora como numa barra real. `offset` = distância ao centro (px). */
@@ -27,9 +36,10 @@ function Plate({ plate, side }) {
 }
 
 /**
- * Abertura "Carregar a barra" (~2.4s): a barra risca o ecrã, os discos caem com peso
- * (a barra cede a cada impacto), a carga sobe como numa repetição e revela a marca,
- * e na saída a barra é arrumada e a marca desce. Toque para saltar. Uma vez por sessão.
+ * Abertura "Carregar a barra" (~3s): a barra risca o ecrã, os discos caem com peso
+ * (a barra cede a cada impacto) e, no topo da repetição, o logótipo oficial desenha-se num traço contínuo,
+ * como uma caneta (src/components/boot/logoPaths.js). Na saída a barra é arrumada e a marca recolhe.
+ * Toque para saltar. Uma vez por sessão.
  */
 export default function BootSequence({ onFinish }) {
   const reduce = useReducedMotion();
@@ -48,7 +58,7 @@ export default function BootSequence({ onFinish }) {
     // Saída: a barra é arrumada para cima e a marca desce pela máscara (só transform/opacity)
     run([
       ['.rig', { y: -420, opacity: 0 }, { duration: 0.42, ease: [0.55, 0, 0.75, 0.2], at: 0 }],
-      ['.glyph', { y: '108%' }, { duration: 0.32, ease: [0.55, 0, 0.75, 0.2], at: 0.04, delay: stagger(0.05) }],
+      ['.logo', { opacity: 0, scale: 0.92 }, { duration: 0.3, ease: [0.55, 0, 0.75, 0.2], at: 0.04 }],
       ['.word, .caption, .skip', { opacity: 0 }, { duration: 0.18, at: 0 }]
     ]);
     setTimeout(() => onFinish?.(), reduce ? 80 : 440);
@@ -73,11 +83,12 @@ export default function BootSequence({ onFinish }) {
       dip(1.5, 1.36 * d),
       // A repetição: a carga sobe e afasta-se, a marca nasce por baixo
       ['.rig', { y: [0, -112], scale: [1, 0.78] }, { duration: 0.62 * d, ease: EASE, at: 1.46 * d }],
-      ['.glyph', { y: ['108%', '0%'] }, { duration: 0.62 * d, ease: EASE, at: 1.52 * d, delay: stagger(0.07 * d) }],
-      ['.word', { opacity: [0, 1], y: [10, 0] }, { duration: 0.42 * d, ease: EASE, at: 1.8 * d }]
+      // O logótipo desenha-se traço a traço (dashoffset 1 -> 0 com pathLength = 1)
+      ...STROKE_TIMING.map((t, i) => [`.stroke-${i}`, { strokeDashoffset: [1, 0], opacity: [1, 1] }, { duration: t.duration * d, ease: DRAW, at: t.at * d }]),
+      ['.word', { opacity: [0, 1], y: [10, 0] }, { duration: 0.42 * d, ease: EASE, at: 2.5 * d }]
     ]);
     const counter = animate(kg, TOTAL_KG, { duration: 0.95 * d, delay: 0.48 * d, ease: 'easeOut', onComplete: () => setReady(true) });
-    const t = setTimeout(finish, reduce ? 700 : 2450);
+    const t = setTimeout(finish, reduce ? 700 : 3050);
     return () => {
       controls.stop();
       counter.stop();
@@ -111,15 +122,27 @@ export default function BootSequence({ onFinish }) {
           ))}
         </div>
 
-        {/* A marca: nasce por baixo da barra, como no topo de uma repetição */}
-        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
-          <span className="flex overflow-hidden pr-3" role="img" aria-label="AB Fitness">
-            {['A', 'B'].map((g) => (
-              <span key={g} className="glyph inline-block font-heading font-bold italic text-[118px] leading-[0.9] tracking-[-0.04em] text-white" style={{ transform: 'translateY(108%)' }}>
-                {g}
-              </span>
+        {/* A marca: o logótipo oficial desenha-se no topo da repetição */}
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3">
+          <svg viewBox={LOGO_VIEWBOX} className="logo w-[160px] h-auto overflow-visible text-white" role="img" aria-label="AB Fitness">
+            {LOGO_STROKES.map((d, i) => (
+              <path
+                key={i}
+                d={d}
+                pathLength={1}
+                className={`stroke-${i}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={LOGO_STROKE_WIDTH}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                // Atributos (não style): o Motion anima SVG por atributo e um style inline teria prioridade
+                strokeDasharray={1}
+                strokeDashoffset={1}
+                opacity={0}
+              />
             ))}
-          </span>
+          </svg>
           <span className="word font-heading text-section font-semibold text-zinc-300 opacity-0">Fitness</span>
         </div>
       </div>

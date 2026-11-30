@@ -5,7 +5,6 @@ import { getCatalogEntry } from '../../data/exerciseMedia';
 import { computeStrengthEvolution, formatGain, growthFill } from '../../utils/strengthEvolution';
 import { triggerHaptic } from '../../utils/audio';
 
-const MIRROR = 'matrix(-1 0 0 1 120 0)';
 const PERIODS = [
   { days: 90, label: '3 meses' },
   { days: 180, label: '6 meses' },
@@ -18,21 +17,20 @@ const fmtDay = (t) => new Date(t).toLocaleDateString('pt-PT', { day: 'numeric', 
 
 /** Silhueta (frente ou costas) pintada pelo crescimento de cada músculo: marinho = pouco, branco = muito. */
 function GrowthFigure({ view, gains }) {
-  const { axis, half } = BODY[view];
+  const body = BODY[view];
   return (
-    <svg viewBox="0 0 120 270" className="w-full h-auto" role="img" aria-label={view === 'front' ? 'Corpo de frente' : 'Corpo de costas'}>
-      <g fill="var(--color-surface-3)" stroke="var(--color-app)" strokeWidth="0.8">
-        {axis.map((p, i) => <path key={i} d={p.d} />)}
+    <svg viewBox={body.viewBox} className="w-full h-auto" role="img" aria-label={view === 'front' ? 'Corpo de frente' : 'Corpo de costas'}>
+      <g fill="var(--color-surface-3)" stroke="var(--color-app)" strokeWidth="3" strokeLinejoin="round">
+        {body.neutral.map((d, i) => <path key={i} d={d} />)}
       </g>
-      {half.map((p, i) => {
-        const fill = p.region ? growthFill(gains[p.region]) : 'var(--color-surface-3)';
-        return (
-          <g key={i} fill={fill} stroke="var(--color-app)" strokeWidth="0.8">
-            <path d={p.d} />
-            <path d={p.d} transform={MIRROR} />
-          </g>
-        );
-      })}
+      <g fill="var(--color-surface-2)">
+        {body.hair.map((d, i) => <path key={i} d={d} />)}
+      </g>
+      {Object.entries(body.regions).map(([region, paths]) => (
+        <g key={region} fill={growthFill(gains[region])} stroke="var(--color-app)" strokeWidth="3" strokeLinejoin="round">
+          {paths.map((d, i) => <path key={i} d={d} />)}
+        </g>
+      ))}
     </svg>
   );
 }

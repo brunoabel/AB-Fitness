@@ -8,46 +8,27 @@ import { HEAT_GRADIENT, STATUS_LABEL, heatColor, statusTextColor } from './recov
 import RecoverySheet from './recovery/RecoverySheet';
 import { triggerHaptic } from '../utils/audio';
 
-const MIRROR = 'matrix(-1 0 0 1 120 0)';
-
 const VIEW_MODES = [
   { id: 'both', label: 'Ambos' },
   { id: 'front', label: 'Frente' },
   { id: 'back', label: 'Costas' }
 ];
 
-function Mirrored({ paths }) {
-  return (
-    <>
-      {paths.map((d, i) => <path key={`l${i}`} d={d} />)}
-      <g transform={MIRROR}>{paths.map((d, i) => <path key={`r${i}`} d={d} />)}</g>
-    </>
-  );
-}
-
 /** Silhueta anatómica detalhada com degradê de pronto (verde) a crítico (vermelho) e pulsação por estado. */
 function BodyFigure({ view, muscles, highlighted, onHover, onSelect, reduce }) {
-  const { axis, half } = BODY[view];
-  const { neutral, regions } = useMemo(() => {
-    const byRegion = new Map();
-    const rest = [];
-    for (const p of half) {
-      if (!p.region) rest.push(p.d);
-      else byRegion.set(p.region, [...(byRegion.get(p.region) || []), p.d]);
-    }
-    return { neutral: rest, regions: [...byRegion] };
-  }, [half]);
+  const body = BODY[view];
+  const regions = useMemo(() => Object.entries(body.regions), [body]);
 
   return (
     <svg
-      viewBox="0 0 120 270"
+      viewBox={body.viewBox}
       className="w-full h-auto overflow-visible select-none"
       role="group"
       aria-label={view === 'front' ? 'Corpo, vista de frente' : 'Corpo, vista de costas'}
     >
       <defs>
         <filter id={`heat-glow-${view}`} x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="4.2" />
+          <feGaussianBlur stdDeviation="22" />
         </filter>
         <linearGradient id={`muscle-sheen-${view}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="rgba(255,255,255,0.16)" />
@@ -56,23 +37,13 @@ function BodyFigure({ view, muscles, highlighted, onHover, onSelect, reduce }) {
         </linearGradient>
       </defs>
 
-      {/* Eixo anatómico neutro */}
-      <g fill="var(--color-surface-3)" stroke="var(--color-app)" strokeWidth="0.8">
-        {axis.map((p, i) => <path key={i} d={p.d} />)}
-        <Mirrored paths={neutral} />
+      {/* Estrutura neutra (cabeça, pescoço, mãos, joelhos, tibial, pés) */}
+      <g fill="var(--color-surface-3)" stroke="var(--color-app)" strokeWidth="3" strokeLinejoin="round">
+        {body.neutral.map((d, i) => <path key={i} d={d} />)}
       </g>
-
-      {/* Linha axial sutil de precisão biomecânica */}
-      <line
-        x1="60"
-        y1="30"
-        x2="60"
-        y2="122"
-        stroke="rgba(255,255,255,0.07)"
-        strokeWidth="0.6"
-        strokeDasharray="1.5 2.5"
-        aria-hidden="true"
-      />
+      <g fill="var(--color-surface-2)" aria-hidden="true">
+        {body.hair.map((d, i) => <path key={i} d={d} />)}
+      </g>
 
       {/* Halo térmico: respiração âmbar em recuperação e pulsação vermelha em estado crítico */}
       <g filter={`url(#heat-glow-${view})`} aria-hidden="true">
@@ -104,7 +75,7 @@ function BodyFigure({ view, muscles, highlighted, onHover, onSelect, reduce }) {
                     }
               }
             >
-              <Mirrored paths={paths} />
+              {paths.map((d, i) => <path key={i} d={d} />)}
             </motion.g>
           );
         })}
@@ -130,7 +101,8 @@ function BodyFigure({ view, muscles, highlighted, onHover, onSelect, reduce }) {
             className="cursor-pointer"
             style={{ transformBox: 'fill-box', transformOrigin: 'center', fill: heatColor(m.fatigue) }}
             stroke={on ? 'var(--color-primary)' : 'var(--color-app)'}
-            strokeWidth={on ? 1.3 : 0.8}
+            strokeWidth={on ? 6 : 3}
+            strokeLinejoin="round"
           >
             <g
               role="button"
@@ -146,13 +118,10 @@ function BodyFigure({ view, muscles, highlighted, onHover, onSelect, reduce }) {
               }}
               className="outline-none focus-visible:[&>path]:stroke-white"
             >
-              {paths.map((d, i) => <path key={`l${i}`} d={d} />)}
+              {paths.map((d, i) => <path key={i} d={d} />)}
             </g>
-            <g transform={MIRROR} aria-hidden="true">
-              {paths.map((d, i) => <path key={`r${i}`} d={d} />)}
-            </g>
-            <g style={{ fill: `url(#muscle-sheen-${view})`, pointerEvents: 'none' }} aria-hidden="true">
-              <Mirrored paths={paths} />
+            <g style={{ fill: `url(#muscle-sheen-${view})`, pointerEvents: 'none' }} stroke="none" aria-hidden="true">
+              {paths.map((d, i) => <path key={i} d={d} />)}
             </g>
           </motion.g>
         );
@@ -240,7 +209,7 @@ export default function MuscleRecoveryMap() {
 
       <div
         className={`relative grid gap-3 px-4 pt-2 ${
-          visibleViews.length === 2 ? 'grid-cols-2' : 'grid-cols-1 max-w-[230px] mx-auto'
+          visibleViews.length === 2 ? 'grid-cols-2' : 'grid-cols-1 max-w-[260px] mx-auto'
         }`}
       >
         <span
