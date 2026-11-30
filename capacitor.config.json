@@ -26,7 +26,7 @@
       "style": "DARK"
     },
     "LocalNotifications": {
-      "presentationOptions": ["badge", "sound", "alert"]
+      "presentationOptions": ["badge", "sound", "banner", "list"]
     }
   }
 }

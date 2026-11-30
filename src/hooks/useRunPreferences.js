@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { getVoiceCuesPreference } from '../utils/speech';
 import { getRunsHistory, deleteRunRecord } from '../utils/storage';
-import { syncUserRunsFromSupabase } from '../services/runningSyncService';
+import { syncUserRunsFromSupabase, deleteRunFromSupabase } from '../services/runningSyncService';
 import { triggerHaptic } from '../utils/audio';
 import { getRunTargetById } from '../utils/runGoals';
 import {
@@ -86,7 +86,8 @@ export default function useRunPreferences(userId) {
     deleteRunRecord(runId);
     setRunsHistory(getRunsHistory());
     triggerHaptic(15);
-  }, []);
+    deleteRunFromSupabase(runId, userId).catch(() => {});
+  }, [userId]);
 
   const totalKmsAccumulated = useMemo(
     () => runsHistory.reduce((acc, r) => acc + (Number(r.distanceKm) || 0), 0),

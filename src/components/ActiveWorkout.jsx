@@ -465,7 +465,6 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
       setStreakInfo(info);
       markStreakCelebrated(nextStreak);
     }
-    saveActiveDraft(null);
 
     const activeIds = new Set(currentExercisesList.map((e) => e.id));
     const cleanedExercisesData = Object.fromEntries(
@@ -503,7 +502,11 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
       exercisesData: cleanedExercisesData,
       targetGroup: workout?.focus || 'Geral'
     };
-    addWorkoutToHistory(workoutRecord);
+    // Só apaga o rascunho depois de o histórico ficar gravado: se o aparelho estiver sem espaço,
+    // o treino continua recuperável em "Retomar" em vez de se perder.
+    const savedLocally = addWorkoutToHistory(workoutRecord).length > 0;
+    if (savedLocally) saveActiveDraft(null);
+    else console.warn('Sem espaço para gravar o histórico; o rascunho do treino foi mantido.');
 
     const facts = buildWorkoutInsights(workoutRecord, pastHistory);
     setSessionFacts(facts);

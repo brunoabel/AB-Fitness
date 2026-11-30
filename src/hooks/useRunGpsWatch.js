@@ -119,6 +119,14 @@ export default function useRunGpsWatch({
     };
   }, [nativeBgGps]);
 
+  // Estado e callback lidos por ref: o watch de GPS não reinicia ao passar de contagem para corrida nem ao mudar a
+  // auto-pausa. Antes, cada reinício fazia stop/start no CLLocationManager e um stop atrasado podia desligar o GPS
+  // da corrida já iniciada (corrida a 0,00 km).
+  const sessionStatusRef = useRef(sessionStatus);
+  sessionStatusRef.current = sessionStatus;
+  const onAcceptedPointRef = useRef(onAcceptedPoint);
+  onAcceptedPointRef.current = onAcceptedPoint;
+
   const handleIncomingPosition = useCallback(
     (position) => {
       const { latitude, longitude, accuracy, altitude, speed } = position.coords;
@@ -161,7 +169,7 @@ export default function useRunGpsWatch({
         setIsGpsWarmedUp(true);
       }
 
-      if (sessionStatus === 'countdown') {
+      if (sessionStatusRef.current === 'countdown') {
         if (accuracy <= DEFAULT_TRACKING_CONFIG.warmupAccuracyMeters) {
           lastCoordRef.current = kalmanFilterRef.current.process(incomingPoint);
         }
@@ -176,7 +184,7 @@ export default function useRunGpsWatch({
 
       if (validation.accepted) {
         consecutiveRejectionsRef.current = 0;
-        onAcceptedPoint(incomingPoint, speed);
+        onAcceptedPointRef.current(incomingPoint, speed);
       } else {
         if (validation.reason === 'jitter_stationary' && (speed === null || speed < 0.5)) {
           setSpeedKmh(0);
@@ -192,7 +200,7 @@ export default function useRunGpsWatch({
         }
       }
     },
-    [sessionStatus, onAcceptedPoint, lastCoordRef, kalmanFilterRef, setSpeedKmh]
+    [lastCoordRef, kalmanFilterRef, setSpeedKmh]
   );
 
   const handlePositionError = useCallback((err) => {
@@ -217,8 +225,8 @@ export default function useRunGpsWatch({
   }, []);
 
   // Rastreamento GPS real em contagem regressiva e corrida ativa
+  const shouldWatchGps = (sessionStatus === 'countdown' || sessionStatus === 'running') && !isSimulation;
   useEffect(() => {
-    const shouldWatchGps = (sessionStatus === 'countdown' || sessionStatus === 'running') && !isSimulation;
 
     if (!shouldWatchGps) {
       if (nativeStopRef.current) {
@@ -282,7 +290,7 @@ export default function useRunGpsWatch({
         watchIdRef.current = null;
       }
     };
-  }, [sessionStatus, isSimulation, nativeBgGps, handleIncomingPosition, handlePositionError]);
+  }, [shouldWatchGps, nativeBgGps, handleIncomingPosition, handlePositionError]);
 
   // Simulação realista (testes em casa ou corrida em passadeira)
   useEffect(() => {

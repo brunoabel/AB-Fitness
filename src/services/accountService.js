@@ -1,5 +1,27 @@
 import { supabase } from '../lib/supabase';
 import { canUseSocial } from './socialService';
+import { apiUrl } from '../platform/native.js';
+
+/**
+ * Cancela a subscrição web antes de apagar a conta (api/stripe-cancel-account.js apaga o cliente Stripe,
+ * o que cancela as subscrições ativas). Sem isto a Stripe continuava a cobrar uma conta que já não existe.
+ */
+async function cancelStripeBeforeDeletion() {
+  const { data } = await supabase.auth.getSession();
+  const token = data?.session?.access_token;
+  if (!token) return { ok: false, error: 'Sessão expirada. Inicia sessão outra vez para eliminar a conta.' };
+  try {
+    const res = await fetch(apiUrl('/api/stripe-cancel-account'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
+    });
+    if (res.ok) return { ok: true };
+    const body = await res.json().catch(() => ({}));
+    return { ok: false, error: body.error || 'Não foi possível cancelar a subscrição. Tenta novamente.' };
+  } catch {
+    return { ok: false, error: 'Sem ligação. Liga-te à internet para eliminar a conta.' };
+  }
+}
 
 /** Apaga os dados guardados neste aparelho (localStorage com prefixo ab_/la_, IndexedDB e caches). */
 export async function wipeLocalData() {
@@ -27,6 +49,10 @@ export async function wipeLocalData() {
 export async function deleteMyAccount(userId) {
   if (!canUseSocial(userId)) return { ok: false, error: 'Sem sessão iniciada.' };
   try {
+    // Primeiro a subscrição: se falhar, nada é apagado e o utilizador pode tentar de novo
+    const billing = await cancelStripeBeforeDeletion();
+    if (!billing.ok) return { ok: false, error: billing.error };
+
     const [{ data: avatarFiles }, { data: legacyPostFiles }, { data: postFiles }] = await Promise.all([
       supabase.storage.from('avatars').list(userId, { limit: 100 }),
       supabase.storage.from('avatars').list(`${userId}/posts`, { limit: 100 }),

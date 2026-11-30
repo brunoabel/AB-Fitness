@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
 import { motion, useReducedMotion } from 'motion/react';
 import { Camera, Check, Image as ImageIcon, Loader2, X } from 'lucide-react';
 import { compressPostPhoto, createAthletePost, uploadPostPhoto } from '../../services/socialService';
@@ -50,11 +51,10 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockBodyScroll();
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = prevOverflow;
+      unlockBodyScroll();
     };
   }, [isOpen, isSubmitting, onClose]);
 

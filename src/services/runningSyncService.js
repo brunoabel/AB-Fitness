@@ -5,10 +5,36 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { simplifyRoute } from '../utils/runningService';
 import { getRunsHistory } from '../utils/storage';
-import { enqueueJob, flushQueue, readQueue } from '../utils/syncQueue';
+import { enqueueJob, flushQueue, readQueue, removeJobByKey } from '../utils/syncQueue';
 import { isPermanentSyncError } from '../utils/syncErrors';
 
 const RUNS_SYNC_QUEUE_KEY = 'ab_fitness_runs_sync_queue_v1';
+
+async function deleteRunRow(runId, userId) {
+  const { error } = await supabase.from('runs').delete().eq('id', runId).eq('user_id', userId);
+  if (error) throw error;
+}
+
+const canSyncRuns = (userId) => Boolean(isSupabaseConfigured() && supabase && userId && userId !== 'guest-local-user');
+
+/**
+ * Apaga a corrida também na nuvem; sem isso o próximo merge (syncUserRunsFromSupabase) trazia-a de volta.
+ * Sem rede fica na fila como job de apagar e o merge ignora-a até o servidor confirmar.
+ */
+export async function deleteRunFromSupabase(runId, userId) {
+  if (!canSyncRuns(userId) || !runId) return;
+  // Um envio pendente da mesma corrida recriava-a depois de apagada
+  try {
+    const pending = readQueue(RUNS_SYNC_QUEUE_KEY);
+    const withoutUpsert = removeJobByKey(pending, `${userId}:${runId}`);
+    if (withoutUpsert.length !== pending.length) localStorage.setItem(RUNS_SYNC_QUEUE_KEY, JSON.stringify(withoutUpsert));
+  } catch {}
+  try {
+    await deleteRunRow(runId, userId);
+  } catch {
+    enqueueJob(RUNS_SYNC_QUEUE_KEY, { key: `${userId}:del:${runId}`, type: 'delete', userId, runId });
+  }
+}
 
 async function pushRunRow(payload) {
   const { error } = await supabase
@@ -42,15 +68,17 @@ export async function syncRunToSupabase(runRecord, userId) {
     created_at: new Date(runRecord.timestamp || Date.now()).toISOString()
   };
 
+  // Entra na fila ANTES do envio: se o iOS matar a app a meio do pedido, a corrida é reenviada no próximo
+  // arranque (upsert por id, sem duplicar). Sai da fila quando o servidor confirma.
+  const jobKey = `${userId}:${payload.id}`;
+  enqueueJob(RUNS_SYNC_QUEUE_KEY, { key: jobKey, userId, payload });
   try {
     await pushRunRow(payload);
+    try {
+      localStorage.setItem(RUNS_SYNC_QUEUE_KEY, JSON.stringify(removeJobByKey(readQueue(RUNS_SYNC_QUEUE_KEY), jobKey)));
+    } catch {}
   } catch (err) {
     console.warn('Corrida guardada localmente e enfileirada para sync:', err?.message || err);
-    enqueueJob(RUNS_SYNC_QUEUE_KEY, {
-      key: `${userId}:${payload.id}`,
-      userId,
-      payload
-    });
   }
 
   return runRecord;
@@ -65,7 +93,8 @@ export async function flushRunsSyncQueue(userId) {
     filterFn: (job) => job.userId === userId,
     sendFn: async (job) => {
       try {
-        await pushRunRow(job.payload);
+        if (job.type === 'delete') await deleteRunRow(job.runId, job.userId);
+        else await pushRunRow(job.payload);
         return true;
       } catch (err) {
         // Corrida rejeitada pelo servidor não pode bloquear as seguintes (fica na dead-letter, não se perde)
@@ -98,10 +127,13 @@ export async function syncUserRunsFromSupabase(userId) {
     if (data && data.length > 0) {
       const localRuns = getRunsHistory() || [];
       const localMap = new Map(localRuns.map((r) => [r.id, r]));
-      const pendingIds = new Set(readQueue(RUNS_SYNC_QUEUE_KEY).map((j) => j.payload?.id));
+      const queued = readQueue(RUNS_SYNC_QUEUE_KEY);
+      const pendingIds = new Set(queued.map((j) => j.payload?.id).filter(Boolean));
+      const pendingDeletes = new Set(queued.filter((j) => j.type === 'delete').map((j) => j.runId));
 
       // Mesclar dados da nuvem sem sobrescrever corridas ainda pendentes de envio local
       data.forEach((row) => {
+        if (pendingDeletes.has(row.id)) return;
         if (pendingIds.has(row.id) && localMap.has(row.id)) return;
         const existing = localMap.get(row.id);
         const cloudCoords = Array.isArray(row.coordinates) ? row.coordinates : [];
@@ -123,9 +155,10 @@ export async function syncUserRunsFromSupabase(userId) {
         });
       });
 
-      const mergedRuns = Array.from(localMap.values()).sort(
-        (a, b) => (b.timestamp || 0) - (a.timestamp || 0)
-      );
+      // Mesmo teto do saveRunRecord: sem ele o histórico da nuvem enchia o localStorage do aparelho
+      const mergedRuns = Array.from(localMap.values())
+        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+        .slice(0, 100);
 
       // Persistir lista unificada no localStorage
       try {

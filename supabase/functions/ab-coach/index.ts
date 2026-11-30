@@ -397,6 +397,24 @@ async function callUserRpc(supabaseUrl: string, anonKey: string, authHeader: str
   return { ok: res.ok, status: res.status, data };
 }
 
+// Devolve a unidade de quota quando o modelo falha (o utilizador não pagou por uma resposta que não recebeu).
+// Usa a service_role: refund_ab_coach_quota não está exposta ao cliente.
+async function refundQuota(supabaseUrl: string, userId: string, kind: string) {
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  if (!serviceKey || !userId) return;
+  try {
+    await fetch(`${supabaseUrl}/rest/v1/rpc/refund_ab_coach_quota`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${serviceKey}`, "apikey": serviceKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_user_id: userId, p_kind: kind })
+    });
+  } catch (err) {
+    console.warn("Não foi possível devolver a quota do AB Coach:", err);
+  }
+}
+
+const GEMINI_TIMEOUT_MS = 25000;
+
 Deno.serve(async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
 
@@ -555,33 +573,55 @@ Deno.serve(async (req: Request) => {
       }
     };
 
+    // Cada chamada tem limite de tempo: sem ele um Gemini pendurado prendia o pedido até o cliente desistir
     async function callGemini(): Promise<Response> {
-      return await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(geminiPayload)
-        }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+      try {
+        return await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(geminiPayload),
+            signal: controller.signal
+          }
+        );
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    let geminiRes: Response;
+    try {
+      geminiRes = await callGemini();
+
+      if (geminiRes.status >= 500) {
+        console.warn(`Tentando novamente chamada ao Gemini após status ${geminiRes.status}...`);
+        await new Promise((r) => setTimeout(r, 800));
+        geminiRes = await callGemini();
+      }
+
+      // Se o modelo recusar o schema com enum (lista grande), tenta de novo com o schema aberto: o motor continua a filtrar depois
+      if (geminiRes.status === 400 && allowedIds?.length) {
+        console.warn("Gemini recusou o schema com enum de ids; a tentar com schema aberto.");
+        geminiPayload.generationConfig.responseSchema = GEMINI_RESPONSE_SCHEMA;
+        geminiRes = await callGemini();
+      }
+    } catch (err) {
+      console.error("Gemini sem resposta (timeout ou rede):", err);
+      await refundQuota(supabaseUrl, user.id, kind);
+      return new Response(
+        JSON.stringify({
+          mensagem: "O AB Coach demorou demasiado a responder. Tenta de novo; esta mensagem não conta para o teu limite.",
+          treino: null
+        }),
+        { status: 504, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    let geminiRes = await callGemini();
-
-    if (geminiRes.status >= 500) {
-      console.warn(`Tentando novamente chamada ao Gemini após status ${geminiRes.status}...`);
-      await new Promise((r) => setTimeout(r, 800));
-      geminiRes = await callGemini();
-    }
-
-    // Se o modelo recusar o schema com enum (lista grande), tenta de novo com o schema aberto: o motor continua a filtrar depois
-    if (geminiRes.status === 400 && allowedIds?.length) {
-      console.warn("Gemini recusou o schema com enum de ids; a tentar com schema aberto.");
-      geminiPayload.generationConfig.responseSchema = GEMINI_RESPONSE_SCHEMA;
-      geminiRes = await callGemini();
-    }
-
     if (!geminiRes.ok) {
+      await refundQuota(supabaseUrl, user.id, kind);
       const status = geminiRes.status;
       if (status === 429) {
         return new Response(
@@ -607,6 +647,7 @@ Deno.serve(async (req: Request) => {
     const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (!rawText) {
+      await refundQuota(supabaseUrl, user.id, kind);
       return new Response(
         JSON.stringify({
           mensagem: "Desculpe, não consegui estruturar uma resposta no momento. Pode reformular sua dúvida?",
@@ -621,6 +662,7 @@ Deno.serve(async (req: Request) => {
       parsedJson = JSON.parse(rawText);
     } catch (parseErr) {
       console.warn("Falha no JSON.parse da resposta do Gemini:", parseErr);
+      await refundQuota(supabaseUrl, user.id, kind);
       return new Response(
         JSON.stringify({
           mensagem: "Recebi a resposta, mas o formato foi inconsistente. Por favor, tente novamente.",

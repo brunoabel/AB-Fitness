@@ -78,18 +78,22 @@ export default function RestTimer({
   timeLeftRef.current = timeLeft;
 
   // Finaliza o descanso imediatamente (fim natural da contagem ou skip remoto)
-  const finishNow = () => {
-    finishedAtRef.current = Date.now();
+  // `late`: o descanso acabou enquanto a app estava em segundo plano (a notificação já avisou). Fecha sem
+  // som nem voz atrasados e conta o "terminou há Xs" a partir do fim real.
+  const finishNow = ({ late = false, endedAt = null } = {}) => {
+    finishedAtRef.current = late && endedAt ? endedAt : Date.now();
     endAtRef.current = null;
     announcedTenRef.current = false;
     setIsActive(false);
     setTimeLeft(0);
     setIsAlerting(true);
     setIslandExpanded(false);
-    sound.playTimerComplete();
-    triggerHaptic([40, 100, 40, 120]);
-    if (restVoiceEnabledRef.current) {
-      announceRestComplete(nextSetInfoRef.current);
+    if (!late) {
+      sound.playTimerComplete();
+      triggerHaptic([40, 100, 40, 120]);
+      if (restVoiceEnabledRef.current) {
+        announceRestComplete(nextSetInfoRef.current);
+      }
     }
     onRestStateChangeRef.current?.(null);
     cancelRestEndNotification();
@@ -156,10 +160,12 @@ export default function RestTimer({
 
     const tick = () => {
       if (!endAtRef.current) return;
-      const remaining = Math.max(0, Math.ceil((endAtRef.current - Date.now()) / 1000));
+      const endAt = endAtRef.current;
+      const remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
       setTimeLeft(remaining);
       if (remaining === 0) {
-        finishNowRef.current();
+        const overdueMs = Date.now() - endAt;
+        finishNowRef.current(overdueMs > 3000 ? { late: true, endedAt: endAt } : undefined);
         return;
       }
       if (remaining === 10 && !announcedTenRef.current && restVoiceEnabledRef.current) {

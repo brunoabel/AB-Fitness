@@ -12,6 +12,7 @@ private enum RestStyle {
 @available(iOS 16.2, *)
 private struct RestTimerLockScreenView: View {
     let state: RestTimerAttributes.ContentState
+    var isStale: Bool = false
 
     var body: some View {
         let safeEnd = max(state.endDate, state.startDate.addingTimeInterval(1))
@@ -32,7 +33,7 @@ private struct RestTimerLockScreenView: View {
                 .frame(width: 36, height: 36)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(state.isPaused ? "EM PAUSA" : "DESCANSO")
+                    Text(state.isPaused ? "EM PAUSA" : (isStale ? "DESCANSO CONCLUÍDO" : "DESCANSO"))
                         .font(.system(size: 10, weight: .bold))
                         .tracking(1.1)
                         .foregroundStyle(RestStyle.secondaryText)
@@ -98,7 +99,7 @@ private struct RestTimerLockScreenView: View {
 struct RestTimerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RestTimerAttributes.self) { context in
-            RestTimerLockScreenView(state: context.state)
+            RestTimerLockScreenView(state: context.state, isStale: context.isStale)
         } dynamicIsland: { context in
             let state = context.state
             let safeEnd = max(state.endDate, state.startDate.addingTimeInterval(1))

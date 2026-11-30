@@ -267,11 +267,12 @@ export async function recordWorkoutCompletion({
     completedAt: summary.completedAt,
     queuedAt: Date.now()
   };
+  // Entra na fila ANTES do envio: se o iOS matar a app a meio do pedido, o treino é reenviado no próximo arranque
+  // (o envio é idempotente por sessionId). Sai da fila quando o servidor confirma.
+  enqueueSync(job);
   const result = await syncSessionToCloud(job);
-  if (!result.synced) {
-    if (result.permanent) moveToDeadLetter(job, result.error);
-    else enqueueSync(job);
-  }
+  if (result.synced) writeQueue(readQueue().filter((j) => j.sessionId !== job.sessionId));
+  else if (await isReallyPermanent(result)) moveToDeadLetter(job, result.error);
   return { ...result, summary, sessionId: job.sessionId };
 }
 
@@ -386,6 +387,23 @@ function buildCloudLogPayloads(job) {
   return logs;
 }
 
+/**
+ * Um 42501 "row-level security" também aparece quando a sessão expirou e a renovação falhou (rede instável):
+ * o pedido segue sem JWT. Aí o treino não pode ir para a dead-letter (invisível); fica na fila até haver sessão.
+ */
+async function isReallyPermanent(res) {
+  if (!res?.permanent) return false;
+  if (!/row-level security|42501/i.test(String(res.error || ''))) return true;
+  try {
+    const { data } = await supabase.auth.getSession();
+    const session = data?.session;
+    const expiresAtMs = Number(session?.expires_at) * 1000;
+    return Boolean(session) && (!Number.isFinite(expiresAtMs) || expiresAtMs > Date.now());
+  } catch {
+    return false;
+  }
+}
+
 async function syncSessionToCloud(job) {
   const notes = job.notes || 'Treino finalizado com sucesso no AB Fitness';
   const richLogs = buildCloudLogPayloads(job);
@@ -469,7 +487,7 @@ export function flushWorkoutSyncQueue(userId) {
       const res = await syncSessionToCloud(job);
       if (!res.synced) {
         // Erro definitivo sai da fila; transitório (rede) para o ciclo e preserva a ordem
-        if (res.permanent) {
+        if (await isReallyPermanent(res)) {
           moveToDeadLetter(job, res.error);
           continue;
         }

@@ -101,3 +101,43 @@ export function nativeStopSpeech() {
     return false;
   }
 }
+
+/**
+ * Na app nativa, `<a download href="blob:...">` não faz nada (o Capacitor entrega o blob: ao iOS, que não o abre).
+ * Partilha o ficheiro pela folha do sistema (Guardar em Ficheiros, Mail, AirDrop). Chamar dentro do toque do
+ * utilizador e sem await antes (a Web Share exige gesto). Devolve false fora da app ou sem suporte.
+ */
+export function shareFileOnNative(blob, filename) {
+  if (!isNativeApp() || typeof navigator === 'undefined' || typeof navigator.share !== 'function' || typeof File === 'undefined') {
+    return false;
+  }
+  try {
+    let file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+    if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
+      file = new File([blob], filename, { type: 'text/plain' });
+      if (!navigator.canShare({ files: [file] })) return false;
+    }
+    navigator.share({ files: [file], title: filename }).catch(() => {});
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+let screenAwakePlugin = null;
+let keepAwakeHolders = 0;
+/**
+ * Mantém o ecrã ligado na app nativa (UIApplication.isIdleTimerDisabled). Contado por quem o pede:
+ * treino e corrida podem estar ativos ao mesmo tempo. Devolve false fora da app nativa.
+ */
+export function setNativeKeepAwake(enabled) {
+  if (!isNativeApp()) return false;
+  keepAwakeHolders = Math.max(0, keepAwakeHolders + (enabled ? 1 : -1));
+  try {
+    const plugin = screenAwakePlugin || (screenAwakePlugin = registerPlugin('ScreenAwake'));
+    plugin.setKeepAwake({ enabled: keepAwakeHolders > 0 }).catch(() => {});
+    return true;
+  } catch {
+    return false;
+  }
+}

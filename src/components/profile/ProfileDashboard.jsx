@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'motion/react';
 import { CalendarDays, ListChecks, TrendingUp, Award, Scale, Images, ChevronRight, ChevronLeft } from 'lucide-react';
 import { Skeleton } from '../ui/Skeleton';
@@ -73,11 +74,10 @@ function PushedScreen({ title, onBack, children }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onBack();
     window.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockBodyScroll();
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      unlockBodyScroll();
     };
   }, [onBack]);
 

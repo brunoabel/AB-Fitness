@@ -72,6 +72,22 @@ function routeInternalLinksToSafari() {
   );
 }
 
+const HANDLED_LINK_KEY = 'ab_native_last_link_v1';
+
+function wasLinkHandled(url) {
+  try {
+    return sessionStorage.getItem(HANDLED_LINK_KEY) === url;
+  } catch {
+    return false;
+  }
+}
+
+function rememberHandledLink(url) {
+  try {
+    sessionStorage.setItem(HANDLED_LINK_KEY, url);
+  } catch {}
+}
+
 function openInternal(path) {
   if (!path) return;
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
@@ -99,10 +115,18 @@ export async function initNativeApp() {
   Keyboard.setAccessoryBarVisible({ isVisible: false }).catch(() => {});
   requestAnimationFrame(() => SplashScreen.hide({ fadeOutDuration: 150 }).catch(() => {}));
 
-  App.addListener('appUrlOpen', ({ url }) => openInternal(internalPathForLink(url)));
+  App.addListener('appUrlOpen', ({ url }) => {
+    rememberHandledLink(url);
+    openInternal(internalPathForLink(url));
+  });
   try {
+    // getLaunchUrl devolve sempre o último link (o Capacitor nunca o limpa). Depois do replace() que o trata,
+    // a app recarrega e voltava a navegar para ele em ciclo; só se trata uma vez por link.
     const launch = await App.getLaunchUrl();
-    if (launch?.url) openInternal(internalPathForLink(launch.url));
+    if (launch?.url && !wasLinkHandled(launch.url)) {
+      rememberHandledLink(launch.url);
+      openInternal(internalPathForLink(launch.url));
+    }
   } catch {}
 }
 

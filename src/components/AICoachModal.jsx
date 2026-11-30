@@ -11,6 +11,7 @@ import { toAppWorkout } from '../services/abCoach/adapter';
 import { generateAndShareWorkoutCard } from '../utils/shareCard';
 import { saveCustomWorkout, getSavedUserProfile } from '../utils/storage';
 import { triggerHaptic } from '../utils/audio';
+import { hasAiConsent, setAiConsent, AI_CONSENT_PROVIDER } from '../utils/aiConsent';
 
 const STORAGE_CHAT_KEY = 'ab_fitness_coach_chat_v1';
 const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
@@ -45,6 +46,8 @@ export default function AICoachModal({
   const [isSharing, setIsSharing] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
   const [confirmClearChat, setConfirmClearChat] = useState(false);
+  const [aiConsent, setAiConsentState] = useState(() => hasAiConsent());
+  const [pendingConsentText, setPendingConsentText] = useState(null);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -105,9 +108,14 @@ export default function AICoachModal({
     showToast('Conversa reiniciada.');
   };
 
-  const handleSend = async (textToSend, baseMessages = messages) => {
+  const handleSend = async (textToSend, baseMessages = messages, { consented = aiConsent } = {}) => {
     const text = (textToSend || inputText).trim();
     if (!text || isLoading) return;
+    // Primeira conversa: pedir autorização antes de enviar dados ao fornecedor de IA
+    if (!consented) {
+      setPendingConsentText(text);
+      return;
+    }
 
     triggerHaptic(10);
     setInputText('');
@@ -375,7 +383,38 @@ export default function AICoachModal({
               <div ref={messagesEndRef} />
             </div>
 
-            <div className="p-3 bg-app border-t border-white/[0.06]">
+            <div className="p-3 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] sm:pb-3 bg-app border-t border-white/[0.06]">
+              {pendingConsentText !== null && (
+                <div role="dialog" aria-label="Autorizar AB Coach" className="mb-2.5 p-3.5 rounded-2xl bg-surface border border-white/[0.08] space-y-2.5 text-xs">
+                  <p className="text-zinc-200 leading-relaxed">
+                    O AB Coach responde com a ajuda de um serviço de IA de terceiros: <strong className="text-white">{AI_CONSENT_PROVIDER}</strong>.
+                    Para isso enviamos a tua mensagem e um resumo do teu treino (objetivos, cargas, treinos recentes, lesões e dores que indicaste, fadiga e check-ins).
+                    Não enviamos o teu nome nem o teu e-mail. Podes deixar de usar o AB Coach quando quiseres.
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const text = pendingConsentText;
+                        setAiConsent(true);
+                        setAiConsentState(true);
+                        setPendingConsentText(null);
+                        handleSend(text, messages, { consented: true });
+                      }}
+                      className="flex-1 min-h-[44px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[12px] cursor-pointer"
+                    >
+                      Autorizar e enviar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPendingConsentText(null)}
+                      className="min-h-[44px] px-4 rounded-full text-zinc-400 hover:text-white text-[12px] cursor-pointer"
+                    >
+                      Agora não
+                    </button>
+                  </div>
+                </div>
+              )}
               {(!user || isGuest) && (
                 <div className="mb-2.5 p-2.5 px-3.5 rounded-2xl bg-surface border border-white/[0.08] flex items-center justify-between gap-2 text-xs">
                   <span className="text-zinc-300">

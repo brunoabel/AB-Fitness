@@ -84,7 +84,9 @@ export async function scheduleRestEndNotification({ endAt, exerciseName, nextSet
           title: 'Descanso concluído',
           body,
           schedule: { at: new Date(endAt), allowWhileIdle: true },
-          sound: 'default'
+          sound: 'default',
+          // Com a app aberta o RestTimer já toca o som e a voz: no iOS a notificação só aparece em segundo plano
+          silent: true
         }
       ]
     });

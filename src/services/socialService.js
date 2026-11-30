@@ -404,8 +404,14 @@ export async function createAthletePost(userId, { imageUrl, caption = '', profil
         newPost.id = data.id;
         const updated = getLocalPosts().map((p) => (p.image_url === imageUrl ? { ...p, id: data.id } : p));
         saveLocalPosts(updated);
+      } else {
+        throw error || new Error('insert sem dados');
       }
-    } catch {}
+    } catch {
+      // O servidor recusou: não fingir sucesso (a foto ficaria só neste aparelho, invisível para os amigos)
+      saveLocalPosts(getLocalPosts().filter((p) => p.id !== newPost.id));
+      return { data: null, error: 'Não foi possível publicar a foto. Verifica a ligação e tenta de novo.' };
+    }
   }
 
   return { data: newPost, error: null };

@@ -49,7 +49,7 @@
 	<string>Main</string>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
-		<string>armv7</string>
+		<string>arm64</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
@@ -74,12 +74,15 @@
 	<string>A AB Fitness precisa de acesso à localização em segundo plano durante a corrida para continuar a medir distância e ritmo com o ecrã bloqueado.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>A AB Fitness usa a tua localização durante a corrida para medir distância, ritmo e percurso no mapa.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>A AB Fitness guarda nas tuas fotos os cartões de treino e corrida que escolhes guardar.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>A AB Fitness precisa de aceder às tuas fotos para partilhares treinos no clube e escolheres a foto de perfil.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>
 	<array>
+		<string>audio</string>
 		<string>location</string>
 	</array>
 	<key>UIUserInterfaceStyle</key>

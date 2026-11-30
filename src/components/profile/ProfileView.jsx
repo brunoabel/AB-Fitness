@@ -8,7 +8,7 @@ import { athleteLink, canUseSocial, getMyCardStats, getMyProfile, listAthletePos
 import { timeAgo } from '../social/ui';
 import { isAthleteVerified, isAthleteCeo, isAthletePro } from '../../utils/userVerification';
 import { triggerHaptic } from '../../utils/audio';
-import { getWorkoutHistory, getRunsHistory } from '../../utils/storage';
+import { getWorkoutHistory, getRunsHistory, WORKOUT_HISTORY_EVENT } from '../../utils/storage';
 import { getTopLifts } from '../../utils/bodyPortfolio';
 import { computeStrengthEvolution } from '../../utils/strengthEvolution';
 import { CARD_METRICS, buildCardMetrics, getCardTheme, readCardMetricIds, saveCardMetricIds } from '../../utils/profileCard';
@@ -106,7 +106,13 @@ export default function ProfileView() {
   };
 
   // Estatísticas locais quando o servidor não as dá (convidado / offline)
-  const [history] = useState(() => getWorkoutHistory() || []);
+  // Atualiza quando o histórico muda com o perfil aberto (importar treinos, concluir um treino)
+  const [history, setHistory] = useState(() => getWorkoutHistory() || []);
+  useEffect(() => {
+    const onChange = () => setHistory(getWorkoutHistory() || []);
+    window.addEventListener(WORKOUT_HISTORY_EVENT, onChange);
+    return () => window.removeEventListener(WORKOUT_HISTORY_EVENT, onChange);
+  }, []);
   const [runKm] = useState(() => (getRunsHistory() || []).reduce((a, run) => a + (Number(run.distanceKm) || 0), 0));
   const evolution90 = useMemo(() => computeStrengthEvolution(history, { windowDays: 90 }), [history]);
   const topLift = useMemo(() => getTopLifts(history, 1)[0] || null, [history]);
@@ -122,12 +128,12 @@ export default function ProfileView() {
     };
   }, [topLift]);
 
-  const [localStats] = useState(() => {
+  const localStats = useMemo(() => {
     const h = history;
     const monthAgo = Date.now() - 30 * 86400000;
     const vol = h.filter((w) => new Date(w.completedAt || w.date || 0).getTime() >= monthAgo).reduce((a, w) => a + (Number(w.totalVolumeKg) || 0), 0);
     return { total_workouts: h.length, streak: null, monthly_volume_kg: vol };
-  });
+  }, [history]);
   const stats = state.stats || localStats;
   const canEdit = social && Boolean(state.profile);
   const passContent = buildAthletePassContent({

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
 import { motion, useReducedMotion } from 'motion/react';
 import { X, Link2, Check, UserMinus } from 'lucide-react';
 import { useAuth } from '../../context';
@@ -24,8 +25,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockBodyScroll();
 
     let alive = true;
     getMyTrainer().then(({ data }) => {
@@ -37,7 +37,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
     return () => {
       alive = false;
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      unlockBodyScroll();
     };
   }, [onClose]);
 
@@ -83,6 +83,8 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
     setCurrentTrainer(null);
     setConfirmUnlink(false);
     setStatus('unlinked');
+    // Sem PT ativo o acesso (trial PRO, gate privado, treinos atribuídos) muda: recarrega o perfil
+    onLinked?.(null);
   };
 
   return (

@@ -15,7 +15,7 @@ const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/([a-z0-9-]+\.)?abfitness\.app$/,
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
-  /^https:\/\/[a-z0-9-]+\.vercel\.app$/
+  /^https:\/\/bafitness-[a-z0-9-]+-brunoabels-projects\.vercel\.app$/
 ];
 
 function resolveSafeOrigin(rawOrigin) {

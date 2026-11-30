@@ -458,6 +458,15 @@ export default function SocialHub({ onNavigateTab }) {
         requestsOpen={requestsOpen}
         onToggleOpen={() => setRequestsOpen((v) => !v)}
         onRespond={respond}
+        onModerate={(f) =>
+          setModerationTarget({
+            type: 'profile',
+            id: f.friend_id || f.id,
+            userId: f.friend_id || f.id,
+            friendshipId: f.friendship_id,
+            name: f.full_name || (f.username ? `@${f.username}` : 'este atleta')
+          })
+        }
       />
 
       {/* CAMADA B: Faixa "Ativos nas Últimas 24h" */}
@@ -634,6 +643,16 @@ export default function SocialHub({ onNavigateTab }) {
             currentUserId={userId}
             currentUserProfile={profile}
             onClose={() => setActiveChatFriend(null)}
+            onModerate={(fr) => {
+              setActiveChatFriend(null);
+              setModerationTarget({
+                type: 'profile',
+                id: fr.friend_id || fr.id,
+                userId: fr.friend_id || fr.id,
+                friendshipId: fr.friendship_id,
+                name: fr.full_name || (fr.username ? `@${fr.username}` : 'este atleta')
+              });
+            }}
           />
         )}
       </AnimatePresence>

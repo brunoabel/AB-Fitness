@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   X,
@@ -33,7 +34,7 @@ import { buildStravaAuthUrl, getStravaClientId } from '../../services/wearables/
 import { buildGarminAuthUrl, getGarminClientId } from '../../services/wearables/garminService';
 import { WhoopMark, FitbitMark, StravaMark, GarminMark, AppleHealthMark } from './WearableLogos';
 
-import { publicOrigin } from '../../platform/native.js';
+import { publicOrigin, isNativeApp } from '../../platform/native.js';
 const SPRING = { type: 'spring', stiffness: 400, damping: 36 };
 
 function formatProviderName(providerUsed) {
@@ -73,6 +74,7 @@ export default function WearablesModal({ isOpen, onClose }) {
   const [syncingProvider, setSyncingProvider] = useState(null);
   const [appleHealthAiConsent, setAppleHealthAiConsent] = useState(() => getAppleHealthCoachConsent().granted);
   const [appleHealthError, setAppleHealthError] = useState('');
+  const [nativeOauthNotice, setNativeOauthNotice] = useState('');
   const appleHealthOnIos = isAppleHealthPlatform();
 
   const loadData = async () => {
@@ -102,16 +104,24 @@ export default function WearablesModal({ isOpen, onClose }) {
     if (!isOpen) return undefined;
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockBodyScroll();
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      unlockBodyScroll();
     };
   }, [isOpen, onClose]);
 
   const handleConnectOfficial = (provider) => {
     triggerHaptic(10);
+    // Na app iOS o login do fornecedor abre no Safari e o regresso não volta à app (o estado do OAuth fica na
+    // webview). A ligação é guardada na conta, por isso faz-se no site e aparece aqui.
+    if (isNativeApp()) {
+      const names = { whoop: 'WHOOP', fitbit: 'Fitbit', strava: 'Strava', garmin: 'Garmin' };
+      setNativeOauthNotice(
+        `Para ligar ${names[provider] || 'este dispositivo'}, entra em www.abfitness.app com esta conta e liga-o em Wearables. A ligação aparece aqui automaticamente.`
+      );
+      return;
+    }
     const redirectUri = `${publicOrigin()}/auth/callback/wearable`;
     const builders = {
       whoop: buildWhoopAuthUrl,
@@ -418,6 +428,12 @@ export default function WearablesModal({ isOpen, onClose }) {
                     )}
                   </div>
                 </div>
+              )}
+
+              {nativeOauthNotice && (
+                <p role="status" className="text-[12px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2.5 leading-relaxed">
+                  {nativeOauthNotice}
+                </p>
               )}
 
               {/* Card WHOOP */}

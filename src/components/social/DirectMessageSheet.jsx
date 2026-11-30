@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { X, Send, MessageCircle, Crown } from 'lucide-react';
+import { X, Send, MessageCircle, Crown, Flag } from 'lucide-react';
 import { Avatar, SPRING, TAP } from './ui';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { SkeletonList } from '../ui/Skeleton';
@@ -22,7 +22,7 @@ function createOptimisticDm(currentUserId, friendId, content) {
   };
 }
 
-export default function DirectMessageSheet({ friend, currentUserId, currentUserProfile, onClose }) {
+export default function DirectMessageSheet({ friend, currentUserId, currentUserProfile, onClose, onModerate }) {
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(true);
@@ -31,7 +31,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
   const messagesEndRef = useRef(null);
 
   const friendId = friend?.friend_id || friend?.id;
-  const friendName = friend?.full_name || `@${friend?.username}` || 'Amigo';
+  const friendName = friend?.full_name || (friend?.username ? `@${friend.username}` : 'Amigo');
   const isCeo = isAthleteCeo(friend);
   const isVerified = isAthleteVerified(friend);
 
@@ -192,14 +192,26 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer active:scale-95"
-            aria-label="Fechar conversa"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center shrink-0">
+            {onModerate && (
+              <button
+                type="button"
+                onClick={() => onModerate(friend)}
+                className="w-11 h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer active:scale-95"
+                aria-label="Denunciar ou bloquear"
+              >
+                <Flag className="w-[18px] h-[18px]" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-11 h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer active:scale-95"
+              aria-label="Fechar conversa"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Message Thread */}

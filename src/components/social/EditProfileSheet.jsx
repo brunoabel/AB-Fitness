@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { Camera, Check, X as XIcon, Loader2 } from 'lucide-react';
 import AthleteCard from './AthleteCard';
+import BlockedUsersList from './BlockedUsersList';
 import { Sheet, Switch, SPRING, TAP } from './ui';
 import {
   ATHLETE_TAGS, BIO_MAX, PRIVACY_FIELDS, USERNAME_RE,
@@ -217,6 +218,8 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
             ))}
           </ul>
         </div>
+
+        <BlockedUsersList userId={userId} />
 
         {error && <p role="alert" className="text-[14px] text-red-400">{error}</p>}
       </div>

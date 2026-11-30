@@ -8,6 +8,7 @@
 
 
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { hasAiConsent } from '../../utils/aiConsent.js';
 
 /**
  * Analisa a sessão concluída face ao histórico anterior para produzir factos matemáticos exatos
@@ -76,6 +77,8 @@ export function buildWorkoutInsights(currentSession, history = []) {
  */
 export async function fetchCoachNarrative(facts, workoutTitle = 'Treino') {
   if (!facts) return null;
+  // Sem consentimento para a IA de terceiros, fica a análise local (nada sai do aparelho)
+  if (!hasAiConsent()) return getFallbackNarrative(facts);
 
   let timeoutId;
   try {

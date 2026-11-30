@@ -1,4 +1,4 @@
-import React, { useEffect, useState, Suspense, lazy } from 'react';
+import React, { useEffect, useMemo, useState, Suspense, lazy } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   Play,
@@ -14,7 +14,7 @@ import { weekProgress } from '../utils/streak';
 import { WEEKLY_SCHEDULE } from '../data/workouts';
 import { triggerHaptic } from '../utils/audio';
 import { loadExerciseMedia, useHasExerciseVideo } from '../hooks/useExerciseMediaLoader';
-import { getLocalFitnessProfile } from '../services/fitnessProfileService';
+import { getLocalFitnessProfile, subscribeFitnessProfile } from '../services/fitnessProfileService';
 import { useAuth } from '../context';
 import { canAccessFeature } from '../utils/userVerification';
 
@@ -87,8 +87,13 @@ export default function WeeklyDashboard({
       return null;
     }
   });
+  // Perfil do onboarding muda sem recarregar (fim do onboarding, editar o perfil): o Modo Futebol e o mesociclo
+  // eram lidos só na montagem e só apareciam depois de reabrir a app
+  const [profileVersion, setProfileVersion] = useState(0);
+  useEffect(() => subscribeFitnessProfile(() => setProfileVersion((v) => v + 1)), []);
   // Modo Futebol: dia do jogo (dia da semana JavaScript) a partir do perfil do onboarding
-  const [footballMatchDayId] = useState(() => matchDayIdOf(getLocalFitnessProfile()));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const footballMatchDayId = useMemo(() => matchDayIdOf(getLocalFitnessProfile()), [profileVersion]);
   const valuePaywall = valueMomentPaywall({ hasAccount, canUseMesocycle, deloadAdvice, acwr: acwrNow, snoozed: valueSnoozed });
   // Reorganizar semana: treino falhado passa para o próximo dia livre (só esta semana; utils/weekReschedule.js)
   const [weekPlan, setWeekPlan] = useState(() => readWeekReschedule());
@@ -138,7 +143,7 @@ export default function WeeklyDashboard({
     return () => {
       alive = false;
     };
-  }, []);
+  }, [profileVersion]);
 
   // Volume por músculo da semana e plano recalculado com corridas, preferências e calibração (motor P2)
   useEffect(() => {
@@ -167,7 +172,7 @@ export default function WeeklyDashboard({
     return () => {
       alive = false;
     };
-  }, [schedule]);
+  }, [schedule, profileVersion]);
 
   const applyPlanUpdate = () => {
     if (!planUpdate || !onApplyPlan) return;

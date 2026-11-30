@@ -92,14 +92,20 @@ export async function getNativeCurrentPosition() {
 
 export async function stopNativeRunLocationWatch() {
   if (!isNativeBackgroundLocationAvailable()) return;
+  activeWatchToken += 1; // um arranque ainda pendente já não liga o GPS
   try {
     await getPlugin().stopTracking();
   } catch {}
 }
 
+// Sessão de GPS mais recente: um stop atrasado de uma sessão antiga (ex.: o arranque ainda à espera da permissão
+// quando a contagem acabou) não pode desligar o GPS de uma sessão nova.
+let activeWatchToken = 0;
+
 export async function startNativeRunLocationWatch({ onPosition, onError } = {}) {
   if (!isNativeBackgroundLocationAvailable()) return () => {};
   const plugin = getPlugin();
+  const token = ++activeWatchToken;
   let stopped = false;
 
   const locHandle = await plugin.addListener('location', (loc) => {
@@ -118,7 +124,7 @@ export async function startNativeRunLocationWatch({ onPosition, onError } = {}) 
     if (perm.state !== 'granted') {
       await requestNativeLocationPermission({ background: true });
     }
-    if (!stopped) {
+    if (!stopped && token === activeWatchToken) {
       await plugin.startTracking();
     }
   } catch (err) {
@@ -131,7 +137,7 @@ export async function startNativeRunLocationWatch({ onPosition, onError } = {}) 
     await Promise.all([
       locHandle?.remove?.().catch(() => {}),
       errHandle?.remove?.().catch(() => {}),
-      plugin.stopTracking().catch(() => {})
+      token === activeWatchToken ? plugin.stopTracking().catch(() => {}) : Promise.resolve()
     ]);
   };
 }

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getWorkoutHistory, getRunsHistory, getCompletedDays } from '../../utils/storage';
 import { WEEKLY_SCHEDULE } from '../../data/workouts';
+import { getLocalCustomPlan } from '../../services/workoutService';
 import { buildMonthCalendarMatrix, buildMonthSummary, buildDayDetailLine, MONTH_NAMES_PT, WEEKDAY_LETTERS_PT } from '../../utils/consistencyCalendar';
 import { triggerHaptic } from '../../utils/audio';
 
@@ -26,7 +27,8 @@ export default function ConsistencyCalendar() {
     workoutHistory: getWorkoutHistory(),
     runsHistory: getRunsHistory(),
     completedDays: getCompletedDays(),
-    schedule: WEEKLY_SCHEDULE,
+    // Plano personalizado quando existe: com o plano fixo, os dias de descanso e em falta saíam errados
+    schedule: getLocalCustomPlan() || WEEKLY_SCHEDULE,
     today
   }), [year, month, today]);
 

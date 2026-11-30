@@ -78,7 +78,18 @@ export function registerPermanentFailure(list, deadLetter, key, error, now = Dat
  * - `'skip'` (SKIP_JOB) ou `{ skip: true, error }`: rejeitado pelo servidor. O job fica na fila com
  *   `attempts`+1 (sai para a dead-letter à 5.ª) e o envio continua com os seguintes, sem bloquear a fila.
  */
-export async function flushQueue(storageKey, { filterFn, sendFn } = {}) {
+// Um flush de cada vez por fila: o arranque, o evento `online` e o AuthContext podiam enviar o mesmo job em
+// paralelo e contar `attempts` a dobrar (levando-o cedo de mais para a dead-letter).
+const flushesInFlight = new Map();
+
+export function flushQueue(storageKey, options = {}) {
+  if (flushesInFlight.has(storageKey)) return flushesInFlight.get(storageKey);
+  const run = flushQueueOnce(storageKey, options).finally(() => flushesInFlight.delete(storageKey));
+  flushesInFlight.set(storageKey, run);
+  return run;
+}
+
+async function flushQueueOnce(storageKey, { filterFn, sendFn } = {}) {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
   let sent = 0;
   for (const job of getQueuedJobs(storageKey, filterFn)) {

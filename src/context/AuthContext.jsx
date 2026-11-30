@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { supabase, isSupabaseConfigured, OPENED_FROM_RECOVERY_LINK } from '../lib/supabase';
 import { AuthContext } from './authContextDef';
 import { CONSENT_VERSION } from '../legal/config';
 import { PRIVATE_LAUNCH_MODE } from '../config/launchMode';
@@ -7,6 +7,7 @@ import { claimLocalDataOwner, clearUserScopedData, GUEST_USER_ID } from '../util
 
 import { publicOrigin } from '../platform/native.js';
 const GUEST_STORAGE_KEY = 'ab_fitness_guest_mode_v1';
+const PasswordRecoverySheet = lazy(() => import('../components/PasswordRecoverySheet.jsx'));
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -22,6 +23,7 @@ export function AuthProvider({ children }) {
   const [roleState, setRoleState] = useState({ userId: null, role: null });
   // Incrementar força nova leitura do perfil (ex.: depois de vincular a um PT, que ativa o trial)
   const [profileVersion, setProfileVersion] = useState(0);
+  const [passwordRecovery, setPasswordRecovery] = useState(OPENED_FROM_RECOVERY_LINK);
   const refreshProfile = useCallback(() => setProfileVersion((v) => v + 1), []);
   const userId = user?.id;
   useEffect(() => {
@@ -93,8 +95,9 @@ export function AuthProvider({ children }) {
     // Ouvir alterações de estado de autenticação (LOGIN, LOGOUT, TOKEN_REFRESHED)
     let authListener = null;
     if (configured && supabase) {
-      const { data } = supabase.auth.onAuthStateChange((_event, currentSession) => {
+      const { data } = supabase.auth.onAuthStateChange((event, currentSession) => {
         if (!mounted) return;
+        if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
         setSession(currentSession);
         setUser(currentSession?.user || null);
         if (currentSession?.user) {
@@ -162,6 +165,29 @@ export function AuthProvider({ children }) {
     }
     return data;
   };
+
+  // Repor palavra-passe: envia o link por e-mail (abre no site; a nova palavra-passe serve também na app)
+  const requestPasswordReset = async (emailToReset) => {
+    if (!configured || !supabase) {
+      throw new Error('Supabase não configurado. Por favor, adicione as chaves no ambiente.');
+    }
+    const targetEmail = (emailToReset || '').trim();
+    if (!targetEmail) {
+      throw new Error('Escreve primeiro o teu e-mail.');
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(targetEmail, { redirectTo: `${publicOrigin()}/` });
+    if (error) throw error;
+  };
+
+  // Define a nova palavra-passe depois de abrir o link de recuperação
+  const updatePassword = async (newPassword) => {
+    if (!configured || !supabase) throw new Error('Supabase não configurado.');
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+    setPasswordRecovery(false);
+  };
+
+  const cancelPasswordRecovery = () => setPasswordRecovery(false);
 
   // Reenviar e-mail de confirmação
   const resendConfirmationEmail = async (emailToResend) => {
@@ -296,9 +322,22 @@ export function AuthProvider({ children }) {
     signInWithEmail,
     signUpWithEmail,
     resendConfirmationEmail,
+    requestPasswordReset,
+    updatePassword,
+    passwordRecovery,
+    cancelPasswordRecovery,
     signOut,
     continueAsGuest,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      {passwordRecovery && user && (
+        <Suspense fallback={null}>
+          <PasswordRecoverySheet />
+        </Suspense>
+      )}
+    </AuthContext.Provider>
+  );
 }

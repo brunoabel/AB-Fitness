@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
 import { motion } from 'motion/react';
 import { X } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
@@ -70,11 +71,10 @@ export function Sheet({ onClose, title, children, footer, label }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockBodyScroll();
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      unlockBodyScroll();
     };
   }, [onClose]);
 

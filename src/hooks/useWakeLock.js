@@ -1,5 +1,6 @@
 // hooks/useWakeLock.js
 import { useEffect, useState } from 'react';
+import { isNativeApp, setNativeKeepAwake } from '../platform/native.js';
 
 /**
  * useWakeLock — Mantém o ecrã ligado durante sessões ativas (treino de força e corrida).
@@ -7,11 +8,21 @@ import { useEffect, useState } from 'react';
  * e reativa automaticamente quando o utilizador regressa à aba/app.
  */
 export function useWakeLock(active) {
-  const isSupported = typeof navigator !== 'undefined' && 'wakeLock' in navigator;
+  const native = isNativeApp();
+  const isSupported = native || (typeof navigator !== 'undefined' && 'wakeLock' in navigator);
   const [isLocked, setIsLocked] = useState(false);
 
+  // App iOS: o sistema mantém o ecrã ligado (isIdleTimerDisabled) enquanto a sessão estiver ativa
   useEffect(() => {
-    if (!active || !isSupported) return undefined;
+    if (!active || !native) return undefined;
+    setNativeKeepAwake(true);
+    return () => {
+      setNativeKeepAwake(false);
+    };
+  }, [active, native]);
+
+  useEffect(() => {
+    if (!active || !isSupported || native) return undefined;
 
     let cancelled = false;
     let currentLock = null;
@@ -60,8 +71,8 @@ export function useWakeLock(active) {
       currentLock = null;
       setIsLocked(false);
     };
-  }, [active, isSupported]);
+  }, [active, isSupported, native]);
 
   // Inativo ou sem suporte: nunca reporta bloqueio (derivado, sem setState no efeito)
-  return { isSupported, isLocked: Boolean(active && isSupported && isLocked) };
+  return { isSupported, isLocked: Boolean(active && isSupported && (native || isLocked)) };
 }

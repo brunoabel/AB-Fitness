@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, ChevronDown, Clock3, UserPlus, X } from 'lucide-react';
+import { Check, ChevronDown, Clock3, Flag, UserPlus, X } from 'lucide-react';
 import AthleteCard from './AthleteCard';
 import { Avatar, SPRING, TAP } from './ui';
 import { triggerHaptic } from '../../utils/audio';
@@ -80,7 +80,8 @@ export function PendingRequestsSection({
   outgoing,
   requestsOpen,
   onToggleOpen,
-  onRespond
+  onRespond,
+  onModerate
 }) {
   const pendingTotal = incoming.length + outgoing.length;
   if (pendingTotal <= 0) return null;
@@ -126,12 +127,22 @@ export function PendingRequestsSection({
                   </p>
                   <p className="text-[12px] text-zinc-400 truncate">quer treinar contigo</p>
                 </div>
+                {onModerate && (
+                  <button
+                    type="button"
+                    onClick={() => onModerate(f)}
+                    aria-label={`Denunciar ou bloquear ${f.full_name || (f.username ? `@${f.username}` : 'este atleta')}`}
+                    className="w-11 h-11 -mx-1 shrink-0 rounded-full flex items-center justify-center text-zinc-500 hover:text-white cursor-pointer touch-manipulation"
+                  >
+                    <Flag className="w-4 h-4" />
+                  </button>
+                )}
                 <motion.button
                   type="button"
                   whileTap={TAP}
                   transition={SPRING}
                   onClick={() => onRespond(f, false)}
-                  className="min-h-[40px] px-3 rounded-full text-[13px] font-medium text-zinc-400 hover:text-white cursor-pointer touch-manipulation"
+                  className="min-h-[44px] px-3 rounded-full text-[13px] font-medium text-zinc-400 hover:text-white cursor-pointer touch-manipulation"
                 >
                   Recusar
                 </motion.button>
@@ -140,7 +151,7 @@ export function PendingRequestsSection({
                   whileTap={TAP}
                   transition={SPRING}
                   onClick={() => onRespond(f, true)}
-                  className="min-h-[40px] px-4 rounded-full bg-white text-black text-[13px] font-bold cursor-pointer touch-manipulation"
+                  className="min-h-[44px] px-4 rounded-full bg-white text-black text-[13px] font-bold cursor-pointer touch-manipulation"
                 >
                   Aceitar
                 </motion.button>

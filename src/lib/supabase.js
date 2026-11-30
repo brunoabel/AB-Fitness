@@ -26,6 +26,11 @@ export const isSupabaseConfigured = () => {
   );
 };
 
+// Link de "repor palavra-passe" (fluxo implícito: #...&type=recovery). Lido antes de criar o cliente, que limpa o hash
+// ao detetar a sessão; o evento PASSWORD_RECOVERY pode disparar antes de o AuthProvider subscrever.
+export const OPENED_FROM_RECOVERY_LINK =
+  typeof window !== 'undefined' && /(^#|&)type=recovery(&|$)/.test(window.location?.hash || '');
+
 // Cliente Supabase Singleton
 export const supabase = isSupabaseConfigured()
   ? createClient(supabaseUrl, supabaseAnonKey, {

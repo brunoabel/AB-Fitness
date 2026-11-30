@@ -13,6 +13,7 @@ const ERASED = [
   'Dados de saúde: peso, altura, lesões, check-ins e fadiga',
   'Corridas e percursos GPS',
   'Amizades e atividade partilhada',
+  'Subscrição paga no site (cancelada de imediato)',
   'Dados guardados neste aparelho'
 ];
 

@@ -17,7 +17,7 @@ import ConsentCheckboxes from './legal/ConsentCheckboxes';
 
 // hideGuest: no convite de PT o vínculo exige conta, por isso o modo convidado não aparece
 export default function AuthScreen({ hideGuest = false }) {
-  const { signInWithEmail, signUpWithEmail, resendConfirmationEmail, continueAsGuest } = useAuth();
+  const { signInWithEmail, signUpWithEmail, resendConfirmationEmail, requestPasswordReset, continueAsGuest } = useAuth();
 
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [email, setEmail] = useState('');
@@ -31,6 +31,23 @@ export default function AuthScreen({ hideGuest = false }) {
   const [successMessage, setSuccessMessage] = useState('');
   const [consent, setConsent] = useState({ terms: false, health: false });
   const [consentTried, setConsentTried] = useState(false);
+
+  const [resetting, setResetting] = useState(false);
+
+  const handleForgotPassword = async () => {
+    setErrorMessage('');
+    setSuccessMessage('');
+    triggerHaptic(10);
+    setResetting(true);
+    try {
+      await requestPasswordReset(email);
+      setSuccessMessage(`Enviámos um link para repor a palavra-passe para ${email.trim()}. Abre-o neste aparelho.`);
+    } catch (err) {
+      setErrorMessage(err?.message || 'Não foi possível enviar o link. Tenta de novo.');
+    } finally {
+      setResetting(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -278,6 +295,16 @@ export default function AuthScreen({ hideGuest = false }) {
               </div>
               {mode === 'register' && (
                 <p className="text-[10px] text-zinc-500 mt-1 ml-1">Mínimo de 8 caracteres.</p>
+              )}
+              {mode === 'login' && (
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={resetting}
+                  className="mt-1 min-h-[44px] px-1 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer disabled:opacity-60"
+                >
+                  {resetting ? 'A enviar...' : 'Esqueci-me da palavra-passe'}
+                </button>
               )}
             </div>
 

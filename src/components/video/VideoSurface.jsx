@@ -31,6 +31,11 @@ const VideoSurface = forwardRef(function VideoSurface({ src, poster, playbackRat
           e.currentTarget.playbackRate = playbackRate;
           setReadyFor(src);
         }}
+        // Modo de poupança de energia do iOS bloqueia o autoplay e com preload="metadata" o loadeddata pode nunca
+        // chegar: com capa, mostra-a assim que há metadados em vez de ficar no skeleton para sempre
+        onLoadedMetadata={() => {
+          if (poster) setReadyFor(src);
+        }}
         onError={onError}
         className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${ready ? 'opacity-100' : 'opacity-0'}`}
       />

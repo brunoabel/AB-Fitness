@@ -226,7 +226,7 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
               </div>
             </div>
 
-            <div className="p-4 sm:p-5 border-t border-white/[0.06] bg-app flex items-center gap-3 shrink-0">
+            <div className="p-4 pb-[calc(env(safe-area-inset-bottom,0px)+16px)] sm:p-5 border-t border-white/[0.06] bg-app flex items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={onClose}

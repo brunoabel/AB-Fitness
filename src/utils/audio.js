@@ -15,8 +15,10 @@ class SoundService {
         this.audioCtx = new AudioContextClass();
       }
     }
-    if (this.audioCtx && this.audioCtx.state === 'suspended') {
-      this.audioCtx.resume();
+    // 'interrupted' (WebKit no iOS): depois de chamada, Siri, segundo plano ou da voz nativa largar a sessão de áudio.
+    // Só retomar 'suspended' deixava todos os sons da app mudos até reiniciar.
+    if (this.audioCtx && this.audioCtx.state !== 'running' && this.audioCtx.state !== 'closed') {
+      this.audioCtx.resume().catch(() => {});
     }
     return this.audioCtx;
   }

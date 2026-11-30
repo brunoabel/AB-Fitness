@@ -5,7 +5,8 @@
  */
 const ALLOWED_ORIGINS = [
   /^https:\/\/([a-z0-9-]+\.)?abfitness\.app$/,
-  /^https:\/\/[a-z0-9-]+\.vercel\.app$/,
+  // Só as previews deste projeto: qualquer *.vercel.app podia ser de terceiros
+  /^https:\/\/bafitness-[a-z0-9-]+-brunoabels-projects\.vercel\.app$/,
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
   /^capacitor:\/\/localhost$/,
   /^ionic:\/\/localhost$/

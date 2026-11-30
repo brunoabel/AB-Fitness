@@ -429,7 +429,9 @@ export async function syncWearableData(userId, provider, options = {}) {
 
   // Persistir no Supabase se disponível — se falhar (sem rede), fica em fila e é
   // reenviado automaticamente quando a ligação voltar (ver flushWearableSyncQueue).
-  if (canSyncUser(userId)) {
+  // Apple Health (HealthKit) fica só no aparelho, como diz a Política de Privacidade: não vai para a nuvem
+  // nem chega ao PT (App Store 5.1.3 e RGPD art. 9).
+  if (canSyncUser(userId) && provider !== 'apple_health') {
     const job = { key: `bio:${userId}:${provider}:${today}`, type: 'biometrics', userId, provider, date: today, bioData };
     const ok = await pushBiometricsToCloud(job);
     if (!ok) enqueueJob(SYNC_QUEUE_KEY, job);
@@ -446,7 +448,7 @@ export function flushWearableSyncQueue(userId) {
   if (!canSyncUser(userId)) return Promise.resolve(0);
   return flushQueue(SYNC_QUEUE_KEY, {
     filterFn: (job) => job.userId === userId,
-    sendFn: (job) => (job.type === 'connection' ? pushConnectionToCloud(job) : pushBiometricsToCloud(job))
+    sendFn: (job) => (job.type === 'connection' ? pushConnectionToCloud(job) : job.provider === 'apple_health' ? true : pushBiometricsToCloud(job))
   });
 }
 

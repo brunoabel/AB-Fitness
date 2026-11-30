@@ -37,7 +37,8 @@ private actor RestLiveActivityCoordinator {
             guard endDate > Date() else { return false }
             let remaining = max(1, Int(ceil(endDate.timeIntervalSinceNow)))
             startDate = endDate.addingTimeInterval(-TimeInterval(max(safeTotal, remaining)))
-            staleDate = endDate.addingTimeInterval(30)
+            // Fica obsoleta no fim do descanso: o widget mostra "concluído" mesmo com a app suspensa
+            staleDate = endDate
         }
 
         let state = RestTimerAttributes.ContentState(

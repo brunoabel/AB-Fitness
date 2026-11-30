@@ -38,9 +38,27 @@ const page = LEGAL_PATHS.has(legalPath)
     ]).then(([{ LEGAL_DOCS }, { default: Layout }]) => <Layout doc={LEGAL_DOCS[legalPath]} path={legalPath} />)
   : import('./App.jsx').then(({ default: App }) => <App />);
 
-page.then((element) => {
-  createRoot(document.getElementById('root')).render(<StrictMode>{element}</StrictMode>);
-});
+page
+  .then((element) => {
+    createRoot(document.getElementById('root')).render(<StrictMode>{element}</StrictMode>);
+  })
+  .catch(() => {
+    // Falha a carregar a app (chunk em falta ou erro no arranque): em vez de um ecrã preto eterno, oferece recarregar
+    const root = document.getElementById('root');
+    if (!root) return;
+    root.innerHTML = '';
+    const box = document.createElement('div');
+    box.style.cssText = 'min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#000;color:#e4e4e7;font-family:system-ui,sans-serif;text-align:center';
+    const msg = document.createElement('p');
+    msg.textContent = 'Não foi possível abrir o AB Fitness.';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Tentar de novo';
+    btn.style.cssText = 'min-height:48px;padding:0 24px;border-radius:999px;border:0;background:#fff;color:#000;font-weight:700;font-size:15px';
+    btn.addEventListener('click', () => window.location.reload());
+    box.append(msg, btn);
+    root.append(box);
+  });
 
 // App nativa (Capacitor): barra de estado, ecrã de arranque e Universal Links. Na web não faz nada.
 initNativeApp().catch(() => {});

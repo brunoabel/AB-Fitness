@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { lockBodyScroll, unlockBodyScroll } from '../utils/scrollLock';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   X,
@@ -112,7 +113,7 @@ export default function SidebarDrawer({
   const [trainerPlanOpen, setTrainerPlanOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
   const [billingError, setBillingError] = useState('');
-  const { hasSubscription, user } = useAuth();
+  const { hasSubscription, user, refreshProfile } = useAuth();
   const [recapOptIn, setRecapOptIn] = useState(null); // null = desconhecido (convidado/offline)
   const [recapError, setRecapError] = useState('');
 
@@ -166,11 +167,10 @@ export default function SidebarDrawer({
       }
     };
     window.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    lockBodyScroll();
     return () => {
       window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
+      unlockBodyScroll();
     };
   }, [isOpen, onClose]);
 
@@ -530,7 +530,7 @@ export default function SidebarDrawer({
           )}
           {linkingTrainer && (
             <Suspense fallback={null}>
-              <LinkTrainerSheet onClose={() => setLinkingTrainer(false)} />
+              <LinkTrainerSheet onClose={() => setLinkingTrainer(false)} onLinked={refreshProfile} />
             </Suspense>
           )}
           {trainerPlanOpen && (

@@ -224,10 +224,14 @@ function AppContent() {
     if (hasActiveTrainer && trainerCodeFromUrl) queueMicrotask(clearPendingTrainerCode);
   }, [hasActiveTrainer, trainerCodeFromUrl]);
   const [resumableDraft, setResumableDraft] = useState(() => getActiveDraft());
+  const [runInProgress, setRunInProgress] = useState(false);
   const [activeWorkout, setActiveWorkout] = useState(() => resolveDraftWorkout(getActiveDraft(), getLocalCustomPlan() || WEEKLY_SCHEDULE));
   const resumableWorkout = resumableDraft ? resolveDraftWorkout(resumableDraft, schedule) : null;
   const [completedDays, setCompletedDays] = useState(() => getCompletedDays());
   // Escudo de sequência (PRO): protege a falha recente desta semana; o Header recalcula com o dia protegido
+  // Dias já tentados nesta sessão: se o aparelho não conseguir gravar o escudo (sem espaço), o efeito voltava a
+  // planeá-lo, a re-renderizar e a enviar para o servidor em ciclo.
+  const shieldTriedRef = useRef(new Set());
   useEffect(() => {
     if (!isPro) return;
     const protectedNow = applyStreakShields(user?.id, {
@@ -236,7 +240,11 @@ function AppContent() {
       schedule,
       runsHistory: getRunsHistoryForShield()
     });
-    if (protectedNow.length) setCompletedDays([...getCompletedDays()]);
+    const fresh = protectedNow.filter((d) => !shieldTriedRef.current.has(d));
+    if (fresh.length) {
+      fresh.forEach((d) => shieldTriedRef.current.add(d));
+      setCompletedDays([...getCompletedDays()]);
+    }
   }, [isPro, user?.id, completedDays, schedule]);
   const [selectedExerciseForModal, setSelectedExerciseForModal] = useState(null);
   const [showGuideModal, setShowGuideModal] = useState(false);
@@ -455,6 +463,18 @@ function AppContent() {
   }, [user, isGuest]);
 
   const handleStartWorkout = (workout) => {
+    // Há um treino de outro dia por acabar: abrir este escrevia por cima do rascunho sem aviso
+    const pending = getActiveDraft();
+    const targetDayId = workout?.dayId || workout?.id;
+    const pendingHasSets = Object.values(pending?.exercisesData || {}).some(
+      (sets) => Array.isArray(sets) && sets.some((st) => st?.completed || st?.done)
+    );
+    if (pending && pending.workoutDayId !== targetDayId && pendingHasSets) {
+      const ok = window.confirm('Tens um treino por acabar. Se abrires este, o treino em curso é descartado. Continuar?');
+      if (!ok) return;
+      saveActiveDraft(null);
+      setResumableDraft(null);
+    }
     setActiveWorkout(workout);
     setCurrentView('active-workout');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -746,7 +766,7 @@ function AppContent() {
                 />
               )}
 
-              <ErrorBoundary scope={`tab-${activeTab}`} compact>
+              <ErrorBoundary key={activeTab} scope={`tab-${activeTab}`} compact>
                 <Suspense fallback={<TabFallback />}>
                   {activeTab === 'dashboard' && trainMode === 'custom' && (
                     <CustomWorkoutsHub
@@ -756,15 +776,23 @@ function AppContent() {
                     />
                   )}
 
-                  {activeTab === 'running' && (
-                    <RunningHub isDark={isDark} />
-                  )}
-
                   {activeTab === 'profile' && <ProfileView />}
 
                   {activeTab === 'social' && <SocialHub onNavigateTab={handleTabChange} />}
                 </Suspense>
               </ErrorBoundary>
+
+              {/* Corrida fora da boundary dos separadores: com corrida em curso fica montada (escondida) noutros
+                  separadores, para o GPS e o cronómetro continuarem */}
+              {(activeTab === 'running' || runInProgress) && (
+                <div hidden={activeTab !== 'running'}>
+                  <ErrorBoundary scope="tab-running" compact>
+                    <Suspense fallback={<TabFallback />}>
+                      <RunningHub isDark={isDark} onActiveChange={setRunInProgress} />
+                    </Suspense>
+                  </ErrorBoundary>
+                </div>
+              )}
             </div>
 
             {/* Barra de Navegação Inferior Ergonómica */}

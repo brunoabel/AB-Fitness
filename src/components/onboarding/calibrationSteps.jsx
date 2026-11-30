@@ -92,9 +92,10 @@ function FrequencyControl({ profile, set }) {
     const isCurrentlyActive = activeDays.includes(idx);
     let nextDays;
     if (isCurrentlyActive) {
-      if (activeDays.length <= 3) {
+      // Mínimo = menor frequência do plano (2): com o mínimo a 3, quem escolhia 2 dias não conseguia trocar quais
+      if (activeDays.length <= Math.min(...DAYS)) {
         triggerHaptic(20);
-        return; // mínimo 3 dias
+        return;
       }
       nextDays = activeDays.filter((d) => d !== idx);
     } else {

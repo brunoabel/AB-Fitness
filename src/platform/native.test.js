@@ -135,7 +135,7 @@ describe('ponte de plataforma', () => {
     for (const o of ['https://www.abfitness.app', 'https://abfitness.app', 'https://bafitness-git-x-brunoabels-projects.vercel.app', 'http://localhost:5173', 'capacitor://localhost', 'http://localhost']) {
       assert.equal(isAllowedOrigin(o), true, o);
     }
-    for (const o of ['https://evil.example', 'capacitor://evil', 'https://abfitness.app.evil.com', undefined]) {
+    for (const o of ['https://evil.example', 'capacitor://evil', 'https://abfitness.app.evil.com', 'https://evil.vercel.app', 'https://bafitness-x-outra-equipa.vercel.app', undefined]) {
       assert.equal(isAllowedOrigin(o), false, String(o));
     }
   });

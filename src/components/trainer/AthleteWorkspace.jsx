@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   AlertTriangle,
@@ -62,14 +62,20 @@ export default function AthleteWorkspace({
   const [confirmArchiveProgId, setConfirmArchiveProgId] = useState(null);
   const [confirmUnlink, setConfirmUnlink] = useState(false);
 
+  // Atleta pedido mais recente: respostas atrasadas de outro atleta não podem escrever neste ecrã
+  const latestAthleteRef = useRef(athleteId);
+  latestAthleteRef.current = athleteId;
+
   const load = async () => {
+    const requestedId = athleteId;
     setLoading(true);
     const [ctx, progs, fb, checkins] = await Promise.all([
-      getAthleteContext(athleteId),
-      listAssignedProgramsForAthlete(athleteId),
-      listAthleteFeedback(athleteId),
-      listAthleteReadiness(athleteId, 7).catch(() => [])
+      getAthleteContext(requestedId),
+      listAssignedProgramsForAthlete(requestedId),
+      listAthleteFeedback(requestedId),
+      listAthleteReadiness(requestedId, 7).catch(() => [])
     ]);
+    if (latestAthleteRef.current !== requestedId) return;
     setContext(ctx.data);
     setReadiness(checkins);
     setPrograms(progs.data || []);

@@ -66,6 +66,14 @@ export async function unblockUser(currentUserId, targetUserId) {
   return { error: error ? 'Não foi possível desbloquear.' : null };
 }
 
+/** Pessoas que bloqueei, com nome e foto (RPC list_my_blocks, migration 20261154). */
+export async function listMyBlocks() {
+  if (!canUse()) return { data: [], error: null };
+  const { data, error } = await supabase.rpc('list_my_blocks');
+  if (error) return { data: [], error: 'Não foi possível carregar a lista.' };
+  return { data: data || [], error: null };
+}
+
 /** `target`: { type: 'post'|'profile'|'message', id, userId } */
 export async function reportContent(currentUserId, target, reason, details = '') {
   if (!canUse() || !currentUserId) return { error: 'Inicia sessão para denunciar.' };

@@ -51,6 +51,7 @@ export default function useWorkoutDraft({
     elapsedSeconds: computeElapsed(),
     timerBaseSeconds: timerRef.current.base,
     timerRunningSince: timerRef.current.since,
+    savedAt: Date.now(),
     ...dataRef.current
   });
 

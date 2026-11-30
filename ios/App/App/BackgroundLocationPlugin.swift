@@ -105,6 +105,17 @@ private final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    func haltTracking() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.isTracking else { return }
+            self.isTracking = false
+            if let mgr = self.manager {
+                mgr.stopUpdatingLocation()
+                mgr.allowsBackgroundLocationUpdates = false
+            }
+        }
+    }
+
     func stopTracking(_ call: CAPPluginCall) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
@@ -235,7 +246,13 @@ public final class BackgroundLocationPlugin: CAPPlugin, CAPBridgedPlugin {
     public override func load() {
         super.load()
         coordinator.onLocation = { [weak self] data in
-            self?.notifyListeners("location", data: data)
+            guard let self else { return }
+            // Sem ouvinte JS (a webview recarregou ou o processo web morreu): para o GPS em vez de gastar bateria em segundo plano
+            if !self.hasListeners("location") {
+                self.coordinator.haltTracking()
+                return
+            }
+            self.notifyListeners("location", data: data)
         }
         coordinator.onError = { [weak self] code, message in
             self?.notifyListeners("locationError", data: ["code": code, "message": message])

@@ -15,6 +15,7 @@ import {
   saveRunRecord,
   getActiveRunDraft,
   saveActiveRunDraft,
+  saveActiveRunDraftSync,
   clearActiveRunDraft,
   getRunDraftFromIDB,
   getCompletedDays
@@ -52,7 +53,7 @@ import RunLiveHud from './running/RunLiveHud';
 import RunSummary from './running/RunSummary';
 import RunHome from './running/RunHome';
 
-export default function RunningHub({ isDark = true }) {
+export default function RunningHub({ isDark = true, onActiveChange }) {
   const { user } = useAuth();
   const userId = user?.id;
   const reduceMotion = useReducedMotion();
@@ -85,6 +86,8 @@ export default function RunningHub({ isDark = true }) {
       ? 'paused'
       : 'idle'
   ));
+  const sessionStatusRef = useRef(sessionStatus);
+  sessionStatusRef.current = sessionStatus;
 
   useWakeLock(sessionStatus === 'running' || sessionStatus === 'countdown');
 
@@ -322,25 +325,40 @@ export default function RunningHub({ isDark = true }) {
   }, [resetCounters, setCurrentFix]);
 
   useEffect(() => {
-    if (initialDraft && (initialDraft.sessionStatus === 'running' || initialDraft.sessionStatus === 'paused')) {
-      queueMicrotask(() => hydrateFromDraft(initialDraft));
-      return;
-    }
+    const isLive = (d) => Boolean(d && (d.sessionStatus === 'running' || d.sessionStatus === 'paused'));
+    // Cópia síncrona (gravada ao ir para segundo plano) já restaurada de imediato; o IndexedDB pode ter uma mais recente
+    const local = isLive(initialDraft) ? initialDraft : null;
+    if (local) queueMicrotask(() => hydrateFromDraft(local));
 
     getRunDraftFromIDB().then((draft) => {
-      if (draft && (draft.sessionStatus === 'running' || draft.sessionStatus === 'paused')) {
-        hydrateFromDraft(draft);
+      if (!isLive(draft)) return;
+      if (local) {
+        if ((draft.timestamp || 0) > (local.timestamp || 0) && sessionStatusRef.current === 'paused') hydrateFromDraft(draft);
+        return;
       }
+      // A leitura do IndexedDB é assíncrona: se entretanto o atleta já começou uma corrida nova, não a substituir
+      if (sessionStatusRef.current !== 'idle') return;
+      hydrateFromDraft(draft);
     });
   }, [initialDraft, hydrateFromDraft]);
 
   useEffect(() => {
     return () => {
+      // Ao desmontar com corrida em curso grava o estado mais recente (as gravações periódicas são de 5 em 5 s)
+      if (latestDraftPayloadRef.current) {
+        saveActiveRunDraft({ ...latestDraftPayloadRef.current, timestamp: Date.now() });
+      }
       if (countdownIntervalRef.current) clearInterval(countdownIntervalRef.current);
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       stopSensors();
     };
   }, [stopSensors]);
+
+  // Avisa a App de que há corrida em curso: ela mantém este ecrã montado (escondido) noutros separadores,
+  // para o GPS e o cronómetro não pararem quando o atleta muda de separador.
+  useEffect(() => {
+    onActiveChange?.(sessionStatus === 'countdown' || sessionStatus === 'running' || sessionStatus === 'paused');
+  }, [sessionStatus, onActiveChange]);
 
   useEffect(() => {
     if (sessionStatus !== 'running' || targetReachedNotifiedRef.current) return;
@@ -459,7 +477,9 @@ export default function RunningHub({ isDark = true }) {
   useEffect(() => {
     const flushRunDraft = () => {
       if (latestDraftPayloadRef.current) {
-        saveActiveRunDraft({ ...latestDraftPayloadRef.current, timestamp: Date.now() });
+        const payload = { ...latestDraftPayloadRef.current, timestamp: Date.now() };
+        saveActiveRunDraft(payload);
+        saveActiveRunDraftSync(payload);
       }
     };
     const onVisibility = () => {
@@ -573,7 +593,10 @@ export default function RunningHub({ isDark = true }) {
   }, [voiceEnabledRef]);
 
   const handlePause = useCallback(() => {
-    pauseStartedAtRef.current = Date.now();
+    // Já em auto-pausa: a pausa começou nessa altura; reescrever o início perdia esse intervalo e o tempo saltava
+    if (!(isAutoPausedRef.current && pauseStartedAtRef.current)) {
+      pauseStartedAtRef.current = Date.now();
+    }
     isAutoPausedRef.current = false;
     setIsAutoPaused(false);
     setSessionStatus('paused');
@@ -611,7 +634,6 @@ export default function RunningHub({ isDark = true }) {
     try { triggerHaptic(50); } catch {}
     try { sound.playVictory(); } catch {}
 
-    clearActiveRunDraft();
     if (timerIntervalRef.current) {
       clearInterval(timerIntervalRef.current);
       timerIntervalRef.current = null;
@@ -648,7 +670,11 @@ export default function RunningHub({ isDark = true }) {
     const activeSchedule = getLocalCustomPlan() || WEEKLY_SCHEDULE;
     const prevStreak = computeStreak(completedDaysForStreak, activeSchedule, getRunsHistory());
 
-    saveRunRecord(runRecord);
+    // O rascunho só sai depois de a corrida ficar gravada: sem espaço no aparelho, continua recuperável
+    const savedRun = saveRunRecord(runRecord).length > 0;
+    latestDraftPayloadRef.current = null;
+    if (savedRun) clearActiveRunDraft();
+    else console.warn('Sem espaço para gravar a corrida; o rascunho foi mantido.');
     reloadHistory();
 
     const nextStreak = computeStreak(completedDaysForStreak, activeSchedule, getRunsHistory());

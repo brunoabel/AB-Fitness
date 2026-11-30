@@ -322,7 +322,7 @@ export default function ExerciseModal({ exercise, onClose }) {
         </div>
 
         {/* Rodapé com Botão de Ação */}
-        <div className="p-4 border-t border-white/[0.06] bg-app space-y-3">
+        <div className="p-4 pb-[calc(env(safe-area-inset-bottom,0px)+16px)] sm:pb-4 border-t border-white/[0.06] bg-app space-y-3">
           <div className="grid grid-cols-2 gap-2">
             {[
               { value: 'favorite', label: 'Favorito', Icon: Heart },

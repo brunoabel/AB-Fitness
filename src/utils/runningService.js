@@ -5,6 +5,8 @@
  * com coordenadas exatas, altimetria com histerese e compressão Ramer-Douglas-Peucker.
  */
 
+import { shareFileOnNative } from '../platform/native.js';
+
 const R = 6371000; // Raio médio da Terra em metros
 
 /**
@@ -559,10 +561,12 @@ export function downloadGPX(points, name = 'corrida-ab-fitness') {
   try {
     const xml = toGPX(points, name);
     const blob = new Blob([xml], { type: 'application/gpx+xml;charset=utf-8' });
+    const fileName = `${name.replace(/[^a-zA-Z0-9_-]/g, '_')}.gpx`;
+    if (shareFileOnNative(blob, fileName)) return;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${name.replace(/[^a-zA-Z0-9_-]/g, '_')}.gpx`;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

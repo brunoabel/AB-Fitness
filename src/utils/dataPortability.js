@@ -5,6 +5,7 @@
 
 import { EXERCISE_CATALOG } from '../services/abCoach/catalog.js';
 import { localDateKey } from './dateKey.js';
+import { shareFileOnNative } from '../platform/native.js';
 
 const LBS_TO_KG = 0.45359237;
 
@@ -431,6 +432,7 @@ export function parseCompetitorWorkoutsCsv(csvText, existingHistory = []) {
 export function triggerFileDownload(content, filename, mimeType) {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const blob = new Blob([content], { type: mimeType });
+  if (shareFileOnNative(blob, filename)) return;
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

@@ -47,21 +47,32 @@ export const getWorkoutHistory = () => {
   }
 };
 
-// Guarda os últimos 200 treinos; se a quota do browser não chegar, recua para 100
-const writeHistory = (list) => {
+/** Evento quando o histórico de treinos muda (importar, concluir): ecrãs abertos (Perfil) recalculam. */
+export const WORKOUT_HISTORY_EVENT = 'ab:workout-history-updated';
+const notifyHistoryChanged = () => {
   try {
-    localStorage.setItem(KEYS.HISTORY, JSON.stringify(list.slice(0, HISTORY_CAP)));
-  } catch {
-    localStorage.setItem(KEYS.HISTORY, JSON.stringify(list.slice(0, 100)));
-  }
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event(WORKOUT_HISTORY_EVENT));
+  } catch { /* sem window (testes) */ }
 };
 
+// Guarda os últimos 200 treinos; se a quota não chegar, recua para 100 e depois 30. Devolve se gravou.
+const writeHistory = (list) => {
+  for (const cap of [HISTORY_CAP, 100, 30]) {
+    try {
+      localStorage.setItem(KEYS.HISTORY, JSON.stringify(list.slice(0, cap)));
+      notifyHistoryChanged();
+      return true;
+    } catch { /* quota: tenta com menos */ }
+  }
+  return false;
+};
+
+/** Junta o treino ao histórico local. Devolve a lista nova, ou [] se o aparelho não conseguiu gravar. */
 export const addWorkoutToHistory = (workoutRecord) => {
   try {
     const history = getWorkoutHistory();
     const updated = [workoutRecord, ...history];
-    writeHistory(updated);
-    return updated;
+    return writeHistory(updated) ? updated : [];
   } catch {
     return [];
   }
@@ -190,8 +201,14 @@ export const saveRunRecord = (runData) => {
       notes: runData.notes || ''
     };
     const updated = [newRecord, ...runs];
-    localStorage.setItem(KEYS.RUNS, JSON.stringify(updated.slice(0, 100))); // Salva as últimas 100 corridas
-    return updated;
+    // Últimas 100 corridas; se a quota não chegar, recua para 50 e 20 (os percursos GPS são o que mais pesa)
+    for (const cap of [100, 50, 20]) {
+      try {
+        localStorage.setItem(KEYS.RUNS, JSON.stringify(updated.slice(0, cap)));
+        return updated;
+      } catch { /* quota: tenta com menos */ }
+    }
+    throw new Error('Sem espaço para guardar a corrida');
   } catch (err) {
     console.error('Erro ao salvar corrida no storage:', err);
     return [];
@@ -230,9 +247,22 @@ export const saveActiveRunDraft = (draft) => {
   }
 };
 
+/**
+ * Cópia síncrona do rascunho da corrida, gravada ao ir para segundo plano: a escrita no IndexedDB é assíncrona e o
+ * iOS pode matar a app antes de ela terminar. No arranque fica o mais recente dos dois (ver RunningHub).
+ */
+export const saveActiveRunDraftSync = (draft) => {
+  try {
+    localStorage.setItem(KEYS.ACTIVE_RUN_DRAFT, JSON.stringify(draft));
+  } catch { /* sem espaço: fica a cópia do IndexedDB */ }
+};
+
 export const clearActiveRunDraft = () => {
   try {
     clearRunDraftFromIDB();
+  } catch {}
+  try {
+    localStorage.removeItem(KEYS.ACTIVE_RUN_DRAFT);
   } catch {}
 };
 
