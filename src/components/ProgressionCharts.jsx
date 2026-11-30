@@ -14,6 +14,7 @@ import { regionsForExercise, MUSCLE_REGIONS } from '../data/muscleRegions';
 import { parseSessionTime } from '../utils/muscleFatigue';
 import { computeWorkloadACWR } from '../utils/workloadAcwr';
 
+import { getFootballSessions } from '../utils/football';
 /**
  * Constrói histórico real de progressão por exercício a partir das sessões gravadas.
  * Formato: { [exerciseId]: { name, splitGroup, unit: 'kg', sessions: [{ date, weight, reps, estimated1RM }], initialWeight, currentWeight, gainPercent } }
@@ -125,7 +126,7 @@ export default function ProgressionCharts() {
   const runsHistory = useMemo(() => getRunsHistory(), []);
   const progressionData = useMemo(() => buildRealProgression(history), [history]);
   const weeklyVolume = useMemo(() => computeWeeklyVolumeByMuscle(history), [history]);
-  const acwr = useMemo(() => computeWorkloadACWR({ workouts: history, runs: runsHistory }), [history, runsHistory]);
+  const acwr = useMemo(() => computeWorkloadACWR({ workouts: history, runs: runsHistory, football: getFootballSessions() }), [history, runsHistory]);
 
   const exerciseKeys = useMemo(() => Object.keys(progressionData), [progressionData]);
   const defaultExKey = useMemo(

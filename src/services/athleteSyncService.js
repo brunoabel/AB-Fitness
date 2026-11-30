@@ -11,6 +11,7 @@ import { getExercisePreferences, replaceExercisePreferences } from '../utils/exe
 import { getSubjectiveReadinessToday, saveSubjectiveReadinessToday } from '../utils/subjectiveReadiness.js';
 import { localDateKey } from '../utils/dateKey.js';
 import { addShieldedDays, getShieldedDays, planStreakShields } from '../utils/streakShield.js';
+import { mergeFootballSessions } from '../utils/football.js';
 
 export const ATHLETE_SYNC_QUEUE_KEY = 'ab_fitness_athlete_sync_queue_v1';
 
@@ -44,6 +45,17 @@ async function sendJob(job) {
         },
         { onConflict: 'user_id' }
       );
+      return !error;
+    }
+    if (job.type === 'football_session') {
+      const { error } = await supabase.from('football_sessions').upsert(
+        { id: job.id, user_id: job.userId, session_date: job.date, kind: job.kind, minutes: job.minutes, rpe: job.rpe },
+        { onConflict: 'id' }
+      );
+      return !error;
+    }
+    if (job.type === 'football_session_delete') {
+      const { error } = await supabase.from('football_sessions').delete().eq('id', job.id).eq('user_id', job.userId);
       return !error;
     }
     if (job.type === 'streak_shield') {
@@ -109,6 +121,18 @@ export async function syncAthleteData(userId) {
   } catch {}
 
   try {
+    const since = localDateKey(new Date(Date.now() - 60 * 86400000));
+    const { data: football } = await supabase
+      .from('football_sessions')
+      .select('id, session_date, kind, minutes, rpe')
+      .eq('user_id', userId)
+      .gte('session_date', since);
+    if (Array.isArray(football) && football.length) {
+      mergeFootballSessions(football.map((r) => ({ id: r.id, date: r.session_date, kind: r.kind, minutes: r.minutes, rpe: r.rpe })));
+    }
+  } catch {}
+
+  try {
     const { data: shields } = await supabase.from('streak_shields').select('shield_date').eq('user_id', userId);
     if (Array.isArray(shields) && shields.length) addShieldedDays(shields.map((r) => r.shield_date));
   } catch {}
@@ -140,6 +164,17 @@ export function applyStreakShields(userId, { canShield, completedDays, schedule,
     });
   }
   return planned;
+}
+
+/** Modo Futebol: envia um treino de equipa ou jogo registado neste aparelho. */
+export function pushFootballSession(userId, session) {
+  if (!canSync(userId) || !session?.id) return Promise.resolve(false);
+  return sendOrQueue({ key: `football:${session.id}`, type: 'football_session', userId, ...session });
+}
+
+export function deleteFootballSessionRemote(userId, id) {
+  if (!canSync(userId) || !id) return Promise.resolve(false);
+  return sendOrQueue({ key: `football:${id}`, type: 'football_session_delete', userId, id });
 }
 
 /** Treinador: check-ins do atleta nos últimos `days` dias (mais recente primeiro). */

@@ -9,6 +9,7 @@ import { setEaseModeToday, getEaseModeToday } from '../utils/dailyBriefing';
 import { exerciseTargetsRegion } from '../data/muscleRegions';
 import { getWorkoutHistory, getRunsHistory } from '../utils/storage';
 import { computeWorkloadACWR } from '../utils/workloadAcwr';
+import { getFootballSessions } from '../utils/football';
 import {
   getSubjectiveReadinessToday,
   saveSubjectiveReadinessToday,
@@ -88,7 +89,7 @@ export default function DailyBriefing({ todayWorkout }) {
   }, []);
 
   const acwr = useMemo(
-    () => computeWorkloadACWR({ workouts: getWorkoutHistory(), runs: getRunsHistory() }),
+    () => computeWorkloadACWR({ workouts: getWorkoutHistory(), runs: getRunsHistory(), football: getFootballSessions() }),
     []
   );
 

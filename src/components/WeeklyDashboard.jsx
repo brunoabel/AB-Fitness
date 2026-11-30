@@ -20,6 +20,7 @@ import { canAccessFeature } from '../utils/userVerification';
 
 const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
 const ImportHistoryPrompt = lazy(() => import('./ImportHistoryPrompt'));
+const FootballWeekCard = lazy(() => import('./football/FootballWeekCard'));
 const TrainingBlockModal = lazy(() => import('./blocks/TrainingBlockModal'));
 
 import { loadMesocycle, startReactiveDeload, dismissDeloadRecommendation, isDeloadRecommendationDismissed, weekRange } from '../utils/mesocycleState';
@@ -36,6 +37,7 @@ import { precacheWorkoutVideos } from '../services/videoPrecache';
 import { localDateKey } from '../utils/dateKey';
 import { planExtrasFromStorage, planSignature, isPlanUpdateDismissed, dismissPlanUpdate } from '../utils/planInputs';
 
+import { getFootballSessions, matchDayIdOf } from '../utils/football';
 // Lazy: evita arrastar o catálogo de 348 exercícios (227KB) para o chunk inicial —
 // DailyBriefing usa useMuscleRecovery, que também depende do catálogo (getCatalogEntry).
 const MuscleRecoveryMap = lazy(() => import('./MuscleRecoveryMap'));
@@ -80,11 +82,13 @@ export default function WeeklyDashboard({
   const [valueSnoozed, setValueSnoozed] = useState(() => isValuePaywallSnoozed());
   const [acwrNow] = useState(() => {
     try {
-      return computeWorkloadACWR({ workouts: getWorkoutHistory(), runs: getRunsHistory() });
+      return computeWorkloadACWR({ workouts: getWorkoutHistory(), runs: getRunsHistory(), football: getFootballSessions() });
     } catch {
       return null;
     }
   });
+  // Modo Futebol: dia do jogo (dia da semana JavaScript) a partir do perfil do onboarding
+  const [footballMatchDayId] = useState(() => matchDayIdOf(getLocalFitnessProfile()));
   const valuePaywall = valueMomentPaywall({ hasAccount, canUseMesocycle, deloadAdvice, acwr: acwrNow, snoozed: valueSnoozed });
   // Reorganizar semana: treino falhado passa para o próximo dia livre (só esta semana; utils/weekReschedule.js)
   const [weekPlan, setWeekPlan] = useState(() => readWeekReschedule());
@@ -527,6 +531,13 @@ export default function WeeklyDashboard({
           </Suspense>
         )}
       </section>
+
+      {/* Modo Futebol: semana à volta do jogo, registo de treinos de equipa e jogos, prevenção */}
+      {footballMatchDayId !== null && (
+        <Suspense fallback={null}>
+          <FootballWeekCard matchDayId={footballMatchDayId} onStartWorkout={onStartWorkout} />
+        </Suspense>
+      )}
 
       {/* 3. AVISOS ACIONÁVEIS DE PLANO / DELOAD (só aparecem quando há ação real) */}
       {(planUpdate && onApplyPlan) || reschedule || lastMove || valuePaywall.show || (activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload) ? (

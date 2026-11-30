@@ -5,6 +5,7 @@ import { applyMesoWeekToSets, addBonusSets } from './mesocycleWeek.js';
 import { exerciseTargetsRegion } from '../data/muscleRegions.js';
 import { getSubjectiveReadinessToday, combineReadinessScores } from './subjectiveReadiness.js';
 import { computeWorkloadACWR } from './workloadAcwr.js';
+import { getFootballSessions } from './football.js';
 import {
   e1RM,
   getBestHistorical1RM,
@@ -63,7 +64,8 @@ export function getCurrentReadinessScore({ applyLoadLock = true } = {}) {
 
   const acwr = computeWorkloadACWR({
     workouts: getWorkoutHistory(),
-    runs: getRunsHistory()
+    runs: getRunsHistory(),
+    football: getFootballSessions()
   });
   if (acwr.lockOverload) {
     combined = combined !== null ? Math.min(combined, 50) : 50;

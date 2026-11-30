@@ -4,6 +4,7 @@
  * Os dias protegidos ficam guardados (aparelho + conta) e contam como "não quebra" em computeStreak.
  */
 import { localDateKey, toLocalDateKey } from './dateKey.js';
+import { footballSessionDates } from './football.js';
 
 export const STREAK_SHIELDS_KEY = 'ab_streak_shields_v1';
 export const SHIELD_LOOKBACK_DAYS = 7;
@@ -54,12 +55,14 @@ export function planStreakShields({
   runsHistory = [],
   shieldedDays = [],
   canShield = false,
-  today = new Date()
+  today = new Date(),
+  footballDates = footballSessionDates()
 } = {}) {
   if (!canShield) return [];
   const trained = new Set([
     ...completedDays.map((c) => c?.date),
-    ...runsHistory.map((r) => toLocalDateKey(r?.date))
+    ...runsHistory.map((r) => toLocalDateKey(r?.date)),
+    ...footballDates
   ].filter(Boolean));
   const restDays = new Set(schedule.filter((d) => d?.isRestDay).map((d) => d.dayId));
   const shielded = new Set(shieldedDays);

@@ -1,6 +1,6 @@
 /**
  * AB Fitness — Motor Determinístico de Carga Aguda vs. Crónica (ACWR — Gabbett)
- * Prevenção de lesão e sobrecarga unificando treinos de força e corridas GPS.
+ * Prevenção de lesão e sobrecarga unificando treinos de força, corridas GPS e futebol (treinos de equipa e jogos).
  *
  * - Carga Aguda (Acute): soma de Unidades de Carga (AU) dos últimos 7 dias.
  * - Carga Crónica (Chronic): média semanal de AU das 3 semanas anteriores (dias 7 a 28), sem a semana atual.
@@ -12,6 +12,8 @@
  *     1.30–1.50 -> caution    (Atenção: subida rápida de carga)
  *     > 1.50  -> high_risk  (Risco elevado de sobrecarga/lesão)
  */
+
+import { footballLoadAU, footballSessionTime } from './football.js';
 
 const DAY_MS = 86400000;
 
@@ -74,7 +76,7 @@ export function runSessionLoadAU(run) {
  * Calcula ACWR (7d : média semanal 28d), variação semana-a-semana e guardrails acionáveis.
  * Requer atividade nas 3 semanas anteriores para evitar falsos alarmes no arranque e no regresso de uma pausa.
  */
-export function computeWorkloadACWR({ workouts = [], runs = [], now = Date.now() } = {}) {
+export function computeWorkloadACWR({ workouts = [], runs = [], football = [], now = Date.now() } = {}) {
   const nowMs = typeof now === 'number' ? now : new Date(now).getTime();
   const weekBuckets = [0, 0, 0, 0]; // [0..7d, 7..14d, 14..21d, 21..28d]
 
@@ -88,6 +90,8 @@ export function computeWorkloadACWR({ workouts = [], runs = [], now = Date.now()
 
   for (const w of workouts || []) accumulate(parseTimeMs(w), workoutSessionLoadAU(w));
   for (const r of runs || []) accumulate(parseTimeMs(r), runSessionLoadAU(r));
+  // Treinos de equipa e jogos (sRPE convertido, utils/football.js)
+  for (const f of football || []) accumulate(footballSessionTime(f), footballLoadAU(f));
 
   const acuteLoad = Math.round(weekBuckets[0]);
   const prevWeekLoad = Math.round(weekBuckets[1]);

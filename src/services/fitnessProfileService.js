@@ -100,7 +100,9 @@ function fromRow(data) {
     otherSport: data.other_sport || '',
     sportDays: Array.isArray(data.sport_days) ? data.sport_days : [],
     sportIntensity: data.sport_intensity || null,
-    sessionOrder: data.session_order || null
+    sessionOrder: data.session_order || null,
+    footballMatchDay: Number.isInteger(data.football_match_day) ? data.football_match_day : null,
+    footballPosition: data.football_position || null
   };
 }
 

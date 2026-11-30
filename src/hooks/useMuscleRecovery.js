@@ -43,7 +43,8 @@ export default function useMuscleRecovery() {
         setState(local); // convidado, migration por aplicar ou offline
         return;
       }
-      const rows = {};
+      // Regiões só locais (corridas e futebol registados neste aparelho) entram também
+      const rows = Object.fromEntries(Object.entries(local.muscles || {}).map(([id, m]) => [id, { fatigue: m.fatigue, lastTrainedAt: m.lastTrainedAt, hoursToRecovered: m.hoursToRecovered }]));
       for (const r of data) {
         const loc = local.muscles[r.muscle_id];
         const cloud = Number(r.fatigue) || 0;

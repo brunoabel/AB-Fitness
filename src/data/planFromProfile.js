@@ -6,6 +6,7 @@
 import { generatePersonalizedWorkoutPlan } from './workoutGenerator.js';
 import { findExerciseIn100 } from './exercises100.js';
 import { SPLIT_BY_DAYS, TRAINING_DAYS, WEEK_DAYS, HIGH_IMPACT_LEG_SPORTS, SPORT_PREVENTION_REGIONS } from '../components/onboarding/profileSchema.js';
+import { matchDayOf, legBlockedDays } from '../utils/football.js';
 import { DRILLS, REGION_PLANS } from './recoveryProtocols.js';
 import { mesoWeekParams, mesoSetCount } from '../utils/mesocycleWeek.js';
 import { getExerciseMeta, prescribe, buildContext, balancePlan, validatePlan, MUSCLE_LABEL } from '../engine/index.js';
@@ -58,6 +59,13 @@ function daysUntilNextSport(from, sportDaySet) {
 function sportLegRisk(profile) {
   const blocked = new Set();
   const eventDays = new Set();
+  // Modo Futebol: a semana gira à volta do jogo (MD-1, MD e MD+1 sem pernas pesadas); os treinos de equipa não bloqueiam a véspera
+  const matchDay = matchDayOf(profile);
+  if (matchDay !== null) {
+    legBlockedDays(matchDay).forEach((d) => blocked.add(d));
+    eventDays.add(matchDay);
+    return { blocked, eventDays };
+  }
   const highImpact = (profile.sports || []).some((s) => HIGH_IMPACT_LEG_SPORTS.includes(s));
   const risky = profile.sportIntensity === 'moderate' || profile.sportIntensity === 'competitive';
   if (!highImpact || !risky) return { blocked, eventDays };
@@ -273,6 +281,11 @@ function prescribeForProfile(ex, profile) {
 /** Dias em que o motor não pode somar séries: dias de desporto e, em desporto de impacto, as vésperas. */
 function lockedDays(profile) {
   const out = new Set(profile.sportDays || []);
+  const matchDay = matchDayOf(profile);
+  if (matchDay !== null) {
+    legBlockedDays(matchDay).forEach((d) => out.add(d));
+    return out;
+  }
   const highImpact = (profile.sports || []).some((s) => HIGH_IMPACT_LEG_SPORTS.includes(s));
   const risky = profile.sportIntensity === 'moderate' || profile.sportIntensity === 'competitive';
   if (highImpact && risky) (profile.sportDays || []).forEach((d) => out.add((d + 6) % 7));

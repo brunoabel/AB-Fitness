@@ -133,6 +133,25 @@ describe('Plano a partir do perfil Onboarding (planFromProfile)', () => {
       assert.ok(legShare(plan[2]) < 0.5, 'dia do jogo não deve ser dia de pernas pesado');
     });
 
+    it('Modo Futebol: sem pernas pesadas na véspera, no jogo e no dia seguinte, mas livre nos treinos de equipa', () => {
+      const profile = {
+        ...baseProfile,
+        daysPerWeek: 4,
+        trainingDays: [0, 1, 3, 4],
+        hasSport: true,
+        sports: ['futebol_futsal'],
+        sportDays: [1, 3, 5], // treinos de equipa terça e quinta, jogo sábado
+        footballMatchDay: 5,
+        sportIntensity: 'competitive'
+      };
+      const { plan } = buildPlanFromProfile(profile);
+      assert.ok(legShare(plan[4]) < 0.5, 'véspera do jogo (sexta) não deve ser dia de pernas pesado');
+      assert.ok(legShare(plan[5]) < 0.5, 'dia do jogo não deve ser dia de pernas pesado');
+      assert.ok(legShare(plan[6]) < 0.5, 'dia seguinte ao jogo não deve ser dia de pernas pesado');
+      const legDays = plan.filter((d) => !d.isRestDay && legShare(d) >= 0.5);
+      assert.ok(legDays.length >= 1, 'continua a haver pelo menos um dia de pernas longe do jogo');
+    });
+
     it('reduz volume acessório e remove exercícios de terra/stiff em sessão dupla', () => {
       const profile = {
         ...baseProfile,

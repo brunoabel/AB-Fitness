@@ -5,15 +5,17 @@
  */
 import { localDateKey, toLocalDateKey } from './dateKey.js';
 import { getShieldedDays } from './streakShield.js';
+import { footballSessionDates } from './football.js';
 
 // Mesmo formato (dia local) que markDayCompleted grava em storage.js
 const iso = (d) => localDateKey(d);
 
-export function computeStreak(completedDays = [], schedule = [], runsHistory = [], today = new Date(), { shieldedDays = getShieldedDays() } = {}) {
+export function computeStreak(completedDays = [], schedule = [], runsHistory = [], today = new Date(), { shieldedDays = getShieldedDays(), footballDates = footballSessionDates() } = {}) {
   const shielded = new Set(shieldedDays);
   const trained = new Set([
     ...completedDays.map((c) => c?.date),
-    ...runsHistory.map((r) => toLocalDateKey(r?.date))
+    ...runsHistory.map((r) => toLocalDateKey(r?.date)),
+    ...footballDates
   ].filter(Boolean));
   const restDays = new Set(schedule.filter((d) => d?.isRestDay).map((d) => d.dayId));
   let streak = 0;

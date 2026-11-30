@@ -31,6 +31,8 @@
  * @property {number[]} sportDays
  * @property {SportIntensity|null} sportIntensity
  * @property {SessionOrder|null} sessionOrder
+ * @property {number|null} [footballMatchDay] dia do jogo (0 = segunda ... 6 = domingo, como sportDays), Modo Futebol
+ * @property {'gk'|'def'|'mid'|'fwd'|null} [footballPosition]
  */
 
 export const GENDERS = [
@@ -145,7 +147,7 @@ export const MAX_PRIORITY = 2;
 
 /** Catálogo de modalidades do screening de atleta híbrido. */
 export const SPORTS = [
-  { id: 'futebol_futsal', label: 'Futebol / Futsal' },
+  { id: 'futebol_futsal', label: 'Futebol' },
   { id: 'corrida', label: 'Corrida / Running' },
   { id: 'padel_tenis', label: 'Padel / Ténis' },
   { id: 'boxe_lutas', label: 'Boxe / Lutas' },
@@ -198,6 +200,9 @@ export function sportVerdict(profile) {
   const risky = profile.sportIntensity !== 'recreational';
   const overlap = overlapSportDays(profile);
 
+  if (profile.sports.includes('futebol_futsal') && Number.isInteger(profile.footballMatchDay)) {
+    return 'Modo Futebol: organizo a semana à volta do jogo. Nada de pernas pesadas na véspera, no dia do jogo e no dia seguinte, e junto prevenção para posteriores e adutores.';
+  }
   if (highImpact && risky) {
     return 'Vou proteger os teus joelhos e tornozelos: nada de pernas pesadas na véspera ou no dia do desporto, com pelo menos 48h de recuperação até à próxima partida.';
   }
@@ -231,7 +236,9 @@ export const DEFAULT_PROFILE = {
   otherSport: '',
   sportDays: [],
   sportIntensity: null,
-  sessionOrder: null
+  sessionOrder: null,
+  footballMatchDay: null,
+  footballPosition: null
 };
 
 /** Uma etapa é válida quando todos os campos que exige estão preenchidos (arrays exigem pelo menos 1 item). */
@@ -256,6 +263,14 @@ function clampNumber(val, min, max, fallback) {
   const n = Number(val);
   if (!Number.isFinite(n)) return fallback;
   return Math.min(max, Math.max(min, n));
+}
+
+function footballColumns(p) {
+  if (!(p.sports || []).includes('futebol_futsal')) return {};
+  const out = {};
+  if (Number.isInteger(p.footballMatchDay) && p.footballMatchDay >= 0 && p.footballMatchDay <= 6) out.football_match_day = p.footballMatchDay;
+  if (['gk', 'def', 'mid', 'fwd'].includes(p.footballPosition)) out.football_position = p.footballPosition;
+  return out;
 }
 
 /** Converte para uma linha da tabela user_fitness_profiles (snake_case), respeitando todos os CHECKs do Postgres. */
@@ -295,6 +310,8 @@ export function toRow(userId, p = {}) {
     sport_days: Array.isArray(p.sportDays) ? p.sportDays : [],
     sport_intensity: sportIntensity,
     session_order: sessionOrder,
+    // Modo Futebol (migration 20261151): só vai quando há valor, para não partir a sincronização de quem não joga
+    ...footballColumns(p),
     onboarding_completed_at: new Date().toISOString()
   };
 }

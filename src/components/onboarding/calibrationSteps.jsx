@@ -8,6 +8,7 @@ import {
   SPORTS, SPORT_INTENSITIES, SESSION_ORDERS, overlapSportDays, sportVerdict, isBeginnerProfile,
   HOME_EQUIPMENT, DEFAULT_HOME_EQUIPMENT
 } from './profileSchema';
+import { FOOTBALL_SPORT_ID, FOOTBALL_POSITIONS } from '../../utils/football';
 import { triggerHaptic } from '../../utils/audio';
 
 const SPRING = { type: 'spring', stiffness: 300, damping: 28 };
@@ -283,7 +284,7 @@ function SportScreeningControl({ profile, set }) {
 
   const chooseHasSport = (value) => {
     triggerHaptic(10);
-    set(value ? { hasSport: true } : { hasSport: false, sports: [], otherSport: '', sportDays: [], sportIntensity: null, sessionOrder: null });
+    set(value ? { hasSport: true } : { hasSport: false, sports: [], otherSport: '', sportDays: [], sportIntensity: null, sessionOrder: null, footballMatchDay: null, footballPosition: null });
   };
   const toggleSport = (id) => {
     const has = profile.sports.includes(id);
@@ -353,6 +354,46 @@ function SportScreeningControl({ profile, set }) {
                           );
                         })}
                       </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Modo Futebol (futebol de 11): dia de jogo e posição */}
+              <AnimatePresence initial={false}>
+                {profile.sports.includes(FOOTBALL_SPORT_ID) && profile.sportDays.length > 0 && (
+                  <motion.div key="football-match" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={SPRING} className="overflow-hidden">
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <MicroLabel>Dia do jogo</MicroLabel>
+                        <div className="grid grid-cols-7 gap-1.5" role="radiogroup" aria-label="Dia do jogo">
+                          {WEEK_DAYS.map((w) => {
+                            const on = profile.footballMatchDay === w.index;
+                            return (
+                              <motion.button
+                                key={w.index}
+                                type="button"
+                                role="radio"
+                                whileTap={{ scale: 0.94 }}
+                                aria-checked={on}
+                                aria-label={`${w.name}${on ? ': dia do jogo' : ''}`}
+                                onClick={() => {
+                                  triggerHaptic(10);
+                                  const days = profile.sportDays.includes(w.index) ? profile.sportDays : [...profile.sportDays, w.index].sort((a, b) => a - b);
+                                  set({ footballMatchDay: on ? null : w.index, sportDays: days });
+                                }}
+                                className={`h-11 min-w-[44px] rounded-xl flex items-center justify-center text-[12px] font-bold tracking-tight border transition-all cursor-pointer select-none ${
+                                  on ? 'bg-primary text-app border-white' : 'bg-surface-2 text-zinc-400 border-white/[0.07] hover:border-white/[0.15]'
+                                }`}
+                              >
+                                {w.letter}
+                              </motion.button>
+                            );
+                          })}
+                        </div>
+                        <p className="text-[12px] text-zinc-500">Os outros dias marcados contam como treinos de equipa.</p>
+                      </div>
+                      <Segmented label="Posição" value={profile.footballPosition} onChange={(v) => set('footballPosition', v)} options={FOOTBALL_POSITIONS} />
                     </div>
                   </motion.div>
                 )}

@@ -14,6 +14,7 @@
 import { MUSCLE_REGIONS, REGION_BY_ID, regionsForExercise } from '../data/muscleRegions.js';
 import { getCatalogEntry } from '../data/exerciseMedia.js';
 import { getRunsHistory } from './storage.js';
+import { FOOTBALL_FATIGUE_TARGETS, SRPE_TO_STIMULUS, footballSessionTime, getFootballSessions, sessionRpeLoad } from './football.js';
 
 export const FATIGUE_K = 6;
 export const WINDOW_H = 72;
@@ -110,7 +111,7 @@ export function readinessHalfLifeMultiplier(readinessScore) {
 }
 
 /** Cálculo local a partir do histórico do aparelho (convidado, offline ou migration por aplicar). */
-export function computeLocalFatigue(history = [], now = Date.now(), runs = null, readinessScore = null) {
+export function computeLocalFatigue(history = [], now = Date.now(), runs = null, readinessScore = null, football = null) {
   const m = readinessHalfLifeMultiplier(readinessScore);
   const remaining = {}; // região → Π(1 − Fi/100)
   const last = {};
@@ -157,6 +158,23 @@ export function computeLocalFatigue(history = [], now = Date.now(), runs = null,
       const halfLife = REGION_BY_ID[region]?.halfLifeH || 24;
       const f = 100 * (1 - Math.exp(-S / FATIGUE_K)) * (0.5 ** (ageH / (halfLife * m)));
       remaining[region] = (remaining[region] ?? 1) * (1 - f / 100);
+      if (!last[region] || t > last[region]) last[region] = t;
+    }
+  }
+
+  // Treinos de equipa e jogos das últimas 72h (sRPE -> estímulo nos membros inferiores)
+  const footballList = Array.isArray(football) ? football : (typeof window !== 'undefined' ? getFootballSessions() : []);
+  for (const f of footballList) {
+    const t = footballSessionTime(f);
+    const ageH = (now - t) / 3600000;
+    if (!t || ageH < 0 || ageH > WINDOW_H) continue;
+    const sFoot = sessionRpeLoad(f) * SRPE_TO_STIMULUS;
+    if (sFoot <= 0) continue;
+    for (const { region, weight } of FOOTBALL_FATIGUE_TARGETS) {
+      const S = sFoot * weight;
+      const halfLife = REGION_BY_ID[region]?.halfLifeH || 24;
+      const fat = 100 * (1 - Math.exp(-S / FATIGUE_K)) * (0.5 ** (ageH / (halfLife * m)));
+      remaining[region] = (remaining[region] ?? 1) * (1 - fat / 100);
       if (!last[region] || t > last[region]) last[region] = t;
     }
   }
