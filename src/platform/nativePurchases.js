@@ -2,7 +2,7 @@
  * Ponte de Compras na App (StoreKit 2 / App Store via RevenueCat Capacitor Plugin).
  * Sem chaves configuradas ou na web devolve no-ops seguros sem alterar o build web.
  */
-import { registerPlugin } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { isNativeApp, platformName } from './native.js';
 
 export const NATIVE_PRODUCT_IDS = {
@@ -26,8 +26,17 @@ export function getRevenueCatApiKey() {
   return '';
 }
 
+/** Plugin RevenueCat instalado no binário (chave definida sem o plugin dava um botão "Assinar" que falhava sempre). */
+function isPurchasesPluginAvailable() {
+  try {
+    return Capacitor.isPluginAvailable('Purchases');
+  } catch {
+    return false;
+  }
+}
+
 export function isNativePurchasesConfigured() {
-  return isNativeApp() && platformName() === 'ios' && Boolean(getRevenueCatApiKey());
+  return isNativeApp() && platformName() === 'ios' && Boolean(getRevenueCatApiKey()) && isPurchasesPluginAvailable();
 }
 
 /** Seleciona o pacote RevenueCat correspondente ao plano (`pro`, `pro_annual`, `trainer`). */

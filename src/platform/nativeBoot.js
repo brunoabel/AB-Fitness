@@ -21,12 +21,63 @@ export function internalPathForLink(rawUrl) {
   }
 }
 
+const LEGAL_PATHS = new Set(['/termos', '/privacidade', '/aviso-medico']);
+
+/**
+ * URL pública para abrir no Safari quando a app tenta sair da webview para uma página nossa, ou null.
+ * Na app, target="_blank" e window.open entregam o URL ao iOS (UIApplication.open), que não sabe abrir
+ * capacitor://localhost/termos; e um link normal para /termos recarregava a app e perdia o estado.
+ * Lógica pura, testável: `href` já resolvido, `appOrigin` = origem da webview.
+ */
+export function externalUrlForInternalLink(href, appOrigin, { newWindow = false } = {}) {
+  try {
+    // Compara protocolo + host: para esquemas não especiais (capacitor:) URL.origin é "null"
+    const base = new URL(appOrigin);
+    const url = new URL(href, base);
+    if (url.protocol !== base.protocol || url.host !== base.host) return null;
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+    if (!newWindow && !LEGAL_PATHS.has(path)) return null;
+    return `${PUBLIC_ORIGIN}${path === '/' ? '/' : path}${url.search}${url.hash}`;
+  } catch {
+    return null;
+  }
+}
+
+function routeInternalLinksToSafari() {
+  // href e não origin: em esquemas próprios (capacitor:) a origem pode vir como "null"
+  const appOrigin = window.location.href;
+  const nativeOpen = window.open.bind(window);
+  window.open = (target, name, features) => {
+    if (typeof target === 'string' && target) {
+      const external = externalUrlForInternalLink(target, appOrigin, { newWindow: true });
+      if (external) return nativeOpen(external, '_blank');
+    }
+    return nativeOpen(target, name, features);
+  };
+
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (e.defaultPrevented || e.button !== 0) return;
+      const anchor = e.target?.closest?.('a[href]');
+      if (!anchor || anchor.hasAttribute('download')) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href.startsWith('#')) return;
+      const external = externalUrlForInternalLink(href, appOrigin, { newWindow: anchor.target === '_blank' });
+      if (!external) return;
+      e.preventDefault();
+      nativeOpen(external, '_blank');
+    },
+    true
+  );
+}
+
 function openInternal(path) {
   if (!path) return;
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   if (current === path) return;
   // replace recarrega a app no novo caminho (o hash sozinho não recarrega, por isso força-se uma query de arranque)
-  const url = new URL(path, window.location.origin);
+  const url = new URL(path, window.location.href);
   if (url.hash && url.pathname === window.location.pathname && url.search === window.location.search) {
     url.searchParams.set('from', 'link');
   }
@@ -35,6 +86,7 @@ function openInternal(path) {
 
 export async function initNativeApp() {
   if (!isNativeApp()) return;
+  routeInternalLinksToSafari();
   const [{ App }, { StatusBar, Style }, { SplashScreen }, { Keyboard }] = await Promise.all([
     import('@capacitor/app'),
     import('@capacitor/status-bar'),

@@ -252,7 +252,7 @@ export default function RunningHub({ isDark = true }) {
     } else {
       setSpeedKmh(0);
     }
-  }, [voiceEnabledRef]);
+  }, [voiceEnabledRef, autoPauseEnabled, isSimulation]);
 
   const {
     permissionState,

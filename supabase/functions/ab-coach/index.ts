@@ -342,7 +342,9 @@ const ALLOWED_ORIGINS = new Set([
   "https://www.abfitness.app",
   "https://abfitness.app",
   "http://localhost:5173",
-  "http://127.0.0.1:5173"
+  "http://127.0.0.1:5173",
+  // App iOS (Capacitor): a webview corre em capacitor://localhost
+  "capacitor://localhost"
 ]);
 
 function getCorsHeaders(req: Request) {

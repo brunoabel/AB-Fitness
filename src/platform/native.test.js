@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { apiUrl, isNativeApp, canSellOnWeb, nativeSpeak, nativeStopSpeech } from './native.js';
-import { internalPathForLink } from './nativeBoot.js';
+import { internalPathForLink, externalUrlForInternalLink } from './nativeBoot.js';
 import { buildHydrationDailySlots, HYDRATION_NOTIFICATION_MAX_SLOTS } from './nativeNotifications.js';
 import { buildRestLiveActivityPayload, syncRestLiveActivity, endRestLiveActivity } from './nativeLiveActivity.js';
 import { isNativeBackgroundLocationAvailable, normalizeNativeLocation, mapNativeLocationError } from './nativeLocation.js';
@@ -118,6 +118,17 @@ describe('ponte de plataforma', () => {
     assert.equal(internalPathForLink('https://evil.example/auth/callback/wearable?code=abc'), null);
     assert.equal(internalPathForLink('http://www.abfitness.app/'), null);
     assert.equal(internalPathForLink('lixo'), null);
+  });
+
+  it('links internos na app: páginas legais e novas janelas abrem o domínio público no Safari', () => {
+    const app = 'capacitor://localhost';
+    assert.equal(externalUrlForInternalLink('/termos', app), 'https://www.abfitness.app/termos');
+    assert.equal(externalUrlForInternalLink('/privacidade/', app), 'https://www.abfitness.app/privacidade');
+    assert.equal(externalUrlForInternalLink('/aviso-medico#ia', app), 'https://www.abfitness.app/aviso-medico#ia');
+    assert.equal(externalUrlForInternalLink('/', app), null);
+    assert.equal(externalUrlForInternalLink('/?u=bruno', app, { newWindow: true }), 'https://www.abfitness.app/?u=bruno');
+    assert.equal(externalUrlForInternalLink('https://api.whatsapp.com/send?text=x', app, { newWindow: true }), null);
+    assert.equal(externalUrlForInternalLink('capacitor://localhost/termos', app), 'https://www.abfitness.app/termos');
   });
 
   it('CORS aceita o site, previews, localhost e a app nativa', () => {
