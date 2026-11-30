@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { sanitizeMotor, allowedExerciseIds, applyEngine } from '../../supabase/functions/ab-coach/engine.ts';
+import { sanitizePerfil, buildCoachSystemInstruction } from '../../supabase/functions/ab-coach/index.ts';
 import { getExerciseMeta } from './exerciseMeta.js';
 
 const ctx = sanitizeMotor({ experience: 'beginner', goal: 'strength', location: 'home_gym', equipment: ['dumbbell', 'bench'], injuries: ['shoulder'] });
@@ -46,5 +47,48 @@ describe('motor da função ab-coach', () => {
       assert.ok(ex.series >= 2 && ex.series <= 5);
     }
     assert.ok(out.duracao_min <= 40);
+  });
+
+  it('sanitizePerfil valida wearableReadiness e recentCheckins e inclui ambos no prompt', () => {
+    const clean = sanitizePerfil({
+      nivel: 'Intermédio',
+      objetivo: 'Hipertrofia',
+      dias_semana: 4,
+      wearableReadiness: {
+        score: 42.6,
+        status: 'recovery',
+        label: 'Fadiga Elevada',
+        hrv: 38.4,
+        restingHr: 64,
+        sleepScore: 55,
+        providerUsed: 'apple_health'
+      },
+      recentCheckins: [
+        {
+          treino: 'Pernas',
+          data: '2026-11-29',
+          carga: 'Demais',
+          desconforto: 'joelho',
+          mudar: 'menos volume',
+          nota: 'Senti cansaço acumulado'
+        }
+      ]
+    });
+
+    assert.equal(clean.wearableReadiness.score, 43);
+    assert.equal(clean.wearableReadiness.providerUsed, 'apple_health');
+    assert.equal(clean.recentCheckins.length, 1);
+    assert.equal(clean.recentCheckins[0].carga, 'Demais');
+
+    const prompt = buildCoachSystemInstruction(clean);
+    assert.match(prompt, /PRONTIDÃO WEARABLE \(apple_health\): 43\/100/);
+    assert.match(prompt, /CHECK-INS RECENTES DO ATLETA: 2026-11-29 Pernas: carga Demais/);
+
+    const invalid = sanitizePerfil({
+      wearableReadiness: { score: 999, status: 'bogus', providerUsed: 'unknown' },
+      recentCheckins: [{ treino: 'Sem carga' }, 'invalido']
+    });
+    assert.equal(invalid.wearableReadiness, undefined);
+    assert.equal(invalid.recentCheckins, undefined);
   });
 });

@@ -231,6 +231,55 @@ const str = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.
 const strOrList = (v: unknown, max: number) =>
   Array.isArray(v) ? str(v.filter((x) => typeof x === "string").join(", "), max) : str(v, max);
 
+const WEARABLE_STATUS = new Set(["optimal", "moderate", "recovery"]);
+const WEARABLE_PROVIDERS = new Set(["whoop", "fitbit", "strava", "garmin", "apple_health", "composite"]);
+
+function finiteRange(v: unknown, min: number, max: number) {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < min || n > max) return null;
+  return Math.round(n * 10) / 10;
+}
+
+function sanitizeWearableReadiness(raw: any) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const score = Number(raw.score);
+  if (!Number.isFinite(score) || score < 0 || score > 100) return undefined;
+  const status = typeof raw.status === "string" && WEARABLE_STATUS.has(raw.status) ? raw.status : undefined;
+  const providerUsed =
+    typeof raw.providerUsed === "string" && WEARABLE_PROVIDERS.has(raw.providerUsed) ? raw.providerUsed : undefined;
+  return {
+    score: Math.round(score),
+    status,
+    label: str(raw.label, 60),
+    hrv: finiteRange(raw.hrv, 0, 400),
+    restingHr: finiteRange(raw.restingHr, 25, 220),
+    sleepScore: finiteRange(raw.sleepScore, 0, 100),
+    providerUsed
+  };
+}
+
+function sanitizeRecentCheckins(raw: unknown) {
+  if (!Array.isArray(raw)) return undefined;
+  const items = raw
+    .filter((c: any) => c && typeof c === "object" && !Array.isArray(c))
+    .slice(0, 5)
+    .map((c: any) => {
+      const carga = str(c.carga, 40);
+      if (!carga) return null;
+      return {
+        treino: str(c.treino, 80) || "Treino",
+        data: str(c.data, 20) || "recente",
+        carga,
+        desconforto: str(c.desconforto, 120) || "nenhum",
+        mudar: str(c.mudar, 160) || "nada",
+        nota: str(c.nota, 280)
+      };
+    })
+    .filter(Boolean);
+  return items.length > 0 ? items : undefined;
+}
+
 export function sanitizePerfil(raw: any) {
   if (!raw || typeof raw !== "object") return null;
   const dias = Number(raw.dias_semana ?? raw.diasDisponiveis);
@@ -249,6 +298,8 @@ export function sanitizePerfil(raw: any) {
           .slice(0, 5)
           .map((w: any) => ({ treino: str(w.treino, 80) || "Treino", data: str(w.data, 20) || "recente" }))
       : undefined,
+    wearableReadiness: sanitizeWearableReadiness(raw.wearableReadiness),
+    recentCheckins: sanitizeRecentCheckins(raw.recentCheckins),
     // Perfil estruturado para o motor de prescrição (engine.ts); null em clientes antigos
     motor: sanitizeMotor(raw.motor),
     fadigaMuscular: Array.isArray(raw.fadigaMuscular)
@@ -308,6 +359,30 @@ export function buildCoachSystemInstruction(perfil?: any, trainingContext = ''):
     if (Array.isArray(perfil.recentWorkouts) && perfil.recentWorkouts.length > 0) {
       const wStr = perfil.recentWorkouts.map((w: any) => `${w.treino} (${w.data})`).join(', ');
       parts.push(`ÚLTIMOS TREINOS: ${wStr}`);
+    }
+    if (perfil.wearableReadiness && typeof perfil.wearableReadiness === 'object') {
+      const w = perfil.wearableReadiness;
+      const metrics = [
+        w.hrv != null ? `HRV ${w.hrv} ms` : null,
+        w.restingHr != null ? `FC repouso ${w.restingHr} bpm` : null,
+        w.sleepScore != null ? `sono ${w.sleepScore}%` : null
+      ].filter(Boolean).join(', ');
+      const labelTxt = w.label || w.status || '';
+      const srcTxt = w.providerUsed ? ` (${w.providerUsed})` : '';
+      parts.push(`PRONTIDÃO WEARABLE${srcTxt}: ${w.score}/100${labelTxt ? ` · ${labelTxt}` : ''}${metrics ? ` [${metrics}]` : ''}`);
+    }
+    if (Array.isArray(perfil.recentCheckins) && perfil.recentCheckins.length > 0) {
+      const cStr = perfil.recentCheckins
+        .map((c: any) => {
+          const extras = [
+            c.desconforto && c.desconforto !== 'nenhum' ? `desconforto: ${c.desconforto}` : null,
+            c.mudar && c.mudar !== 'nada' ? `ajustar: ${c.mudar}` : null,
+            c.nota ? `nota: "${c.nota}"` : null
+          ].filter(Boolean).join(', ');
+          return `${c.data} ${c.treino}: carga ${c.carga}${extras ? ` (${extras})` : ''}`;
+        })
+        .join('; ');
+      parts.push(`CHECK-INS RECENTES DO ATLETA: ${cStr}`);
     }
     if (Array.isArray(perfil.fadigaMuscular) && perfil.fadigaMuscular.length > 0) {
       const fadigaTexto = perfil.fadigaMuscular
@@ -415,7 +490,7 @@ async function refundQuota(supabaseUrl: string, userId: string, kind: string) {
 
 const GEMINI_TIMEOUT_MS = 25000;
 
-Deno.serve(async (req: Request) => {
+if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
   const corsHeaders = getCorsHeaders(req);
 
   // CORS Preflight
@@ -471,7 +546,8 @@ Deno.serve(async (req: Request) => {
     if (isRateLimited(user.id)) {
       return new Response(
         JSON.stringify({
-          error: "Limite de requisições atingido. O AB Coach permite até 20 interações por hora."
+          error: "rate_limited",
+          mensagem: "Atingiste o limite de pedidos. O AB Coach permite até 20 interações por hora."
         }),
         { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
@@ -626,7 +702,8 @@ Deno.serve(async (req: Request) => {
       if (status === 429) {
         return new Response(
           JSON.stringify({
-            mensagem: "O AB Coach está com alta demanda no momento. Aguarde alguns segundos e tente novamente.",
+            error: "provider_busy",
+            mensagem: "O AB Coach está com elevada procura neste momento. Aguarda alguns segundos e tenta novamente.",
             treino: null
           }),
           { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }

@@ -189,7 +189,10 @@ export async function sendMessageToCoach(messages, perfil = null) {
       throw new Error('A tua sessão expirou ou não está autenticada. Por favor, inicia sessão novamente.');
     }
     if (status === 429) {
-      throw new Error('Atingiste o limite temporário de pedidos por hora (20/hora). Aguarda alguns instantes.');
+      if (payload?.error === 'provider_busy' || (payload?.error !== 'rate_limited' && payload?.mensagem)) {
+        throw new Error(payload?.mensagem || 'O AB Coach está com elevada procura neste momento. Aguarda alguns segundos e tenta novamente.');
+      }
+      throw new Error(payload?.mensagem || 'Atingiste o limite temporário de pedidos por hora (20/hora). Aguarda alguns instantes.');
     }
     if (status >= 500 || friendlyMessage.includes('non-2xx')) {
       throw new Error('O motor de IA da Google está temporariamente com elevada procura. Por favor, aguarda alguns segundos e tenta novamente.');
