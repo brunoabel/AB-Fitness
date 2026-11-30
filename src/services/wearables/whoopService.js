@@ -76,12 +76,12 @@ export async function exchangeWhoopCodeForToken(code, redirectUri) {
 /**
  * Renova o access_token da WHOOP usando o refresh_token.
  */
-export async function refreshWhoopToken(refreshToken) {
+export async function refreshWhoopToken(_refreshToken) {
   const headers = await buildWearableTokenHeaders();
   const res = await fetch(apiUrl('/api/whoop-token'), {
     method: 'POST',
     headers,
-    body: JSON.stringify({ refreshToken })
+    body: JSON.stringify({ refresh: true })
   });
 
   if (!res.ok) {

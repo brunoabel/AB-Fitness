@@ -6,6 +6,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { computeEntitlements } from '../src/utils/stripeEntitlements.js';
+import { fetchWithTimeout } from './_fetch.js';
 import {
   DEFAULT_PRO_ENTITLEMENT,
   DEFAULT_TRAINER_ENTITLEMENT,
@@ -40,7 +41,7 @@ async function readRawBody(req) {
 async function listStripeSubscriptions(customerId) {
   if (!STRIPE_SECRET_KEY || !customerId) return null;
   const url = `https://api.stripe.com/v1/subscriptions?customer=${encodeURIComponent(customerId)}&status=all&limit=100`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` } });
+  const res = await fetchWithTimeout(url, { headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` } });
   if (!res.ok) return null;
   const body = await res.json().catch(() => null);
   return Array.isArray(body?.data) ? body.data : null;
@@ -81,28 +82,26 @@ export default async function handler(req, res) {
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-    auth: { persistSession: false }
+    auth: { persistSession: false },
+    global: { fetch: fetchWithTimeout }
   });
 
   const rawEventId = typeof event?.id === 'string' ? event.id.trim() : '';
   const dedupeId = rawEventId ? `rc:${rawEventId}` : '';
-  let dedupeRecorded = false;
 
   try {
     if (dedupeId) {
-      const { error: dedupeErr } = await supabase
+      const { data: existingEvent, error: checkErr } = await supabase
         .from('stripe_webhook_events')
-        .insert({ event_id: dedupeId, event_type: `rc:${eventType || 'UNKNOWN'}` });
-      if (dedupeErr) {
-        if (dedupeErr.code === '23505') {
-          return res.status(200).json({ received: true, duplicate: true });
-        }
-        if (dedupeErr.code !== '42P01' && dedupeErr.code !== 'PGRST205') {
-          console.error('Erro ao registar idempotência RevenueCat:', dedupeErr);
-          return res.status(500).json({ error: 'Falha ao registar evento' });
-        }
-      } else {
-        dedupeRecorded = true;
+        .select('event_id')
+        .eq('event_id', dedupeId)
+        .maybeSingle();
+      if (checkErr && checkErr.code !== '42P01' && checkErr.code !== 'PGRST205') {
+        console.error('Erro ao verificar idempotência RevenueCat:', checkErr);
+        return res.status(500).json({ error: 'Falha ao verificar evento' });
+      }
+      if (existingEvent) {
+        return res.status(200).json({ received: true, duplicate: true });
       }
     }
 
@@ -143,12 +142,19 @@ export default async function handler(req, res) {
     const { error: updateErr } = await supabase.from('profiles').update(patch).eq('id', profile.id);
     if (updateErr) throw new Error(`Falha ao atualizar perfil ${profile.id}: ${updateErr.message}`);
 
+    // Regista idempotência só depois de confirmar que o evento correspondeu a um perfil e foi aplicado
+    if (dedupeId) {
+      const { error: dedupeErr } = await supabase
+        .from('stripe_webhook_events')
+        .insert({ event_id: dedupeId, event_type: `rc:${eventType || 'UNKNOWN'}` });
+      if (dedupeErr && dedupeErr.code !== '23505' && dedupeErr.code !== '42P01' && dedupeErr.code !== 'PGRST205') {
+        console.warn('Falha ao gravar idempotência RevenueCat após aplicar perfil:', dedupeErr.message);
+      }
+    }
+
     return res.status(200).json({ received: true, applied: true });
   } catch (err) {
     console.error('Erro ao processar evento RevenueCat:', err);
-    if (dedupeRecorded && dedupeId) {
-      await supabase.from('stripe_webhook_events').delete().eq('event_id', dedupeId).then(() => {}, () => {});
-    }
     return res.status(500).json({ error: 'Falha ao processar webhook' });
   }
 }

@@ -74,12 +74,12 @@ export async function exchangeFitbitCodeForToken(code, redirectUri) {
 /**
  * Renova o access_token da Fitbit usando o refresh_token.
  */
-export async function refreshFitbitToken(refreshToken) {
+export async function refreshFitbitToken(_refreshToken) {
   const headers = await buildWearableTokenHeaders();
   const res = await fetch(apiUrl('/api/fitbit-token'), {
     method: 'POST',
     headers,
-    body: JSON.stringify({ refreshToken })
+    body: JSON.stringify({ refresh: true })
   });
 
   if (!res.ok) {

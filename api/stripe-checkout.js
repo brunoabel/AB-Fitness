@@ -8,6 +8,7 @@ import { createClient } from '@supabase/supabase-js';
 import { resolveCheckoutPrice } from '../src/utils/stripeEntitlements.js';
 
 import { applyCors } from './_cors.js';
+import { fetchWithTimeout } from './_fetch.js';
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
@@ -53,7 +54,8 @@ export default async function handler(req, res) {
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: false }
+    auth: { persistSession: false },
+    global: { fetch: fetchWithTimeout }
   });
 
   const { data: userData, error: userError } = await supabase.auth.getUser(token);
@@ -88,22 +90,32 @@ export default async function handler(req, res) {
     });
   }
 
-  // 2b. Verifica elegibilidade para trial de 14 dias no perfil (evita trials ilimitados)
+  // 2b. Verifica elegibilidade para trial de 14 dias e subscrições ativas no perfil
   const authedSupabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
+    global: { headers: { Authorization: `Bearer ${token}` }, fetch: fetchWithTimeout },
     auth: { persistSession: false }
   });
-  const { data: profileRow } = await authedSupabase
+  const { data: profileRow, error: profileErr } = await authedSupabase
     .from('profiles')
     .select('trial_granted_at, stripe_customer_id, is_pro')
     .eq('id', user.id)
     .maybeSingle();
 
-  // Já tem subscrição ativa: mudar de plano faz-se no portal da Stripe (evita duas cobranças em paralelo)
-  if (profileRow?.is_pro && profileRow?.stripe_customer_id) {
+  if (profileErr) {
+    return res.status(500).json({ error: 'Não foi possível verificar o estado da tua conta. Tenta novamente.' });
+  }
+
+  // Já tem acesso PRO ativo: bloqueia checkout duplicado (com ou sem stripe_customer_id)
+  if (profileRow?.is_pro) {
+    if (profileRow.stripe_customer_id) {
+      return res.status(409).json({
+        error: 'Já tens uma subscrição ativa. Muda de plano em Gerir subscrição.',
+        code: 'already_subscribed'
+      });
+    }
     return res.status(409).json({
-      error: 'Já tens uma subscrição ativa. Muda de plano em Gerir subscrição.',
-      code: 'already_subscribed'
+      error: 'Já tens acesso PRO ativo nesta conta.',
+      code: 'already_pro_external'
     });
   }
 
@@ -132,7 +144,7 @@ export default async function handler(req, res) {
     params.append('success_url', `${origin}/?pro_success=true&session_id={CHECKOUT_SESSION_ID}`);
     params.append('cancel_url', `${origin}/?pro_cancel=true`);
 
-    const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+    const stripeRes = await fetchWithTimeout('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${STRIPE_SECRET_KEY}`,

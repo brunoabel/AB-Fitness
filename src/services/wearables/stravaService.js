@@ -58,12 +58,12 @@ export async function exchangeStravaCodeForToken(code, redirectUri) {
   return res.json();
 }
 
-export async function refreshStravaToken(refreshToken) {
+export async function refreshStravaToken(_refreshToken) {
   const headers = await buildWearableTokenHeaders();
   const res = await fetch(apiUrl('/api/strava-token'), {
     method: 'POST',
     headers,
-    body: JSON.stringify({ refreshToken })
+    body: JSON.stringify({ refresh: true })
   });
 
   if (!res.ok) {

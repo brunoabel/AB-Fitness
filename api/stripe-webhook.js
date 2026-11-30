@@ -6,6 +6,7 @@
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { computeEntitlements, buildEntitlementPatch } from '../src/utils/stripeEntitlements.js';
+import { fetchWithTimeout } from './_fetch.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -73,7 +74,7 @@ function verifyStripeSignature(payload, sigHeader, secret) {
 async function listCustomerSubscriptions(customerId) {
   if (!STRIPE_SECRET_KEY || !customerId) return null;
   const url = `https://api.stripe.com/v1/subscriptions?customer=${encodeURIComponent(customerId)}&status=all&limit=100`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` } });
+  const res = await fetchWithTimeout(url, { headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` } });
   if (!res.ok) throw new Error(`Stripe subscriptions HTTP ${res.status}`);
   const body = await res.json().catch(() => null);
   return Array.isArray(body?.data) ? body.data : [];
@@ -128,7 +129,8 @@ export default async function handler(req, res) {
   }
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-    auth: { persistSession: false }
+    auth: { persistSession: false },
+    global: { fetch: fetchWithTimeout }
   });
 
   const eventType = event.type;

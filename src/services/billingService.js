@@ -63,8 +63,17 @@ let pricesPromise = null;
 export function getPlanPrices() {
   if (!pricesPromise) {
     pricesPromise = fetch(apiUrl('/api/stripe-prices'))
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body) => ({ pro: body?.pro || null, proAnnual: body?.proAnnual || null, trainer: body?.trainer || null }))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((body) => {
+        const out = { pro: body?.pro || null, proAnnual: body?.proAnnual || null, trainer: body?.trainer || null };
+        if (!out.pro && !out.proAnnual && !out.trainer) {
+          pricesPromise = null;
+        }
+        return out;
+      })
       .catch(() => {
         pricesPromise = null;
         return { pro: null, proAnnual: null, trainer: null };

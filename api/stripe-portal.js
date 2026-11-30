@@ -8,6 +8,7 @@ import { createClient } from '@supabase/supabase-js';
 import { requireSupabaseUser } from './_auth.js';
 
 import { applyCors } from './_cors.js';
+import { fetchWithTimeout } from './_fetch.js';
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
@@ -43,7 +44,7 @@ export default async function handler(req, res) {
 
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
   const authedSupabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
+    global: { headers: { Authorization: `Bearer ${token}` }, fetch: fetchWithTimeout },
     auth: { persistSession: false }
   });
   const { data: profileRow, error: profileErr } = await authedSupabase
@@ -64,7 +65,7 @@ export default async function handler(req, res) {
     params.append('customer', profileRow.stripe_customer_id);
     params.append('return_url', `${resolveSafeOrigin(req.headers.origin)}/?billing_return=true`);
 
-    const stripeRes = await fetch('https://api.stripe.com/v1/billing_portal/sessions', {
+    const stripeRes = await fetchWithTimeout('https://api.stripe.com/v1/billing_portal/sessions', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${STRIPE_SECRET_KEY}`,

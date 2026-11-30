@@ -6,6 +6,8 @@
 import { requireSupabaseUser } from './_auth.js';
 
 import { applyCors } from './_cors.js';
+import { fetchWithTimeout } from './_fetch.js';
+import { loadServerRefreshToken } from './_wearableRefresh.js';
 const ALLOWED_REDIRECT_URI_PATTERNS = [
   /^https:\/\/(www\.)?abfitness\.app\/auth\/callback\/wearable$/,
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/auth\/callback\/wearable$/
@@ -33,18 +35,26 @@ export default async function handler(req, res) {
   } catch {
     return res.status(400).json({ error: 'Corpo JSON inválido' });
   }
-  const { code, refreshToken, redirectUri } = body;
+  const { code, refreshToken: clientRefreshFlag, refresh, grantType, redirectUri } = body;
 
-  const isRefresh = typeof refreshToken === 'string' && refreshToken.trim().length > 0;
-  const hasValidCode = typeof code === 'string' && code.trim().length > 0 && code.length <= 1024;
-  const hasValidRefresh = isRefresh && refreshToken.length <= 1024;
+  const isRefresh = refresh === true || grantType === 'refresh_token' || (typeof clientRefreshFlag === 'string' && clientRefreshFlag.trim().length > 0);
+  const hasValidCode = !isRefresh && typeof code === 'string' && code.trim().length > 0 && code.length <= 1024;
 
-  if (!hasValidCode && !hasValidRefresh) {
-    return res.status(400).json({ error: 'Código de autorização ou refresh token inválido' });
+  if (!hasValidCode && !isRefresh) {
+    return res.status(400).json({ error: 'Código de autorização ou pedido de renovação inválido' });
   }
 
   if (redirectUri !== undefined && redirectUri !== null && !isAllowedRedirectUri(redirectUri)) {
     return res.status(400).json({ error: 'redirect_uri inválido' });
+  }
+
+  let serverRefreshToken = null;
+  if (isRefresh) {
+    const loaded = await loadServerRefreshToken(req, user.id, 'strava');
+    if (loaded.error || !loaded.refreshToken) {
+      return res.status(loaded.status).json({ error: loaded.error });
+    }
+    serverRefreshToken = loaded.refreshToken;
   }
 
   const clientId = process.env.VITE_STRAVA_CLIENT_ID;
@@ -58,10 +68,10 @@ export default async function handler(req, res) {
   try {
     const tokenUrl = 'https://www.strava.com/oauth/token';
     const params = new URLSearchParams(
-      hasValidRefresh
+      isRefresh
         ? {
             grant_type: 'refresh_token',
-            refresh_token: refreshToken.trim(),
+            refresh_token: serverRefreshToken,
             client_id: clientId,
             client_secret: clientSecret
           }
@@ -74,7 +84,7 @@ export default async function handler(req, res) {
           }
     );
 
-    const response = await fetch(tokenUrl, {
+    const response = await fetchWithTimeout(tokenUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded'

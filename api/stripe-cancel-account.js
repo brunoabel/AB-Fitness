@@ -1,17 +1,50 @@
 /**
- * Vercel Serverless Function: antes de eliminar a conta, apaga o cliente Stripe do próprio utilizador.
- * Apagar o cliente na Stripe cancela de imediato as subscrições ativas (deixa de haver cobranças depois de a conta
- * desaparecer) e remove o e-mail guardado na Stripe (RGPD). Sem cliente Stripe associado responde 200 sem fazer nada.
- * Autentica com o JWT do Supabase e lê o stripe_customer_id do próprio perfil (RLS).
+ * Vercel Serverless Function: cancela a subscrição Stripe e, quando `deleteAccount: true`,
+ * elimina a conta no Supabase (RPC) e limpa as fotografias do Storage com paginação e service role.
+ * Ordem garantida: primeiro Stripe, depois RPC `delete_user_account_and_data`, e só por fim Storage.
  */
 
 import { createClient } from '@supabase/supabase-js';
 import { requireSupabaseUser } from './_auth.js';
 import { applyCors } from './_cors.js';
+import { fetchWithTimeout } from './_fetch.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
+
+async function listAllStoragePaths(adminSupabase, bucket, prefix, { skipNames = [] } = {}) {
+  const skip = new Set(skipNames);
+  const paths = [];
+  const limit = 100;
+  let offset = 0;
+
+  for (let page = 0; page < 50; page++) {
+    const { data, error } = await adminSupabase.storage.from(bucket).list(prefix, { limit, offset });
+    if (error || !Array.isArray(data) || data.length === 0) break;
+    for (const item of data) {
+      if (!item?.name || skip.has(item.name)) continue;
+      // Pastas virtuais não têm id no list()
+      if (item.id === null && item.metadata === null) continue;
+      paths.push(`${prefix}/${item.name}`);
+    }
+    if (data.length < limit) break;
+    offset += data.length;
+  }
+
+  return paths;
+}
+
+async function removeStorageInBatches(adminSupabase, bucket, paths) {
+  let removed = 0;
+  for (let i = 0; i < paths.length; i += 100) {
+    const chunk = paths.slice(i, i + 100);
+    const { error } = await adminSupabase.storage.from(bucket).remove(chunk);
+    if (!error) removed += chunk.length;
+  }
+  return removed;
+}
 
 export default async function handler(req, res) {
   if (applyCors(req, res, 'POST, OPTIONS')) return;
@@ -20,14 +53,26 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método não permitido' });
   }
 
+  let body = {};
+  try {
+    body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+  } catch {
+    return res.status(400).json({ error: 'Corpo JSON inválido' });
+  }
+
   const { user, error: authError } = await requireSupabaseUser(req);
   if (authError || !user) {
     return res.status(401).json({ error: authError || 'Autenticação necessária' });
   }
 
+  const deleteAccount = Boolean(body?.deleteAccount);
+  if (deleteAccount && body?.confirm !== 'ELIMINAR') {
+    return res.status(400).json({ error: 'Confirmação inválida para eliminar conta.' });
+  }
+
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
   const authedSupabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    global: { headers: { Authorization: `Bearer ${token}` } },
+    global: { headers: { Authorization: `Bearer ${token}` }, fetch: fetchWithTimeout },
     auth: { persistSession: false }
   });
   const { data: profileRow, error: profileErr } = await authedSupabase
@@ -41,28 +86,57 @@ export default async function handler(req, res) {
   }
 
   const customerId = profileRow?.stripe_customer_id;
-  if (!customerId) {
-    return res.status(200).json({ deleted: false, reason: 'sem_cliente_stripe' });
-  }
-
-  if (!STRIPE_SECRET_KEY) {
-    return res.status(500).json({ error: 'Pagamentos indisponíveis neste momento. Tenta mais tarde.' });
-  }
-
-  try {
-    const stripeRes = await fetch(`https://api.stripe.com/v1/customers/${encodeURIComponent(customerId)}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` }
-    });
-    // 404: o cliente já não existe na Stripe, nada a cancelar
-    if (stripeRes.ok || stripeRes.status === 404) {
-      return res.status(200).json({ deleted: true });
+  if (customerId) {
+    if (!STRIPE_SECRET_KEY) {
+      return res.status(500).json({ error: 'Pagamentos indisponíveis neste momento. Tenta mais tarde.' });
     }
-    const body = await stripeRes.json().catch(() => ({}));
-    console.error('Falha ao apagar cliente Stripe na eliminação de conta:', stripeRes.status, body?.error?.code || '');
-    return res.status(502).json({ error: 'Não foi possível cancelar a subscrição. Tenta novamente.' });
-  } catch (err) {
-    console.error('Erro de rede com a Stripe na eliminação de conta:', err?.message || err);
-    return res.status(502).json({ error: 'Não foi possível cancelar a subscrição. Tenta novamente.' });
+    try {
+      const stripeRes = await fetchWithTimeout(`https://api.stripe.com/v1/customers/${encodeURIComponent(customerId)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` }
+      });
+      if (!stripeRes.ok && stripeRes.status !== 404) {
+        const stripeBody = await stripeRes.json().catch(() => ({}));
+        console.error('Falha ao apagar cliente Stripe na eliminação de conta:', stripeRes.status, stripeBody?.error?.code || '');
+        return res.status(502).json({ error: 'Não foi possível cancelar a subscrição. Tenta novamente.' });
+      }
+    } catch (err) {
+      console.error('Erro de rede com a Stripe na eliminação de conta:', err?.message || err);
+      return res.status(502).json({ error: 'Não foi possível cancelar a subscrição. Tenta novamente.' });
+    }
   }
+
+  if (!deleteAccount) {
+    return res.status(200).json(customerId ? { deleted: true } : { deleted: false, reason: 'sem_cliente_stripe' });
+  }
+
+  if (!SUPABASE_SERVICE_ROLE_KEY) {
+    return res.status(500).json({ error: 'Configuração do servidor incompleta para eliminar a conta.' });
+  }
+
+  // Elimina primeiro os dados relacionais e o utilizador em auth.users; só depois apaga as fotos do Storage
+  const { error: rpcErr } = await authedSupabase.rpc('delete_user_account_and_data', { p_confirm: 'ELIMINAR' });
+  if (rpcErr) {
+    console.error('Erro no RPC delete_user_account_and_data:', rpcErr.message);
+    return res.status(500).json({ error: rpcErr.message || 'Não foi possível eliminar a conta.' });
+  }
+
+  let storageCleaned = 0;
+  try {
+    const adminSupabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+      global: { fetch: fetchWithTimeout }
+    });
+    const [avatarPaths, legacyPostPaths, postPaths] = await Promise.all([
+      listAllStoragePaths(adminSupabase, 'avatars', user.id, { skipNames: ['posts'] }),
+      listAllStoragePaths(adminSupabase, 'avatars', `${user.id}/posts`),
+      listAllStoragePaths(adminSupabase, 'posts', user.id)
+    ]);
+    storageCleaned += await removeStorageInBatches(adminSupabase, 'avatars', [...avatarPaths, ...legacyPostPaths]);
+    storageCleaned += await removeStorageInBatches(adminSupabase, 'posts', postPaths);
+  } catch (err) {
+    console.warn('Falha parcial ao limpar Storage após eliminação de conta:', err?.message || err);
+  }
+
+  return res.status(200).json({ ok: true, deleted: true, storageCleaned });
 }

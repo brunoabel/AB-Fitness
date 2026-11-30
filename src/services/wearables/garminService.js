@@ -54,12 +54,12 @@ export async function exchangeGarminCodeForToken(code, redirectUri) {
   return res.json();
 }
 
-export async function refreshGarminToken(refreshToken) {
+export async function refreshGarminToken(_refreshToken) {
   const headers = await buildWearableTokenHeaders();
   const res = await fetch(apiUrl('/api/garmin-token'), {
     method: 'POST',
     headers,
-    body: JSON.stringify({ refreshToken })
+    body: JSON.stringify({ refresh: true })
   });
 
   if (!res.ok) {

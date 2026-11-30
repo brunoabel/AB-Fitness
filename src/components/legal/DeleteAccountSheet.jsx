@@ -77,6 +77,10 @@ export default function DeleteAccountSheet({ onClose }) {
         ))}
       </ul>
 
+      <p className="mt-4 rounded-xl border border-white/[0.08] bg-surface-2 p-3 text-[13px] leading-relaxed text-zinc-300">
+        Se subscreveste pela App Store, eliminar a conta não cancela a cobrança da Apple. Cancela a subscrição nas Definições da tua conta Apple antes ou depois de apagares a conta.
+      </p>
+
       <label htmlFor="delete-confirm" className="mt-6 block text-[14px] text-zinc-200">
         Para confirmar, escreva <strong className="text-white tracking-wide">{WORD}</strong>
       </label>
