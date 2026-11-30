@@ -9,6 +9,28 @@
  */
 
 import { findExerciseIn100 } from '../data/exercises100.js';
+import { getExerciseMeta } from '../engine/exerciseMeta.js';
+import { incrementFor } from '../engine/prescription.js';
+import { effectiveLoadStep, roundToEquipment, reduceToEquipment, round2 } from './loadRounding.js';
+
+export { effectiveLoadStep, roundToEquipment, reduceToEquipment };
+
+/**
+ * Passo de carga real do equipamento do exercício (barra 2,5 kg, halteres 2 kg, máquina/polia 2,5 kg,
+ * peso corporal/elásticos 0 -> usa 0,5 kg quando há sobrecarga adicional).
+ */
+export function equipmentStepFor(exercise) {
+  const customStep = Number(exercise?.progressionIncrement?.step);
+  if (customStep > 0) return customStep;
+  const meta = getExerciseMeta(exercise);
+  const inc = incrementFor(meta?.loadType);
+  if (meta?.loadType && inc) return inc.step;
+  const equip = String(exercise?.equipment || '').toLowerCase();
+  if (equip.includes('halter') || equip.includes('dumbbell')) return 2;
+  if (equip.includes('kettlebell')) return 4;
+  if (equip.includes('peso corporal') || equip.includes('bodyweight') || equip.includes('elástic')) return 0;
+  return 2.5;
+}
 
 export const SET_TYPES = {
   N: { code: 'N', label: '', title: 'Normal', cls: 'text-zinc-500 hover:text-zinc-300' },
@@ -135,9 +157,15 @@ export function calculateNextSessionPrescription(prevSets, exerciseConfig = {}, 
   const avgRir = known.length ? known.reduce((a, b) => a + b, 0) / known.length : null;
   const prevWeight = Number(working[0].weight) || 0;
   const maxReps = Math.max(...working.map((s) => Number(s.reps) || 0));
-  const increment = exerciseConfig.increment
-    ? loadIncrement(prevWeight, exerciseConfig.increment)
+  const baseStep = exerciseConfig.increment
+    ? Number(exerciseConfig.increment.step) || 0
     : Number(exerciseConfig.progressionIncrementKg) || 2.5;
+  const loadStep = effectiveLoadStep(prevWeight, baseStep);
+  const rawIncrement = exerciseConfig.increment
+    ? loadIncrement(prevWeight, { ...exerciseConfig.increment, step: baseStep > 0 ? loadStep : 0 })
+    : loadStep;
+  const overloadWeight = rawIncrement > 0 ? roundToEquipment(prevWeight + rawIncrement, prevWeight, baseStep) : prevWeight;
+  const increment = round2(overloadWeight - prevWeight);
 
   const failedBelowRangeAtLimit = working.some((s) => Number(s.reps) < repRange[0] && rirOf(s) === 0);
   const allAtTopOfRange = working.every((s) => Number(s.reps) >= repRange[1]);
@@ -147,7 +175,8 @@ export function calculateNextSessionPrescription(prevSets, exerciseConfig = {}, 
   if (failedBelowRangeAtLimit) {
     return {
       type: 'DELOAD',
-      suggestedWeight: Math.round(prevWeight * 0.95 * 2) / 2,
+      suggestedWeight: reduceToEquipment(prevWeight, 0.95, baseStep),
+      loadStep: baseStep,
       suggestedReps: repRange[0],
       badge: 'DELOAD -5%',
       rationale: 'Ficaste abaixo da faixa de reps sem reserva (RIR 0) — reduz a carga pra recuperar a técnica.'
@@ -167,9 +196,10 @@ export function calculateNextSessionPrescription(prevSets, exerciseConfig = {}, 
     }
     return {
       type: 'OVERLOAD',
-      suggestedWeight: Math.round((prevWeight + increment) * 2) / 2,
+      suggestedWeight: overloadWeight,
+      loadStep: baseStep,
       suggestedReps: repRange[0],
-      badge: `SUBIR +${increment}KG`,
+      badge: `SUBIR +${String(increment).replace('.', ',')} KG`,
       rationale: `Bateste o topo da faixa${rirText} — hora de subir carga.`
     };
   }

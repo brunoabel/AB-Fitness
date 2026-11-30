@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 
 /** Seleção rápida de exercícios (o progresso global está na linha fina do WorkoutHeader). */
@@ -9,7 +9,8 @@ export default function ExercisePillsBar({
   focusedExerciseId,
   isExpressMode,
   isFocusMode,
-  onSelectExercise
+  onSelectExercise,
+  onAddExercise
 }) {
   return (
     <div>
@@ -50,6 +51,20 @@ export default function ExercisePillsBar({
             </button>
           );
         })}
+        {onAddExercise && (
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(8);
+              onAddExercise();
+            }}
+            aria-label="Adicionar exercício à sessão"
+            className="px-3 py-1.5 rounded-full border border-dashed border-white/[0.16] text-xs font-semibold text-zinc-300 hover:text-white hover:border-white/30 active:scale-[0.97] transition-[color,border-color,transform] duration-150 shrink-0 inline-flex items-center gap-1 cursor-pointer touch-manipulation min-h-[44px]"
+          >
+            <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+            <span>Exercício</span>
+          </button>
+        )}
         {isExpressMode && (
           <span className="shrink-0 ml-auto px-2.5 py-1 rounded-full bg-accent/40 border border-accent-hover text-[11px] font-medium text-zinc-200">
             Express 45s

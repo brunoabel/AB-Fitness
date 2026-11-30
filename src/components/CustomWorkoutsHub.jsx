@@ -19,6 +19,7 @@ import {
   duplicateCustomWorkout,
   DEFAULT_CUSTOM_WORKOUTS
 } from '../utils/storage';
+import { createFreeWorkout } from '../utils/activeWorkoutHelpers';
 import { triggerHaptic } from '../utils/audio';
 
 export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise, onOpenAICoach }) {
@@ -128,6 +129,17 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise, onOp
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(12);
+              onStartWorkout(createFreeWorkout());
+            }}
+            className="min-h-[42px] px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-white text-xs font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
+          >
+            <Play className="w-3.5 h-3.5 fill-current" />
+            <span>Treino livre</span>
+          </button>
           <button
             type="button"
             onClick={handleOpenCreateModal}

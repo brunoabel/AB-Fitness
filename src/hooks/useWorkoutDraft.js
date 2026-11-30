@@ -13,6 +13,7 @@ export default function useWorkoutDraft({
   exercisesData,
   homeSwaps,
   liveSwaps,
+  addedExercises,
   focusedExerciseId,
   isFocusMode,
   isExpressMode,
@@ -26,6 +27,7 @@ export default function useWorkoutDraft({
     exercisesData,
     homeSwaps,
     liveSwaps,
+    addedExercises,
     focusedExerciseId,
     isFocusMode,
     isExpressMode,
@@ -36,6 +38,7 @@ export default function useWorkoutDraft({
     exercisesData,
     homeSwaps,
     liveSwaps,
+    addedExercises,
     focusedExerciseId,
     isFocusMode,
     isExpressMode,
@@ -57,7 +60,7 @@ export default function useWorkoutDraft({
     }, 500);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [workoutDayId, exercisesData, homeSwaps, liveSwaps, focusedExerciseId, isFocusMode, isExpressMode, restTimerState]);
+  }, [workoutDayId, exercisesData, homeSwaps, liveSwaps, addedExercises, focusedExerciseId, isFocusMode, isExpressMode, restTimerState]);
 
   useEffect(() => {
     const flush = () => {

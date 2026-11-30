@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { Info, Users, X } from 'lucide-react';
+import { Dumbbell, Info, Plus, Users, X } from 'lucide-react';
 import RestTimer from './RestTimer';
 import WorkoutHeader from './workout/WorkoutHeader';
 import WorkoutDock from './workout/WorkoutDock';
@@ -8,6 +8,7 @@ import ExercisePillsBar from './workout/ExercisePillsBar';
 import FocusExerciseCard from './workout/FocusExerciseCard';
 import PostWorkoutModals from './workout/PostWorkoutModals';
 import LiveBuddySheet from './workout/LiveBuddySheet';
+import ExercisePickerOverlay from './custom-workout/ExercisePickerOverlay';
 import {
   joinLiveWorkoutRoom,
   broadcastLiveUpdate,
@@ -92,13 +93,18 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   const [homeSwaps, setHomeSwaps] = useState(() => activeDraft?.homeSwaps || {});
   const [swappingExercise, setSwappingExercise] = useState(null);
   const [liveSwaps, setLiveSwaps] = useState(() => activeDraft?.liveSwaps || {});
+  const [addedExercises, setAddedExercises] = useState(() => activeDraft?.addedExercises || []);
+  const [isAddExerciseOpen, setIsAddExerciseOpen] = useState(false);
   const [isExpressMode, setIsExpressMode] = useState(() => Boolean(activeDraft?.isExpressMode));
   const [restTimerState, setRestTimerState] = useState(() => activeDraft?.restTimerState || null);
 
   const baseExercises = useMemo(() => (Array.isArray(workout?.exercises) ? workout.exercises : []), [workout?.exercises]);
   const currentExercisesList = useMemo(
-    () => baseExercises.map((ex) => liveSwaps[ex.id] || homeSwaps[ex.id] || ex),
-    [baseExercises, liveSwaps, homeSwaps]
+    () => [
+      ...baseExercises.map((ex) => liveSwaps[ex.id] || homeSwaps[ex.id] || ex),
+      ...addedExercises
+    ],
+    [baseExercises, liveSwaps, homeSwaps, addedExercises]
   );
 
   const progressionHints = useMemo(() => {
@@ -106,10 +112,11 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
     currentExercisesList.forEach((ex) => {
       const prevSets = prevIndex.get(ex.id);
       if (!prevSets) return;
-      const hint = calculateNextSessionPrescription(prevSets, progressionConfigFor(ex, localProfile), readinessScore);
+      const config = progressionConfigFor(ex, localProfile);
+      const hint = calculateNextSessionPrescription(prevSets, config, readinessScore);
       if (!hint) return;
       const lastWorking = prevSets.find((s) => (s.completed || s.done) && s.type !== 'W' && Number(s.weight) > 0);
-      hints[ex.id] = applyMesoWeekToHint(hint, mesoParams, lastWorking?.weight);
+      hints[ex.id] = applyMesoWeekToHint(hint, mesoParams, lastWorking?.weight, config.increment?.step);
     });
     return hints;
   }, [prevIndex, currentExercisesList, readinessScore, mesoParams, localProfile]);
@@ -221,15 +228,52 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
     exercisesData,
     homeSwaps,
     liveSwaps,
+    addedExercises,
     focusedExerciseId,
     isFocusMode,
     isExpressMode,
     restTimerState,
-    workoutSnapshot: workout || undefined,
+    workoutSnapshot: workout || undefined /* treino base: trocas e exercícios acrescentados vêm de liveSwaps e addedExercises */,
     computeElapsed,
     timerRef,
     finishingRef
   });
+
+  const handleAddLiveExercise = (pickedEx) => {
+    if (!pickedEx) return;
+    const usedIds = new Set(currentExercisesList.map((e) => e.id));
+    let finalId = pickedEx.id || `ex_${Date.now()}`;
+    if (usedIds.has(finalId)) {
+      let n = 2;
+      while (usedIds.has(`${finalId}_${n}`)) n += 1;
+      finalId = `${finalId}_${n}`;
+    }
+    const added = { ...pickedEx, id: finalId };
+    const isTimed = isTimedExercise(added, added.id);
+    const defaultDuration = isTimed ? getDefaultDurationSeconds(added, added.id) : 10;
+    const histSets = prevIndex.get(added.id) || pastWeights[added.id] || [];
+    const setsCount = Math.max(1, Number(added.defaultSets) || histSets.length || 3);
+
+    setExercisesData((prev) => ({
+      ...prev,
+      [added.id]: Array.from({ length: setsCount }, (_, idx) => {
+        const hist = histSets[idx] || histSets[0] || null;
+        return {
+          weight: isTimed ? 0 : (hist?.weight ?? added.suggestedWeight ?? ''),
+          reps: isTimed ? (hist?.seconds ?? hist?.reps ?? defaultDuration) : (hist?.reps ?? added.suggestedReps ?? 10),
+          seconds: isTimed ? (hist?.seconds ?? hist?.reps ?? defaultDuration) : undefined,
+          type: 'N',
+          rpe: null,
+          completed: false,
+          done: false
+        };
+      })
+    }));
+    setAddedExercises((prev) => [...prev, added]);
+    setFocusedExerciseId(added.id);
+    setIsAddExerciseOpen(false);
+    triggerHaptic(15);
+  };
 
   const handleSwapExercise = (originalEx, substitute) => {
     if (!originalEx || !substitute) return;
@@ -513,11 +557,12 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
       exercisesData,
       homeSwaps,
       liveSwaps,
+      addedExercises,
       focusedExerciseId,
       isFocusMode,
       isExpressMode,
       restTimerState,
-      workoutSnapshot: workout || undefined
+      workoutSnapshot: workout || undefined /* treino base: trocas e exercícios acrescentados vêm de liveSwaps e addedExercises */
     });
     triggerHaptic(15);
     onBackToDashboard();
@@ -612,7 +657,33 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
           isFocusMode={isFocusMode}
           onSelectExercise={setFocusedExerciseId}
           onToggleExpressMode={toggleExpressMode}
+          onAddExercise={() => setIsAddExerciseOpen(true)}
         />
+
+        {currentExercisesList.length === 0 && (
+          <div className="rounded-3xl bg-surface-2/60 border border-white/[0.08] p-8 text-center space-y-4">
+            <span className="mx-auto w-12 h-12 rounded-full bg-white/[0.06] flex items-center justify-center text-white">
+              <Dumbbell className="w-5 h-5" strokeWidth={1.85} />
+            </span>
+            <div className="space-y-1.5">
+              <h2 className="font-heading text-xl font-bold text-white">Treino livre pronto</h2>
+              <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
+                Adiciona o primeiro exercício para começar a registar séries, cargas e descanso ao teu ritmo.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(12);
+                setIsAddExerciseOpen(true);
+              }}
+              className="min-h-[48px] px-6 rounded-full bg-primary hover:bg-zinc-200 text-app text-xs font-semibold inline-flex items-center gap-2 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
+            >
+              <Plus className="w-4 h-4 stroke-[2.25]" />
+              <span>Adicionar exercício</span>
+            </button>
+          </div>
+        )}
 
         {isFocusMode && activeExercise && (
           <div className="space-y-4">
@@ -679,23 +750,35 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
         onRestStateChange={setRestTimerState}
       />
 
-      <WorkoutDock
-        index={currentFocusedIndex}
-        total={currentExercisesList.length}
-        exerciseName={activeExercise?.name}
-        onPrev={() => {
-          if (currentFocusedIndex > 0) {
-            setFocusedExerciseId(currentExercisesList[currentFocusedIndex - 1].id);
-          }
-        }}
-        onNext={() => {
-          if (currentFocusedIndex < currentExercisesList.length - 1) {
-            setFocusedExerciseId(currentExercisesList[currentFocusedIndex + 1].id);
-          } else {
-            handleFinishWorkout();
-          }
-        }}
-      />
+      {currentExercisesList.length > 0 && (
+        <WorkoutDock
+          index={Math.max(0, currentFocusedIndex)}
+          total={currentExercisesList.length}
+          exerciseName={activeExercise?.name || 'Treino Livre'}
+          onPrev={() => {
+            if (currentFocusedIndex > 0) {
+              setFocusedExerciseId(currentExercisesList[currentFocusedIndex - 1].id);
+            }
+          }}
+          onNext={() => {
+            if (currentFocusedIndex < currentExercisesList.length - 1) {
+              setFocusedExerciseId(currentExercisesList[currentFocusedIndex + 1].id);
+            } else {
+              handleFinishWorkout();
+            }
+          }}
+        />
+      )}
+
+      {isAddExerciseOpen && (
+        <div className="fixed inset-0 z-50">
+          <ExercisePickerOverlay
+            createTempId={() => `ex_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`}
+            onAddExercise={handleAddLiveExercise}
+            onClose={() => setIsAddExerciseOpen(false)}
+          />
+        </div>
+      )}
 
       {showContextSheet && (
         <div

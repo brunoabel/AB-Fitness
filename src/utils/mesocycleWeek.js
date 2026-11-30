@@ -2,6 +2,8 @@
  * mesocycleWeek.js: parâmetros de cada semana do mesociclo e a forma de os aplicar ao treino.
  * Fonte única para generateMesocyclePlan (planFromProfile.js) e para o treino ativo.
  */
+import { reduceToEquipment } from './loadRounding.js';
+
 export const MESO_WEEK_KEY = 'ab_fitness_meso_week_v1';
 export const MESO_TOTAL_WEEKS = 5;
 
@@ -36,19 +38,18 @@ export function readSelectedMesoWeek(storage = typeof window !== 'undefined' ? w
   }
 }
 
-const roundToHalf = (kg) => Math.round(kg * 2) / 2;
 
 /**
  * Ajusta as séries iniciais de um exercício à semana: número de séries e, no deload, carga a 90%.
  * Nas semanas de acumulação a carga não muda aqui: a progressão vem do histórico real.
  */
-export function applyMesoWeekToSets(sets, exerciseIndex, params, { isTimed = false } = {}) {
+export function applyMesoWeekToSets(sets, exerciseIndex, params, { isTimed = false, loadStep } = {}) {
   if (!params || !Array.isArray(sets) || sets.length === 0) return sets;
   const target = mesoSetCount(sets.length, exerciseIndex, params);
   let out = sets.slice(0, target);
   while (out.length < target) out = [...out, { ...out[out.length - 1], completed: false, done: false }];
   if (params.isDeload && !isTimed) {
-    out = out.map((s) => (Number(s.weight) > 0 ? { ...s, weight: roundToHalf(Number(s.weight) * params.loadMultiplier) } : s));
+    out = out.map((s) => (Number(s.weight) > 0 ? { ...s, weight: reduceToEquipment(Number(s.weight), params.loadMultiplier, loadStep) } : s));
   }
   return out;
 }
@@ -64,7 +65,7 @@ const reserveText = (rir) =>
   rir <= 0 ? 'leva as séries de trabalho até perto da falha técnica' : `termina cada série com ${rir} ${rir === 1 ? 'repetição' : 'repetições'} em reserva`;
 
 /** Sugestão de progressão ajustada à semana: no deload substitui por -10% de carga; nas outras junta o alvo de esforço. */
-export function applyMesoWeekToHint(hint, params, prevWeight = null) {
+export function applyMesoWeekToHint(hint, params, prevWeight = null, loadStep = hint?.loadStep) {
   if (!params || !hint) return hint;
   if (params.isDeload) {
     // Base = carga da última sessão (a mesma que pré-preenche as séries), não a progressão sugerida
@@ -72,7 +73,7 @@ export function applyMesoWeekToHint(hint, params, prevWeight = null) {
     return {
       ...hint,
       type: 'MESO_DELOAD',
-      suggestedWeight: base > 0 ? roundToHalf(base * params.loadMultiplier) : base,
+      suggestedWeight: base > 0 ? reduceToEquipment(base, params.loadMultiplier, loadStep) : base,
       badge: 'DELOAD -10%',
       rationale: `Semana ${params.weekNumber} do mesociclo é de deload: menos séries e carga a 90% para recuperar antes do próximo ciclo.`
     };

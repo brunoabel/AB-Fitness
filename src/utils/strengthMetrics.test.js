@@ -163,3 +163,34 @@ describe('StrengthMetrics — Dupla progressão com RIR real e incremento relati
     assert.equal(hint.suggestedWeight, 205);
   });
 });
+
+describe('cargas alcançáveis por equipamento', () => {
+  it('halteres: nunca sugere cargas fora da grelha', async () => {
+    const { roundToEquipment, reduceToEquipment, effectiveLoadStep } = await import('./loadRounding.js');
+    assert.equal(effectiveLoadStep(24, 2), 2);
+    assert.equal(effectiveLoadStep(12.5, 2), 2.5); // halteres de 2,5 em 2,5
+    assert.equal(roundToEquipment(14.5, 12.5, 2), 15);
+    assert.equal(reduceToEquipment(24, 0.95, 2), 22); // 5% de 24 = 1,2 kg: desce um passo inteiro
+    assert.equal(reduceToEquipment(24, 0.9, 2), 22);
+    assert.equal(reduceToEquipment(2, 0.9, 2), 2); // não desce abaixo do haltere mais leve
+    assert.equal(reduceToEquipment(100, 0.9, 2.5), 90);
+  });
+
+  it('a progressão de halteres sobe para uma carga real', () => {
+    const sets = [{ weight: 12.5, reps: 12, completed: true }, { weight: 12.5, reps: 12, completed: true }];
+    const hint = calculateNextSessionPrescription(sets, { repRange: [8, 12], increment: { step: 2, pct: 0.05 } });
+    assert.equal(hint.type, 'OVERLOAD');
+    assert.equal(hint.suggestedWeight, 15);
+    const deload = calculateNextSessionPrescription([{ weight: 24, reps: 5, completed: true, type: 'F' }], { repRange: [8, 12], increment: { step: 2, pct: 0.05 } });
+    assert.equal(deload.type, 'DELOAD');
+    assert.equal(deload.suggestedWeight, 22);
+  });
+
+  it('equipmentStepFor devolve passo real por tipo de equipamento', async () => {
+    const { equipmentStepFor } = await import('./strengthMetrics.js');
+    assert.equal(equipmentStepFor({ id: 'supino_reto', equipment: 'Barra' }), 2.5);
+    assert.equal(equipmentStepFor({ equipment: 'Halteres' }), 2);
+    assert.equal(equipmentStepFor({ equipment: 'Peso corporal' }), 0);
+    assert.equal(equipmentStepFor({ progressionIncrement: { step: 5 } }), 5);
+  });
+});

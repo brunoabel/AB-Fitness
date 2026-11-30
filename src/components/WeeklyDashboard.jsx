@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ChevronDown,
   Coffee,
+  Layers,
   ListPlus,
   Check
 } from 'lucide-react';
@@ -18,11 +19,16 @@ import { useAuth } from '../context';
 import { canAccessFeature } from '../utils/userVerification';
 
 const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
+const ImportHistoryPrompt = lazy(() => import('./ImportHistoryPrompt'));
+const TrainingBlockModal = lazy(() => import('./blocks/TrainingBlockModal'));
 
 import { loadMesocycle, startReactiveDeload, dismissDeloadRecommendation, isDeloadRecommendationDismissed, weekRange } from '../utils/mesocycleState';
 import { getWorkoutHistory, getRunsHistory } from '../utils/storage';
+import { createFreeWorkout } from '../utils/activeWorkoutHelpers';
+import { getActiveBlock, computeBlockReport } from '../utils/trainingBlocks';
 import { computeWorkloadACWR } from '../utils/workloadAcwr';
 import { valueMomentPaywall, isValuePaywallSnoozed, snoozeValuePaywall } from '../utils/valueMoment';
+import { readWeekReschedule, writeWeekReschedule, proposeReschedule, applyWeekReschedule, WEEKDAY_NAMES } from '../utils/weekReschedule';
 import { getCheckins } from '../utils/sessionCheckin';
 import { recordReadiness } from '../utils/readinessLog';
 import { syncMesocycle, restoreMesocycle } from '../services/mesocycleService';
@@ -51,6 +57,8 @@ export default function WeeklyDashboard({
   const [selectedDayId, setSelectedDayId] = useState(() => new Date().getDay());
   const [mesocycle, setMesocycle] = useState(null);
   const [showExercisesList, setShowExercisesList] = useState(false);
+  const [activeBlock, setActiveBlock] = useState(() => getActiveBlock());
+  const [showBlockModal, setShowBlockModal] = useState(false);
   const { user, isGuest, isPro, isTrialActive, trialEndsAt, trialDaysLeft } = useAuth();
   const [upgradeReason, setUpgradeReason] = useState(null);
   const hasAccount = Boolean(user && !isGuest);
@@ -78,6 +86,31 @@ export default function WeeklyDashboard({
     }
   });
   const valuePaywall = valueMomentPaywall({ hasAccount, canUseMesocycle, deloadAdvice, acwr: acwrNow, snoozed: valueSnoozed });
+  // Reorganizar semana: treino falhado passa para o próximo dia livre (só esta semana; utils/weekReschedule.js)
+  const [weekPlan, setWeekPlan] = useState(() => readWeekReschedule());
+  const [lastMove, setLastMove] = useState(null);
+  const displaySchedule = applyWeekReschedule(schedule, weekPlan.moves);
+  const reschedule = weekPlan.dismissed ? null : proposeReschedule({ schedule, completedDays, moves: weekPlan.moves });
+  const rescheduleTitle = reschedule ? schedule.find((d) => d.dayId === reschedule.fromDayId)?.title : '';
+  const acceptReschedule = () => {
+    if (!reschedule) return;
+    triggerHaptic(12);
+    const next = writeWeekReschedule({ ...weekPlan, moves: [...weekPlan.moves, reschedule] });
+    setWeekPlan(next);
+    setLastMove(reschedule);
+    setSelectedDayId(reschedule.toDayId);
+  };
+  const undoReschedule = () => {
+    if (!lastMove) return;
+    triggerHaptic(8);
+    const next = writeWeekReschedule({ ...weekPlan, moves: weekPlan.moves.filter((m) => m !== lastMove && !(m.fromDayId === lastMove.fromDayId && m.toDayId === lastMove.toDayId)) });
+    setWeekPlan(next);
+    setLastMove(null);
+  };
+  const dismissReschedule = () => {
+    triggerHaptic(8);
+    setWeekPlan(writeWeekReschedule({ ...weekPlan, dismissed: true }));
+  };
 
   // Mesociclo real (generateMesocyclePlan) só para quem tem perfil de onboarding; import dinâmico mantém o catálogo fora do chunk inicial
   useEffect(() => {
@@ -181,11 +214,11 @@ export default function WeeklyDashboard({
   const mesoRange = weekRange(meso);
   const fmtDay = (d) => d.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
 
-  const selectedWorkout = schedule.find((d) => d.dayId === selectedDayId) || schedule[0];
-  const nextWorkoutDay = schedule.find((d) => !d.isRestDay && d.exercises && d.exercises.length > 0) || schedule[0];
+  const selectedWorkout = displaySchedule.find((d) => d.dayId === selectedDayId) || displaySchedule[0];
+  const nextWorkoutDay = displaySchedule.find((d) => !d.isRestDay && d.exercises && d.exercises.length > 0) || displaySchedule[0];
 
   // Vídeos 3D do treino de hoje guardados em segundo plano (Wi-Fi), para tocarem sem rede no ginásio
-  const todayWorkout = schedule.find((d) => d.dayId === currentJsDay);
+  const todayWorkout = displaySchedule.find((d) => d.dayId === currentJsDay);
   useEffect(() => {
     if (!todayWorkout || todayWorkout.isRestDay) return undefined;
     const run = () => precacheWorkoutVideos(todayWorkout, localDateKey()).catch(() => {});
@@ -213,7 +246,7 @@ export default function WeeklyDashboard({
       {/* 1. SELETOR DE 7 DIAS — ABERTO SOBRE PRETO PURO */}
       <section aria-label="Seletor Semanal de Treino">
         <div className="grid grid-cols-7 gap-1">
-          {schedule.map((day) => {
+          {displaySchedule.map((day) => {
             const isDayToday = day.dayId === currentJsDay;
             const isDaySelected = day.dayId === selectedDayId;
             const isDone = completedDays.some((c) => (c?.dayId ?? c) === day.dayId);
@@ -293,6 +326,11 @@ export default function WeeklyDashboard({
           </button>
         </section>
       )}
+
+      {/* Primeiro acesso: trazer o histórico da Hevy ou da Strong (some quando há treinos) */}
+      <Suspense fallback={null}>
+        <ImportHistoryPrompt />
+      </Suspense>
 
       {/* 2. ÚNICO PROTAGONISTA EM DESTAQUE — PALCO DO TREINO DO DIA */}
       <section aria-label="Treino em Destaque" className="space-y-4">
@@ -374,6 +412,17 @@ export default function WeeklyDashboard({
               >
                 <Play className="w-4 h-4 fill-current ml-0.5" />
                 <span>{isSelectedDayCompleted ? 'Rever treino' : 'Iniciar treino'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(12);
+                  onStartWorkout(createFreeWorkout());
+                }}
+                className="w-full py-1 text-center text-[12px] font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer select-none"
+              >
+                Iniciar treino livre
               </button>
 
               <AnimatePresence initial={false}>
@@ -458,13 +507,13 @@ export default function WeeklyDashboard({
                 <button
                   type="button"
                   onClick={() => {
-                    if (onNavigateTab) onNavigateTab('custom-workouts');
-                    triggerHaptic(10);
+                    onStartWorkout(createFreeWorkout());
+                    triggerHaptic(12);
                   }}
                   className="min-h-[48px] px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-100 font-semibold text-xs active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <ListPlus className="w-3.5 h-3.5 stroke-[1.75]" />
-                  <span>Treino personalizado</span>
+                  <span>Treino livre</span>
                 </button>
               </div>
             </div>
@@ -480,7 +529,7 @@ export default function WeeklyDashboard({
       </section>
 
       {/* 3. AVISOS ACIONÁVEIS DE PLANO / DELOAD (só aparecem quando há ação real) */}
-      {(planUpdate && onApplyPlan) || valuePaywall.show || (activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload) ? (
+      {(planUpdate && onApplyPlan) || reschedule || lastMove || valuePaywall.show || (activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload) ? (
       <section aria-label="Recomendações do plano" className="space-y-3">
         {/* Plano recalculado (corridas registadas, preferências de exercícios, calibração individual) */}
         {planUpdate && onApplyPlan && (
@@ -514,6 +563,45 @@ export default function WeeklyDashboard({
                 Manter o atual
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Reorganizar semana: um treino desta semana ficou por fazer e há um dia livre pela frente */}
+        {reschedule && !lastMove && (
+          <div className="rounded-2xl bg-surface-2 border border-white/[0.08] p-4 space-y-3">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-white">Ficou um treino por fazer</p>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                {rescheduleTitle ? `${rescheduleTitle} (${WEEKDAY_NAMES[reschedule.fromDayId]})` : `O treino de ${WEEKDAY_NAMES[reschedule.fromDayId]}`} pode passar para{' '}
+                {WEEKDAY_NAMES[reschedule.toDayId]}, o teu próximo dia livre. Só muda esta semana.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={acceptReschedule}
+                className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer active:scale-[0.98] transition-transform"
+              >
+                Reorganizar semana
+              </button>
+              <button
+                type="button"
+                onClick={dismissReschedule}
+                className="min-h-[44px] px-3 rounded-full text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer"
+              >
+                Deixar como está
+              </button>
+            </div>
+          </div>
+        )}
+        {lastMove && (
+          <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 border border-white/[0.08] px-4 py-3">
+            <p className="text-xs text-zinc-300">
+              Semana reorganizada: o treino de {WEEKDAY_NAMES[lastMove.fromDayId]} passou para {WEEKDAY_NAMES[lastMove.toDayId]}.
+            </p>
+            <button type="button" onClick={undoReschedule} className="shrink-0 min-h-[44px] px-2 text-xs font-semibold text-white cursor-pointer">
+              Desfazer
+            </button>
           </div>
         )}
 
@@ -593,9 +681,58 @@ export default function WeeklyDashboard({
         <HydrationStrip />
       </Suspense>
 
+      {/* 6. BLOCOS DE TREINO (4–8 SEMANAS) COM RELATÓRIO PARTILHÁVEL */}
+      {(() => {
+        const blockReport = activeBlock
+          ? computeBlockReport(activeBlock, { workouts: getWorkoutHistory(), runs: getRunsHistory() })
+          : null;
+        return (
+          <section aria-label="Blocos de treino" className="pt-6 border-t border-white/[0.08]">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(8);
+                setShowBlockModal(true);
+              }}
+              className="w-full min-h-[48px] flex items-center justify-between gap-3 text-left group cursor-pointer touch-manipulation"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Layers
+                  className={`w-4 h-4 shrink-0 ${blockReport?.isFinished ? 'text-emerald-400' : 'text-zinc-400 group-hover:text-white'}`}
+                  strokeWidth={1.85}
+                />
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold text-white truncate">
+                    {activeBlock ? activeBlock.title : 'Blocos de treino'}
+                  </p>
+                  <p className="text-[11px] text-zinc-500 mt-0.5 tabular-nums truncate">
+                    {blockReport
+                      ? blockReport.isFinished
+                        ? `Bloco concluído · ${blockReport.workoutsCompleted} treinos · ver relatório`
+                        : `Semana ${blockReport.currentWeek} de ${blockReport.totalWeeks} · ${blockReport.consistencyPct}% consistência`
+                      : 'Jornadas fechadas de 4 a 8 semanas com relatório'}
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[12px] font-medium text-zinc-400 group-hover:text-white shrink-0">
+                <span>{activeBlock ? 'Relatório' : 'Escolher'}</span>
+                <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
+              </span>
+            </button>
+          </section>
+        );
+      })()}
+
       <Suspense fallback={null}>
         <AnimatePresence>
           {upgradeReason && <ProUpgradeSheet key="pro-upgrade" reason={upgradeReason} onClose={() => setUpgradeReason(null)} />}
+          {showBlockModal && (
+            <TrainingBlockModal
+              key="training-block-modal"
+              onClose={() => setShowBlockModal(false)}
+              onBlockChange={setActiveBlock}
+            />
+          )}
         </AnimatePresence>
       </Suspense>
     </div>

@@ -25,11 +25,14 @@ import {
   SET_TYPE_ORDER,
   allowsAdditionalWeight,
   e1RM,
+  effectiveLoadStep,
+  equipmentStepFor,
   formatDurationSeconds,
   getBestHistorical1RM,
   getBestHistoricalDuration,
   getDefaultDurationSeconds,
-  isTimedExercise
+  isTimedExercise,
+  reduceToEquipment
 } from '../../utils/strengthMetrics';
 import { getHomeAlternative } from '../../data/exerciseMedia';
 import { triggerHaptic } from '../../utils/audio';
@@ -151,6 +154,8 @@ export default function FocusExerciseCard({
     prevSetsForExercise?.[idx] || (idx === 0 ? pastWeights[exercise.id]?.[0] : null);
 
   const activePrev = getPrevForSet(activeIdx);
+  const baseEquipmentStep = equipmentStepFor(exercise);
+  const weightStep = effectiveLoadStep(Number(activeSet?.weight) || Number(activePrev?.weight) || 0, baseEquipmentStep);
 
   const formatPrevLabel = (prev) => {
     if (!prev) return null;
@@ -193,7 +198,7 @@ export default function FocusExerciseCard({
     triggerHaptic(8);
     setInvalidWeight(false);
     const curr = Number(activeSet.weight) || (Number(activePrev?.weight) || 0);
-    const nextVal = Math.max(0, +(curr + delta).toFixed(1));
+    const nextVal = Math.max(0, Math.round((curr + delta) * 100) / 100);
     onSetUpdate(exercise.id, activeIdx, { weight: nextVal });
   };
 
@@ -227,7 +232,7 @@ export default function FocusExerciseCard({
         updates.seconds = dropDur;
         updates.reps = dropDur;
       } else if (activePrev.weight) {
-        updates.weight = Math.round((Number(activePrev.weight) * 0.8) * 2) / 2;
+        updates.weight = reduceToEquipment(Number(activePrev.weight), 0.8, baseEquipmentStep);
       }
     }
     if (nextType === 'F') updates.rpe = 10;
@@ -582,9 +587,9 @@ export default function FocusExerciseCard({
                   <div className="flex items-center justify-center gap-1.5 w-full">
                     <button
                       type="button"
-                      onClick={() => adjustWeight(-2.5)}
+                      onClick={() => adjustWeight(-weightStep)}
                       disabled={activeIsDone}
-                      aria-label="Diminuir 2,5 kg"
+                      aria-label={`Diminuir ${String(weightStep).replace('.', ',')} kg`}
                       className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.94] transition-[background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-30"
                     >
                       <Minus className="w-4 h-4 stroke-[2]" />
@@ -595,7 +600,7 @@ export default function FocusExerciseCard({
                       inputMode="decimal"
                       min={0}
                       max={500}
-                      step="0.5"
+                      step={weightStep >= 1 ? String(weightStep) : '0.5'}
                       disabled={activeIsDone}
                       value={activeSet.weight ?? ''}
                       placeholder={
@@ -613,9 +618,9 @@ export default function FocusExerciseCard({
                     />
                     <button
                       type="button"
-                      onClick={() => adjustWeight(2.5)}
+                      onClick={() => adjustWeight(weightStep)}
                       disabled={activeIsDone}
-                      aria-label="Aumentar 2,5 kg"
+                      aria-label={`Aumentar ${String(weightStep).replace('.', ',')} kg`}
                       className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.94] transition-[background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-30"
                     >
                       <Plus className="w-4 h-4 stroke-[2]" />

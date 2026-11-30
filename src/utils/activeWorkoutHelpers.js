@@ -13,6 +13,23 @@ import {
   isTimedExercise
 } from './strengthMetrics.js';
 import { getExerciseMeta } from '../engine/exerciseMeta.js';
+import { incrementFor } from '../engine/prescription.js';
+
+export function createFreeWorkout(now = new Date()) {
+  const id = `free_${now.getTime()}`;
+  return {
+    id,
+    dayId: id,
+    name: 'Treino Livre',
+    title: 'Treino Livre',
+    focus: 'Sessão aberta — adiciona exercícios ao ritmo do treino',
+    badge: 'Livre',
+    duration: 'Livre',
+    isFreeWorkout: true,
+    isRestDay: false,
+    exercises: []
+  };
+}
 
 /** Carga da 1.ª sessão sem histórico: 0 em peso corporal/elástico; vazio nos outros, para o utilizador pôr a carga real. */
 function firstSessionWeight(ex) {
@@ -118,7 +135,10 @@ export function buildInitialExercisesData(workout, activeDraft, mesoParams = nul
 
   if (mesoParams) {
     exercisesList.forEach((ex, idx) => {
-      initial[ex.id] = applyMesoWeekToSets(initial[ex.id], idx, mesoParams, { isTimed: isTimedExercise(ex, ex.id) });
+      initial[ex.id] = applyMesoWeekToSets(initial[ex.id], idx, mesoParams, {
+        isTimed: isTimedExercise(ex, ex.id),
+        loadStep: incrementFor(getExerciseMeta(ex)?.loadType).step
+      });
       // Progressão de volume por músculo (src/engine/muscleVolume.js): séries extra desta semana
       const bonus = mesoParams.isDeload ? 0 : Number(mesoParams.setBonus?.[workout?.dayId]?.[ex.id]) || 0;
       if (bonus) initial[ex.id] = addBonusSets(initial[ex.id], bonus);

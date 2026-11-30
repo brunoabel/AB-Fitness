@@ -5,10 +5,13 @@ import {
   SET_TYPES,
   SET_TYPE_ORDER,
   e1RM,
+  effectiveLoadStep,
+  equipmentStepFor,
   isTimedExercise,
   allowsAdditionalWeight,
   getDefaultDurationSeconds,
-  formatDurationSeconds
+  formatDurationSeconds,
+  reduceToEquipment
 } from '../utils/strengthMetrics';
 import { triggerHaptic } from '../utils/audio';
 import NumberField from './ui/NumberField';
@@ -52,6 +55,9 @@ export default function SetRow({
   const isTimed = isTimedExercise(exercise, exerciseId);
   const allowsWeight = isTimed ? allowsAdditionalWeight(exercise, exerciseId) : true;
   const defaultDuration = isTimed ? getDefaultDurationSeconds(exercise, exerciseId) : 10;
+  const baseEquipmentStep = equipmentStepFor(exercise || { id: exerciseId });
+  const weightStep = effectiveLoadStep(Number(set.weight) || Number(prev?.weight) || 0, baseEquipmentStep);
+  const stepLabel = String(weightStep).replace('.', ',');
 
   // Duração atual normalizada
   const currentDurationVal = set.seconds !== undefined ? set.seconds : set.reps;
@@ -126,8 +132,7 @@ export default function SetRow({
         updates.seconds = dropDur;
         updates.reps = dropDur;
       } else if (prev.weight) {
-        const dropWeight = Math.round((Number(prev.weight) * 0.8) * 2) / 2;
-        updates.weight = dropWeight;
+        updates.weight = reduceToEquipment(Number(prev.weight), 0.8, baseEquipmentStep);
       }
     }
 
@@ -261,12 +266,12 @@ export default function SetRow({
     onChange({ weight: finalWeight, reps: finalReps, done: true, completed: true });
   };
 
-  // Steppers de Carga (±2.5 kg)
+  // Steppers de Carga pelo passo real do equipamento
   const adjustWeight = (delta) => {
     if (isDone) return;
     triggerHaptic(8);
     const curr = Number(set.weight) || (Number(prev?.weight) || 0);
-    const nextVal = Math.max(0, +(curr + delta).toFixed(1));
+    const nextVal = Math.max(0, Math.round((curr + delta) * 100) / 100);
     onChange({ weight: nextVal });
   };
 
@@ -371,10 +376,10 @@ export default function SetRow({
               <div className="flex items-center w-full gap-0.5 sm:gap-1">
                 <button
                   type="button"
-                  onClick={() => adjustWeight(-2.5)}
+                  onClick={() => adjustWeight(-weightStep)}
                   disabled={isDone}
                   className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-500 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
-                  title="-2.5 kg"
+                  title={`-${stepLabel} kg`}
                 >
                   −
                 </button>
@@ -382,7 +387,7 @@ export default function SetRow({
                   <NumberField
                     ref={weightInputRef}
                     inputMode="decimal"
-                    step="0.5"
+                    step={weightStep >= 1 ? String(weightStep) : '0.5'}
                     value={set.weight ?? ''}
                     placeholder={prev?.weight !== undefined ? String(prev.weight) : (isTimed ? '0' : 'kg')}
                     onCommit={(val) => {
@@ -399,10 +404,10 @@ export default function SetRow({
                 </div>
                 <button
                   type="button"
-                  onClick={() => adjustWeight(2.5)}
+                  onClick={() => adjustWeight(weightStep)}
                   disabled={isDone}
                   className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-500 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
-                  title="+2.5 kg"
+                  title={`+${stepLabel} kg`}
                 >
                   +
                 </button>
@@ -412,19 +417,19 @@ export default function SetRow({
               <div className={`${isDone ? 'hidden' : 'flex'} sm:hidden items-center w-full gap-1 mt-1`}>
                 <button
                   type="button"
-                  onClick={() => adjustWeight(-2.5)}
-                  aria-label="Diminuir 2,5 kg"
+                  onClick={() => adjustWeight(-weightStep)}
+                  aria-label={`Diminuir ${stepLabel} kg`}
                   className="flex-1 h-11 rounded-lg text-xs font-bold tabular-nums text-zinc-400 active:scale-95 active:text-white transition-transform select-none touch-manipulation"
                 >
-                  −2,5
+                  −{stepLabel}
                 </button>
                 <button
                   type="button"
-                  onClick={() => adjustWeight(2.5)}
-                  aria-label="Aumentar 2,5 kg"
+                  onClick={() => adjustWeight(weightStep)}
+                  aria-label={`Aumentar ${stepLabel} kg`}
                   className="flex-1 h-11 rounded-lg text-xs font-bold tabular-nums text-zinc-400 active:scale-95 active:text-white transition-transform select-none touch-manipulation"
                 >
-                  +2,5
+                  +{stepLabel}
                 </button>
               </div>
             </>
