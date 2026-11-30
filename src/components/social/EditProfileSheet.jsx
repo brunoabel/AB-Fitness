@@ -8,6 +8,7 @@ import {
   ATHLETE_TAGS, BIO_MAX, PRIVACY_FIELDS, USERNAME_RE,
   compressAvatar, isUsernameAvailable, updateMyProfile, uploadAvatar
 } from '../../services/socialService';
+import { validateCleanText } from '../../utils/contentFilter';
 import { triggerHaptic } from '../../utils/audio';
 
 const Label = ({ children, aside, htmlFor }) => (
@@ -29,7 +30,7 @@ function Chip({ selected, onClick, children }) {
         triggerHaptic(8);
         onClick();
       }}
-      className={`min-h-[40px] px-4 rounded-full border text-[13px] cursor-pointer touch-manipulation transition-colors duration-150 ${
+      className={`min-h-[44px] px-4 rounded-full border text-[13px] cursor-pointer touch-manipulation transition-colors duration-150 ${
         selected
           ? 'bg-accent text-white border-accent-hover font-bold'
           : 'bg-surface border-white/[0.08] text-zinc-300 font-medium hover:text-white hover:border-white/20'
@@ -99,6 +100,15 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
 
   const save = async () => {
     if (blocked) return;
+    const checks = [
+      validateCleanText(draft.username, { isUsername: true, label: 'O nome de utilizador' }),
+      validateCleanText(draft.full_name, { label: 'O nome' }),
+      validateCleanText(draft.bio, { label: 'A biografia' }),
+      validateCleanText(draft.home_gym, { label: 'O ginásio' })
+    ];
+    const failed = checks.find((c) => !c.ok);
+    if (failed) return setError(failed.error);
+
     setSaving(true);
     setError('');
     const { data, error: saveErr } = await updateMyProfile(userId, {
@@ -146,9 +156,11 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
             aria-label="Alterar foto de perfil"
-            className="absolute left-[68px] top-[86px] w-9 h-9 rounded-full bg-primary text-app flex items-center justify-center border-2 border-app cursor-pointer active:scale-95 transition-transform"
+            className="absolute left-[64px] top-[82px] w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
           >
-            {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" strokeWidth={2} />}
+            <span className="w-9 h-9 rounded-full bg-primary text-app flex items-center justify-center border-2 border-app">
+              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" strokeWidth={2} />}
+            </span>
           </button>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickAvatar} />
           <p className="mt-2 text-center text-[12px] text-zinc-500">Arrasta o dedo no cartão para o inclinar · toca no ↻ para ver o verso</p>

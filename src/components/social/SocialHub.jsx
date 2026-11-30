@@ -27,6 +27,7 @@ import { deriveActiveToday } from '../../utils/clubHelpers';
 import {
   canUseSocial,
   clearPendingInviteUsername,
+  deleteAthletePost,
   getFriendFeed,
   getFriendsWeeklySummary,
   getMyProfile,
@@ -561,6 +562,17 @@ export default function SocialHub({ onNavigateTab }) {
             name: item.full_name || (item.username ? `@${item.username}` : 'este atleta')
           })
         }
+        onDeletePost={async (item) => {
+          const { error } = await deleteAthletePost(userId, item.id, item.image_url);
+          if (error) {
+            setNotice(error);
+            setTimeout(() => setNotice(''), 2500);
+            return;
+          }
+          setFeed((prev) => prev.filter((p) => !(p._type === 'photo' && p.id === item.id)));
+          setNotice('Publicação apagada.');
+          setTimeout(() => setNotice(''), 2000);
+        }}
       />
 
       {/* Botão flutuante Liquid Glass estilo iOS 26 para publicar foto/evolução */}

@@ -3,6 +3,7 @@ import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
 import { motion, useReducedMotion } from 'motion/react';
 import { Camera, Check, Image as ImageIcon, Loader2, X } from 'lucide-react';
 import { compressPostPhoto, createAthletePost, uploadPostPhoto } from '../../services/socialService';
+import { validateCleanText } from '../../utils/contentFilter';
 import { triggerHaptic } from '../../utils/audio';
 import { isAthleteVerified } from '../../utils/userVerification';
 import VerifiedBadge from '../ui/VerifiedBadge';
@@ -137,6 +138,11 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
     if (isCompressing || isSubmitting) return;
     if (!photoBlob) {
       setError('Escolhe uma foto da galeria ou tira uma com a câmara.');
+      return;
+    }
+    const cleanCheck = validateCleanText(caption, { label: 'A legenda' });
+    if (!cleanCheck.ok) {
+      setError(cleanCheck.error);
       return;
     }
 

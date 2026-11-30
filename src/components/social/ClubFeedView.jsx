@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Activity, Camera, Crown, HandMetal, MessageCircle, MoreHorizontal } from 'lucide-react';
+import { Activity, Camera, Crown, HandMetal, MessageCircle, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Avatar, SPRING, exerciseLabel, fmtDuration, fmtKg, timeAgo } from './ui';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { SkeletonList } from '../ui/Skeleton';
@@ -37,9 +37,10 @@ function RespectActionBar({ count, respected, athleteName, onRespect, reducedMot
   );
 }
 
-function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }) {
+function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, reducedMotion }) {
   const name = item.full_name || (item.username ? `@${item.username}` : 'Atleta');
   const ceo = isAthleteCeo(item);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   return (
     <article className="py-6 first:pt-4">
@@ -84,6 +85,43 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion
             >
               <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} />
             </button>
+          )}
+          {onDelete && (
+            confirmDelete ? (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="min-h-[44px] px-3 rounded-full border border-white/[0.12] text-zinc-300 text-xs font-semibold cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(12);
+                    setConfirmDelete(false);
+                    onDelete();
+                  }}
+                  className="min-h-[44px] px-3.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold cursor-pointer"
+                >
+                  Apagar publicação
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(8);
+                  setConfirmDelete(true);
+                }}
+                aria-label="Apagar publicação"
+                title="Apagar publicação"
+                className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-rose-500/15 flex items-center justify-center text-zinc-500 hover:text-rose-300 cursor-pointer touch-manipulation transition-colors shrink-0"
+              >
+                <Trash2 className="w-[17px] h-[17px]" strokeWidth={1.75} />
+              </button>
+            )
           )}
         </div>
       </header>
@@ -215,7 +253,8 @@ export default function ClubFeedView({
   onNewPost,
   onRespect,
   onOpenChat,
-  onModerate
+  onModerate,
+  onDeletePost
 }) {
   const reducedMotion = useReducedMotion();
 
@@ -272,6 +311,7 @@ export default function ClubFeedView({
                 onRespect={() => onRespect(item)}
                 onOpenChat={openChat}
                 onModerate={canChat && onModerate ? () => onModerate({ item, friendId }) : null}
+                onDelete={item.user_id === currentUserId && onDeletePost ? () => onDeletePost(item) : null}
                 reducedMotion={reducedMotion}
               />
             ) : (

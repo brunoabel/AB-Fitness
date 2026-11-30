@@ -68,8 +68,9 @@ export default {
             'usar o AB Coach para obter conteúdo ilícito ou para tentar manipular o seu comportamento (por exemplo, injeção de instruções).'
           ]
         },
-        'A informação que o Utilizador escolhe mostrar aos amigos (estatísticas, sequência de treinos, cargas, histórico) é controlada nas definições de privacidade do perfil, e pode ser alterada a qualquer momento. O Utilizador pode bloquear ou remover amigos.',
-        `Podemos remover conteúdo, limitar funcionalidades ou suspender contas que violem esta secção. Sempre que possível avisamos antes e permitimos explicações. Para denunciar um perfil ou conteúdo, escreva para [${E}](mailto:${E}).`
+        'A informação que o Utilizador escolhe mostrar aos amigos (estatísticas, sequência de treinos, cargas, histórico) é controlada nas definições de privacidade do perfil, e pode ser alterada a qualquer momento.',
+        'Existe tolerância zero com conteúdo ofensivo, abusivo, discriminatório ou ilícito e com utilizadores abusivos. Qualquer utilizador pode denunciar publicações, perfis ou mensagens e bloquear outros utilizadores diretamente dentro da aplicação, sem necessidade de sair do ecrã.',
+        `Todas as denúncias são analisadas em menos de 24 horas e podemos remover conteúdo e suspender ou encerrar contas infratoras de imediato. Como canal complementar, também pode contactar [${E}](mailto:${E}).`
       ]
     },
     {

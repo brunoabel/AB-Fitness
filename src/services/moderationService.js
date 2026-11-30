@@ -5,6 +5,7 @@
  * - Denunciar grava em content_reports; o admin vê e resolve no painel (Moderação).
  */
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { apiUrl } from '../platform/native.js';
 
 export const REPORT_REASONS = [
   { id: 'spam', label: 'Spam ou publicidade' },
@@ -86,19 +87,18 @@ export async function reportContent(currentUserId, target, reason, details = '')
     reason,
     details: String(details || '').trim().slice(0, 500) || null
   });
-  return { error: error ? 'Não foi possível enviar a denúncia. Tenta de novo.' : null };
+  if (error) {
+    if (error.code === '23505') return { error: 'Já denunciaste este conteúdo.' };
+    return { error: 'Não foi possível enviar a denúncia. Tenta de novo.' };
+  }
+  return { error: null };
 }
 
 // ---------- Admin ----------
 export async function listOpenReports() {
   if (!canUse()) return { data: [], error: null };
-  const { data, error } = await supabase
-    .from('content_reports')
-    .select('id, target_type, target_id, target_user_id, reason, details, created_at')
-    .eq('status', 'open')
-    .order('created_at', { ascending: true })
-    .limit(100);
-  return { data: data || [], error: error?.message || null };
+  const { data, error } = await supabase.rpc('admin_list_open_reports');
+  return { data: Array.isArray(data) ? data : [], error: error?.message || null };
 }
 
 export async function dismissReport(reportId) {
@@ -107,6 +107,32 @@ export async function dismissReport(reportId) {
 }
 
 export async function removeReportedPost(reportId) {
-  const { error } = await supabase.rpc('admin_remove_reported_post', { p_report_id: reportId });
+  if (!canUse()) return { error: 'Sem ligação.' };
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data?.session?.access_token;
+    if (!token) return { error: 'Sessão expirada.' };
+    const res = await fetch(apiUrl('/api/moderation-remove-post'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ reportId })
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: body.error || 'Não foi possível remover a publicação.' };
+    return { error: null };
+  } catch {
+    return { error: 'Sem ligação. Tenta de novo.' };
+  }
+}
+
+export async function suspendUserAccount(userId, reason = '') {
+  if (!canUse() || !UUID_RE.test(String(userId))) {
+    return { error: 'Utilizador inválido para suspensão.' };
+  }
+  const { error } = await supabase.rpc('admin_suspend_user', {
+    p_user_id: userId,
+    p_reason: String(reason || '').trim().slice(0, 300) || null,
+    p_suspend: true
+  });
   return { error: error?.message || null };
 }

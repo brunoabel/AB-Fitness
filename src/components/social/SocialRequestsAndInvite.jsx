@@ -32,7 +32,7 @@ export function InvitePassBanner({
           type="button"
           onClick={onClose}
           aria-label="Fechar convite"
-          className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
+          className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -123,7 +123,7 @@ export function PendingRequestsSection({
                 <Avatar url={f.avatar_url} name={f.full_name || f.username} size={40} />
                 <div className="flex-1 min-w-0">
                   <p className="text-[14px] font-semibold text-white truncate">
-                    {f.full_name || `@${f.username}`}
+                    {f.full_name || (f.username ? `@${f.username}` : 'Atleta')}
                   </p>
                   <p className="text-[12px] text-zinc-400 truncate">quer treinar contigo</p>
                 </div>
@@ -166,13 +166,13 @@ export function PendingRequestsSection({
               >
                 <Avatar url={f.avatar_url} name={f.full_name || f.username} size={34} />
                 <p className="flex-1 min-w-0 text-[13px] text-zinc-300 truncate">
-                  Pedido enviado a {f.full_name || `@${f.username}`}
+                  Pedido enviado a {f.full_name || (f.username ? `@${f.username}` : 'este atleta')}
                 </p>
                 <motion.button
                   type="button"
                   whileTap={TAP}
                   onClick={() => onRespond(f, false)}
-                  className="min-h-[40px] px-3 text-[13px] font-medium text-zinc-400 hover:text-white cursor-pointer touch-manipulation"
+                  className="min-h-[44px] px-3 text-[13px] font-medium text-zinc-400 hover:text-white cursor-pointer touch-manipulation"
                 >
                   Cancelar
                 </motion.button>

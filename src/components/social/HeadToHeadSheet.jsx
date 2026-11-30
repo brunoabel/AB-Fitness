@@ -40,7 +40,8 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
 
   const loading = result.days !== days;
   const { data, error } = result;
-  const name = friend.full_name || `@${friend.username}`;
+  const name = friend.full_name || (friend.username ? `@${friend.username}` : 'Atleta');
+  const subLabel = [friend.username ? `@${friend.username}` : null, friend.athlete_tag || null].filter(Boolean).join(' · ');
 
   return (
     <Sheet onClose={onClose} title="Head-to-head" label={`Comparativo com ${name}`}>
@@ -50,7 +51,7 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
             <Avatar url={friend.avatar_url} name={name} size={52} />
             <div className="min-w-0">
               <p className="font-heading text-section font-semibold text-white truncate">{name}</p>
-              <p className="text-[13px] text-zinc-400 truncate">@{friend.username}{friend.athlete_tag ? ` · ${friend.athlete_tag}` : ''}</p>
+              {subLabel && <p className="text-[13px] text-zinc-400 truncate">{subLabel}</p>}
             </div>
           </div>
           {onOpenChat && (
@@ -60,7 +61,7 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
                 onClose();
                 onOpenChat(friend);
               }}
-              className="min-h-[38px] px-3.5 rounded-xl bg-accent border border-accent-hover text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shadow-sm"
+              className="min-h-[44px] px-3.5 rounded-xl bg-accent border border-accent-hover text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shadow-sm"
             >
               <MessageCircle className="w-4 h-4" />
               Conversar
@@ -76,7 +77,7 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
               role="radio"
               aria-checked={days === d}
               onClick={() => setDays(d)}
-              className={`relative flex-1 min-h-[40px] rounded-xl text-[13px] font-semibold tabular-nums cursor-pointer ${days === d ? 'text-app' : 'text-zinc-300'}`}
+              className={`relative flex-1 min-h-[44px] rounded-xl text-[13px] font-semibold tabular-nums cursor-pointer ${days === d ? 'text-app' : 'text-zinc-300'}`}
             >
               {days === d && <motion.span layoutId="h2h-period" className="absolute inset-0 rounded-xl bg-primary" transition={SPRING} />}
               <span className="relative">Últimos {d} dias</span>

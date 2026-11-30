@@ -70,7 +70,7 @@ export default function SquadLeaderboardView({
         {ranked.map((s, index) => {
           const f = friendships.find((x) => x.friend_id === s.friend_id) || {};
           const friendPayload = { ...s, friendship_id: f.friendship_id };
-          const displayName = s.full_name || `@${s.username}`;
+          const displayName = s.full_name || (s.username ? `@${s.username}` : 'Atleta');
 
           return (
             <li key={s.friend_id} className="flex items-center gap-2.5 py-2.5 group">
@@ -130,7 +130,7 @@ export default function SquadLeaderboardView({
                     onOpenH2H(friendPayload);
                   }}
                   aria-label={`Comparar com ${displayName}`}
-                  className="w-8 h-11 flex items-center justify-center text-zinc-600 group-hover:text-zinc-300 cursor-pointer touch-manipulation transition-colors"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-600 group-hover:text-zinc-300 cursor-pointer touch-manipulation transition-colors"
                 >
                   <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
                 </button>

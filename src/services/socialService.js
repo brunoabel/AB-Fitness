@@ -6,6 +6,7 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 import { publicOrigin } from '../platform/native.js';
+import { validateCleanText } from '../utils/contentFilter.js';
 const GUEST_ID = 'guest-local-user';
 export const canUseSocial = (userId) => Boolean(isSupabaseConfigured() && supabase && userId && userId !== GUEST_ID);
 
@@ -102,6 +103,15 @@ export async function updateMyProfile(userId, patch) {
   const allowed = ['username', 'full_name', 'avatar_url', 'cover_style', 'bio', 'athlete_tag', 'home_gym', 'featured_stat', 'privacy_settings'];
   const row = Object.fromEntries(Object.entries(patch).filter(([k]) => allowed.includes(k)));
   if (row.username) row.username = row.username.trim().toLowerCase();
+
+  const cleanChecks = [
+    row.username ? validateCleanText(row.username, { isUsername: true, label: 'O nome de utilizador' }) : { ok: true },
+    row.full_name ? validateCleanText(row.full_name, { label: 'O nome' }) : { ok: true },
+    row.bio ? validateCleanText(row.bio, { label: 'A biografia' }) : { ok: true },
+    row.home_gym ? validateCleanText(row.home_gym, { label: 'O ginásio' }) : { ok: true }
+  ];
+  const failedClean = cleanChecks.find((c) => !c.ok);
+  if (failedClean) return fail(failedClean.error);
 
   const desiredCoverStyle = row.cover_style;
   if (desiredCoverStyle) {
@@ -337,18 +347,8 @@ export async function uploadPostPhoto(userId, blob) {
       cacheControl: '31536000',
       upsert: false
     });
-    if (!postsErr) {
-      const { data } = supabase.storage.from('posts').getPublicUrl(postPath);
-      return { data: data.publicUrl, error: null };
-    }
-    const legacyPath = `${userId}/posts/post-${Date.now()}.${ext}`;
-    const { error: avatarsErr } = await supabase.storage.from('avatars').upload(legacyPath, blob, {
-      contentType: blob.type,
-      cacheControl: '31536000',
-      upsert: false
-    });
-    if (avatarsErr) throw avatarsErr;
-    const { data } = supabase.storage.from('avatars').getPublicUrl(legacyPath);
+    if (postsErr) throw postsErr;
+    const { data } = supabase.storage.from('posts').getPublicUrl(postPath);
     return { data: data.publicUrl, error: null };
   } catch (err) {
     return { data: null, error: err?.message || 'Não foi possível enviar a fotografia.' };
@@ -372,7 +372,33 @@ export function saveLocalPosts(posts) {
   }
 }
 
+function parsePostStorageLocation(imageUrl, userId) {
+  if (typeof imageUrl !== 'string' || !imageUrl) return null;
+  try {
+    const pathname = new URL(imageUrl).pathname;
+    const checks = [
+      { prefix: '/storage/v1/object/public/posts/', bucket: 'posts' },
+      { prefix: '/storage/v1/object/public/avatars/', bucket: 'avatars' }
+    ];
+    for (const c of checks) {
+      const idx = pathname.indexOf(c.prefix);
+      if (idx !== -1) {
+        const path = decodeURIComponent(pathname.slice(idx + c.prefix.length));
+        if (path && (!userId || path.startsWith(`${userId}/`))) {
+          return { bucket: c.bucket, path };
+        }
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export async function createAthletePost(userId, { imageUrl, caption = '', profile = null }) {
+  const cleanCaption = validateCleanText(caption, { label: 'A legenda' });
+  if (!cleanCaption.ok) return { data: null, error: cleanCaption.error };
+
   const newPost = {
     id: `post_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     user_id: userId,
@@ -407,14 +433,46 @@ export async function createAthletePost(userId, { imageUrl, caption = '', profil
       } else {
         throw error || new Error('insert sem dados');
       }
-    } catch {
+    } catch (err) {
       // O servidor recusou: não fingir sucesso (a foto ficaria só neste aparelho, invisível para os amigos)
       saveLocalPosts(getLocalPosts().filter((p) => p.id !== newPost.id));
+      if (err?.code === '22023' || err?.code === '42501') {
+        return { data: null, error: err.message || 'Conteúdo ou conta não autorizados para publicar.' };
+      }
       return { data: null, error: 'Não foi possível publicar a foto. Verifica a ligação e tenta de novo.' };
     }
   }
 
   return { data: newPost, error: null };
+}
+
+/** Apaga uma publicação do próprio autor (BD, ficheiro no Storage e cópia local). */
+export async function deleteAthletePost(userId, postId, imageUrl = null) {
+  if (!userId || !postId) return { error: 'Publicação inválida.' };
+
+  const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (canUseSocial(userId) && uuidRe.test(String(postId))) {
+    const { error } = await supabase
+      .from('athlete_posts')
+      .delete()
+      .eq('id', postId)
+      .eq('user_id', userId);
+    if (error) {
+      return { error: error.message || 'Não foi possível apagar a publicação.' };
+    }
+
+    const loc = parsePostStorageLocation(imageUrl, userId);
+    if (loc) {
+      try {
+        await supabase.storage.from(loc.bucket).remove([loc.path]);
+      } catch {
+        // Melhor esforço: linha já foi apagada
+      }
+    }
+  }
+
+  saveLocalPosts(getLocalPosts().filter((p) => p.id !== postId));
+  return { error: null };
 }
 
 export async function listAthletePosts(targetUserId) {
@@ -538,6 +596,8 @@ export async function listDirectMessages(currentUserId, friendId) {
 export async function sendDirectMessage(currentUserId, friendId, content, senderProfile = null) {
   const trimmed = (content || '').trim();
   if (!trimmed) return { data: null, error: 'Mensagem vazia' };
+  const cleanCheck = validateCleanText(trimmed, { label: 'A mensagem' });
+  if (!cleanCheck.ok) return { data: null, error: cleanCheck.error };
   const key = getDmKey(currentUserId, friendId);
 
   if (canUseSocial(currentUserId)) {

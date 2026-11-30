@@ -8,6 +8,7 @@ import { isAthleteVerified, isAthleteCeo } from '../../utils/userVerification';
 import { listDirectMessages, sendDirectMessage } from '../../services/socialService';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { triggerHaptic } from '../../utils/audio';
+import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
 
 const QUICK_REACTIONS = ['Bom treino!', 'Bora treinar?', 'Novo PR!', 'Foco total'];
 
@@ -34,6 +35,18 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
   const friendName = friend?.full_name || (friend?.username ? `@${friend.username}` : 'Amigo');
   const isCeo = isAthleteCeo(friend);
   const isVerified = isAthleteVerified(friend);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKey);
+    lockBodyScroll();
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      unlockBodyScroll();
+    };
+  }, [onClose]);
 
   const scrollToBottom = (smooth = true) => {
     messagesEndRef.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
@@ -262,7 +275,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
               type="button"
               disabled={sending}
               onClick={() => handleSend(phrase)}
-              className="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[12px] font-medium text-zinc-200 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer active:scale-95 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="min-h-[44px] px-3.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[12px] font-medium text-zinc-200 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer active:scale-95 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {phrase}
             </button>
