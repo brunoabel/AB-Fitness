@@ -22,18 +22,22 @@ import { hasExerciseVideo } from '../data/exerciseMedia';
 import ExerciseVideoPlayer from './video/ExerciseVideoPlayer';
 import { getExerciseVisual } from '../data/exerciseVisuals';
 import { exercisePreferenceOf, setExercisePreference } from '../utils/exercisePreferences';
+import { useAuth } from '../context';
+import { pushExercisePreferences } from '../services/athleteSyncService';
 
 import { displayLabel } from '../utils/displayLabel.js';
 const prefIdOf = (exercise) => findExerciseIn100(exercise?.id || exercise?.name || exercise?.nome)?.slug || exercise?.id;
 
 export default function ExerciseModal({ exercise, onClose }) {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('biomechanics'); // 'biomechanics' | 'steps' | 'safety'
   // Favorito / a evitar: pesos na escolha de exercícios do próximo plano (src/engine/slots.js)
   const [preference, setPreference] = useState(() => (exercise ? exercisePreferenceOf(prefIdOf(exercise)) : null));
   const togglePreference = (value) => {
     const next = preference === value ? null : value;
-    setExercisePreference(prefIdOf(exercise), next);
+    const prefs = setExercisePreference(prefIdOf(exercise), next);
     setPreference(next);
+    pushExercisePreferences(user?.id, prefs).catch(() => {});
   };
 
   if (!exercise) return null;

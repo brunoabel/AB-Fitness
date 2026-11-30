@@ -3,6 +3,8 @@ import { ChevronRight } from 'lucide-react';
 import useMuscleRecovery from '../hooks/useMuscleRecovery';
 import { getLocalConnections, getLocalBiometrics, computeReadinessIndex } from '../services/wearables/wearableManager';
 import { triggerHaptic } from '../utils/audio';
+import { useAuth } from '../context';
+import { pushReadinessCheckin } from '../services/athleteSyncService';
 import { setEaseModeToday, getEaseModeToday } from '../utils/dailyBriefing';
 import { exerciseTargetsRegion } from '../data/muscleRegions';
 import { getWorkoutHistory, getRunsHistory } from '../utils/storage';
@@ -66,6 +68,7 @@ const OPTION_ACTIVE_STYLE = {
  * e guardrail ACWR (carga aguda vs crónica) num único veredito acionável.
  */
 export default function DailyBriefing({ todayWorkout }) {
+  const { user } = useAuth();
   const fatigue = useMuscleRecovery();
   const [applied, setApplied] = useState(() => Boolean(getEaseModeToday()));
   const [subjective, setSubjective] = useState(() => getSubjectiveReadinessToday());
@@ -150,6 +153,8 @@ export default function DailyBriefing({ todayWorkout }) {
     triggerHaptic(12);
     const saved = saveSubjectiveReadinessToday(draftCheckin);
     setSubjective(saved);
+    // Conta + treinador: envia agora ou fica em fila sem rede
+    pushReadinessCheckin(user?.id, saved).catch(() => {});
     setShowCheckin(false);
   };
 

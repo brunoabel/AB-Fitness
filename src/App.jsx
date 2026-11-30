@@ -15,6 +15,7 @@ import { AuthProvider, useAuth } from './context';
 import { fetchUserSchedule, saveCustomUserPlan, getLocalCustomPlan, flushWorkoutSyncQueue, flushPlanSyncQueue } from './services/workoutService';
 import { flushRunsSyncQueue } from './services/runningSyncService';
 import { flushWearableSyncQueue } from './services/wearables/wearableManager';
+import { syncAthleteData, applyStreakShields } from './services/athleteSyncService';
 import { hydrateWorkoutHistory } from './services/historySyncService';
 import { captureAttribution } from './utils/attribution';
 
@@ -33,6 +34,7 @@ import { flushWaitlistSyncQueue } from './services/waitlistService';
 import { savePendingInviteUsername, readPendingInviteUsername } from './services/socialService';
 import { 
   getCompletedDays, 
+  getRunsHistory as getRunsHistoryForShield,
   getSoundPreference, 
   saveSoundPreference,
   getActiveDraft,
@@ -224,6 +226,17 @@ function AppContent() {
   const [activeWorkout, setActiveWorkout] = useState(() => resolveDraftWorkout(getActiveDraft(), getLocalCustomPlan() || WEEKLY_SCHEDULE));
   const resumableWorkout = resumableDraft ? resolveDraftWorkout(resumableDraft, schedule) : null;
   const [completedDays, setCompletedDays] = useState(() => getCompletedDays());
+  // Escudo de sequência (PRO): protege a falha recente desta semana; o Header recalcula com o dia protegido
+  useEffect(() => {
+    if (!isPro) return;
+    const protectedNow = applyStreakShields(user?.id, {
+      canShield: true,
+      completedDays,
+      schedule,
+      runsHistory: getRunsHistoryForShield()
+    });
+    if (protectedNow.length) setCompletedDays([...getCompletedDays()]);
+  }, [isPro, user?.id, completedDays, schedule]);
   const [selectedExerciseForModal, setSelectedExerciseForModal] = useState(null);
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
@@ -376,6 +389,7 @@ function AppContent() {
       flushRunsSyncQueue(user.id).catch(() => {});
       flushPlanSyncQueue(user.id).catch(() => {});
       flushFitnessProfileSync(user.id).catch(() => {});
+      syncAthleteData(user.id).catch(() => {});
     };
     flushUserQueues();
     window.addEventListener('online', flushUserQueues);

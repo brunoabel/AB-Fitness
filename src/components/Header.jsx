@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
-import { Flame, Menu, ChevronRight } from 'lucide-react';
+import { Flame, Menu, ChevronRight, ShieldCheck } from 'lucide-react';
 import CoachAvatar from './coach/CoachAvatar';
 import { triggerHaptic } from '../utils/audio';
 import { useAuth } from '../context';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { computeStreak, weekProgress } from '../utils/streak';
+import { getShieldedDays, shieldStatus } from '../utils/streakShield';
 import { localDateKey } from '../utils/dateKey.js';
 import { getRunsHistory } from '../utils/storage';
 import { buildGreeting } from '../utils/greetings';
@@ -72,12 +73,13 @@ export default function Header({
   onOpenSidebar,
   onOpenAICoach
 }) {
-  const { user } = useAuth();
+  const { user, isPro } = useAuth();
   const identity = useProfileIdentity(user);
 
   // Sequência consolidada: musculação (completedDays) + corrida — um corredor também mantém o streak
   const streak = useMemo(() => computeStreak(completedDays, schedule, getRunsHistory()), [completedDays, schedule]);
   const week = useMemo(() => weekProgress(completedDays, schedule), [completedDays, schedule]);
+  const shield = useMemo(() => shieldStatus({ shieldedDays: getShieldedDays(), canShield: Boolean(isPro) }), [isPro, completedDays]);
 
   const tabKey = currentView === 'admin' ? 'admin' : activeTab;
   const isHome = tabKey === 'dashboard';
@@ -238,6 +240,17 @@ export default function Header({
                 {streak > 0
                   ? 'Continua assim, estás a ir muito bem! Os teus dias de descanso programados protegem a sequência.'
                   : 'Conclui um treino ou corrida hoje para acender a chama e iniciar a tua sequência.'}
+              </p>
+
+              <p className="flex items-start gap-2 text-[12px] text-zinc-400 leading-relaxed">
+                <ShieldCheck className="w-3.5 h-3.5 text-white shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>
+                  {!shield.canShield
+                    ? 'Com PRO, um dia de treino falhado por semana não quebra a sequência.'
+                    : shield.availableThisWeek
+                      ? 'Escudo disponível: se falhares um treino esta semana, a sequência continua.'
+                      : `Escudo desta semana usado${shield.lastUsed ? ` a ${new Date(`${shield.lastUsed}T12:00:00`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '')}` : ''}. Volta na segunda-feira.`}
+                </span>
               </p>
 
               <button

@@ -65,3 +65,28 @@ export function resolveCheckoutPrice(plan, prices) {
   const priceId = typeof map[key] === 'string' ? map[key].trim() : '';
   return { plan: key, priceId: priceId || null };
 }
+
+/** Resumo público de um Price da Stripe: { amount (cêntimos), currency, interval } ou `null` se inválido/inativo. */
+export function summarizeStripePrice(price) {
+  if (!price || price.active === false) return null;
+  const amount = Number(price.unit_amount);
+  const interval = price.recurring?.interval;
+  if (!Number.isFinite(amount) || amount <= 0 || !['month', 'year'].includes(interval)) return null;
+  return { amount, currency: String(price.currency || 'eur').toLowerCase(), interval };
+}
+
+/** "4,99 €" a partir de cêntimos. */
+export function formatPrice(amount, currency = 'eur') {
+  try {
+    return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: currency.toUpperCase() }).format(amount / 100);
+  } catch {
+    return `${(amount / 100).toFixed(2).replace('.', ',')} ${currency.toUpperCase()}`;
+  }
+}
+
+/** Poupança do anual face a 12 meses do mensal, em % inteira (0 quando não compensa ou faltam dados). */
+export function annualSavingsPct(monthly, annual) {
+  if (!monthly?.amount || !annual?.amount || monthly.currency !== annual.currency) return 0;
+  const pct = Math.round((1 - annual.amount / (monthly.amount * 12)) * 100);
+  return pct > 0 ? pct : 0;
+}

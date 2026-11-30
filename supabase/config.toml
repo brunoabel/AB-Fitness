@@ -22,3 +22,7 @@ max_client_conn = 200
 
 [storage.vector]
 enabled = false
+
+[functions.weekly-recap]
+# Chamada pelo pg_cron com x-recap-secret e pelo link de cancelamento do e-mail (sem JWT)
+verify_jwt = false

@@ -20,7 +20,9 @@ import { canAccessFeature } from '../utils/userVerification';
 const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
 
 import { loadMesocycle, startReactiveDeload, dismissDeloadRecommendation, isDeloadRecommendationDismissed, weekRange } from '../utils/mesocycleState';
-import { getWorkoutHistory } from '../utils/storage';
+import { getWorkoutHistory, getRunsHistory } from '../utils/storage';
+import { computeWorkloadACWR } from '../utils/workloadAcwr';
+import { valueMomentPaywall, isValuePaywallSnoozed, snoozeValuePaywall } from '../utils/valueMoment';
 import { getCheckins } from '../utils/sessionCheckin';
 import { recordReadiness } from '../utils/readinessLog';
 import { syncMesocycle, restoreMesocycle } from '../services/mesocycleService';
@@ -66,6 +68,16 @@ export default function WeeklyDashboard({
   const [deloadAdvice, setDeloadAdvice] = useState(null);
   const [volumeNote, setVolumeNote] = useState(null);
   const [planUpdate, setPlanUpdate] = useState(null);
+  // Paywall no momento de valor: fadiga detetada e sem mesociclo (utils/valueMoment.js)
+  const [valueSnoozed, setValueSnoozed] = useState(() => isValuePaywallSnoozed());
+  const [acwrNow] = useState(() => {
+    try {
+      return computeWorkloadACWR({ workouts: getWorkoutHistory(), runs: getRunsHistory() });
+    } catch {
+      return null;
+    }
+  });
+  const valuePaywall = valueMomentPaywall({ hasAccount, canUseMesocycle, deloadAdvice, acwr: acwrNow, snoozed: valueSnoozed });
 
   // Mesociclo real (generateMesocyclePlan) só para quem tem perfil de onboarding; import dinâmico mantém o catálogo fora do chunk inicial
   useEffect(() => {
@@ -468,7 +480,7 @@ export default function WeeklyDashboard({
       </section>
 
       {/* 3. AVISOS ACIONÁVEIS DE PLANO / DELOAD (só aparecem quando há ação real) */}
-      {(planUpdate && onApplyPlan) || (activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload) ? (
+      {(planUpdate && onApplyPlan) || valuePaywall.show || (activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload) ? (
       <section aria-label="Recomendações do plano" className="space-y-3">
         {/* Plano recalculado (corridas registadas, preferências de exercícios, calibração individual) */}
         {planUpdate && onApplyPlan && (
@@ -500,6 +512,42 @@ export default function WeeklyDashboard({
                 className="min-h-[44px] px-3 rounded-full text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer"
               >
                 Manter o atual
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Momento de valor (sem PRO): o plano detetou fadiga; o mesociclo ajustaria as próximas semanas */}
+        {valuePaywall.show && (
+          <div className="rounded-2xl bg-surface-2 border border-accent-hover/60 p-4 space-y-3">
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-white">O teu plano detetou fadiga acumulada</p>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Nos últimos dias: {valuePaywall.signals.join(', ')}. Com o mesociclo PRO, o plano ajusta-se sozinho: deload esta semana e progressão
+                calculada para as seguintes.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(10);
+                  setUpgradeReason('plan_adjusted');
+                }}
+                className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer active:scale-[0.98] transition-transform"
+              >
+                Desbloquear mesociclo
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(8);
+                  snoozeValuePaywall();
+                  setValueSnoozed(true);
+                }}
+                className="min-h-[44px] px-3 rounded-full text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer"
+              >
+                Agora não
               </button>
             </div>
           </div>

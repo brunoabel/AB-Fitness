@@ -25,6 +25,8 @@ import {
   listAthleteFeedback,
   exportAthleteMonthlyPdf
 } from '../../services/trainerService';
+import { listAthleteReadiness } from '../../services/athleteSyncService';
+import { localDateKey } from '../../utils/dateKey';
 import { triggerHaptic } from '../../utils/audio';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { isAthleteVerified } from '../../utils/userVerification';
@@ -49,6 +51,7 @@ export default function AthleteWorkspace({
   const [context, setContext] = useState(null);
   const [programs, setPrograms] = useState([]);
   const [feedback, setFeedback] = useState([]);
+  const [readiness, setReadiness] = useState([]);
   const [buildingProgram, setBuildingProgram] = useState(null); // null | { seedProgram }
   const [note, setNote] = useState(athleteSummary?.private_notes || '');
   const [savingNote, setSavingNote] = useState(false);
@@ -61,12 +64,14 @@ export default function AthleteWorkspace({
 
   const load = async () => {
     setLoading(true);
-    const [ctx, progs, fb] = await Promise.all([
+    const [ctx, progs, fb, checkins] = await Promise.all([
       getAthleteContext(athleteId),
       listAssignedProgramsForAthlete(athleteId),
-      listAthleteFeedback(athleteId)
+      listAthleteFeedback(athleteId),
+      listAthleteReadiness(athleteId, 7).catch(() => [])
     ]);
     setContext(ctx.data);
+    setReadiness(checkins);
     setPrograms(progs.data || []);
     setFeedback(fb.data || []);
     const resolvedNote = athleteSummary?.private_notes ?? ctx.data?.privateNote ?? '';
@@ -264,6 +269,45 @@ export default function AthleteWorkspace({
                 )}
               </div>
             )}
+
+            {/* Check-in de prontidão do atleta (sono, energia, corpo), últimos 7 dias */}
+            <div className="p-3.5 rounded-xl bg-surface-2 border border-white/[0.08] space-y-2.5">
+              {(() => {
+                const today = readiness.find((r) => r.checkin_date === localDateKey(new Date()));
+                const label = { peak: 'Pronto para carga', moderate: 'Moderado', recovery: 'Precisa de recuperar' };
+                return (
+                  <>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold text-white">Check-in de hoje</span>
+                      {today ? (
+                        <span className="text-[11px] font-semibold text-white tabular-nums">
+                          {today.score}% · {label[today.status] || today.status}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-zinc-500">Ainda sem check-in</span>
+                      )}
+                    </div>
+                    {today && (
+                      <p className="text-[11px] text-zinc-400 tabular-nums">
+                        Sono {today.sleep}/5 · Energia {today.energy}/5 · Corpo {today.soreness}/5
+                      </p>
+                    )}
+                    {readiness.length > 1 && (
+                      <div className="flex items-end gap-1 h-8" aria-label="Prontidão dos últimos 7 dias">
+                        {[...readiness].reverse().map((r) => (
+                          <span
+                            key={r.checkin_date}
+                            title={`${r.checkin_date}: ${r.score}%`}
+                            className="flex-1 rounded-sm bg-white/70"
+                            style={{ height: `${Math.max(12, r.score)}%` }}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
+            </div>
           </section>
 
           {/* Restrições / Lesões em linha editorial */}

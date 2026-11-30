@@ -52,3 +52,22 @@ export async function openBillingPortal() {
     return { error: 'Sem ligação ao servidor de pagamentos.' };
   }
 }
+
+let pricesPromise = null;
+
+/**
+ * Preços dos planos (api/stripe-prices.js): { pro, proAnnual, trainer }, cada um { amount, currency, interval } ou null.
+ * Fica em memória durante a sessão; em erro devolve tudo a null (o paywall esconde valores e o seletor anual).
+ */
+export function getPlanPrices() {
+  if (!pricesPromise) {
+    pricesPromise = fetch('/api/stripe-prices')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => ({ pro: body?.pro || null, proAnnual: body?.proAnnual || null, trainer: body?.trainer || null }))
+      .catch(() => {
+        pricesPromise = null;
+        return { pro: null, proAnnual: null, trainer: null };
+      });
+  }
+  return pricesPromise;
+}

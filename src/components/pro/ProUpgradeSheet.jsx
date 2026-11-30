@@ -2,14 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { Check, Loader2, X } from 'lucide-react';
 import { ModalBackdrop, ModalPanel } from '../ui/Modal';
 import VerifiedBadge from '../ui/VerifiedBadge';
-import { startProCheckout, openBillingPortal } from '../../services/billingService';
+import { startProCheckout, openBillingPortal, getPlanPrices } from '../../services/billingService';
+import { annualSavingsPct, formatPrice } from '../../utils/stripeEntitlements';
 import { triggerHaptic } from '../../utils/audio';
 
 // Só o que o PRO desbloqueia hoje no app; nada de promessas de funcionalidades por lançar
 const PRO_BENEFITS = [
   'Selo Respect no teu perfil — destaca-te como membro respeitado no teu grupo',
   'Mesociclo de 5 semanas com RIR alvo por semana e deload planeado',
-  'AB Coach com até 50 mensagens por dia (5 no plano gratuito)'
+  'AB Coach com até 50 mensagens por dia (5 no plano gratuito)',
+  'Escudo de sequência: um treino falhado por semana não quebra a tua chama'
 ];
 
 // Plano Personal Trainer: o que o Trainer Hub já faz hoje (inclui tudo do PRO)
@@ -22,6 +24,7 @@ const TRAINER_BENEFITS = [
 
 const REASON_TITLES = {
   mesocycles: 'O mesociclo faz parte do PRO',
+  plan_adjusted: 'O teu plano pede um ajuste',
   coach_limit: 'Mais conversas com o AB Coach',
   trial_ending: 'O teu teste PRO está a terminar',
   trial_ended: 'O teu teste PRO terminou',
@@ -36,9 +39,24 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [alreadySubscribed, setAlreadySubscribed] = useState(false);
+  const [prices, setPrices] = useState(null);
+  const [billing, setBilling] = useState('annual'); // 'annual' | 'monthly' (só no PRO, quando há preço anual)
   const isTrainerPlan = plan === 'trainer';
   const benefits = isTrainerPlan ? TRAINER_BENEFITS : PRO_BENEFITS;
   const title = isTrainerPlan ? REASON_TITLES.trainer : (REASON_TITLES[reason] || REASON_TITLES.mesocycles);
+
+  useEffect(() => {
+    let alive = true;
+    getPlanPrices().then((p) => alive && setPrices(p));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const hasAnnual = !isTrainerPlan && Boolean(prices?.proAnnual);
+  const chosen = isTrainerPlan ? 'trainer' : hasAnnual && billing === 'annual' ? 'pro_annual' : 'pro';
+  const savings = annualSavingsPct(prices?.pro, prices?.proAnnual);
+  const chosenPrice = chosen === 'trainer' ? prices?.trainer : chosen === 'pro_annual' ? prices?.proAnnual : prices?.pro;
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -50,7 +68,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
     triggerHaptic(12);
     setStatus('loading');
     setError('');
-    const { error: err, code } = await startProCheckout(isTrainerPlan ? 'trainer' : 'pro');
+    const { error: err, code } = await startProCheckout(chosen);
     if (err) {
       setStatus('idle');
       setError(err);
@@ -100,8 +118,45 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
           ))}
         </ul>
 
+        {hasAnnual && (
+          <div role="radiogroup" aria-label="Periodicidade" className="grid grid-cols-2 gap-2">
+            {[
+              { id: 'annual', label: 'Anual', price: prices.proAnnual, note: savings > 0 ? `Poupa ${savings}%` : null },
+              { id: 'monthly', label: 'Mensal', price: prices.pro, note: null }
+            ].map((opt) => {
+              const on = billing === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => {
+                    triggerHaptic(8);
+                    setBilling(opt.id);
+                  }}
+                  className={`relative min-h-[64px] rounded-2xl border px-3.5 py-2.5 text-left cursor-pointer transition-colors ${
+                    on ? 'bg-accent/70 border-accent-hover' : 'bg-white/[0.03] border-white/[0.08] hover:border-white/[0.16]'
+                  }`}
+                >
+                  <span className="block text-[12px] font-semibold text-zinc-300">{opt.label}</span>
+                  <span className="block text-[15px] font-bold text-white tabular-nums">
+                    {opt.price ? formatPrice(opt.price.amount, opt.price.currency) : '–'}
+                    <span className="text-[11px] font-medium text-zinc-400">{opt.id === 'annual' ? ' /ano' : ' /mês'}</span>
+                  </span>
+                  {opt.note && (
+                    <span className="absolute top-2 right-2.5 text-[10px] font-bold text-white bg-white/[0.12] rounded-full px-2 py-0.5">{opt.note}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <p className="text-[12px] text-zinc-400">
-          A subscrição começa com 14 dias grátis. O preço aparece na página de pagamento, antes de confirmares.
+          {chosenPrice
+            ? `Começa com 14 dias grátis. Depois, ${formatPrice(chosenPrice.amount, chosenPrice.currency)} ${chosenPrice.interval === 'year' ? 'por ano' : 'por mês'}. Cancelas quando quiseres.`
+            : 'A subscrição começa com 14 dias grátis. O preço aparece na página de pagamento, antes de confirmares.'}
         </p>
 
         {error && <p role="alert" className="text-[12px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2">{error}</p>}

@@ -1,13 +1,16 @@
 /**
  * Streak de treino em dias, que respeita o plano: dias de descanso agendados não quebram nem somam.
- * Um dia de treino agendado sem treino quebra a sequência (hoje ainda não conta como falha).
+ * Um dia de treino agendado sem treino quebra a sequência (hoje ainda não conta como falha),
+ * exceto se estiver protegido por um escudo PRO (utils/streakShield.js).
  */
 import { localDateKey, toLocalDateKey } from './dateKey.js';
+import { getShieldedDays } from './streakShield.js';
 
 // Mesmo formato (dia local) que markDayCompleted grava em storage.js
 const iso = (d) => localDateKey(d);
 
-export function computeStreak(completedDays = [], schedule = [], runsHistory = [], today = new Date()) {
+export function computeStreak(completedDays = [], schedule = [], runsHistory = [], today = new Date(), { shieldedDays = getShieldedDays() } = {}) {
+  const shielded = new Set(shieldedDays);
   const trained = new Set([
     ...completedDays.map((c) => c?.date),
     ...runsHistory.map((r) => toLocalDateKey(r?.date))
@@ -18,8 +21,8 @@ export function computeStreak(completedDays = [], schedule = [], runsHistory = [
   for (let i = 0; i < 366; i += 1) {
     const key = iso(cursor);
     if (trained.has(key)) streak += 1;
-    else if (i === 0 || restDays.has(cursor.getDay())) {
-      // hoje ainda está em aberto; descanso agendado não quebra
+    else if (i === 0 || restDays.has(cursor.getDay()) || shielded.has(key)) {
+      // hoje ainda está em aberto; descanso agendado ou dia protegido por escudo não quebra
     } else break;
     cursor.setDate(cursor.getDate() - 1);
   }

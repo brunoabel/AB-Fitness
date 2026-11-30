@@ -19,7 +19,8 @@ import {
   Flame,
   CreditCard,
   Users,
-  ArrowDownUp
+  ArrowDownUp,
+  Mail
 } from 'lucide-react';
 import CoachAvatar from './coach/CoachAvatar';
 import VerifiedBadge from './ui/VerifiedBadge';
@@ -27,6 +28,7 @@ import { useAthleteIdentity } from '../hooks/useAthleteIdentity';
 import { triggerHaptic } from '../utils/audio';
 import { useAuth } from '../context';
 import { openBillingPortal } from '../services/billingService';
+import { getWeeklyRecapOptIn, setWeeklyRecapOptIn } from '../services/recapService';
 
 const DeleteAccountSheet = lazy(() => import('./legal/DeleteAccountSheet'));
 const LinkTrainerSheet = lazy(() => import('./trainer/LinkTrainerSheet'));
@@ -109,7 +111,31 @@ export default function SidebarDrawer({
   const [trainerPlanOpen, setTrainerPlanOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
   const [billingError, setBillingError] = useState('');
-  const { hasSubscription } = useAuth();
+  const { hasSubscription, user } = useAuth();
+  const [recapOptIn, setRecapOptIn] = useState(null); // null = desconhecido (convidado/offline)
+  const [recapError, setRecapError] = useState('');
+
+  useEffect(() => {
+    if (!isOpen || !user?.id) return undefined;
+    let alive = true;
+    getWeeklyRecapOptIn(user.id).then((v) => alive && setRecapOptIn(v));
+    return () => {
+      alive = false;
+    };
+  }, [isOpen, user?.id]);
+
+  const toggleRecap = async () => {
+    if (recapOptIn === null) return;
+    const next = !recapOptIn;
+    triggerHaptic(8);
+    setRecapOptIn(next);
+    setRecapError('');
+    const { error } = await setWeeklyRecapOptIn(user?.id, next);
+    if (error) {
+      setRecapOptIn(!next);
+      setRecapError(error);
+    }
+  };
 
   const {
     isGuest,
@@ -347,7 +373,7 @@ export default function SidebarDrawer({
                     triggerHaptic(8);
                     onToggleSound?.(!soundEnabled);
                   }}
-                  isLast
+                  isLast={recapOptIn === null}
                   trailing={
                     <span
                       className={`relative w-[46px] h-[28px] rounded-full border transition-colors duration-150 shrink-0 ${
@@ -363,6 +389,29 @@ export default function SidebarDrawer({
                     </span>
                   }
                 />
+                {recapOptIn !== null && (
+                  <DrawerRow
+                    icon={Mail}
+                    label="Resumo semanal por e-mail"
+                    hint={recapError || 'À segunda-feira: treinos, recordes e o próximo treino'}
+                    onClick={toggleRecap}
+                    isLast
+                    trailing={
+                      <span
+                        className={`relative w-[46px] h-[28px] rounded-full border transition-colors duration-150 shrink-0 ${
+                          recapOptIn ? 'bg-accent border-accent-hover' : 'bg-zinc-900 border-white/[0.12]'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <motion.span
+                          className="absolute top-[3px] left-[3px] w-[20px] h-[20px] rounded-full bg-white"
+                          animate={{ x: recapOptIn ? 18 : 0 }}
+                          transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 40 }}
+                        />
+                      </span>
+                    }
+                  />
+                )}
               </div>
 
               {isAdmin && (

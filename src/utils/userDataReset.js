@@ -34,7 +34,9 @@ const PENDING_SYNC_KEYS = new Set([
   'ab_fitness_runs_sync_queue_v1',
   'ab_fitness_runs_sync_queue_v1_deadletter',
   'ab_fitness_plan_sync_queue_v1',
-  'ab_fitness_plan_sync_queue_v1_deadletter'
+  'ab_fitness_plan_sync_queue_v1_deadletter',
+  'ab_fitness_athlete_sync_queue_v1',
+  'ab_fitness_athlete_sync_queue_v1_deadletter'
 ]);
 
 // Bases IndexedDB com dados da conta (rascunho da corrida e fotos do corpo)

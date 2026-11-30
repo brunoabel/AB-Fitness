@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeEntitlements, buildEntitlementPatch, resolveCheckoutPrice } from './stripeEntitlements.js';
+import { computeEntitlements, buildEntitlementPatch, resolveCheckoutPrice, summarizeStripePrice, formatPrice, annualSavingsPct } from './stripeEntitlements.js';
 
 const sub = (status, priceId) => ({ status, items: { data: [{ price: { id: priceId } }] } });
 const NOW = '2026-11-27T10:00:00.000Z';
@@ -67,5 +67,20 @@ describe('Stripe — plano pedido no checkout', () => {
   });
   it('plano sem preço configurado devolve priceId nulo', () => {
     assert.deepEqual(resolveCheckoutPrice('pro_annual', prices), { plan: 'pro_annual', priceId: null });
+  });
+});
+
+describe('preços do paywall', () => {
+  it('resume o Price da Stripe e recusa inativos ou sem recorrência', () => {
+    assert.deepEqual(summarizeStripePrice({ active: true, unit_amount: 499, currency: 'EUR', recurring: { interval: 'month' } }), { amount: 499, currency: 'eur', interval: 'month' });
+    assert.equal(summarizeStripePrice({ active: false, unit_amount: 499, recurring: { interval: 'month' } }), null);
+    assert.equal(summarizeStripePrice({ active: true, unit_amount: 499 }), null);
+  });
+
+  it('formata em euros e calcula a poupança do anual', () => {
+    assert.match(formatPrice(499, 'eur'), /4,99/);
+    assert.equal(annualSavingsPct({ amount: 499, currency: 'eur' }, { amount: 3999, currency: 'eur' }), 33);
+    assert.equal(annualSavingsPct({ amount: 499, currency: 'eur' }, { amount: 6000, currency: 'eur' }), 0);
+    assert.equal(annualSavingsPct(null, { amount: 3999, currency: 'eur' }), 0);
   });
 });
