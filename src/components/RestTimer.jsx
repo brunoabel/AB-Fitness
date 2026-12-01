@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Play, Pause, RotateCcw, Bell, ChevronUp, ChevronDown, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { sound, triggerHaptic } from '../utils/audio';
 import { restMediaSessionService } from '../services/restMediaSessionService';
@@ -28,8 +28,11 @@ export default function RestTimer({
   nextSetInfo,
   initialRestState = null,
   onRestStateChange,
-  onFinish
+  onFinish,
+  compactInHeader = false,
+  onCompactStateChange = null
 }) {
+  const reducedMotion = useReducedMotion();
   const [totalSeconds, setTotalSeconds] = useState(() => {
     if (initialRestState?.totalSeconds > 0) return initialRestState.totalSeconds;
     return initialTime;
@@ -199,6 +202,10 @@ export default function RestTimer({
     const id = setInterval(() => setNowTick((n) => n + 1), 1000);
     return () => clearInterval(id);
   }, [isAlerting]);
+
+  useEffect(() => {
+    onCompactStateChange?.({ timeLeft, totalSeconds, isActive, isAlerting });
+  }, [timeLeft, totalSeconds, isActive, isAlerting, onCompactStateChange]);
 
   const overdueSeconds = isAlerting && finishedAtRef.current ? Math.floor((Date.now() - finishedAtRef.current) / 1000) : 0;
   const overdueLabel = overdueSeconds >= 60
@@ -485,8 +492,17 @@ export default function RestTimer({
         </div>
       )}
 
-    <div className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+88px)] left-0 right-0 z-30 pointer-events-none px-3">
-      <div className="max-w-md mx-auto pointer-events-auto">
+    <AnimatePresence initial={false}>
+      {!compactInHeader && (
+        <motion.div
+          key="rest-floating-card"
+          initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+          transition={{ duration: reducedMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+88px)] left-0 right-0 z-30 pointer-events-none px-3"
+        >
+          <div className="max-w-md mx-auto pointer-events-auto">
         {/* Alerta de Fim de Descanso */}
         {isAlerting && (
           <div className="mb-2 animate-fadeIn">
@@ -676,8 +692,10 @@ export default function RestTimer({
             </button>
           </div>
         )}
-      </div>
-    </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
     </>
   );
 }

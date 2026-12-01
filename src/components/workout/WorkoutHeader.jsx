@@ -1,11 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft, Layers, Check } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { ChevronLeft, Layers, Check, Bell } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 
 export const formatElapsed = (sec) => {
   const mins = Math.floor(sec / 60);
   const secs = sec % 60;
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
+
+const formatCompactRest = (sec) => {
+  const safe = Math.max(0, Math.round(Number(sec) || 0));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
 };
 
 /** Relógio isolado para atualizar apenas os dígitos a cada 1s sem re-renderizar o treino inteiro. */
@@ -44,8 +52,20 @@ export default function WorkoutHeader({
   onToggleFocus,
   onPause,
   onFinish,
-  isFinishing
+  isFinishing,
+  restCompact = null,
+  onExpandRest = null
 }) {
+  const reducedMotion = useReducedMotion();
+  const hasCompactRest = Boolean(restCompact && (restCompact.isActive || restCompact.timeLeft > 0 || restCompact.isAlerting));
+  const compactTotal = Math.max(1, Number(restCompact?.totalSeconds) || 60);
+  const compactRemaining = Math.max(0, Number(restCompact?.timeLeft) || 0);
+  const compactProgress = restCompact?.isAlerting
+    ? 1
+    : Math.min(1, Math.max(0, (compactTotal - compactRemaining) / compactTotal));
+  const ringR = 6;
+  const ringC = 2 * Math.PI * ringR;
+
   return (
     <header className="sticky top-0 z-30 bg-black/80 backdrop-blur-2xl border-b border-white/[0.06] pt-[env(safe-area-inset-top,0px)]">
       <div className="max-w-4xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
@@ -68,7 +88,7 @@ export default function WorkoutHeader({
           </span>
           <div className="flex items-center gap-1.5 mt-0.5 text-zinc-500 text-xs tabular-nums">
             <WorkoutElapsedClock computeElapsed={computeElapsed} isRunning={isTimerRunning} />
-            {totalWorkingSetsCount > 0 && (
+            {totalWorkingSetsCount > 0 && !hasCompactRest && (
               <>
                 <span aria-hidden="true">·</span>
                 <span>
@@ -76,6 +96,49 @@ export default function WorkoutHeader({
                 </span>
               </>
             )}
+            <AnimatePresence initial={false}>
+              {hasCompactRest && (
+                <motion.button
+                  key="compact-rest-pill"
+                  type="button"
+                  initial={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={() => {
+                    triggerHaptic(8);
+                    onExpandRest?.();
+                  }}
+                  aria-label="Abrir temporizador de descanso"
+                  className="tap-44 h-8 px-2.5 rounded-full bg-surface-2 border border-accent-hover/80 text-white inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums cursor-pointer active:scale-[0.96] transition-[background-color,transform] duration-150"
+                >
+                  {restCompact.isAlerting ? (
+                    <>
+                      <Bell className="w-3 h-3 text-white shrink-0" strokeWidth={2} />
+                      <span>Pronto</span>
+                    </>
+                  ) : (
+                    <>
+                      <svg width="16" height="16" viewBox="0 0 16 16" className="-rotate-90 shrink-0" aria-hidden="true">
+                        <circle cx="8" cy="8" r={ringR} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="2" />
+                        <circle
+                          cx="8"
+                          cy="8"
+                          r={ringR}
+                          fill="none"
+                          stroke="#ffffff"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeDasharray={ringC}
+                          strokeDashoffset={ringC * (1 - compactProgress)}
+                        />
+                      </svg>
+                      <span>{formatCompactRest(compactRemaining)}</span>
+                    </>
+                  )}
+                </motion.button>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 

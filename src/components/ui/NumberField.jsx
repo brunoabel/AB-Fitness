@@ -10,7 +10,7 @@ const LONG_PRESS_MS = 500;
  * `.focus()` por ref para fluxos de validação forçarem a edição.
  */
 const NumberField = forwardRef(function NumberField(
-  { value, placeholder, disabled, invalid, onCommit, inputMode = 'decimal', step, min = 0, max = 999, ariaLabel, className = '' },
+  { value, placeholder, disabled, invalid, onCommit, onFocus, onBlur, inputMode = 'decimal', step, min = 0, max = 999, ariaLabel, className = '' },
   ref
 ) {
   const [editing, setEditing] = useState(false);
@@ -51,9 +51,15 @@ const NumberField = forwardRef(function NumberField(
         step={step}
         value={value ?? ''}
         placeholder={placeholder}
-        onFocus={(e) => e.target.select()}
+        onFocus={(e) => {
+          e.target.select();
+          onFocus?.(e);
+        }}
         onChange={(e) => onCommit(e.target.value)}
-        onBlur={() => setEditing(false)}
+        onBlur={(e) => {
+          setEditing(false);
+          onBlur?.(e);
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter') e.currentTarget.blur();
         }}

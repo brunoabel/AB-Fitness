@@ -42,7 +42,9 @@ export default function SetRow({
   bestHistoricalDuration,
   onChange,
   onRemove,
-  canRemove = false
+  canRemove = false,
+  onFieldFocus = null,
+  onFieldBlur = null
 }) {
   const isDone = Boolean(set.done || set.completed);
   const currentType = set.type || 'N';
@@ -192,6 +194,10 @@ export default function SetRow({
   };
 
   const weightInputRef = useRef(null);
+  const repsInputRef = useRef(null);
+  const durationInputRef = useRef(null);
+  const doneButtonRef = useRef(null);
+  const toolbarActionsRef = useRef({});
   const [invalidShake, setInvalidShake] = useState(false);
   const isEmpty = (v) => v === '' || v === null || v === undefined || Number.isNaN(Number(v));
 
@@ -249,7 +255,7 @@ export default function SetRow({
         done: true,
         completed: true
       });
-      return;
+      return true;
     }
 
     // Validação clássica para repetições
@@ -260,7 +266,7 @@ export default function SetRow({
       triggerHaptic([30, 60, 30]);
       setInvalidShake(true);
       weightInputRef.current?.focus();
-      return;
+      return false;
     }
 
     const finalWeight = Number(weight);
@@ -270,7 +276,7 @@ export default function SetRow({
 
     if (willBePR) {
       triggerHaptic([20, 40, 20, 40, 60]);
-      const rect = e.currentTarget.getBoundingClientRect();
+      const rect = e?.currentTarget?.getBoundingClientRect?.();
       try {
         confetti({
           particleCount: 36,
@@ -278,10 +284,12 @@ export default function SetRow({
           startVelocity: 32,
           ticks: 90,
           colors: ['#ffffff', '#ffffff', '#c9d3e6'],
-          origin: {
-            x: (rect.left + rect.width / 2) / window.innerWidth,
-            y: (rect.top + rect.height / 2) / window.innerHeight
-          },
+          origin: rect
+            ? {
+                x: (rect.left + rect.width / 2) / window.innerWidth,
+                y: (rect.top + rect.height / 2) / window.innerHeight
+              }
+            : { x: 0.5, y: 0.65 },
           disableForReducedMotion: true
         });
       } catch {}
@@ -290,6 +298,7 @@ export default function SetRow({
     }
 
     onChange({ weight: finalWeight, reps: finalReps, done: true, completed: true });
+    return true;
   };
 
   // Steppers de Carga pelo passo real do equipamento
@@ -326,6 +335,38 @@ export default function SetRow({
         ? `${formatDurationSeconds(prev.seconds ?? prev.reps)}${allowsWeight && Number(prev.weight) > 0 ? ` +${prev.weight}kg` : ''}`
         : `${prev.weight}×${prev.reps}`)
     : '—';
+
+  toolbarActionsRef.current = {
+    adjustWeight,
+    adjustReps,
+    adjustDuration,
+    switchToReps: () => {
+      const target = isTimed ? durationInputRef.current : repsInputRef.current;
+      target?.focus();
+    },
+    completeSet: () => toggleDone({ currentTarget: doneButtonRef.current })
+  };
+
+  const notifyFieldFocus = (field, e) => {
+    const el = e?.target;
+    if (el && typeof el.scrollIntoView === 'function') {
+      setTimeout(() => {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 80);
+    }
+    onFieldFocus?.({
+      field,
+      step: weightStep,
+      isTimed,
+      adjust: (delta) => {
+        if (field === 'weight') toolbarActionsRef.current.adjustWeight?.(delta);
+        else if (field === 'duration') toolbarActionsRef.current.adjustDuration?.(delta);
+        else toolbarActionsRef.current.adjustReps?.(delta);
+      },
+      switchToReps: () => toolbarActionsRef.current.switchToReps?.(),
+      completeSet: () => toolbarActionsRef.current.completeSet?.()
+    });
+  };
 
   return (
     <div 
@@ -416,6 +457,8 @@ export default function SetRow({
                     step={weightStep >= 1 ? String(weightStep) : '0.5'}
                     value={set.weight ?? ''}
                     placeholder={prev?.weight !== undefined ? String(prev.weight) : (isTimed ? '0' : 'kg')}
+                    onFocus={(e) => notifyFieldFocus('weight', e)}
+                    onBlur={() => onFieldBlur?.()}
                     onCommit={(val) => {
                       if (invalidShake) setInvalidShake(false);
                       onChange({ weight: val });
@@ -478,10 +521,13 @@ export default function SetRow({
                 </button>
                 <div className="relative flex-1">
                   <NumberField
+                    ref={durationInputRef}
                     inputMode="numeric"
                     step="5"
                     value={set.seconds !== undefined ? set.seconds : (set.reps ?? '')}
                     placeholder={prev?.seconds !== undefined ? String(prev.seconds) : (prev?.reps !== undefined ? String(prev.reps) : String(defaultDuration))}
+                    onFocus={(e) => notifyFieldFocus('duration', e)}
+                    onBlur={() => onFieldBlur?.()}
                     onCommit={(val) => onChange({ seconds: val, reps: val })}
                     disabled={isDone}
                     ariaLabel={`Duração: ${currentDurationVal || 'por preencher'} segundos. Mantém premido para editar.`}
@@ -535,9 +581,12 @@ export default function SetRow({
                 </button>
                 <div className="relative flex-1">
                   <NumberField
+                    ref={repsInputRef}
                     inputMode="numeric"
                     value={set.reps ?? ''}
                     placeholder={prev?.reps !== undefined ? String(prev.reps) : 'reps'}
+                    onFocus={(e) => notifyFieldFocus('reps', e)}
+                    onBlur={() => onFieldBlur?.()}
                     onCommit={(val) => onChange({ reps: val })}
                     disabled={isDone}
                     ariaLabel={`Repetições: ${set.reps || 'por preencher'}. Mantém premido para editar.`}
@@ -580,6 +629,7 @@ export default function SetRow({
         {/* 5. Botão de Conclusão discreto até concluído (sem competir na visão geral) */}
         <div className="flex flex-col items-center justify-center">
           <button
+            ref={doneButtonRef}
             type="button"
             onClick={toggleDone}
             data-on={isDone}

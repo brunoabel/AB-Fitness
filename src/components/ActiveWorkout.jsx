@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { Dumbbell, Info, Plus, Users, X } from 'lucide-react';
 import RestTimer from './RestTimer';
 import WorkoutHeader from './workout/WorkoutHeader';
 import WorkoutDock from './workout/WorkoutDock';
+import SetInputToolbar from './workout/SetInputToolbar';
 import ExerciseListView, { workingSetLabels } from './workout/ExerciseListView';
 import ExercisePillsBar from './workout/ExercisePillsBar';
 import FocusExerciseCard from './workout/FocusExerciseCard';
@@ -16,6 +18,8 @@ import {
 } from '../services/realtimeSessionService';
 import useWorkoutTimer from '../hooks/useWorkoutTimer';
 import useWorkoutDraft from '../hooks/useWorkoutDraft';
+import useKeyboardOpen from '../hooks/useKeyboardOpen';
+import { isNativeApp } from '../platform/native.js';
 import { registerSessionAndCheckDue } from '../utils/sessionCheckin';
 import { getHomeAlternative, hasExerciseVideo as hasVerifiedExerciseVideo } from '../data/exerciseMedia';
 import { useWakeLock } from '../hooks/useWakeLock';
@@ -132,6 +136,56 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
 
   const [restTimerTrigger, setRestTimerTrigger] = useState(0);
   const [currentRestDefault, setCurrentRestDefault] = useState(60);
+
+  const keyboard = useKeyboardOpen();
+  const [restCompactState, setRestCompactState] = useState(null);
+  const [restForceExpanded, setRestForceExpanded] = useState(false);
+  const [focusedFieldMeta, setFocusedFieldMeta] = useState(null);
+  const fieldBlurTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!keyboard.open) {
+      setRestForceExpanded(false);
+    }
+  }, [keyboard.open]);
+
+  useEffect(() => () => {
+    if (fieldBlurTimerRef.current) clearTimeout(fieldBlurTimerRef.current);
+  }, []);
+
+  const dismissKeyboard = () => {
+    if (fieldBlurTimerRef.current) {
+      clearTimeout(fieldBlurTimerRef.current);
+      fieldBlurTimerRef.current = null;
+    }
+    setFocusedFieldMeta(null);
+    if (typeof document !== 'undefined' && document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+    if (isNativeApp()) {
+      import('@capacitor/keyboard').then(({ Keyboard }) => Keyboard.hide()).catch(() => {});
+    }
+  };
+
+  const handleFieldFocus = (meta) => {
+    if (fieldBlurTimerRef.current) {
+      clearTimeout(fieldBlurTimerRef.current);
+      fieldBlurTimerRef.current = null;
+    }
+    setRestForceExpanded(false);
+    setFocusedFieldMeta(meta);
+  };
+
+  const handleFieldBlur = () => {
+    if (fieldBlurTimerRef.current) clearTimeout(fieldBlurTimerRef.current);
+    fieldBlurTimerRef.current = setTimeout(() => {
+      fieldBlurTimerRef.current = null;
+      const activeEl = typeof document !== 'undefined' ? document.activeElement : null;
+      if (!activeEl || typeof activeEl.matches !== 'function' || !activeEl.matches('input, textarea, select')) {
+        setFocusedFieldMeta(null);
+      }
+    }, 120);
+  };
 
   const [selectedExerciseForModal, setSelectedExerciseForModal] = useState(null);
   const [plateCalcWeight, setPlateCalcWeight] = useState(null);
@@ -473,6 +527,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   const handleFinishWorkout = () => {
     if (finishingRef.current) return;
     finishingRef.current = true;
+    dismissKeyboard();
     setIsFinishing(true);
     setIsTimerRunning(false);
     flushSavedWeights(exercisesData);
@@ -634,6 +689,11 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
         onPause={handlePauseAndExit}
         onFinish={handleFinishWorkout}
         isFinishing={isFinishing}
+        restCompact={keyboard.open && !restForceExpanded ? restCompactState : null}
+        onExpandRest={() => {
+          dismissKeyboard();
+          setRestForceExpanded(true);
+        }}
       />
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-48 space-y-4">
@@ -749,6 +809,8 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
                   handleSetUpdate(activeExercise.id, idx, { weight: hint.suggestedWeight, reps: hint.suggestedReps });
                 });
               }}
+              onFieldFocus={handleFieldFocus}
+              onFieldBlur={handleFieldBlur}
             />
           </div>
         )}
@@ -768,6 +830,8 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
             onSetUpdate={handleSetUpdate}
             onRemoveSet={handleRemoveSet}
             onAddSet={handleAddSet}
+            onFieldFocus={handleFieldFocus}
+            onFieldBlur={handleFieldBlur}
           />
         )}
       </main>
@@ -780,10 +844,12 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
           nextSetInfo={nextSetInfo}
           initialRestState={activeDraft?.restTimerState || null}
           onRestStateChange={setRestTimerState}
+          compactInHeader={keyboard.open && !restForceExpanded}
+          onCompactStateChange={setRestCompactState}
         />
       )}
 
-      {currentExercisesList.length > 0 && (
+      {!keyboard.open && currentExercisesList.length > 0 && (
         <WorkoutDock
           index={Math.max(0, currentFocusedIndex)}
           total={currentExercisesList.length}
@@ -802,6 +868,27 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
           }}
         />
       )}
+
+      <AnimatePresence initial={false}>
+        {keyboard.open && focusedFieldMeta && (
+          <SetInputToolbar
+            key={focusedFieldMeta.field}
+            field={focusedFieldMeta.field}
+            step={focusedFieldMeta.step}
+            isTimed={focusedFieldMeta.isTimed}
+            bottomOffset={keyboard.bottomOffset}
+            onAdjust={(delta) => focusedFieldMeta.adjust?.(delta)}
+            onSwitchToReps={() => focusedFieldMeta.switchToReps?.()}
+            onCompleteSet={() => {
+              const completed = focusedFieldMeta.completeSet?.();
+              if (completed !== false) {
+                dismissKeyboard();
+              }
+            }}
+            onDone={dismissKeyboard}
+          />
+        )}
+      </AnimatePresence>
 
       {isAddExerciseOpen && (
         <div className="fixed inset-0 z-50">

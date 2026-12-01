@@ -14,7 +14,8 @@ export function workingSetLabels(sets) {
 /** Visão geral do treino: todos os exercícios em acordeão (alternativa ao Modo Foco). */
 export default function ExerciseListView({
   exercises, exercisesData, expandedId, onToggle, pastHistory, prevIndex, pastWeights,
-  hasVideo, onOpenGuide, onOpenSwap, onSetUpdate, onRemoveSet, onAddSet
+  hasVideo, onOpenGuide, onOpenSwap, onSetUpdate, onRemoveSet, onAddSet,
+  onFieldFocus = null, onFieldBlur = null
 }) {
   return (
     <div className="space-y-3 animate-fadeIn">
@@ -116,6 +117,8 @@ export default function ExerciseListView({
                     onChange={(updates) => onSetUpdate(exercise.id, setIdx, updates)}
                     onRemove={() => onRemoveSet(exercise.id, setIdx)}
                     canRemove={sets.length > 1}
+                    onFieldFocus={onFieldFocus}
+                    onFieldBlur={onFieldBlur}
                   />
                 ))}
                 <div className="pt-2 flex items-center justify-between">

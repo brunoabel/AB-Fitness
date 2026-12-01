@@ -89,7 +89,9 @@ export default function FocusExerciseCard({
   onApplyProgressionHint,
   isExpressMode = false,
   onToggleExpressMode = null,
-  onNextExercise = null
+  onNextExercise = null,
+  onFieldFocus = null,
+  onFieldBlur = null
 }) {
   const reducedMotion = useReducedMotion();
   const [showVideo, setShowVideo] = useState(false);
@@ -108,6 +110,9 @@ export default function FocusExerciseCard({
     onSetUpdateRef.current = onSetUpdate;
   }, [onSetUpdate]);
   const weightInputRef = useRef(null);
+  const repsInputRef = useRef(null);
+  const durationInputRef = useRef(null);
+  const toolbarActionsRef = useRef({});
 
   const isSimpleMode = isBeginnerProfile(getLocalFitnessProfile());
   const isTimed = isTimedExercise(exercise, exercise.id);
@@ -338,7 +343,7 @@ export default function FocusExerciseCard({
         completed: true
       });
       setSelectedSetIdx(null);
-      return;
+      return true;
     }
 
     const weight = isEmpty(targetSet.weight) ? targetPrev?.weight : targetSet.weight;
@@ -349,7 +354,7 @@ export default function FocusExerciseCard({
       setSelectedSetIdx(targetIdx);
       setInvalidWeight(true);
       requestAnimationFrame(() => weightInputRef.current?.focus());
-      return;
+      return false;
     }
 
     const finalWeight = Number(weight);
@@ -372,6 +377,7 @@ export default function FocusExerciseCard({
       completed: true
     });
     setSelectedSetIdx(null);
+    return true;
   };
 
   // Limpa jargões de laboratório como RIR das explicações automáticas
@@ -386,6 +392,41 @@ export default function FocusExerciseCard({
   const activeDurationValue =
     activeSet?.seconds !== undefined ? activeSet.seconds : activeSet?.reps ?? '';
   const showCompletedSummaryHero = isAllDone && selectedSetIdx === null;
+
+  toolbarActionsRef.current = {
+    adjustWeight,
+    adjustReps,
+    adjustDuration,
+    switchToReps: () => {
+      const target = isTimed ? durationInputRef.current : repsInputRef.current;
+      target?.focus();
+    },
+    completeSet: () => handleToggleSetDone(activeIdx)
+  };
+
+  const scrollInputIntoView = (el) => {
+    if (!el || typeof el.scrollIntoView !== 'function') return;
+    setTimeout(() => {
+      el.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
+    }, 80);
+  };
+
+  const notifyFieldFocus = (field, e) => {
+    e.target.select();
+    scrollInputIntoView(e.target);
+    onFieldFocus?.({
+      field,
+      step: weightStep,
+      isTimed,
+      adjust: (delta) => {
+        if (field === 'weight') toolbarActionsRef.current.adjustWeight?.(delta);
+        else if (field === 'duration') toolbarActionsRef.current.adjustDuration?.(delta);
+        else toolbarActionsRef.current.adjustReps?.(delta);
+      },
+      switchToReps: () => toolbarActionsRef.current.switchToReps?.(),
+      completeSet: () => toolbarActionsRef.current.completeSet?.()
+    });
+  };
 
   return (
     <div className="space-y-5">
@@ -637,7 +678,8 @@ export default function FocusExerciseCard({
                       placeholder={
                         activePrev?.weight !== undefined ? String(activePrev.weight) : isTimed ? '0' : '—'
                       }
-                      onFocus={(e) => e.target.select()}
+                      onFocus={(e) => notifyFieldFocus('weight', e)}
+                      onBlur={() => onFieldBlur?.()}
                       onChange={(e) => {
                         setInvalidWeight(false);
                         onSetUpdate(exercise.id, activeIdx, { weight: e.target.value });
@@ -678,6 +720,7 @@ export default function FocusExerciseCard({
                         <Minus className="w-4 h-4 stroke-[2]" />
                       </button>
                       <input
+                        ref={durationInputRef}
                         type="number"
                         inputMode="numeric"
                         min={1}
@@ -692,7 +735,8 @@ export default function FocusExerciseCard({
                               ? String(activePrev.reps)
                               : String(defaultDuration)
                         }
-                        onFocus={(e) => e.target.select()}
+                        onFocus={(e) => notifyFieldFocus('duration', e)}
+                        onBlur={() => onFieldBlur?.()}
                         onChange={(e) =>
                           onSetUpdate(exercise.id, activeIdx, {
                             seconds: e.target.value,
@@ -748,6 +792,7 @@ export default function FocusExerciseCard({
                       <Minus className="w-4 h-4 stroke-[2]" />
                     </button>
                     <input
+                      ref={repsInputRef}
                       type="number"
                       inputMode="numeric"
                       min={1}
@@ -755,7 +800,8 @@ export default function FocusExerciseCard({
                       disabled={activeIsDone}
                       value={activeSet.reps ?? ''}
                       placeholder={activePrev?.reps !== undefined ? String(activePrev.reps) : '—'}
-                      onFocus={(e) => e.target.select()}
+                      onFocus={(e) => notifyFieldFocus('reps', e)}
+                      onBlur={() => onFieldBlur?.()}
                       onChange={(e) => onSetUpdate(exercise.id, activeIdx, { reps: e.target.value })}
                       aria-label="Repetições"
                       className="w-full max-w-[92px] h-12 bg-transparent text-center font-display text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-white placeholder:text-zinc-600 focus:outline-none focus:bg-white/[0.04] rounded-xl"
