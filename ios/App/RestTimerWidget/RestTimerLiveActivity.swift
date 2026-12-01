@@ -190,43 +190,107 @@ private struct RestTimerLockScreenView: View {
 }
 
 @available(iOS 16.2, *)
+private struct RestCircularRing: View {
+    let startDate: Date
+    let endDate: Date
+    let totalSeconds: Int
+    let pausedRemainingSeconds: Int?
+    let isStale: Bool
+    var size: CGFloat = 16
+
+    var body: some View {
+        let safeEnd = max(endDate, startDate.addingTimeInterval(1))
+        let pausedProgress: Double = {
+            guard totalSeconds > 0, let paused = pausedRemainingSeconds else { return 0 }
+            let elapsed = Double(max(0, totalSeconds - paused))
+            return min(1, max(0, elapsed / Double(totalSeconds)))
+        }()
+
+        Group {
+            if isStale {
+                ProgressView(value: 1.0)
+                    .progressViewStyle(.circular)
+            } else if pausedRemainingSeconds != nil {
+                ProgressView(value: pausedProgress)
+                    .progressViewStyle(.circular)
+            } else {
+                ProgressView(
+                    timerInterval: startDate...safeEnd,
+                    countsDown: false,
+                    label: { EmptyView() },
+                    currentValueLabel: { EmptyView() }
+                )
+                .progressViewStyle(.circular)
+            }
+        }
+        .tint(.white)
+        .frame(width: size, height: size)
+    }
+}
+
+@available(iOS 16.2, *)
 struct RestTimerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RestTimerAttributes.self) { context in
             RestTimerLockScreenView(state: context.state, isStale: context.isStale)
         } dynamicIsland: { context in
             let state = context.state
+            let isStale = context.isStale
             let safeEnd = max(state.endDate, state.startDate.addingTimeInterval(1))
-            let pausedSeconds = state.pausedRemainingSeconds ?? 0
-            let pausedProgress: Double = state.totalSeconds > 0
-                ? min(1, max(0, Double(pausedSeconds) / Double(state.totalSeconds)))
-                : 0
+            let staleSetPart = state.nextSetShort.isEmpty ? "próxima série" : state.nextSetShort.lowercased()
+            let staleHeadline = state.exerciseName.isEmpty
+                ? "Hora da \(staleSetPart)"
+                : "Hora da \(staleSetPart) · \(state.exerciseName)"
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
+                    RestLogoBadge(size: 36, iconSize: 24)
+                        .padding(.leading, 4)
+                }
+                DynamicIslandExpandedRegion(.center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(state.isPaused ? "EM PAUSA" : "DESCANSO")
+                        Text(state.isPaused ? "EM PAUSA" : (isStale ? "DESCANSO CONCLUÍDO" : "A SEGUIR"))
                             .font(.system(size: 10, weight: .bold))
                             .tracking(1.0)
                             .foregroundStyle(RestStyle.secondaryText)
-                        if !state.exerciseName.isEmpty {
-                            Text(state.exerciseName)
+                            .lineLimit(1)
+
+                        if isStale {
+                            Text(staleHeadline)
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                        } else {
+                            Text(state.exerciseName.isEmpty ? "Próximo exercício" : state.exerciseName)
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                            if !state.nextSetInfo.isEmpty {
+                                Text(state.nextSetInfo)
+                                    .font(.system(size: 11, weight: .medium))
+                                    .foregroundStyle(RestStyle.secondaryText)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.75)
+                            }
                         }
                     }
-                    .padding(.leading, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Group {
-                        if let paused = state.pausedRemainingSeconds {
+                        if isStale {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 22, weight: .bold))
+                                .foregroundStyle(.white)
+                        } else if let paused = state.pausedRemainingSeconds {
                             Text(RestTimerAttributes.formatRestDuration(paused))
                         } else {
                             Text(timerInterval: state.startDate...safeEnd, countsDown: true)
                         }
                     }
-                    .font(.title2.weight(.bold))
+                    .font(.system(size: 26, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .lineLimit(1)
@@ -236,55 +300,103 @@ struct RestTimerLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 8) {
-                        if !state.nextSetInfo.isEmpty {
-                            Text(state.nextSetInfo)
-                                .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(RestStyle.secondaryText)
-                                .lineLimit(1)
+                        RestLinearProgressBar(
+                            startDate: state.startDate,
+                            endDate: safeEnd,
+                            totalSeconds: state.totalSeconds,
+                            pausedRemainingSeconds: state.pausedRemainingSeconds,
+                            isStale: isStale
+                        )
+
+                        #if canImport(AppIntents)
+                        if #available(iOS 17.0, *), !isStale {
+                            HStack(spacing: 8) {
+                                Button(intent: AddRestTimeIntent()) {
+                                    Text("+15s")
+                                        .font(.system(size: 12, weight: .bold))
+                                        .monospacedDigit()
+                                        .foregroundStyle(.white)
+                                        .frame(maxWidth: .infinity, minHeight: 30)
+                                        .background(RestStyle.buttonSurface)
+                                        .clipShape(Capsule())
+                                }
+                                .buttonStyle(.plain)
+
+                                Button(intent: SkipRestIntent()) {
+                                    Text("Saltar")
+                                        .font(.system(size: 12, weight: .bold))
+                                        .foregroundStyle(.black)
+                                        .frame(maxWidth: .infinity, minHeight: 30)
+                                        .background(Color.white)
+                                        .clipShape(Capsule())
+                                }
+                                .buttonStyle(.plain)
+                            }
                         }
-                        if state.isPaused {
-                            ProgressView(value: pausedProgress)
-                                .progressViewStyle(.linear)
-                                .tint(.white)
-                                .background(RestStyle.track)
-                                .clipShape(Capsule())
-                        } else {
-                            ProgressView(
-                                timerInterval: state.startDate...safeEnd,
-                                countsDown: true,
-                                label: { EmptyView() },
-                                currentValueLabel: { EmptyView() }
-                            )
-                            .tint(.white)
-                            .background(RestStyle.track)
-                            .clipShape(Capsule())
-                        }
+                        #endif
                     }
                     .padding(.horizontal, 4)
+                    .padding(.top, 4)
                 }
             } compactLeading: {
-                Image(systemName: state.isPaused ? "pause.fill" : "timer")
-                    .font(.system(size: 13, weight: .semibold))
+                Image("ABLogo")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
                     .foregroundStyle(.white)
+                    .frame(width: 15, height: 15)
             } compactTrailing: {
-                Group {
-                    if let paused = state.pausedRemainingSeconds {
+                HStack(spacing: 4) {
+                    RestCircularRing(
+                        startDate: state.startDate,
+                        endDate: safeEnd,
+                        totalSeconds: state.totalSeconds,
+                        pausedRemainingSeconds: state.pausedRemainingSeconds,
+                        isStale: isStale,
+                        size: 14
+                    )
+
+                    if isStale {
+                        Text("Pronto")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    } else if let paused = state.pausedRemainingSeconds {
                         Text(RestTimerAttributes.formatRestDuration(paused))
+                            .font(.caption.weight(.bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                            .frame(maxWidth: 44, alignment: .trailing)
                     } else {
                         Text(timerInterval: state.startDate...safeEnd, countsDown: true)
+                            .font(.caption.weight(.bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                            .frame(maxWidth: 44, alignment: .trailing)
                     }
                 }
-                .font(.caption.weight(.bold))
-                .monospacedDigit()
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .multilineTextAlignment(.trailing)
-                .frame(maxWidth: 56, alignment: .trailing)
             } minimal: {
-                Image(systemName: state.isPaused ? "pause.fill" : "timer")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.white)
+                ZStack {
+                    RestCircularRing(
+                        startDate: state.startDate,
+                        endDate: safeEnd,
+                        totalSeconds: state.totalSeconds,
+                        pausedRemainingSeconds: state.pausedRemainingSeconds,
+                        isStale: isStale,
+                        size: 20
+                    )
+                    Image("ABLogo")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .foregroundStyle(.white)
+                        .frame(width: 9, height: 9)
+                }
             }
             .keylineTint(Color.white.opacity(0.28))
         }
