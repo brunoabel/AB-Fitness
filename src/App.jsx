@@ -767,9 +767,6 @@ function AppContent() {
                   completedDays={completedDays}
                   onStartWorkout={handleStartWorkout}
                   onViewExercise={(ex) => setSelectedExerciseForModal(ex)}
-                  onOpenGuide={() => setShowGuideModal(true)}
-                  onOpenCustomize={() => setShowOnboardingModal(true)}
-                  onNavigateTab={handleTabChange}
                   onApplyPlan={handleOnboardingComplete}
                   schedule={schedule}
                 />
@@ -781,7 +778,6 @@ function AppContent() {
                     <CustomWorkoutsHub
                       onStartWorkout={handleStartWorkout}
                       onViewExercise={(ex) => setSelectedExerciseForModal(ex)}
-                      onOpenAICoach={() => setShowAICoachModal(true)}
                     />
                   )}
 

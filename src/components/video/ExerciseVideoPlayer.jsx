@@ -9,17 +9,6 @@ import { triggerHaptic } from '../../utils/audio';
 
 const pill = 'h-9 px-3 rounded-full text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-md border transition-colors cursor-pointer select-none';
 
-function formatCueLine(text) {
-  const clean = String(text || '')
-    .trim()
-    .replace(/\s*\([^)]*\)/g, '')
-    .replace(/\.+$/, '')
-    .trim();
-  if (!clean) return '';
-  const semi = clean.indexOf(';');
-  return semi > 12 ? clean.slice(0, semi).trim() : clean;
-}
-
 /**
  * Player de execução: carrega sem saltos, mostra as dicas sobre o vídeo e encolhe para um mini-card fixo ao rolar.
  * @param {{ exercise: object, sticky?: boolean, stickyTop?: number, homeMode?: boolean, canSwapHome?: boolean, onToggleHome?: Function }} props
@@ -44,12 +33,10 @@ export default function ExerciseVideoPlayer({ exercise, sticky = false, stickyTo
   useEffect(() => {
     if (!needsRichCues || !exercise) return undefined;
     let alive = true;
-    import('../../data/exerciseBiomechanics')
-      .then(({ getBiomechanicsForExercise }) => {
+    import('../../data/exerciseCues')
+      .then(({ getExerciseCues }) => {
         if (!alive) return;
-        const bio = getBiomechanicsForExercise(exercise);
-        const raw = bio?.checkpoints?.length ? bio.checkpoints : bio?.passos || [];
-        const formatted = raw.map(formatCueLine).filter(Boolean).slice(0, 3);
+        const formatted = getExerciseCues(exercise);
         if (formatted.length > 0) {
           setBioCues({ id: exKey, cues: formatted });
         }

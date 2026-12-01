@@ -23,7 +23,7 @@ export function internalPathForLink(rawUrl) {
   }
 }
 
-const LEGAL_PATHS = new Set(['/termos', '/privacidade', '/aviso-medico']);
+const LEGAL_PATHS = new Set(['/termos', '/privacidade', '/aviso-medico', '/suporte']);
 
 /**
  * URL pública para abrir no Safari quando a app tenta sair da webview para uma página nossa, ou null.

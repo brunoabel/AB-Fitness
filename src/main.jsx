@@ -4,7 +4,7 @@ import './index.css';
 import { isNativeApp } from './platform/native.js';
 import { initNativeApp, hideNativeSplash } from './platform/nativeBoot.js';
 
-const LEGAL_PATHS = new Set(['/termos', '/privacidade', '/aviso-medico']);
+const LEGAL_PATHS = new Set(['/termos', '/privacidade', '/aviso-medico', '/suporte']);
 
 // Bloqueia pinch-zoom no iOS Safari para sensação de app nativa (preservando zoom dentro do mapa Leaflet)
 if (typeof document !== 'undefined') {

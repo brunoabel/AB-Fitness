@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { shouldPrecacheVideos, collectVideoUrls } from './videoPrecache.js';
+import { shouldPrecacheVideos, collectVideoUrls, precacheWorkoutVideos } from './videoPrecache.js';
 
 describe('shouldPrecacheVideos', () => {
   it('Wi-Fi e cabo sim, dados móveis e poupança de dados não', () => {
@@ -29,5 +29,16 @@ describe('collectVideoUrls', () => {
   it('caminhos do próprio app ficam absolutos', () => {
     const urls = collectVideoUrls([{ id: 'a' }], () => ({ video: '/exercise-videos/a.mp4' }), 'https://app.test');
     assert.deepEqual(urls, ['https://app.test/exercise-videos/a.mp4']);
+  });
+});
+
+describe('precacheWorkoutVideos', () => {
+  it('sai cedo com 0 na app nativa sem tocar no service worker', async () => {
+    const n = await precacheWorkoutVideos(
+      { dayId: 1, exercises: [{ id: 1 }] },
+      '2026-12-01',
+      { native: true }
+    );
+    assert.equal(n, 0);
   });
 });

@@ -248,7 +248,6 @@ function FeedWorkoutEntry({ item, onRespect, onOpenChat, onModerate, reducedMoti
 export default function ClubFeedView({
   loaded,
   feed,
-  profile,
   currentUserId,
   onNewPost,
   onRespect,

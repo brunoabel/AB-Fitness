@@ -7,15 +7,27 @@ import { claimLocalDataOwner, clearUserScopedData, GUEST_USER_ID } from '../util
 
 import { publicOrigin } from '../platform/native.js';
 const GUEST_STORAGE_KEY = 'ab_fitness_guest_mode_v1';
+const GUEST_USER = Object.freeze({
+  id: GUEST_USER_ID,
+  email: 'atleta@abfitness.app',
+  user_metadata: {
+    full_name: 'Atleta Convidado'
+  }
+});
+const hasStoredGuestFlag = () => {
+  try {
+    return !PRIVATE_LAUNCH_MODE && localStorage.getItem(GUEST_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
 const PasswordRecoverySheet = lazy(() => import('../components/PasswordRecoverySheet.jsx'));
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
+  const [isGuest, setIsGuest] = useState(hasStoredGuestFlag);
+  const [user, setUser] = useState(() => (hasStoredGuestFlag() ? GUEST_USER : null));
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [isGuest, setIsGuest] = useState(() => {
-    return localStorage.getItem(GUEST_STORAGE_KEY) === 'true';
-  });
 
   const configured = isSupabaseConfigured();
 
@@ -77,10 +89,15 @@ export function AuthProvider({ children }) {
         }
         if (mounted) {
           setSession(initialSession);
-          setUser(initialSession?.user || null);
           if (initialSession?.user) {
+            setUser(initialSession.user);
             setIsGuest(false);
             localStorage.removeItem(GUEST_STORAGE_KEY);
+          } else if (hasStoredGuestFlag()) {
+            setUser(GUEST_USER);
+            setIsGuest(true);
+          } else {
+            setUser(null);
           }
         }
       } catch (err) {
@@ -99,10 +116,15 @@ export function AuthProvider({ children }) {
         if (!mounted) return;
         if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
         setSession(currentSession);
-        setUser(currentSession?.user || null);
         if (currentSession?.user) {
+          setUser(currentSession.user);
           setIsGuest(false);
           localStorage.removeItem(GUEST_STORAGE_KEY);
+        } else if (event !== 'SIGNED_OUT' && hasStoredGuestFlag()) {
+          setUser(GUEST_USER);
+          setIsGuest(true);
+        } else {
+          setUser(null);
         }
       });
       authListener = data.subscription;
@@ -255,6 +277,10 @@ export function AuthProvider({ children }) {
       }
     }
 
+    // Limpa a flag de convidado antes de terminar sessão para não restaurar o utilizador local no evento SIGNED_OUT
+    setIsGuest(false);
+    localStorage.removeItem(GUEST_STORAGE_KEY);
+
     try {
       if (configured && supabase) {
         await supabase.auth.signOut();
@@ -278,13 +304,7 @@ export function AuthProvider({ children }) {
     if (PRIVATE_LAUNCH_MODE) return;
     setIsGuest(true);
     localStorage.setItem(GUEST_STORAGE_KEY, 'true');
-    setUser({
-      id: 'guest-local-user',
-      email: 'atleta@abfitness.app',
-      user_metadata: {
-        full_name: 'Atleta Convidado',
-      },
-    });
+    setUser(GUEST_USER);
   };
 
   // Só para mostrar/ocultar a UI de admin/trainer: o acesso real aos dados é garantido pelas políticas RLS.

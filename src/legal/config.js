@@ -13,7 +13,8 @@ export const LAST_UPDATED = '2026-11-11';
 export const LEGAL_PAGES = [
   { path: '/termos', key: 'termos', label: 'Termos e Condições' },
   { path: '/privacidade', key: 'privacidade', label: 'Privacidade e Cookies' },
-  { path: '/aviso-medico', key: 'aviso-medico', label: 'Aviso Médico e de IA' }
+  { path: '/aviso-medico', key: 'aviso-medico', label: 'Aviso Médico e de IA' },
+  { path: '/suporte', key: 'suporte', label: 'Suporte' }
 ];
 
 export const formatDatePt = (iso) =>

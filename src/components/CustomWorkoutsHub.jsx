@@ -22,7 +22,7 @@ import {
 import { createFreeWorkout } from '../utils/activeWorkoutHelpers';
 import { triggerHaptic } from '../utils/audio';
 
-export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise, onOpenAICoach }) {
+export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
   const [workouts, setWorkouts] = useState(() => getCustomWorkouts());
   const [selectedLevel, setSelectedLevel] = useState('Todos');
   const [searchQuery, setSearchQuery] = useState('');

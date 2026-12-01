@@ -125,6 +125,7 @@ describe('ponte de plataforma', () => {
     assert.equal(externalUrlForInternalLink('/termos', app), 'https://www.abfitness.app/termos');
     assert.equal(externalUrlForInternalLink('/privacidade/', app), 'https://www.abfitness.app/privacidade');
     assert.equal(externalUrlForInternalLink('/aviso-medico#ia', app), 'https://www.abfitness.app/aviso-medico#ia');
+    assert.equal(externalUrlForInternalLink('/suporte', app), 'https://www.abfitness.app/suporte');
     assert.equal(externalUrlForInternalLink('/', app), null);
     assert.equal(externalUrlForInternalLink('/?u=bruno', app, { newWindow: true }), 'https://www.abfitness.app/?u=bruno');
     assert.equal(externalUrlForInternalLink('https://api.whatsapp.com/send?text=x', app, { newWindow: true }), null);

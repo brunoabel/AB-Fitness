@@ -14,7 +14,7 @@
   - **Secundária:** Desporto (*Sports*)
 - **Palavras-chave (≤ 100 caracteres, sem espaços após vírgula):**
   `ginasio,musculacao,treino,corrida,gps,apple health,hipertrofia,forca,coach,mesociclo,personal` (94)
-- **URL de suporte:** `https://www.abfitness.app/termos` (ou `mailto:suporte@abfitness.app` conforme página de contacto)
+- **URL de suporte:** `https://www.abfitness.app/suporte` (e e-mail de contacto `brunoaaraujo2005@gmail.com`)
 - **URL de privacidade:** `https://www.abfitness.app/privacidade`
 - **URL de marketing:** `https://www.abfitness.app`
 
@@ -83,7 +83,10 @@ Política de Privacidade: https://www.abfitness.app/privacidade
 
 ## 4. Classificação Etária e Exportação de Cifra
 
-- **Classificação etária:** `4+` (ou `12+` se a Apple assinalar conteúdo gerado por utilizadores no Clube privado; responder com transparência ao questionário de UGC, com denúncia e bloqueio ativos).
+- **Questionário atual da App Store Connect (escalões `4+`, `9+`, `13+`, `16+`, `18+`):**
+  - Declarar **Conteúdo Gerado por Utilizadores (UGC)** no Clube privado: ativo, com filtro automático no cliente e no servidor, denúncia na app, bloqueio imediato de utilizadores, moderação por painel próprio e remoção em até 24 horas (esperado enquadramento entre `13+` e `16+` consoante avaliação da Apple para UGC social e chat privado entre amigos).
+  - Declarar **Chatbot de Inteligência Artificial (AB Coach)**: ativo, com avisos explícitos no [Aviso Médico e de IA](/aviso-medico) e na interface de que se trata de IA informativa sem valor diagnóstico.
+  - Declarar **Sem** violência, nudez, jogo a dinheiro real, álcool/tabaco/drogas nem acesso irrestrito à web aberta.
 - **Exportação de cifra:** `ITSAppUsesNonExemptEncryption = NO` já configurado em `ios/App/App/Info.plist` (a app usa apenas HTTPS/TLS padrão do sistema iOS, isenta de documentação de exportação).
 
 ---

@@ -2,6 +2,8 @@
  * Pré-cache dos vídeos 3D do treino do dia: o service worker descarrega-os em segundo plano
  * para tocarem sem rede no ginásio. Só em Wi-Fi/cabo, nunca com poupança de dados ativa.
  */
+import { isNativeApp } from '../platform/native.js';
+
 const PRECACHE_DAY_KEY = 'ab_fitness_video_precache_v2';
 const MAX_VIDEOS = 12;
 
@@ -28,7 +30,9 @@ export function collectVideoUrls(exercises = [], getMedia, origin = typeof locat
   return urls;
 }
 
-export async function precacheWorkoutVideos(workout, dayKey) {
+export async function precacheWorkoutVideos(workout, dayKey, { native = isNativeApp() } = {}) {
+  // Na app nativa os vídeos vêm no pacote e não existe service worker
+  if (native) return 0;
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return 0;
   const exercises = Array.isArray(workout?.exercises) ? workout.exercises : [];
   if (!exercises.length || !shouldPrecacheVideos()) return 0;

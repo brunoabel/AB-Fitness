@@ -10,7 +10,6 @@ import {
   ListPlus,
   Check
 } from 'lucide-react';
-import { weekProgress } from '../utils/streak';
 import { WEEKLY_SCHEDULE } from '../data/workouts';
 import { triggerHaptic } from '../utils/audio';
 import { loadExerciseMedia, useHasExerciseVideo } from '../hooks/useExerciseMediaLoader';
@@ -23,7 +22,7 @@ const ImportHistoryPrompt = lazy(() => import('./ImportHistoryPrompt'));
 const FootballWeekCard = lazy(() => import('./football/FootballWeekCard'));
 const TrainingBlockModal = lazy(() => import('./blocks/TrainingBlockModal'));
 
-import { loadMesocycle, startReactiveDeload, dismissDeloadRecommendation, isDeloadRecommendationDismissed, weekRange } from '../utils/mesocycleState';
+import { loadMesocycle, startReactiveDeload, dismissDeloadRecommendation, isDeloadRecommendationDismissed } from '../utils/mesocycleState';
 import { getWorkoutHistory, getRunsHistory } from '../utils/storage';
 import { createFreeWorkout } from '../utils/activeWorkoutHelpers';
 import { getActiveBlock, computeBlockReport } from '../utils/trainingBlocks';
@@ -48,9 +47,6 @@ export default function WeeklyDashboard({
   completedDays = [], 
   onStartWorkout, 
   onViewExercise,
-  onOpenGuide,
-  onOpenCustomize,
-  onNavigateTab,
   onApplyPlan,
   schedule = WEEKLY_SCHEDULE
 }) {
@@ -220,8 +216,6 @@ export default function WeeklyDashboard({
         isDeload: meso.isDeload
       }
     : null;
-  const mesoRange = weekRange(meso);
-  const fmtDay = (d) => d.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
 
   const selectedWorkout = displaySchedule.find((d) => d.dayId === selectedDayId) || displaySchedule[0];
   const nextWorkoutDay = displaySchedule.find((d) => !d.isRestDay && d.exercises && d.exercises.length > 0) || displaySchedule[0];
@@ -240,8 +234,6 @@ export default function WeeklyDashboard({
   }, [todayWorkout]);
 
   const isSelectedDayCompleted = completedDays.some((c) => (c?.dayId ?? c) === selectedDayId);
-  const { done: completedCount, target: weeklyTarget } = weekProgress(completedDays, schedule);
-  const weeklyProgressPercent = Math.min(100, Math.round((completedCount / weeklyTarget) * 100));
 
   const totalExercisesCount = Array.isArray(selectedWorkout?.exercises) ? selectedWorkout.exercises.length : 0;
   const totalSetsCount = Array.isArray(selectedWorkout?.exercises)
@@ -544,9 +536,14 @@ export default function WeeklyDashboard({
         </Suspense>
       )}
 
-      {/* 3. AVISOS ACIONÁVEIS DE PLANO / DELOAD (só aparecem quando há ação real) */}
-      {(planUpdate && onApplyPlan) || reschedule || lastMove || valuePaywall.show || (activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload) ? (
+      {/* 3. AVISOS ACIONÁVEIS DE PLANO / DELOAD (só aparecem quando há ação ou ajuste de volume) */}
+      {volumeNote || (planUpdate && onApplyPlan) || reschedule || lastMove || valuePaywall.show || (activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload) ? (
       <section aria-label="Recomendações do plano" className="space-y-3">
+        {volumeNote && (
+          <p role="status" className="rounded-2xl bg-surface-2 border border-white/[0.08] px-4 py-3 text-xs text-zinc-300 leading-relaxed">
+            {volumeNote}
+          </p>
+        )}
         {/* Plano recalculado (corridas registadas, preferências de exercícios, calibração individual) */}
         {planUpdate && onApplyPlan && (
           <div className="rounded-2xl bg-surface-2 border border-white/[0.08] p-4 space-y-3">

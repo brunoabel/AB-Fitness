@@ -131,7 +131,6 @@ export default function SocialHub({ onNavigateTab }) {
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState('');
 
-  const [clubTab, setClubTab] = useState('feed'); // 'feed' | 'squad'
   const [requestsOpen, setRequestsOpen] = useState(true);
 
   const [inviteUsername, setInviteUsername] = useState(readAddParam);
@@ -549,7 +548,6 @@ export default function SocialHub({ onNavigateTab }) {
       <ClubFeedView
         loaded={loaded}
         feed={feed}
-        profile={profile}
         currentUserId={userId}
         onNewPost={() => setNewPostOpen(true)}
         onRespect={respect}
