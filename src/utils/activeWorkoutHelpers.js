@@ -8,6 +8,7 @@ import { computeWorkloadACWR } from './workloadAcwr.js';
 import { getFootballSessions } from './football.js';
 import {
   e1RM,
+  formatDurationSeconds,
   getBestHistorical1RM,
   getBestHistoricalDuration,
   getDefaultDurationSeconds,
@@ -250,4 +251,95 @@ export function detectSessionPRs(exercisesList, exercisesData, pastHistory) {
   });
 
   return detectedPRs;
+}
+
+/**
+ * Determina o próximo exercício e próxima série por realizar durante um descanso.
+ * Quando o exercício atual terminou a última série, avança automaticamente para o exercício seguinte
+ * com séries pendentes (para a Live Activity mostrar o que vem "A SEGUIR").
+ */
+export function computeNextUpForRest(
+  exercisesList = [],
+  exercisesData = {},
+  focusedExerciseId = null,
+  prevIndex = null,
+  pastWeights = {}
+) {
+  const list = Array.isArray(exercisesList) ? exercisesList : [];
+  if (list.length === 0) {
+    return { exerciseName: '', nextSetInfo: '', nextSetShort: '' };
+  }
+
+  const startIdx = Math.max(0, list.findIndex((ex) => ex?.id === focusedExerciseId));
+  let targetEx = null;
+  let targetSetIdx = -1;
+
+  for (let offset = 0; offset < list.length; offset += 1) {
+    const ex = list[(startIdx + offset) % list.length];
+    const sets = exercisesData?.[ex?.id] || [];
+    const pendingIdx = sets.findIndex((s) => !(s?.completed || s?.done));
+    if (pendingIdx >= 0) {
+      targetEx = ex;
+      targetSetIdx = pendingIdx;
+      break;
+    }
+  }
+
+  if (!targetEx || targetSetIdx < 0) {
+    const fallbackEx = list[startIdx] || list[0];
+    return {
+      exerciseName: fallbackEx?.name || fallbackEx?.nome || '',
+      nextSetInfo: '',
+      nextSetShort: ''
+    };
+  }
+
+  const sets = exercisesData?.[targetEx.id] || [];
+  const pendingSet = sets[targetSetIdx] || {};
+  const isWarmup = pendingSet.type === 'W';
+
+  let workingCountBefore = 0;
+  let totalWorkingSets = 0;
+  sets.forEach((s, i) => {
+    if (s?.type !== 'W') {
+      totalWorkingSets += 1;
+      if (i <= targetSetIdx) workingCountBefore += 1;
+    }
+  });
+  const totalLabel = totalWorkingSets > 0 ? totalWorkingSets : sets.length;
+  const setOrder = isWarmup ? 'Aquec.' : `Série ${Math.max(1, workingCountBefore)} de ${totalLabel}`;
+  const nextSetShort = isWarmup ? 'série de aquecimento' : `série ${Math.max(1, workingCountBefore)}`;
+
+  const prevSets = prevIndex instanceof Map ? prevIndex.get(targetEx.id) : prevIndex?.[targetEx.id];
+  const prevSet = prevSets?.[targetSetIdx] || (targetSetIdx === 0 ? pastWeights?.[targetEx.id]?.[0] : null);
+
+  let metric = '';
+  if (isTimedExercise(targetEx, targetEx.id)) {
+    const rawSec = pendingSet.seconds !== undefined ? pendingSet.seconds : pendingSet.reps;
+    const sec = Number(rawSec) || Number(prevSet?.seconds ?? prevSet?.reps) || getDefaultDurationSeconds(targetEx, targetEx.id);
+    const durLabel = formatDurationSeconds(sec);
+    const rawWeight = pendingSet.weight !== '' && pendingSet.weight !== null && pendingSet.weight !== undefined
+      ? Number(pendingSet.weight)
+      : Number(prevSet?.weight) || 0;
+    metric = rawWeight > 0 ? `${durLabel} · +${rawWeight} kg` : durLabel;
+  } else {
+    const rawWeight = pendingSet.weight !== '' && pendingSet.weight !== null && pendingSet.weight !== undefined
+      ? Number(pendingSet.weight)
+      : Number(prevSet?.weight);
+    const hasWeight = Number.isFinite(rawWeight) && rawWeight > 0;
+    const rawReps = pendingSet.reps !== '' && pendingSet.reps !== null && pendingSet.reps !== undefined
+      ? pendingSet.reps
+      : (prevSet?.reps ?? targetEx.suggestedReps ?? '');
+    const repsStr = rawReps !== '' && rawReps !== null && rawReps !== undefined ? String(rawReps) : '';
+
+    if (hasWeight && repsStr) metric = `${rawWeight} kg × ${repsStr}`;
+    else if (hasWeight) metric = `${rawWeight} kg`;
+    else if (repsStr) metric = `${repsStr} reps`;
+  }
+
+  return {
+    exerciseName: targetEx.name || targetEx.nome || '',
+    nextSetInfo: metric ? `${setOrder} · ${metric}` : setOrder,
+    nextSetShort
+  };
 }

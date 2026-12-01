@@ -5,7 +5,7 @@ import RestTimer from './RestTimer';
 import WorkoutHeader from './workout/WorkoutHeader';
 import WorkoutDock from './workout/WorkoutDock';
 import SetInputToolbar from './workout/SetInputToolbar';
-import ExerciseListView, { workingSetLabels } from './workout/ExerciseListView';
+import ExerciseListView from './workout/ExerciseListView';
 import ExercisePillsBar from './workout/ExercisePillsBar';
 import FocusExerciseCard from './workout/FocusExerciseCard';
 import PostWorkoutModals from './workout/PostWorkoutModals';
@@ -47,14 +47,14 @@ import {
   buildPrevIndex,
   isTimedExercise,
   getDefaultDurationSeconds,
-  formatDurationSeconds,
   calculateNextSessionPrescription
 } from '../utils/strengthMetrics';
 import {
   buildInitialExercisesData,
   computeWorkoutProgress,
   detectSessionPRs,
-  getCurrentReadinessScore
+  getCurrentReadinessScore,
+  computeNextUpForRest
 } from '../utils/activeWorkoutHelpers';
 import { buildWorkoutInsights, fetchCoachNarrative } from '../services/abCoach/coachInsightsService';
 import { pushWorkoutToConnectedWearables } from '../services/wearables/wearableManager';
@@ -654,18 +654,11 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
     onBackToDashboard();
   };
 
-  const activeExerciseSets = exercisesData[activeExercise?.id] || [];
-  const activeSetLabels = workingSetLabels(activeExerciseSets);
-  const isActiveExerciseTimed = activeExercise ? isTimedExercise(activeExercise, activeExercise.id) : false;
-  const nextPendingSetIdx = activeExerciseSets.findIndex((s) => !(s.completed || s.done));
-  const nextPendingSet = nextPendingSetIdx >= 0 ? activeExerciseSets[nextPendingSetIdx] : null;
-  const nextSetLabel = nextPendingSet ? `Série ${activeSetLabels[nextPendingSetIdx]}` : '';
-  const nextSetSummary = nextPendingSet
-    ? (isActiveExerciseTimed
-        ? formatDurationSeconds(nextPendingSet.seconds ?? nextPendingSet.reps)
-        : `${nextPendingSet.weight || 0} kg`)
-    : '';
-  const nextSetInfo = nextPendingSet ? `${nextSetLabel} · ${nextSetSummary}` : undefined;
+  const restNextUp = useMemo(
+    () => computeNextUpForRest(currentExercisesList, exercisesData, focusedExerciseId, prevIndex, pastWeights),
+    [currentExercisesList, exercisesData, focusedExerciseId, prevIndex, pastWeights]
+  );
+  const nextSetInfo = restNextUp.nextSetInfo || undefined;
   const hasFatigueAlert = Boolean(fatigueWarning && !fatigueDismissed);
   const contextItemCount = (hasFatigueAlert ? 1 : 0) + (mesoParams ? 1 : 0) + (workout?.coachNotes ? 1 : 0);
 
@@ -840,8 +833,9 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
         <RestTimer
           initialTime={currentRestDefault}
           autoStartTrigger={restTimerTrigger}
-          exerciseName={activeExercise?.name}
+          exerciseName={restNextUp.exerciseName || activeExercise?.name}
           nextSetInfo={nextSetInfo}
+          nextSetShort={restNextUp.nextSetShort}
           initialRestState={activeDraft?.restTimerState || null}
           onRestStateChange={setRestTimerState}
           compactInHeader={keyboard.open && !restForceExpanded}

@@ -12,6 +12,7 @@ public struct RestTimerAttributes: ActivityAttributes {
         public var pausedRemainingSeconds: Int?
         public var exerciseName: String
         public var nextSetInfo: String
+        public var nextSetShort: String
 
         public var isPaused: Bool {
             pausedRemainingSeconds != nil
@@ -23,7 +24,8 @@ public struct RestTimerAttributes: ActivityAttributes {
             totalSeconds: Int,
             pausedRemainingSeconds: Int? = nil,
             exerciseName: String = "",
-            nextSetInfo: String = ""
+            nextSetInfo: String = "",
+            nextSetShort: String = ""
         ) {
             self.startDate = startDate
             self.endDate = endDate
@@ -31,6 +33,7 @@ public struct RestTimerAttributes: ActivityAttributes {
             self.pausedRemainingSeconds = pausedRemainingSeconds
             self.exerciseName = exerciseName
             self.nextSetInfo = nextSetInfo
+            self.nextSetShort = nextSetShort
         }
     }
 

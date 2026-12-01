@@ -4,7 +4,7 @@ import { Play, Pause, RotateCcw, Bell, ChevronUp, ChevronDown, SkipForward, Volu
 import { sound, triggerHaptic } from '../utils/audio';
 import { restMediaSessionService } from '../services/restMediaSessionService';
 import { scheduleRestEndNotification, cancelRestEndNotification } from '../platform/nativeNotifications.js';
-import { syncRestLiveActivity, endRestLiveActivity } from '../platform/nativeLiveActivity.js';
+import { syncRestLiveActivity, endRestLiveActivity, onRestAction } from '../platform/nativeLiveActivity.js';
 import {
   isSpeechSupported,
   getRestVoiceCuesPreference,
@@ -26,6 +26,7 @@ export default function RestTimer({
   autoStartTrigger = 0,
   exerciseName,
   nextSetInfo,
+  nextSetShort = '',
   initialRestState = null,
   onRestStateChange,
   onFinish,
@@ -75,10 +76,14 @@ export default function RestTimer({
   exerciseNameRef.current = exerciseName;
   const nextSetInfoRef = useRef(nextSetInfo);
   nextSetInfoRef.current = nextSetInfo;
+  const nextSetShortRef = useRef(nextSetShort);
+  nextSetShortRef.current = nextSetShort;
   const isActiveRef = useRef(isActive);
   isActiveRef.current = isActive;
   const timeLeftRef = useRef(timeLeft);
   timeLeftRef.current = timeLeft;
+  const totalSecondsRef = useRef(totalSeconds);
+  totalSecondsRef.current = totalSeconds;
 
   // Finaliza o descanso imediatamente (fim natural da contagem ou skip remoto)
   // `late`: o descanso acabou enquanto a app estava em segundo plano (a notificação já avisou). Fecha sem
@@ -127,7 +132,8 @@ export default function RestTimer({
       endAt,
       totalSeconds: seconds,
       exerciseName: exerciseNameRef.current,
-      nextSetInfo: nextSetInfoRef.current
+      nextSetInfo: nextSetInfoRef.current,
+      nextSetShort: nextSetShortRef.current
     });
 
     lastReportedSecondRef.current = seconds;
@@ -229,7 +235,8 @@ export default function RestTimer({
         totalSeconds,
         pausedRemainingSeconds: remaining,
         exerciseName: exerciseNameRef.current,
-        nextSetInfo: nextSetInfoRef.current
+        nextSetInfo: nextSetInfoRef.current,
+        nextSetShort: nextSetShortRef.current
       });
       restMediaSessionService.updateRestSession({
         timeLeft: remaining,
@@ -253,7 +260,8 @@ export default function RestTimer({
         endAt,
         totalSeconds,
         exerciseName: exerciseNameRef.current,
-        nextSetInfo: nextSetInfoRef.current
+        nextSetInfo: nextSetInfoRef.current,
+        nextSetShort: nextSetShortRef.current
       });
       restMediaSessionService.updateRestSession({
         timeLeft,
@@ -312,7 +320,8 @@ export default function RestTimer({
           endAt: endAtRef.current,
           totalSeconds: nextTotal,
           exerciseName: exerciseNameRef.current,
-          nextSetInfo: nextSetInfoRef.current
+          nextSetInfo: nextSetInfoRef.current,
+          nextSetShort: nextSetShortRef.current
         });
       } else {
         cancelRestEndNotification();
@@ -335,7 +344,8 @@ export default function RestTimer({
           totalSeconds: nextTotal,
           pausedRemainingSeconds: nextVal,
           exerciseName: exerciseNameRef.current,
-          nextSetInfo: nextSetInfoRef.current
+          nextSetInfo: nextSetInfoRef.current,
+          nextSetShort: nextSetShortRef.current
         });
       } else {
         endRestLiveActivity({ immediate: true });
@@ -369,7 +379,8 @@ export default function RestTimer({
         endAt: endAtRef.current,
         totalSeconds,
         exerciseName: exerciseNameRef.current,
-        nextSetInfo: nextSetInfoRef.current
+        nextSetInfo: nextSetInfoRef.current,
+        nextSetShort: nextSetShortRef.current
       });
     }
     return () => {
@@ -378,6 +389,73 @@ export default function RestTimer({
       endRestLiveActivity({ immediate: true });
     };
   }, []);
+
+  // Re-sincroniza a Live Activity quando o próximo exercício ou série mudam durante o descanso
+  useEffect(() => {
+    if (isActiveRef.current && endAtRef.current && endAtRef.current > Date.now()) {
+      syncRestLiveActivity({
+        endAt: endAtRef.current,
+        totalSeconds: totalSecondsRef.current,
+        exerciseName,
+        nextSetInfo,
+        nextSetShort
+      });
+    } else if (!isActiveRef.current && timeLeftRef.current > 0) {
+      syncRestLiveActivity({
+        totalSeconds: totalSecondsRef.current,
+        pausedRemainingSeconds: timeLeftRef.current,
+        exerciseName,
+        nextSetInfo,
+        nextSetShort
+      });
+    }
+  }, [exerciseName, nextSetInfo, nextSetShort]);
+
+  // Escuta botões interativos (+15s e Saltar) vindos da Live Activity no ecrã bloqueado (iOS 17+)
+  useEffect(() => {
+    return onRestAction((evt) => {
+      if (evt.action === 'skip') {
+        if (isActiveRef.current || timeLeftRef.current > 0) {
+          finishNowRef.current({ late: true });
+        }
+        return;
+      }
+      if (evt.action === 'add15') {
+        const nextTotal = Math.max(1, Math.round(Number(evt.totalSeconds) || (totalSeconds + 15)));
+        if (Number.isFinite(evt.endAt) && evt.endAt > 0) {
+          const remaining = Math.max(0, Math.ceil((evt.endAt - Date.now()) / 1000));
+          endAtRef.current = evt.endAt;
+          if (remaining > 10) announcedTenRef.current = false;
+          setTotalSeconds(Math.max(remaining, nextTotal));
+          setTimeLeft(remaining);
+          setIsActive(remaining > 0);
+          lastReportedSecondRef.current = remaining;
+          onRestStateChangeRef.current?.(
+            remaining > 0
+              ? { endAt: evt.endAt, totalSeconds: Math.max(remaining, nextTotal), pausedRemaining: null }
+              : null
+          );
+          restMediaSessionService.updateRestSession({
+            timeLeft: remaining,
+            totalSeconds: Math.max(remaining, nextTotal),
+            exerciseName: exerciseNameRef.current,
+            nextSetInfo: nextSetInfoRef.current
+          });
+        } else if (Number.isFinite(evt.pausedRemainingSeconds) && evt.pausedRemainingSeconds > 0) {
+          const nextPaused = Math.round(evt.pausedRemainingSeconds);
+          setTotalSeconds(Math.max(nextPaused, nextTotal));
+          setTimeLeft(nextPaused);
+          onRestStateChangeRef.current?.({
+            endAt: null,
+            totalSeconds: Math.max(nextPaused, nextTotal),
+            pausedRemaining: nextPaused
+          });
+        } else if (isActiveRef.current || timeLeftRef.current > 0) {
+          addTimeRef.current(15);
+        }
+      }
+    });
+  }, [totalSeconds]);
 
   const progressPercent = totalSeconds > 0 && timeLeft > 0
     ? Math.min(100, Math.max(0, ((totalSeconds - timeLeft) / totalSeconds) * 100))

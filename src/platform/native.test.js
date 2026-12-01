@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { apiUrl, isNativeApp, canSellOnWeb, nativeSpeak, nativeStopSpeech } from './native.js';
 import { internalPathForLink, externalUrlForInternalLink } from './nativeBoot.js';
 import { buildHydrationDailySlots, HYDRATION_NOTIFICATION_MAX_SLOTS } from './nativeNotifications.js';
-import { buildRestLiveActivityPayload, syncRestLiveActivity, endRestLiveActivity } from './nativeLiveActivity.js';
+import { buildRestLiveActivityPayload, syncRestLiveActivity, endRestLiveActivity, onRestAction } from './nativeLiveActivity.js';
 import { isNativeBackgroundLocationAvailable, normalizeNativeLocation, mapNativeLocationError } from './nativeLocation.js';
 import { isAppleHealthPlatform, getAppleHealthCoachConsent } from '../services/wearables/appleHealthService.js';
 import { isSpeechSupported } from '../utils/speech.js';
@@ -54,30 +54,37 @@ describe('ponte de plataforma', () => {
     const active = buildRestLiveActivityPayload({
       endAt: 1700000090000.4,
       totalSeconds: 90,
-      exerciseName: '  Supino reto  ',
-      nextSetInfo: 'Série 3 · 80 kg'
+      exerciseName: '  Remada Apoiada  ',
+      nextSetInfo: 'Série 1 de 3 · 22 kg × 10',
+      nextSetShort: 'série 1'
     });
     assert.deepEqual(active, {
       endAt: 1700000090000,
       totalSeconds: 90,
-      exerciseName: 'Supino reto',
-      nextSetInfo: 'Série 3 · 80 kg'
+      exerciseName: 'Remada Apoiada',
+      nextSetInfo: 'Série 1 de 3 · 22 kg × 10',
+      nextSetShort: 'série 1'
     });
 
     const paused = buildRestLiveActivityPayload({
       totalSeconds: 60,
       pausedRemainingSeconds: 75,
       exerciseName: 'A'.repeat(80),
-      nextSetInfo: 'B'.repeat(100)
+      nextSetInfo: 'B'.repeat(100),
+      nextSetShort: 'C'.repeat(50)
     });
     assert.equal(paused.totalSeconds, 75);
     assert.equal(paused.pausedRemainingSeconds, 75);
     assert.equal(paused.exerciseName.length, 60);
     assert.equal(paused.nextSetInfo.length, 80);
+    assert.equal(paused.nextSetShort.length, 32);
 
     assert.equal(buildRestLiveActivityPayload({}), null);
     assert.equal(syncRestLiveActivity({ endAt: Date.now() + 30000, totalSeconds: 30 }), false);
     assert.equal(endRestLiveActivity({ immediate: true }), false);
+    const unsubscribe = onRestAction(() => {});
+    assert.equal(typeof unsubscribe, 'function');
+    unsubscribe();
   });
 
   it('GPS em segundo plano e Apple Health: normalização e no-op seguro fora do iOS', () => {

@@ -55,3 +55,75 @@ describe('buildInitialExercisesData — Ease Mode com histórico salvo', () => {
     }
   });
 });
+
+describe('computeNextUpForRest — próximo exercício e próxima série na Live Activity', () => {
+  it('mostra a série seguinte do mesmo exercício quando ainda há séries pendentes', async () => {
+    const { computeNextUpForRest } = await import('./activeWorkoutHelpers.js');
+    const exercises = [
+      { id: 'ex1', name: 'Puxada Frontal' },
+      { id: 'ex2', name: 'Remada Apoiada' }
+    ];
+    const data = {
+      ex1: [
+        { weight: 50, reps: 10, completed: true, done: true, type: 'N' },
+        { weight: 50, reps: 10, completed: false, done: false, type: 'N' },
+        { weight: 50, reps: 10, completed: false, done: false, type: 'N' }
+      ],
+      ex2: [
+        { weight: 22, reps: 10, completed: false, done: false, type: 'N' }
+      ]
+    };
+    const next = computeNextUpForRest(exercises, data, 'ex1');
+    assert.deepEqual(next, {
+      exerciseName: 'Puxada Frontal',
+      nextSetInfo: 'Série 2 de 3 · 50 kg × 10',
+      nextSetShort: 'série 2'
+    });
+  });
+
+  it('avança para o próximo exercício quando todas as séries do exercício atual estão concluídas', async () => {
+    const { computeNextUpForRest } = await import('./activeWorkoutHelpers.js');
+    const exercises = [
+      { id: 'ex1', name: 'Puxada Frontal' },
+      { id: 'ex2', name: 'Remada Apoiada' }
+    ];
+    const data = {
+      ex1: [
+        { weight: 50, reps: 10, completed: true, done: true, type: 'N' }
+      ],
+      ex2: [
+        { weight: 22, reps: 10, completed: false, done: false, type: 'N' },
+        { weight: 22, reps: 10, completed: false, done: false, type: 'N' },
+        { weight: 22, reps: 10, completed: false, done: false, type: 'N' }
+      ]
+    };
+    const next = computeNextUpForRest(exercises, data, 'ex1');
+    assert.deepEqual(next, {
+      exerciseName: 'Remada Apoiada',
+      nextSetInfo: 'Série 1 de 3 · 22 kg × 10',
+      nextSetShort: 'série 1'
+    });
+  });
+
+  it('omite a carga quando é exercício sem peso adicionado e formata isometria', async () => {
+    const { computeNextUpForRest } = await import('./activeWorkoutHelpers.js');
+    const exercises = [
+      { id: 'ex-peso-livre', name: 'Flexões' },
+      { id: 'prancha-abdominal', name: 'Prancha Abdominal' }
+    ];
+    const data = {
+      'ex-peso-livre': [{ weight: 0, reps: 12, completed: false, done: false, type: 'N' }],
+      'prancha-abdominal': [{ seconds: 45, reps: 45, completed: false, done: false, type: 'N' }]
+    };
+    assert.deepEqual(computeNextUpForRest(exercises, data, 'ex-peso-livre'), {
+      exerciseName: 'Flexões',
+      nextSetInfo: 'Série 1 de 1 · 12 reps',
+      nextSetShort: 'série 1'
+    });
+    assert.deepEqual(computeNextUpForRest(exercises, data, 'prancha-abdominal'), {
+      exerciseName: 'Prancha Abdominal',
+      nextSetInfo: 'Série 1 de 1 · 45s',
+      nextSetShort: 'série 1'
+    });
+  });
+});

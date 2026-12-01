@@ -29,7 +29,8 @@ private actor RestLiveActivityCoordinator {
         totalSeconds: Int,
         pausedRemainingSeconds: Int?,
         exerciseName: String,
-        nextSetInfo: String
+        nextSetInfo: String,
+        nextSetShort: String
     ) async -> Bool {
         await enqueue {
             await self.startOrUpdateInternal(
@@ -37,7 +38,8 @@ private actor RestLiveActivityCoordinator {
                 totalSeconds: totalSeconds,
                 pausedRemainingSeconds: pausedRemainingSeconds,
                 exerciseName: exerciseName,
-                nextSetInfo: nextSetInfo
+                nextSetInfo: nextSetInfo,
+                nextSetShort: nextSetShort
             )
         }
     }
@@ -47,7 +49,8 @@ private actor RestLiveActivityCoordinator {
         totalSeconds: Int,
         pausedRemainingSeconds: Int?,
         exerciseName: String,
-        nextSetInfo: String
+        nextSetInfo: String,
+        nextSetShort: String
     ) async -> Bool {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
             return false
@@ -85,7 +88,8 @@ private actor RestLiveActivityCoordinator {
             totalSeconds: safeTotal,
             pausedRemainingSeconds: pausedRemainingSeconds.map { max(1, $0) },
             exerciseName: exerciseName,
-            nextSetInfo: nextSetInfo
+            nextSetInfo: nextSetInfo,
+            nextSetShort: nextSetShort
         )
         let content = ActivityContent(state: state, staleDate: staleDate)
 
@@ -134,8 +138,31 @@ public final class RestLiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "isSupported", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startOrUpdate", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "consumePendingAction", returnType: CAPPluginReturnPromise)
     ]
+
+    private var actionObserver: NSObjectProtocol?
+
+    override public func load() {
+        super.load()
+        #if canImport(ActivityKit)
+        actionObserver = NotificationCenter.default.addObserver(
+            forName: .abRestTimerAction,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard let self, let info = notification.userInfo as? [String: Any] else { return }
+            self.notifyListeners("restAction", data: info)
+        }
+        #endif
+    }
+
+    deinit {
+        if let actionObserver {
+            NotificationCenter.default.removeObserver(actionObserver)
+        }
+    }
 
     private let coordinatorStorage: Any? = {
         #if canImport(ActivityKit)
@@ -167,6 +194,7 @@ public final class RestLiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
             let pausedRemainingSeconds = call.getInt("pausedRemainingSeconds")
             let exerciseName = call.getString("exerciseName") ?? ""
             let nextSetInfo = call.getString("nextSetInfo") ?? ""
+            let nextSetShort = call.getString("nextSetShort") ?? ""
 
             Task {
                 let active = await coordinator.startOrUpdate(
@@ -174,7 +202,8 @@ public final class RestLiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
                     totalSeconds: totalSeconds,
                     pausedRemainingSeconds: pausedRemainingSeconds,
                     exerciseName: exerciseName,
-                    nextSetInfo: nextSetInfo
+                    nextSetInfo: nextSetInfo,
+                    nextSetShort: nextSetShort
                 )
                 call.resolve(["active": active])
             }
@@ -196,5 +225,15 @@ public final class RestLiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         #endif
         call.resolve()
+    }
+
+    @objc public func consumePendingAction(_ call: CAPPluginCall) {
+        #if canImport(ActivityKit)
+        if let pending = RestPendingActionStore.shared.consume() {
+            call.resolve(["action": pending])
+            return
+        }
+        #endif
+        call.resolve([:])
     }
 }

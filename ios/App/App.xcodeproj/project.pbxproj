@@ -25,6 +25,9 @@
 		AB2000010000000000000012 /* RestTimerAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000010000000000000001 /* RestTimerAttributes.swift */; };
 		AB2000010000000000000013 /* RestTimerWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000010000000000000003 /* RestTimerWidgetBundle.swift */; };
 		AB2000010000000000000014 /* RestTimerLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000010000000000000004 /* RestTimerLiveActivity.swift */; };
+		AB2000010000000000000025 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AB2000010000000000000026 /* Assets.xcassets */; };
+		AB2000010000000000000027 /* RestTimerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000010000000000000028 /* RestTimerIntents.swift */; };
+		AB2000010000000000000029 /* RestTimerIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB2000010000000000000028 /* RestTimerIntents.swift */; };
 		AB3000010000000000000002 /* AppleHealthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3000010000000000000001 /* AppleHealthPlugin.swift */; };
 		AB3000010000000000000004 /* BackgroundLocationPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3000010000000000000003 /* BackgroundLocationPlugin.swift */; };
 /* End PBXBuildFile section */
@@ -75,6 +78,8 @@
 		AB2000010000000000000004 /* RestTimerLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestTimerLiveActivity.swift; sourceTree = "<group>"; };
 		AB2000010000000000000005 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AB2000010000000000000006 /* RestTimerWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RestTimerWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB2000010000000000000026 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AB2000010000000000000028 /* RestTimerIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestTimerIntents.swift; sourceTree = "<group>"; };
 		AB3000010000000000000001 /* AppleHealthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthPlugin.swift; sourceTree = "<group>"; };
 		AB3000010000000000000003 /* BackgroundLocationPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundLocationPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -145,6 +150,7 @@
 			isa = PBXGroup;
 			children = (
 				AB2000010000000000000001 /* RestTimerAttributes.swift */,
+				AB2000010000000000000028 /* RestTimerIntents.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -154,6 +160,7 @@
 			children = (
 				AB2000010000000000000003 /* RestTimerWidgetBundle.swift */,
 				AB2000010000000000000004 /* RestTimerLiveActivity.swift */,
+				AB2000010000000000000026 /* Assets.xcassets */,
 				AB2000010000000000000005 /* Info.plist */,
 			);
 			path = RestTimerWidget;
@@ -263,6 +270,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AB2000010000000000000025 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -279,6 +287,7 @@
 				AB1000010000000000000006 /* AppBridgeViewController.swift in Sources */,
 				AB2000010000000000000009 /* RestTimerAttributes.swift in Sources */,
 				AB2000010000000000000010 /* RestLiveActivityPlugin.swift in Sources */,
+				AB2000010000000000000027 /* RestTimerIntents.swift in Sources */,
 				AB3000010000000000000002 /* AppleHealthPlugin.swift in Sources */,
 				AB3000010000000000000004 /* BackgroundLocationPlugin.swift in Sources */,
 			);
@@ -291,6 +300,7 @@
 				AB2000010000000000000012 /* RestTimerAttributes.swift in Sources */,
 				AB2000010000000000000013 /* RestTimerWidgetBundle.swift in Sources */,
 				AB2000010000000000000014 /* RestTimerLiveActivity.swift in Sources */,
+				AB2000010000000000000029 /* RestTimerIntents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
