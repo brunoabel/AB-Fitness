@@ -4,7 +4,7 @@ import { ChevronLeft, X } from 'lucide-react';
 import ProtocolPassport from './ProtocolPassport';
 import CoachIntro from './CoachIntro';
 import { CALIBRATION_STEPS } from './calibrationSteps';
-import { DEFAULT_PROFILE, fieldsFilled } from './profileSchema';
+import { fieldsFilled, normalizeProfile } from './profileSchema';
 import { buildPlanFromProfile } from '../../data/planFromProfile';
 import { planExtrasFromStorage } from '../../utils/planInputs';
 import { getLocalFitnessProfile, saveFitnessProfile } from '../../services/fitnessProfileService';
@@ -45,15 +45,20 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
   const [{ step, dir, profile }, dispatch] = useReducer(reducer, undefined, () => ({
     step: 0,
     dir: 1,
-    profile: { ...DEFAULT_PROFILE, ...getLocalFitnessProfile() }
+    profile: normalizeProfile(getLocalFitnessProfile())
   }));
   const [units, setUnits] = useState({ weight: 'kg', height: 'cm' });
   const [build, setBuild] = useState(null); // null | { ready, plan, notes }
+  const [submitError, setSubmitError] = useState(null);
   const [intro, setIntro] = useState(true); // o coach apresenta-se antes da primeira pergunta
 
   const current = CALIBRATION_STEPS[step];
-  const set = (field, value) => dispatch({ type: 'set', field, value });
+  const set = (field, value) => {
+    setSubmitError(null);
+    dispatch({ type: 'set', field, value });
+  };
   const goTo = (target) => {
+    setSubmitError(null);
     const idx = typeof target === 'number' ? target : CALIBRATION_STEPS.findIndex((s) => s.id === target);
     if (idx >= 0) dispatch({ type: 'go', step: idx });
   };
@@ -62,16 +67,22 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
 
   const submit = async () => {
     triggerHaptic([20, 40, 20]);
+    setSubmitError(null);
     setBuild({ ready: false, plan: [], notes: [] });
     const started = Date.now();
-    const { plan, notes } = buildPlanFromProfile(profile, planExtrasFromStorage());
-    if (getBodyEntries().length === 0 && Number(profile.weightKg) > 0) {
-      saveBodyEntry({ date: todayISO(), weight: Number(profile.weightKg) });
+    try {
+      const { plan, notes } = buildPlanFromProfile(profile, planExtrasFromStorage());
+      if (getBodyEntries().length === 0 && Number(profile.weightKg) > 0) {
+        saveBodyEntry({ date: todayISO(), weight: Number(profile.weightKg) });
+      }
+      const result = await saveFitnessProfile(userId, profile);
+      if (result.error) notes.push('Perfil guardado neste aparelho. A sincronização com a conta falhou e volta a ser tentada na próxima abertura.');
+      await new Promise((r) => setTimeout(r, Math.max(0, MIN_BUILD_MS - (Date.now() - started))));
+      setBuild({ ready: true, plan, notes });
+    } catch {
+      setBuild(null);
+      setSubmitError('Não foi possível gerar o teu protocolo. Tenta novamente.');
     }
-    const result = await saveFitnessProfile(userId, profile);
-    if (result.error) notes.push('Perfil guardado neste aparelho. A sincronização com a conta falhou e volta a ser tentada na próxima abertura.');
-    await new Promise((r) => setTimeout(r, Math.max(0, MIN_BUILD_MS - (Date.now() - started))));
-    setBuild({ ready: true, plan, notes });
   };
 
   const next = () => {
@@ -138,6 +149,11 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
             </main>
 
             <footer className="shrink-0 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+14px)] border-t border-white/[0.06]">
+              {submitError && (
+                <p className="max-w-md mx-auto mb-2.5 text-center text-[13px] text-rose-400" role="alert">
+                  {submitError}
+                </p>
+              )}
               <motion.button
                 type="button"
                 onClick={next}

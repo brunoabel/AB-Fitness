@@ -31,8 +31,12 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
   const trainingDays = (build.plan || []).filter((d) => Array.isArray(d.exercises) && d.exercises.length > 0);
   const weeklySets = trainingDays.reduce((s, d) => s + d.exercises.reduce((a, e) => a + (Number(e.defaultSets) || 3), 0), 0);
   const exerciseCount = trainingDays.reduce((s, d) => s + d.exercises.length, 0);
-  const focus = profile.priorityMuscles.length
-    ? profile.priorityMuscles.map((m) => labelOf(PRIORITY_MUSCLES, m)).join(' · ')
+  const priorityMuscles = Array.isArray(profile.priorityMuscles) ? profile.priorityMuscles : [];
+  const weightKg = Number.isFinite(Number(profile.weightKg)) ? Number(profile.weightKg) : 75;
+  const age = profile.age ?? 25;
+  const heightCm = profile.heightCm ?? 175;
+  const focus = priorityMuscles.length
+    ? priorityMuscles.map((m) => labelOf(PRIORITY_MUSCLES, m)).join(' · ')
     : 'Equilibrado';
 
   const formattedDays = formatTrainingDays(profile.trainingDays);
@@ -84,7 +88,7 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
           <div className="px-4 py-4 border-b border-white/[0.06]">
             <MicroLabel>Atleta</MicroLabel>
             <p className="mt-1 font-heading text-section font-semibold text-zinc-100">{labelOf(GOALS, profile.primaryGoal)} · {labelOf(LEVELS, profile.experienceLevel)}</p>
-            <p className="mt-0.5 text-[13px] text-zinc-400 tabular-nums">{profile.age} anos · {profile.weightKg.toLocaleString('pt-PT')} kg · {profile.heightCm} cm</p>
+            <p className="mt-0.5 text-[13px] text-zinc-400 tabular-nums">{age} anos · {weightKg.toLocaleString('pt-PT')} kg · {heightCm} cm</p>
           </div>
           <dl className="divide-y divide-white/[0.06]">
             {rows.map(([k, v], i) => (

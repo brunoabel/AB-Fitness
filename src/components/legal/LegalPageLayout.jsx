@@ -131,10 +131,10 @@ export default function LegalPageLayout({ doc, path }) {
   };
 
   return (
-    <div className="legal-page dark min-h-screen bg-app text-zinc-300 font-sans antialiased">
+    <div className="legal-page dark min-h-dvh bg-app text-zinc-300 font-sans antialiased">
       <a href="#conteudo" className="legal-noprint sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-black">Saltar para o conteúdo</a>
 
-      <header className="legal-noprint sticky top-0 z-30 bg-app/85 backdrop-blur-md border-b border-white/[0.08]">
+      <header className="legal-noprint sticky top-0 z-30 bg-app/85 backdrop-blur-md border-b border-white/[0.08] pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-6xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-between gap-3">
           <a href="/" className="inline-flex items-center gap-2 min-h-[44px] pr-2 text-zinc-100 hover:text-white rounded-lg" aria-label="Voltar ao AB Fitness">
             <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />

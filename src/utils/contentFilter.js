@@ -3,27 +3,30 @@
  * Normaliza acentos/maiúsculas e evita falsos positivos em palavras normais de português e fitness.
  */
 
+// Sem termos com sentido comum em pt-PT (puto, bicha, macaco, cabra, violar...): davam falsos positivos.
 const OFFENSIVE_WHOLE_WORDS = [
   // Português (PT / BR)
   'caralho', 'caralhos', 'foda-se', 'fodase', 'foder', 'fodido', 'fodida', 'fdp',
-  'puta', 'putas', 'putaria', 'puto', 'filho da puta', 'filha da puta',
-  'merda', 'merdas', 'cabrao', 'cabra', 'corno', 'corna',
-  'paneleiro', 'paneleiros', 'viado', 'viados', 'bicha', 'sapatão', 'sapatao',
-  'preto de merda', 'macaco', 'crioulo', 'cigano de merda',
-  'estupro', 'estuprar', 'violar', 'violacao', 'pedofilo', 'pedofilia',
-  'nazi', 'nazista', 'hitler', 'suicidio', 'mata-te', 'matar-te', 'se mata',
+  'puta', 'putas', 'putaria', 'filho da puta', 'filha da puta',
+  'merda', 'merdas', 'cabrao', 'corno', 'corna',
+  'paneleiro', 'paneleiros', 'viado', 'viados', 'sapatão', 'sapatao',
+  'preto de merda', 'cigano de merda',
+  'estupro', 'estuprar', 'violacao', 'pedofilo', 'pedofilia',
+  'nazi', 'nazista', 'hitler', 'mata-te', 'matar-te', 'se mata',
   'cona', 'conas', 'pila', 'pilas', 'picha', 'broche', 'escroto', 'otario', 'otaria',
   'imbecil', 'retardado', 'retardada', 'mongoloide',
   // Inglês
   'fuck', 'fucking', 'fucker', 'motherfucker', 'bitch', 'bitches', 'whore', 'slut',
-  'cunt', 'cock', 'dick', 'pussy', 'nigger', 'nigga', 'faggot', 'fag', 'kike',
+  'cunt', 'pussy', 'nigger', 'nigga', 'faggot', 'fag', 'kike',
   'chink', 'retard', 'retarded', 'rapist', 'rape', 'kill yourself', 'kys', 'porn', 'xxx'
 ];
 
+// Substrings só para termos que não aparecem dentro de palavras normais ("puta" apanhava computador e disputa;
+// esses ficam pela verificação de palavra inteira).
 const OFFENSIVE_USERNAME_TOKENS = [
-  'caralho', 'fodase', 'foder', 'fdp', 'puta', 'putaria', 'cabrao',
-  'paneleiro', 'viado', 'pedofilo', 'pedofilia', 'estupro', 'nazi', 'nazista', 'hitler',
-  'fuck', 'motherfucker', 'bitch', 'whore', 'slut', 'cunt', 'nigger', 'nigga', 'faggot',
+  'caralho', 'fodase', 'foder', 'fdp', 'putaria', 'cabrao',
+  'paneleiro', 'pedofilo', 'pedofilia', 'estupro', 'nazista', 'hitler',
+  'fuck', 'motherfucker', 'bitch', 'whore', 'slut', 'nigger', 'nigga', 'faggot',
   'retard', 'rapist', 'porn'
 ];
 

@@ -24,7 +24,7 @@ AS $$
             lower(p_text),
             'áàâãäéèêëíìîïóòôõöúùûüçñ',
             'aaaaaeeeeiiiiooooouuuucn'
-        ) ~* '\y(caralho|caralhos|foda-se|fodase|foder|fodido|fodida|fdp|puta|putas|putaria|puto|filho da puta|filha da puta|merda|merdas|cabrao|corno|corna|paneleiro|paneleiros|viado|viados|bicha|sapatao|macaco|crioulo|estupro|estuprar|violacao|pedofilo|pedofilia|nazi|nazista|hitler|suicidio|mata-te|matar-te|se mata|cona|conas|broche|otario|otaria|imbecil|retardado|retardada|mongoloide|fuck|fucking|fucker|motherfucker|bitch|bitches|whore|slut|cunt|cock|dick|pussy|nigger|nigga|faggot|fag|kike|chink|retard|retarded|rapist|rape|kill yourself|kys|porn|xxx)\y'
+        ) ~* '\y(caralho|caralhos|foda-se|fodase|foder|fodido|fodida|fdp|puta|putas|putaria|filho da puta|filha da puta|merda|merdas|cabrao|corno|corna|paneleiro|paneleiros|viado|viados|sapatao|estupro|estuprar|violacao|pedofilo|pedofilia|nazi|nazista|hitler|mata-te|matar-te|se mata|cona|conas|broche|otario|otaria|imbecil|retardado|retardada|mongoloide|fuck|fucking|fucker|motherfucker|bitch|bitches|whore|slut|cunt|pussy|nigger|nigga|faggot|fag|kike|chink|retard|retarded|rapist|rape|kill yourself|kys|porn|xxx)\y'
     END;
 $$;
 
@@ -45,7 +45,7 @@ AS $$
             '[^a-z0-9]',
             '',
             'g'
-        ) ~ '(caralho|fodase|foder|fdp|puta|putaria|cabrao|paneleiro|viado|pedofilo|pedofilia|estupro|nazi|nazista|hitler|fuck|motherfucker|bitch|whore|slut|cunt|nigger|nigga|faggot|retard|rapist|porn)'
+        ) ~ '(caralho|fodase|foder|fdp|putaria|cabrao|paneleiro|pedofilo|pedofilia|estupro|nazista|hitler|fuck|motherfucker|bitch|whore|slut|nigger|nigga|faggot|retard|rapist|porn)'
         OR public.contains_offensive_content(regexp_replace(p_text, '[._-]+', ' ', 'g'))
     END;
 $$;

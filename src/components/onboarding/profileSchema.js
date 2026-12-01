@@ -241,6 +241,41 @@ export const DEFAULT_PROFILE = {
   footballPosition: null
 };
 
+const PROFILE_ARRAY_FIELDS = new Set(['equipment', 'injuries', 'priorityMuscles', 'sports', 'sportDays']);
+const PROFILE_NUMERIC_DEFAULTS = new Set(['age', 'weightKg', 'heightCm']);
+
+/** Garante um perfil seguro mesmo quando valores guardados trazem null/undefined da BD. */
+export function normalizeProfile(saved) {
+  const base = {
+    ...DEFAULT_PROFILE,
+    equipment: [],
+    injuries: [],
+    priorityMuscles: [],
+    sports: [],
+    sportDays: []
+  };
+  if (!saved || typeof saved !== 'object') return base;
+  for (const key of Object.keys(DEFAULT_PROFILE)) {
+    const val = saved[key];
+    if (PROFILE_ARRAY_FIELDS.has(key)) {
+      base[key] = Array.isArray(val) ? [...val] : [];
+      continue;
+    }
+    if (key === 'trainingDays') {
+      base[key] = Array.isArray(val) ? [...val] : null;
+      continue;
+    }
+    if (PROFILE_NUMERIC_DEFAULTS.has(key)) {
+      base[key] = val !== null && val !== undefined && Number.isFinite(Number(val)) ? Number(val) : DEFAULT_PROFILE[key];
+      continue;
+    }
+    if (val !== null && val !== undefined) {
+      base[key] = val;
+    }
+  }
+  return base;
+}
+
 /** Uma etapa é válida quando todos os campos que exige estão preenchidos (arrays exigem pelo menos 1 item). */
 export function fieldsFilled(profile, fields = []) {
   return fields.every((k) => {

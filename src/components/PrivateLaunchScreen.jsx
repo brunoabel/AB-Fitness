@@ -146,7 +146,7 @@ export default function PrivateLaunchScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-app text-zinc-100 flex flex-col justify-between selection:bg-zinc-200 selection:text-black antialiased">
+    <div className="min-h-dvh bg-app text-zinc-100 flex flex-col justify-between selection:bg-zinc-200 selection:text-black antialiased">
       {/* Barra superior de status do lançamento com suporte a safe area PWA/standalone */}
       <header className="w-full border-b border-white/[0.06] bg-black/80 backdrop-blur-md sticky top-0 z-40 pt-[max(env(safe-area-inset-top,0px),12px)] pb-3 px-4">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">

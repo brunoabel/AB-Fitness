@@ -138,16 +138,20 @@ export async function deleteTemplate(templateId) {
 /** Dados de contexto do atleta (lesões + ficha + nota privada) visíveis ao trainer via RLS (is_active_trainer_of). */
 export async function getAthleteContext(athleteId) {
   if (!canUseTrainerHub()) return { data: null, error: null };
-  const [{ data: profile }, { data: fitness }, rosterRes, recoveryRes] = await Promise.all([
+  const [profileRes, fitnessRes, rosterRes, recoveryRes] = await Promise.all([
     supabase.from('profiles').select('id, full_name, avatar_url, created_at, is_verified, is_pro, trial_ends_at, role').eq('id', athleteId).maybeSingle(),
     supabase.from('user_fitness_profiles').select('injuries, priority_muscles, experience_level, primary_goal').eq('user_id', athleteId).maybeSingle(),
     supabase.from('trainer_rosters').select('private_notes, tags').eq('athlete_id', athleteId).eq('status', 'active').maybeSingle(),
     Promise.resolve(supabase.rpc('get_athlete_recovery_for_trainer', { p_athlete_id: athleteId })).catch(() => ({ data: null }))
   ]);
+  const criticalErr = profileRes.error || rosterRes.error;
+  if (criticalErr) {
+    return { data: null, error: criticalErr.message || 'Erro ao carregar dados do atleta' };
+  }
   return {
     data: {
-      profile: profile || null,
-      fitness: fitness || null,
+      profile: profileRes.data || null,
+      fitness: fitnessRes?.data || null,
       privateNote: rosterRes?.data?.private_notes ?? null,
       tags: rosterRes?.data?.tags ?? null,
       recovery: recoveryRes?.data || null

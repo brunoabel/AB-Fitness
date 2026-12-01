@@ -191,8 +191,8 @@ export default function AdminDashboard({ onBackToWorkout }) {
   };
 
   return (
-    <div className="min-h-screen bg-black text-zinc-100 flex flex-col justify-between transition-colors animate-fadeIn">
-      <div className="w-full max-w-5xl mx-auto min-h-screen bg-app relative flex flex-col justify-between border-x border-white/[0.08]">
+    <div className="min-h-dvh bg-black text-zinc-100 flex flex-col justify-between transition-colors animate-fadeIn">
+      <div className="w-full max-w-5xl mx-auto min-h-dvh bg-app relative flex flex-col justify-between border-x border-white/[0.08]">
         
         {/* Top Header do Painel de Admin */}
         <header className="sticky top-0 z-20 w-full bg-app/95 backdrop-blur-md border-b border-white/[0.08] transition-colors pt-[max(env(safe-area-inset-top,0px),12px)]">

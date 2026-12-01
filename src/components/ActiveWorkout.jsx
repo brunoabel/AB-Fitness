@@ -621,7 +621,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   };
 
   return (
-    <div className="min-h-screen bg-app text-zinc-100 pb-40">
+    <div className="min-h-dvh bg-app text-zinc-100 pb-40">
       <WorkoutHeader
         workoutTitle={workout?.title || workout?.name}
         computeElapsed={computeElapsed}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, Search, Plus, Trash2, Copy, Layers, Check, BookmarkPlus, Link2, Activity } from 'lucide-react';
 import { EXERCISES_100, MUSCLE_GROUPS } from '../../data/exercises100';
 import {
@@ -77,14 +77,34 @@ export default function ProgramBuilderSheet({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [templateSavedFlash, setTemplateSavedFlash] = useState(false);
+  const templatesCacheRef = useRef(new Map());
 
-  const loadTrainerTemplates = async () => {
-    const { data } = await listTemplates(trainerId);
-    setTemplates(data || []);
+  const loadTrainerTemplates = async (force = false) => {
+    if (!trainerId) return;
+    if (!force && templatesCacheRef.current.has(trainerId)) {
+      setTemplates(templatesCacheRef.current.get(trainerId));
+      return;
+    }
+    try {
+      const { data, error } = await listTemplates(trainerId);
+      if (error) {
+        setSaveError('Não foi possível carregar os modelos guardados.');
+        return;
+      }
+      const list = data || [];
+      templatesCacheRef.current.set(trainerId, list);
+      setTemplates(list);
+    } catch {
+      setSaveError('Não foi possível carregar os modelos guardados.');
+    }
   };
 
   useEffect(() => {
     loadTrainerTemplates();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trainerId]);
+
+  useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') {
         if (pickerOpen) setPickerOpen(false);
@@ -93,8 +113,7 @@ export default function ProgramBuilderSheet({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainerId, pickerOpen]);
+  }, [pickerOpen, onClose]);
 
   const applyLastProgram = (pct) => {
     if (!lastProgram) return;
@@ -125,10 +144,20 @@ export default function ProgramBuilderSheet({
       return;
     }
     triggerHaptic(10);
-    await deleteTemplate(tplId);
-    setConfirmDeleteTplId(null);
-    if (selectedTemplateId === tplId) setSelectedTemplateId(null);
-    loadTrainerTemplates();
+    setSaveError('');
+    try {
+      const { error } = await deleteTemplate(tplId);
+      setConfirmDeleteTplId(null);
+      if (error) {
+        setSaveError('Não foi possível eliminar o modelo.');
+        return;
+      }
+      if (selectedTemplateId === tplId) setSelectedTemplateId(null);
+      loadTrainerTemplates(true);
+    } catch {
+      setConfirmDeleteTplId(null);
+      setSaveError('Não foi possível eliminar o modelo.');
+    }
   };
 
   const filteredLibrary = EXERCISES_100.filter((ex) => {
@@ -244,7 +273,7 @@ export default function ProgramBuilderSheet({
       setRows([]);
       setTemplateSavedFlash(true);
       setTimeout(() => setTemplateSavedFlash(false), 2000);
-      loadTrainerTemplates();
+      loadTrainerTemplates(true);
       return;
     }
 
@@ -255,7 +284,10 @@ export default function ProgramBuilderSheet({
         category: category.trim() || rows[0]?.targetMuscle || 'Geral',
         structure
       });
-      if (tplRes.data?.id) createdTemplateId = tplRes.data.id;
+      if (tplRes.data?.id) {
+        createdTemplateId = tplRes.data.id;
+        templatesCacheRef.current.delete(trainerId);
+      }
     }
 
     const { error } = await createAssignedProgram(trainerId, athleteId, {
@@ -557,27 +589,27 @@ export default function ProgramBuilderSheet({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-4 divide-x divide-white/[0.08] border-y border-white/[0.06]">
-                      <label className="px-2 py-1.5 block">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 divide-x divide-white/[0.08] border-y border-white/[0.06]">
+                      <label className="px-2 py-1.5 block min-w-0">
                         <span className="block text-[10px] font-semibold text-zinc-500">Séries</span>
                         <input
                           type="number"
                           min="1"
                           value={row.sets}
                           onChange={(e) => updateRow(row.rowId, { sets: e.target.value })}
-                          className="w-full mt-0.5 bg-transparent font-display font-bold text-white text-[14px] tabular-nums focus:outline-none"
+                          className="w-full mt-0.5 bg-transparent font-display font-bold text-white text-[16px] sm:text-[14px] tabular-nums focus:outline-none"
                         />
                       </label>
-                      <label className="px-2.5 py-1.5 block">
+                      <label className="px-2.5 py-1.5 block min-w-0">
                         <span className="block text-[10px] font-semibold text-zinc-500">Reps</span>
                         <input
                           type="text"
                           value={row.repsRange}
                           onChange={(e) => updateRow(row.rowId, { repsRange: e.target.value })}
-                          className="w-full mt-0.5 bg-transparent font-display font-bold text-white text-[14px] tabular-nums focus:outline-none"
+                          className="w-full mt-0.5 bg-transparent font-display font-bold text-white text-[16px] sm:text-[14px] tabular-nums focus:outline-none"
                         />
                       </label>
-                      <label className="px-2.5 py-1.5 block">
+                      <label className="px-2.5 py-1.5 block min-w-0">
                         <span className="block text-[10px] font-semibold text-zinc-500">Carga (kg)</span>
                         <input
                           type="number"
@@ -586,10 +618,10 @@ export default function ProgramBuilderSheet({
                           value={row.targetWeight ?? ''}
                           placeholder="Livre"
                           onChange={(e) => updateRow(row.rowId, { targetWeight: e.target.value })}
-                          className="w-full mt-0.5 bg-transparent font-display font-bold text-white text-[14px] tabular-nums placeholder:text-zinc-600 focus:outline-none"
+                          className="w-full mt-0.5 bg-transparent font-display font-bold text-white text-[16px] sm:text-[14px] tabular-nums placeholder:text-zinc-600 focus:outline-none"
                         />
                       </label>
-                      <label className="px-2.5 py-1.5 block">
+                      <label className="px-2.5 py-1.5 block min-w-0">
                         <span className="block text-[10px] font-semibold text-zinc-500">Descanso (s)</span>
                         <input
                           type="number"
@@ -597,7 +629,7 @@ export default function ProgramBuilderSheet({
                           step="5"
                           value={row.restSeconds}
                           onChange={(e) => updateRow(row.rowId, { restSeconds: e.target.value })}
-                          className="w-full mt-0.5 bg-transparent font-display font-bold text-white text-[14px] tabular-nums focus:outline-none"
+                          className="w-full mt-0.5 bg-transparent font-display font-bold text-white text-[16px] sm:text-[14px] tabular-nums focus:outline-none"
                         />
                       </label>
                     </div>

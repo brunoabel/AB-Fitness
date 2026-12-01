@@ -576,7 +576,7 @@ function AppContent() {
   // 2. Aguarda autenticação caso a splash finalize antes do Supabase
   if (loading) {
     return (
-      <div className="min-h-screen bg-app flex flex-col items-center justify-center p-6 text-center select-none">
+      <div className="min-h-dvh bg-app flex flex-col items-center justify-center p-6 text-center select-none">
         <ABLogo size={76} showText={true} />
       </div>
     );
@@ -593,9 +593,9 @@ function AppContent() {
   if (PRIVATE_LAUNCH_MODE && !isGateMember && !isMarketingCapture) {
     if (trainerCodeFromUrl && !isGuest) {
       return (
-        <Suspense fallback={<div className="min-h-screen bg-app flex items-center justify-center"><ABLogo size={76} showText={true} /></div>}>
+        <Suspense fallback={<div className="min-h-dvh bg-app flex items-center justify-center"><ABLogo size={76} showText={true} /></div>}>
           {user ? (
-            <div className="min-h-screen bg-app">
+            <div className="min-h-dvh bg-app">
               <LinkTrainerSheet initialCode={trainerCodeFromUrl} onClose={clearPendingTrainerCode} onLinked={refreshProfile} />
             </div>
           ) : (
@@ -605,7 +605,7 @@ function AppContent() {
       );
     }
     return (
-      <Suspense fallback={<div className="min-h-screen bg-app flex items-center justify-center"><ABLogo size={76} showText={true} /></div>}>
+      <Suspense fallback={<div className="min-h-dvh bg-app flex items-center justify-center"><ABLogo size={76} showText={true} /></div>}>
         <PrivateLaunchScreen />
       </Suspense>
     );
@@ -614,7 +614,7 @@ function AppContent() {
   // 4. Proteção de Rota normal (quando o lançamento privado for desativado)
   if (!user && !isGuest) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-app flex items-center justify-center"><ABLogo size={76} showText={true} /></div>}>
+      <Suspense fallback={<div className="min-h-dvh bg-app flex items-center justify-center"><ABLogo size={76} showText={true} /></div>}>
         <AuthScreen />
       </Suspense>
     );
@@ -625,7 +625,7 @@ function AppContent() {
   // em desktop não ficam presos ao contentor max-w-5xl do painel principal, só o painel comum fica.
   const isFullScreenView = currentView === 'active-workout' || currentView === 'admin' || currentView === 'trainer-hub';
   return (
-    <div className="dark min-h-screen bg-app text-zinc-100 font-sans selection:bg-zinc-200 selection:text-black antialiased flex flex-col justify-between transition-colors duration-200 lg:flex-row lg:justify-start">
+    <div className="dark min-h-dvh bg-app text-zinc-100 font-sans selection:bg-zinc-200 selection:text-black antialiased flex flex-col justify-between transition-colors duration-200 lg:flex-row lg:justify-start">
       <Sidebar
         activeTab={activeTab}
         currentView={currentView}
@@ -644,7 +644,7 @@ function AppContent() {
         schedule={schedule}
       />
       {/* Contentor Principal Adaptativo (Mobile até Desktop) */}
-      <div className={`w-full min-h-screen bg-app relative flex flex-col justify-between transition-colors duration-200 lg:flex-1 lg:min-w-0 ${isFullScreenView ? '' : 'max-w-5xl xl:max-w-6xl 2xl:max-w-[1360px] mx-auto sm:border-x border-white/[0.06]'}`}>
+      <div className={`w-full min-h-dvh bg-app relative flex flex-col justify-between transition-colors duration-200 lg:flex-1 lg:min-w-0 ${isFullScreenView ? '' : 'max-w-5xl xl:max-w-6xl 2xl:max-w-[1360px] mx-auto sm:border-x border-white/[0.06]'}`}>
 
         {/* Visualização de Treino Ativo */}
         {currentView === 'active-workout' && activeWorkout ? (

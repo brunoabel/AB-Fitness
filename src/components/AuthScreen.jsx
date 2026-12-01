@@ -136,7 +136,7 @@ export default function AuthScreen({ hideGuest = false }) {
   };
 
   return (
-    <div className="min-h-screen bg-app flex flex-col justify-between items-center px-5 py-8 safe-top safe-bottom text-zinc-100">
+    <div className="min-h-dvh bg-app flex flex-col justify-between items-center px-5 py-8 safe-top safe-bottom text-zinc-100">
       <div className="w-full max-w-sm mx-auto flex-1 flex flex-col justify-center">
         
         {/* Topo / Marca AB Fitness */}

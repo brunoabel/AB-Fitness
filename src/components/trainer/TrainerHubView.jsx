@@ -26,22 +26,46 @@ export default function TrainerHubView({ onBack }) {
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [selectedAthleteId, setSelectedAthleteId] = useState(null);
   const [quickAssign, setQuickAssign] = useState(null); // { athleteId, athleteName, lastProgram }
+  const [loadError, setLoadError] = useState(null);
+  const [actionError, setActionError] = useState(null);
 
   const load = async () => {
-    const { data } = await getRosterOverview();
-    setRoster(data || []);
-    setLoading(false);
-    setRefreshing(false);
+    setLoadError(null);
+    try {
+      const { data, error } = await getRosterOverview();
+      if (error) {
+        setLoadError('Não foi possível carregar os atletas.');
+      } else {
+        setRoster(data || []);
+      }
+    } catch {
+      setLoadError('Não foi possível carregar os atletas.');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   };
 
   useEffect(() => {
     let alive = true;
-    getRosterOverview().then(({ data }) => {
-      if (!alive) return;
-      setRoster(data || []);
-      setLoading(false);
-      setRefreshing(false);
-    });
+    getRosterOverview()
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (error) {
+          setLoadError('Não foi possível carregar os atletas.');
+        } else {
+          setRoster(data || []);
+        }
+      })
+      .catch(() => {
+        if (alive) setLoadError('Não foi possível carregar os atletas.');
+      })
+      .finally(() => {
+        if (alive) {
+          setLoading(false);
+          setRefreshing(false);
+        }
+      });
     return () => {
       alive = false;
     };
@@ -55,23 +79,41 @@ export default function TrainerHubView({ onBack }) {
   const selectedAthlete = roster.find((a) => a.athlete_id === selectedAthleteId) || null;
 
   const handleArchiveAthlete = async (athleteId) => {
-    await archiveRosterLink(user?.id, athleteId);
-    if (selectedAthleteId === athleteId) setSelectedAthleteId(null);
-    load();
+    setActionError(null);
+    try {
+      const { error } = await archiveRosterLink(user?.id, athleteId);
+      if (error) {
+        setActionError('Não foi possível arquivar o vínculo.');
+        return;
+      }
+      if (selectedAthleteId === athleteId) setSelectedAthleteId(null);
+      load();
+    } catch {
+      setActionError('Não foi possível arquivar o vínculo.');
+    }
   };
 
   const handleQuickAssign = async (athleteId) => {
+    setActionError(null);
     const ath = roster.find((a) => a.athlete_id === athleteId);
-    const { data } = await listAssignedProgramsForAthlete(athleteId);
-    setQuickAssign({
-      athleteId,
-      athleteName: ath?.full_name || '',
-      lastProgram: data?.[0] || null
-    });
+    try {
+      const { data, error } = await listAssignedProgramsForAthlete(athleteId);
+      if (error) {
+        setActionError('Não foi possível carregar os programas do atleta.');
+        return;
+      }
+      setQuickAssign({
+        athleteId,
+        athleteName: ath?.full_name || '',
+        lastProgram: data?.[0] || null
+      });
+    } catch {
+      setActionError('Não foi possível carregar os programas do atleta.');
+    }
   };
 
   return (
-    <div className="h-full lg:h-screen bg-app text-zinc-100 flex flex-col overflow-hidden">
+    <div className="h-dvh bg-app text-zinc-100 flex flex-col overflow-hidden">
       <header className="shrink-0 w-full bg-app border-b border-white/[0.08] pt-[max(env(safe-area-inset-top,0px),12px)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-2.5 pb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
@@ -167,6 +209,23 @@ export default function TrainerHubView({ onBack }) {
         {alerts.length > 0 && (
           <div className={`${selectedAthleteId ? 'hidden md:block' : 'block'} max-w-6xl mx-auto px-4 sm:px-6 pb-3`}>
             <RedFlagList athletes={alerts} onSelect={setSelectedAthleteId} />
+          </div>
+        )}
+
+        {(loadError || actionError) && (
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex items-center justify-between gap-3">
+            <p className="text-[12px] text-rose-400" role="alert">
+              {loadError || actionError}
+            </p>
+            {loadError && (
+              <button
+                type="button"
+                onClick={() => { setLoading(true); load(); }}
+                className="min-h-[36px] px-3 rounded-lg bg-surface border border-white/[0.08] text-[12px] font-semibold text-white hover:bg-surface-2 cursor-pointer shrink-0"
+              >
+                Tentar novamente
+              </button>
+            )}
           </div>
         )}
       </header>

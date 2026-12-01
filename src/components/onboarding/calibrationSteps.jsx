@@ -35,7 +35,8 @@ function CardList({ options, value, onSelect, meta }) {
 
 function WeightControl({ profile, set, units, setUnits }) {
   const lbs = units.weight === 'lbs';
-  const value = lbs ? Math.round(profile.weightKg * LB) : Math.round(profile.weightKg * 2) / 2;
+  const weightKg = Number.isFinite(Number(profile.weightKg)) ? Number(profile.weightKg) : 75;
+  const value = lbs ? Math.round(weightKg * LB) : Math.round(weightKg * 2) / 2;
   return (
     <div className="space-y-6">
       <Segmented label="Unidade de peso" value={units.weight} onChange={(v) => setUnits({ ...units, weight: v })} options={[{ id: 'kg', label: 'kg' }, { id: 'lbs', label: 'lbs' }]} />
@@ -55,7 +56,8 @@ function WeightControl({ profile, set, units, setUnits }) {
 
 function HeightControl({ profile, set, units, setUnits }) {
   const ft = units.height === 'ft';
-  const value = ft ? Math.round(profile.heightCm / IN) : Math.round(profile.heightCm);
+  const heightCm = Number.isFinite(Number(profile.heightCm)) ? Number(profile.heightCm) : 175;
+  const value = ft ? Math.round(heightCm / IN) : Math.round(heightCm);
   return (
     <div className="space-y-6">
       <Segmented label="Unidade de altura" value={units.height} onChange={(v) => setUnits({ ...units, height: v })} options={[{ id: 'cm', label: 'cm' }, { id: 'ft', label: 'ft / in' }]} />
@@ -244,34 +246,36 @@ function LocationControl({ profile, set }) {
 }
 
 function RestrictionsControl({ profile, set }) {
+  const injuries = Array.isArray(profile.injuries) ? profile.injuries : [];
+  const priorityMuscles = Array.isArray(profile.priorityMuscles) ? profile.priorityMuscles : [];
   const toggleInjury = (id) => {
     if (id === 'none') return set('injuries', []);
-    const has = profile.injuries.includes(id);
-    set('injuries', has ? profile.injuries.filter((x) => x !== id) : [...profile.injuries, id]);
+    const has = injuries.includes(id);
+    set('injuries', has ? injuries.filter((x) => x !== id) : [...injuries, id]);
   };
   const toggleMuscle = (id) => {
-    const has = profile.priorityMuscles.includes(id);
-    set('priorityMuscles', has ? profile.priorityMuscles.filter((x) => x !== id) : [...profile.priorityMuscles, id].slice(-MAX_PRIORITY));
+    const has = priorityMuscles.includes(id);
+    set('priorityMuscles', has ? priorityMuscles.filter((x) => x !== id) : [...priorityMuscles, id].slice(-MAX_PRIORITY));
   };
   return (
     <div className="space-y-6">
       <div className="space-y-2.5">
         <MicroLabel>Lesões ou dores</MicroLabel>
         <div className="grid grid-cols-2 gap-2">
-          <Chip label="Nenhuma" selected={profile.injuries.length === 0} onToggle={() => toggleInjury('none')} />
+          <Chip label="Nenhuma" selected={injuries.length === 0} onToggle={() => toggleInjury('none')} />
           {INJURIES.map((o) => (
-            <Chip key={o.id} label={o.label} selected={profile.injuries.includes(o.id)} onToggle={() => toggleInjury(o.id)} />
+            <Chip key={o.id} label={o.label} selected={injuries.includes(o.id)} onToggle={() => toggleInjury(o.id)} />
           ))}
         </div>
       </div>
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
           <MicroLabel>Músculos prioritários</MicroLabel>
-          <span className="text-micro tabular-nums text-zinc-500">{profile.priorityMuscles.length} / {MAX_PRIORITY}</span>
+          <span className="text-micro tabular-nums text-zinc-500">{priorityMuscles.length} / {MAX_PRIORITY}</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {PRIORITY_MUSCLES.map((o) => (
-            <Chip key={o.id} label={o.label} selected={profile.priorityMuscles.includes(o.id)} onToggle={() => toggleMuscle(o.id)} />
+            <Chip key={o.id} label={o.label} selected={priorityMuscles.includes(o.id)} onToggle={() => toggleMuscle(o.id)} />
           ))}
         </div>
       </div>
@@ -280,6 +284,8 @@ function RestrictionsControl({ profile, set }) {
 }
 
 function SportScreeningControl({ profile, set }) {
+  const sports = Array.isArray(profile.sports) ? profile.sports : [];
+  const sportDays = Array.isArray(profile.sportDays) ? profile.sportDays : [];
   const overlap = overlapSportDays(profile);
   const verdict = sportVerdict(profile);
 
@@ -288,13 +294,13 @@ function SportScreeningControl({ profile, set }) {
     set(value ? { hasSport: true } : { hasSport: false, sports: [], otherSport: '', sportDays: [], sportIntensity: null, sessionOrder: null, footballMatchDay: null, footballPosition: null });
   };
   const toggleSport = (id) => {
-    const has = profile.sports.includes(id);
-    set('sports', has ? profile.sports.filter((x) => x !== id) : [...profile.sports, id]);
+    const has = sports.includes(id);
+    set('sports', has ? sports.filter((x) => x !== id) : [...sports, id]);
   };
   const toggleSportDay = (idx) => {
     triggerHaptic(10);
-    const has = profile.sportDays.includes(idx);
-    set('sportDays', has ? profile.sportDays.filter((x) => x !== idx) : [...profile.sportDays, idx].sort((a, b) => a - b));
+    const has = sportDays.includes(idx);
+    set('sportDays', has ? sportDays.filter((x) => x !== idx) : [...sportDays, idx].sort((a, b) => a - b));
   };
 
   return (
@@ -312,15 +318,15 @@ function SportScreeningControl({ profile, set }) {
                 <MicroLabel>Modalidade(s)</MicroLabel>
                 <div className="grid grid-cols-2 gap-2">
                   {SPORTS.map((o) => (
-                    <Chip key={o.id} label={o.label} selected={profile.sports.includes(o.id)} onToggle={() => toggleSport(o.id)} />
+                    <Chip key={o.id} label={o.label} selected={sports.includes(o.id)} onToggle={() => toggleSport(o.id)} />
                   ))}
                 </div>
                 <AnimatePresence initial={false}>
-                  {profile.sports.includes('outro') && (
+                  {sports.includes('outro') && (
                     <motion.div key="other-sport" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={SPRING} className="overflow-hidden">
                       <input
                         type="text"
-                        value={profile.otherSport}
+                        value={profile.otherSport || ''}
                         onChange={(e) => set('otherSport', e.target.value)}
                         placeholder="Qual modalidade?"
                         className="w-full min-h-[48px] mt-2 px-4 rounded-2xl bg-surface-2 border border-white/[0.07] text-body text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
@@ -331,13 +337,13 @@ function SportScreeningControl({ profile, set }) {
               </div>
 
               <AnimatePresence initial={false}>
-                {profile.sports.length > 0 && (
+                {sports.length > 0 && (
                   <motion.div key="sport-days" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={SPRING} className="overflow-hidden">
                     <div className="space-y-2">
                       <MicroLabel>Dias de desporto</MicroLabel>
                       <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="Dias de desporto na semana">
                         {WEEK_DAYS.map((w) => {
-                          const on = profile.sportDays.includes(w.index);
+                          const on = sportDays.includes(w.index);
                           return (
                             <motion.button
                               key={w.index}
@@ -362,7 +368,7 @@ function SportScreeningControl({ profile, set }) {
 
               {/* Modo Futebol (futebol de 11): dia de jogo e posição */}
               <AnimatePresence initial={false}>
-                {profile.sports.includes(FOOTBALL_SPORT_ID) && profile.sportDays.length > 0 && (
+                {sports.includes(FOOTBALL_SPORT_ID) && sportDays.length > 0 && (
                   <motion.div key="football-match" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={SPRING} className="overflow-hidden">
                     <div className="space-y-4">
                       <div className="space-y-2">
@@ -380,7 +386,7 @@ function SportScreeningControl({ profile, set }) {
                                 aria-label={`${w.name}${on ? ': dia do jogo' : ''}`}
                                 onClick={() => {
                                   triggerHaptic(10);
-                                  const days = profile.sportDays.includes(w.index) ? profile.sportDays : [...profile.sportDays, w.index].sort((a, b) => a - b);
+                                  const days = sportDays.includes(w.index) ? sportDays : [...sportDays, w.index].sort((a, b) => a - b);
                                   set({ footballMatchDay: on ? null : w.index, sportDays: days });
                                 }}
                                 className={`h-11 min-w-[44px] rounded-xl flex items-center justify-center text-[12px] font-bold tracking-tight border transition-all cursor-pointer select-none ${
@@ -401,7 +407,7 @@ function SportScreeningControl({ profile, set }) {
               </AnimatePresence>
 
               <AnimatePresence initial={false}>
-                {profile.sportDays.length > 0 && (
+                {sportDays.length > 0 && (
                   <motion.div key="sport-intensity" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={SPRING} className="overflow-hidden">
                     <Segmented label="Nível de intensidade" size="lg" value={profile.sportIntensity} onChange={(v) => set('sportIntensity', v)} options={SPORT_INTENSITIES} />
                   </motion.div>
@@ -431,17 +437,20 @@ function SportScreeningControl({ profile, set }) {
   );
 }
 
-const listOf = (ids, opts, empty) => (ids.length ? ids.map((id) => labelOf(opts, id)).join(', ') : empty);
+const listOf = (ids, opts, empty) => (Array.isArray(ids) && ids.length ? ids.map((id) => labelOf(opts, id)).join(', ') : empty);
 
 function ReviewControl({ profile, goTo }) {
   const formattedDays = formatTrainingDays(profile.trainingDays);
+  const weightKg = Number.isFinite(Number(profile.weightKg)) ? Number(profile.weightKg) : 75;
+  const age = profile.age ?? 25;
+  const heightCm = profile.heightCm ?? 175;
   const sportSummary = profile.hasSport
     ? `${listOf(profile.sports, SPORTS, '—')} · ${formatTrainingDays(profile.sportDays) || '—'} · ${labelOf(SPORT_INTENSITIES, profile.sportIntensity)}`
     : 'Foco exclusivo em musculação';
   const rows = [
     ['Objetivo', labelOf(GOALS, profile.primaryGoal), 'goal'],
     ['Experiência', labelOf(LEVELS, profile.experienceLevel), 'level'],
-    ['Biometria', `${profile.age} anos · ${profile.weightKg.toLocaleString('pt-PT')} kg · ${profile.heightCm} cm`, 'weight'],
+    ['Biometria', `${age} anos · ${weightKg.toLocaleString('pt-PT')} kg · ${heightCm} cm`, 'weight'],
     ['Frequência', `${profile.daysPerWeek} dias · ${splitSummaryOf(profile)}`, 'frequency'],
     ['Dias de treino', formattedDays || `${profile.daysPerWeek} dias`, 'frequency'],
     ['Atleta híbrido', sportSummary, 'sport'],

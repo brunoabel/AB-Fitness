@@ -16,6 +16,9 @@ describe('contentFilter — moderação preventiva no Clube', () => {
     assert.equal(containsOffensiveContent('nazi.99', { isUsername: true }), true);
     assert.equal(containsOffensiveContent('bruno.passada', { isUsername: true }), false);
     assert.equal(containsOffensiveContent('analise.treino', { isUsername: true }), false);
+    assert.equal(containsOffensiveContent('computador_fit', { isUsername: true }), false);
+    assert.equal(containsOffensiveContent('nazira.run', { isUsername: true }), false);
+    assert.equal(containsOffensiveContent('puta_fit', { isUsername: true }), true);
   });
 
   it('não bloqueia termos normais de treino e português', () => {
@@ -23,6 +26,8 @@ describe('contentFilter — moderação preventiva no Clube', () => {
     assert.equal(containsOffensiveContent('Análise semanal de carga no computador'), false);
     assert.equal(containsOffensiveContent('Treino concluído: 4 séries de supino reto!'), false);
     assert.equal(containsOffensiveContent(''), false);
+    assert.equal(containsOffensiveContent('O meu puto ficou na bicha do ginásio'), false);
+    assert.equal(containsOffensiveContent('Não vou violar a regra do descanso'), false);
   });
 
   it('validateCleanText devolve mensagem clara em pt-PT quando bloqueia', () => {

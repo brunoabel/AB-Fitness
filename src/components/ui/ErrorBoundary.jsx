@@ -59,7 +59,7 @@ export default class ErrorBoundary extends Component {
       <div
         role="alert"
         className={`${
-          compact ? 'min-h-[280px] mx-4 my-6 rounded-3xl border border-white/[0.08] bg-surface' : 'min-h-screen bg-app'
+          compact ? 'min-h-[280px] mx-4 my-6 rounded-3xl border border-white/[0.08] bg-surface' : 'min-h-dvh bg-app'
         } flex flex-col items-center justify-center p-6 text-center`}
       >
         <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center mb-4">

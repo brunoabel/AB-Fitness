@@ -61,6 +61,8 @@ export default function AthleteWorkspace({
   const [savingTags, setSavingTags] = useState(false);
   const [confirmArchiveProgId, setConfirmArchiveProgId] = useState(null);
   const [confirmUnlink, setConfirmUnlink] = useState(false);
+  const [loadError, setLoadError] = useState(null);
+  const [actionError, setActionError] = useState(null);
 
   // Atleta pedido mais recente: respostas atrasadas de outro atleta não podem escrever neste ecrã
   const latestAthleteRef = useRef(athleteId);
@@ -69,28 +71,46 @@ export default function AthleteWorkspace({
   const load = async () => {
     const requestedId = athleteId;
     setLoading(true);
-    const [ctx, progs, fb, checkins] = await Promise.all([
-      getAthleteContext(requestedId),
-      listAssignedProgramsForAthlete(requestedId),
-      listAthleteFeedback(requestedId),
-      listAthleteReadiness(requestedId, 7).catch(() => [])
-    ]);
-    if (latestAthleteRef.current !== requestedId) return;
-    setContext(ctx.data);
-    setReadiness(checkins);
-    setPrograms(progs.data || []);
-    setFeedback(fb.data || []);
-    const resolvedNote = athleteSummary?.private_notes ?? ctx.data?.privateNote ?? '';
-    setNote(resolvedNote);
-    if (ctx.data?.tags?.length && (!initialTags || initialTags.length === 0)) {
-      setTags(ctx.data.tags);
+    setLoadError(null);
+    try {
+      const [ctx, progs, fb, checkins] = await Promise.all([
+        getAthleteContext(requestedId),
+        listAssignedProgramsForAthlete(requestedId),
+        listAthleteFeedback(requestedId),
+        listAthleteReadiness(requestedId, 7).catch(() => [])
+      ]);
+      if (latestAthleteRef.current !== requestedId) return;
+      if (ctx.error || progs.error || fb.error) {
+        setLoadError('Não foi possível carregar os dados do atleta.');
+      }
+      if (!ctx.error) {
+        setContext(ctx.data);
+        const resolvedNote = ctx.data && 'privateNote' in ctx.data
+          ? (ctx.data.privateNote ?? '')
+          : (athleteSummary?.private_notes ?? '');
+        setNote(resolvedNote);
+        if (ctx.data?.tags?.length && (!initialTags || initialTags.length === 0)) {
+          setTags(ctx.data.tags);
+        }
+      }
+      setReadiness(checkins);
+      setPrograms(progs.data || []);
+      setFeedback(fb.data || []);
+    } catch {
+      if (latestAthleteRef.current === requestedId) {
+        setLoadError('Não foi possível carregar os dados do atleta.');
+      }
+    } finally {
+      if (latestAthleteRef.current === requestedId) {
+        setLoading(false);
+      }
     }
-    setLoading(false);
   };
 
   useEffect(() => {
     setConfirmArchiveProgId(null);
     setConfirmUnlink(false);
+    setActionError(null);
     setTags(initialTags);
     setNote(athleteSummary?.private_notes || '');
     load();
@@ -98,11 +118,24 @@ export default function AthleteWorkspace({
   }, [athleteId]);
 
   const persistTags = async (nextTags) => {
+    const prevTags = tags;
     setTags(nextTags);
     setSavingTags(true);
-    await setRosterTags(athleteId, nextTags);
-    setSavingTags(false);
-    onTagsChanged?.();
+    setActionError(null);
+    try {
+      const { error } = await setRosterTags(athleteId, nextTags);
+      if (error) {
+        setTags(prevTags);
+        setActionError('Não foi possível guardar as etiquetas.');
+        return;
+      }
+      onTagsChanged?.();
+    } catch {
+      setTags(prevTags);
+      setActionError('Não foi possível guardar as etiquetas.');
+    } finally {
+      setSavingTags(false);
+    }
   };
 
   const addTag = () => {
@@ -140,19 +173,36 @@ export default function AthleteWorkspace({
     }
     triggerHaptic(10);
     setConfirmArchiveProgId(null);
-    await archiveAssignedProgram(programId);
-    load();
+    setActionError(null);
+    try {
+      const { error } = await archiveAssignedProgram(programId);
+      if (error) {
+        setActionError('Não foi possível arquivar a prescrição.');
+        return;
+      }
+      load();
+    } catch {
+      setActionError('Não foi possível arquivar a prescrição.');
+    }
   };
 
   const saveNote = async () => {
     setSavingNote(true);
-    const { error } = await setRosterNote(athleteId, note);
-    setSavingNote(false);
-    if (!error) {
+    setActionError(null);
+    try {
+      const { error } = await setRosterNote(athleteId, note);
+      if (error) {
+        setActionError('Não foi possível guardar a nota privada.');
+        return;
+      }
       triggerHaptic(10);
       setNoteSavedFlash(true);
       setTimeout(() => setNoteSavedFlash(false), 2000);
       onTagsChanged?.();
+    } catch {
+      setActionError('Não foi possível guardar a nota privada.');
+    } finally {
+      setSavingNote(false);
     }
   };
 
@@ -168,6 +218,22 @@ export default function AthleteWorkspace({
 
   const content = (
     <main className={embedded ? 'max-w-3xl px-5 sm:px-7 py-5 space-y-6' : 'max-w-3xl mx-auto w-full px-4 sm:px-6 py-5 space-y-6 flex-1'}>
+      {(loadError || actionError) && (
+        <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 flex items-center justify-between gap-3">
+          <p className="text-[12px] text-rose-300" role="alert">
+            {loadError || actionError}
+          </p>
+          {loadError && (
+            <button
+              type="button"
+              onClick={load}
+              className="min-h-[36px] px-3 rounded-lg bg-surface border border-white/[0.08] text-[12px] font-semibold text-white hover:bg-surface-2 cursor-pointer shrink-0"
+            >
+              Tentar novamente
+            </button>
+          )}
+        </div>
+      )}
       {loading ? (
         <SkeletonList rows={4} label="A carregar dossiê do atleta" />
       ) : (
@@ -517,7 +583,7 @@ export default function AthleteWorkspace({
   );
 
   return (
-    <div className={embedded ? 'h-full overflow-y-auto' : 'min-h-screen bg-app text-zinc-100 flex flex-col'}>
+    <div className={embedded ? 'h-full overflow-y-auto' : 'min-h-dvh bg-app text-zinc-100 flex flex-col'}>
       {!embedded && (
         <header className="sticky top-0 z-20 w-full bg-surface/95 backdrop-blur-md border-b border-white/[0.08] pt-[max(env(safe-area-inset-top,0px),12px)]">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-2.5 pb-3 flex items-center gap-3">
