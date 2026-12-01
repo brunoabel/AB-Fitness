@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Layers, RotateCcw, Share2, Sparkles, X } from 'lucide-react';
+import { Layers, RotateCcw, Share2, Sparkles, X } from 'lucide-react';
 import {
   TRAINING_BLOCKS,
   getActiveBlock,
@@ -11,13 +11,12 @@ import {
 } from '../../utils/trainingBlocks';
 import { buildBlockReportCard, shareBlockReportCard } from '../../utils/blockReportCard';
 import { getWorkoutHistory, getRunsHistory } from '../../utils/storage';
-import { copyWorkoutResultCardToClipboard } from '../../utils/workoutResultCard';
 import { sound, triggerHaptic } from '../../utils/audio';
 
 const VARIANTS = [
-  { id: 'card', label: 'Card OLED' },
-  { id: 'sticker-white', label: 'Sticker Claro' },
-  { id: 'sticker-dark', label: 'Sticker Escuro' }
+  { id: 'card', label: 'Cartão' },
+  { id: 'sticker-white', label: 'Sticker claro' },
+  { id: 'sticker-dark', label: 'Sticker escuro' }
 ];
 
 export default function TrainingBlockModal({ onClose, onBlockChange }) {
@@ -27,7 +26,6 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
   const [variant, setVariant] = useState('card');
   const [previewUrl, setPreviewUrl] = useState(null);
   const [previewBlob, setPreviewBlob] = useState(null);
-  const [copied, setCopied] = useState(false);
 
   const report = useMemo(() => {
     if (!activeBlock) return null;
@@ -89,18 +87,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
   const handleShare = async () => {
     triggerHaptic(12);
     const blob = previewBlob || (report ? await buildBlockReportCard(report, variant) : null);
-    if (blob) await shareBlockReportCard(blob, `${activeBlock?.title || 'Bloco'} — AB Fitness`);
-  };
-
-  const handleCopy = async () => {
-    triggerHaptic(10);
-    const blob = previewBlob || (report ? await buildBlockReportCard(report, variant) : null);
-    if (!blob) return;
-    const ok = await copyWorkoutResultCardToClipboard(blob);
-    if (ok) {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    }
+    if (blob) await shareBlockReportCard(blob);
   };
 
   return (
@@ -280,7 +267,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                         triggerHaptic(6);
                         setVariant(v.id);
                       }}
-                      className={`flex-1 min-h-[36px] rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                      className={`flex-1 min-h-[44px] rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                         variant === v.id
                           ? 'bg-accent border-accent-hover text-white'
                           : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
@@ -297,25 +284,14 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                   </div>
                 )}
 
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleShare}
-                    className="flex-1 min-h-[48px] rounded-full bg-primary hover:bg-zinc-200 text-app text-xs font-bold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform cursor-pointer"
-                  >
-                    <Share2 className="w-4 h-4" strokeWidth={2} />
-                    <span>Partilhar relatório</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    aria-label="Copiar imagem do relatório"
-                    className="min-h-[48px] px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                    <span>{copied ? 'Copiado' : 'Copiar'}</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="w-full min-h-[48px] rounded-full bg-primary hover:bg-zinc-200 text-app text-sm font-bold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform cursor-pointer"
+                >
+                  <Share2 className="w-4 h-4" strokeWidth={2} />
+                  <span>Partilhar</span>
+                </button>
               </div>
 
               {/* Ações secundárias */}

@@ -1,35 +1,47 @@
 /**
- * blockReportCard.js — Relatório Partilhável de Bloco (9:16 OLED + Stickers Transparentes)
- * Gera uma imagem PNG 1080x1920 para Instagram Stories / WhatsApp com consistência,
- * tonelagem, distância de corrida e top evoluções de e1RM no bloco.
+ * blockReportCard.js · Relatório partilhável de bloco de treino (AB Fitness).
+ * Mesma linguagem da base comum (utils/shareCardKit.js): fundo preto com brilho navy,
+ * um número grande como herói e linha de estatísticas por baixo (semanas, sessões, volume).
+ * Variantes: 'card' (opaco 1080x1920), 'sticker-white' e 'sticker-dark' (transparentes).
  */
 
-const W = 1080;
-const H = 1920;
-const NAVY = '#2B4A7A';
+import {
+  CARD_W,
+  CARD_H,
+  PAD,
+  FONT,
+  WHITE,
+  MUTED,
+  createShareCard,
+  paintBackground,
+  drawHeader,
+  drawFooter,
+  drawStatRow,
+  text,
+  wrapText,
+  formatVolume,
+  canvasToBlob,
+  shareImageBlob,
+  shortDatePt
+} from './shareCardKit.js';
 
 const VARIANTS = {
   card: { transparent: false },
-  'sticker-white': { transparent: true, ink: '#ffffff', sub: 'rgba(255,255,255,0.75)', shadow: 'rgba(0,0,0,0.65)' },
-  'sticker-dark': { transparent: true, ink: '#0a0a0c', sub: 'rgba(10,10,12,0.75)', shadow: 'rgba(255,255,255,0.55)' }
+  'sticker-white': {
+    transparent: true,
+    ink: '#ffffff',
+    sub: 'rgba(255,255,255,0.72)',
+    faint: 'rgba(255,255,255,0.52)',
+    shadow: 'rgba(0,0,0,0.45)'
+  },
+  'sticker-dark': {
+    transparent: true,
+    ink: '#0a0a0c',
+    sub: 'rgba(10,10,12,0.72)',
+    faint: 'rgba(10,10,12,0.52)',
+    shadow: 'rgba(255,255,255,0.55)'
+  }
 };
-
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-function label(ctx, text, x, y, { size = 26, weight = 700, color = '#a1a1aa', align = 'left' } = {}) {
-  ctx.font = `${weight} ${size}px system-ui, -apple-system, sans-serif`;
-  ctx.fillStyle = color;
-  ctx.textAlign = align;
-  ctx.fillText(text, x, y);
-}
 
 function formatTonnage(kg) {
   const n = Math.round(Number(kg) || 0);
@@ -65,127 +77,169 @@ export function buildBlockReportCardContent(report) {
   return { eyebrow, headline, subline, stats, progressions, totalVolumeText: formatTonnage(totalVolumeKg), totalRunKm };
 }
 
-function drawOpaqueCard(ctx, content) {
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#0b0d12');
-  bg.addColorStop(1, '#040507');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  const glow = ctx.createRadialGradient(W / 2, 280, 40, W / 2, 280, 620);
-  glow.addColorStop(0, 'rgba(43, 74, 122, 0.28)');
-  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, 960);
-
-  label(ctx, content.eyebrow, W / 2, 160, { size: 26, weight: 800, color: '#c9d6ef', align: 'center' });
-  label(ctx, content.headline, W / 2, 255, { size: 58, weight: 900, color: '#ffffff', align: 'center' });
-  label(ctx, content.subline, W / 2, 315, { size: 30, weight: 600, color: 'rgba(255,255,255,0.65)', align: 'center' });
-
-  let y = 440;
-  const segW = (W - 140) / 3;
-  content.stats.forEach((s, i) => {
-    const cx = 70 + segW * i + segW / 2;
-    label(ctx, s.label, cx, y, { size: 22, weight: 700, color: '#71717a', align: 'center' });
-    label(ctx, s.value, cx, y + 66, { size: 48, weight: 900, color: '#ffffff', align: 'center' });
-    if (i > 0) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(70 + segW * i, y - 24);
-      ctx.lineTo(70 + segW * i, y + 60);
-      ctx.stroke();
+/** Escolhe o número principal (herói) do relatório do bloco sem repetir com a linha inferior. */
+export function buildBlockReportHero(report) {
+  const progs = Array.isArray(report?.topProgressions) ? report.topProgressions : [];
+  if (progs.length > 0) {
+    const p = progs[0];
+    const peakStr = String(p.best1RM ?? 0).replace('.', ',');
+    const deltaKgStr = String(p.deltaKg ?? 0).replace('.', ',');
+    if (Number(p.deltaPct) > 0) {
+      return {
+        kind: 'progression',
+        value: `+${Math.round(Number(p.deltaPct))}`,
+        unit: '%',
+        label: p.exerciseName || 'Evolução de força',
+        detail: `+${deltaKgStr} kg · pico ${peakStr} kg`
+      };
     }
-  });
-
-  y += 190;
-
-  if (content.progressions.length > 0) {
-    label(ctx, 'EVOLUÇÃO DE FORÇA (1RM EST.)', 85, y, { size: 22, weight: 700, color: '#71717a' });
-    y += 42;
-    content.progressions.forEach((p) => {
-      ctx.fillStyle = 'rgba(255,255,255,0.04)';
-      roundRect(ctx, 80, y, W - 160, 140, 26);
-      ctx.fill();
-      ctx.strokeStyle = `${NAVY}90`;
-      ctx.lineWidth = 2;
-      roundRect(ctx, 80, y, W - 160, 140, 26);
-      ctx.stroke();
-
-      label(ctx, p.name, 115, y + 58, { size: 34, weight: 800, color: '#ffffff' });
-      label(ctx, `Pico: ${p.peak}`, 115, y + 102, { size: 24, weight: 600, color: '#a1a1aa' });
-      label(ctx, p.delta, W - 115, y + 84, { size: 36, weight: 900, color: '#34d399', align: 'right' });
-      y += 162;
-    });
-  } else {
-    label(ctx, 'VOLUME ACUMULADO', W / 2, y + 40, { size: 24, weight: 700, color: '#71717a', align: 'center' });
-    label(ctx, content.totalVolumeText, W / 2, y + 120, { size: 72, weight: 900, color: '#ffffff', align: 'center' });
+    return {
+      kind: 'progression',
+      value: `+${deltaKgStr}`,
+      unit: 'kg',
+      label: p.exerciseName || 'Evolução de força',
+      detail: `Pico ${peakStr} kg (1RM est.)`
+    };
   }
 
-  label(ctx, 'Consistência · Progressão Real', W / 2, H - 140, { size: 24, weight: 600, color: 'rgba(255,255,255,0.35)', align: 'center' });
-  label(ctx, 'www.abfitness.app', W / 2, H - 90, { size: 28, weight: 800, color: 'rgba(255,255,255,0.55)', align: 'center' });
+  const runKm = Number(report?.totalRunKm) || 0;
+  if (runKm > 0) {
+    const runs = Number(report?.runsCompleted) || 0;
+    return {
+      kind: 'run',
+      value: String(runKm).replace('.', ','),
+      unit: 'km',
+      label: 'Distância no bloco',
+      detail: runs > 0 ? `${runs} ${runs === 1 ? 'corrida' : 'corridas'}` : ''
+    };
+  }
+
+  const volKg = Number(report?.totalVolumeKg) || 0;
+  if (volKg > 0) {
+    const vol = formatVolume(volKg);
+    return {
+      kind: 'volume',
+      value: vol.value,
+      unit: vol.unit,
+      label: 'Volume no bloco',
+      detail: ''
+    };
+  }
+
+  const consistency = Math.max(0, Math.round(Number(report?.consistencyPct) || 0));
+  return {
+    kind: 'consistency',
+    value: String(consistency),
+    unit: '%',
+    label: 'Consistência no bloco',
+    detail: ''
+  };
 }
 
-function drawTransparentSticker(ctx, content, { ink, sub, shadow }) {
-  ctx.clearRect(0, 0, W, H);
-  ctx.shadowColor = shadow;
-  ctx.shadowBlur = 16;
-  ctx.shadowOffsetY = 4;
+/** Linha inferior de estatísticas (semanas, sessões e volume/consistência sem repetir o herói). */
+export function buildBlockReportStatCols(report, hero) {
+  const totalWeeks = Math.max(1, Number(report?.totalWeeks ?? report?.block?.weeks) || 1);
+  const currentWeek = Math.max(1, Math.min(totalWeeks, Number(report?.currentWeek) || 1));
+  const cols = [
+    ['Semanas', report?.isFinished ? String(totalWeeks) : `${currentWeek}/${totalWeeks}`],
+    ['Sessões', String(Math.max(0, Math.round(Number(report?.workoutsCompleted) || 0)))]
+  ];
 
-  const top = H / 2 - 380;
-  label(ctx, 'AB FITNESS · BLOCO', W / 2, top, { size: 30, weight: 900, color: ink, align: 'center' });
-  label(ctx, content.headline, W / 2, top + 90, { size: 54, weight: 900, color: ink, align: 'center' });
-  label(ctx, content.subline, W / 2, top + 150, { size: 28, weight: 700, color: sub, align: 'center' });
-
-  const segW = (W - 140) / 3;
-  const y = top + 270;
-  content.stats.forEach((s, i) => {
-    const cx = 70 + segW * i + segW / 2;
-    label(ctx, s.label, cx, y, { size: 22, weight: 700, color: sub, align: 'center' });
-    label(ctx, s.value, cx, y + 64, { size: 46, weight: 900, color: ink, align: 'center' });
-  });
-
-  if (content.progressions[0]) {
-    const topEx = content.progressions[0];
-    label(ctx, `${topEx.name}  ${topEx.delta}`, W / 2, y + 190, { size: 34, weight: 800, color: ink, align: 'center' });
+  const volKg = Number(report?.totalVolumeKg) || 0;
+  if (hero?.kind !== 'volume' && volKg > 0) {
+    const vol = formatVolume(volKg);
+    cols.push(['Volume', `${vol.value} ${vol.unit}`]);
+  } else if (hero?.kind !== 'consistency') {
+    const consistency = Math.max(0, Math.round(Number(report?.consistencyPct) || 0));
+    cols.push(['Consistência', `${consistency}%`]);
   }
+  return cols;
+}
+
+function drawBlockHierarchy(ctx, report, content, { ink, sub, faint, showLogo, logo }) {
+  if (showLogo) {
+    drawHeader(ctx, logo);
+  } else {
+    text(ctx, 'AB Fitness', PAD, 156, { size: 30, weight: 700, color: ink });
+    text(ctx, shortDatePt(new Date()), CARD_W - PAD, 156, { size: 30, weight: 600, color: sub, align: 'right' });
+  }
+
+  text(ctx, 'RELATÓRIO DE BLOCO', PAD, 330, { size: 30, weight: 700, color: sub, spacing: 3 });
+  const titleLines = wrapText(ctx, content.headline, CARD_W - PAD * 2, 2, `700 64px ${FONT}`);
+  titleLines.forEach((line, i) => text(ctx, line, PAD, 420 + i * 78, { size: 64, weight: 700, color: ink }));
+
+  const hero = buildBlockReportHero(report);
+  const statCols = buildBlockReportStatCols(report, hero);
+
+  const heroTop = 420 + titleLines.length * 78 + 150;
+  const heroLabel = wrapText(ctx, hero.label, CARD_W - PAD * 2, 1, `600 42px ${FONT}`)[0] || hero.label;
+  text(ctx, heroLabel, PAD, heroTop, { size: 42, weight: 600, color: sub });
+
+  const numSize = hero.value.length >= 5 ? 200 : 240;
+  text(ctx, hero.value, PAD, heroTop + 220, { size: numSize, weight: 800, color: ink });
+  ctx.font = `800 ${numSize}px ${FONT}`;
+  const numW = ctx.measureText(hero.value).width;
+  if (hero.unit) {
+    text(ctx, hero.unit, PAD + numW + 20, heroTop + 220, { size: 80, weight: 600, color: ink });
+  }
+  if (hero.detail) {
+    text(ctx, hero.detail, PAD, heroTop + 292, { size: 34, weight: 600, color: sub });
+  }
+
+  if (hero.kind === 'progression' && content.progressions.length > 1) {
+    content.progressions.slice(1, 3).forEach((p, i) => {
+      const y = heroTop + 390 + i * 74;
+      text(ctx, p.name, PAD, y, { size: 36, weight: 600, color: ink });
+      text(ctx, p.delta, CARD_W - PAD, y, { size: 36, weight: 700, color: sub, align: 'right' });
+    });
+  }
+
+  drawStatRow(ctx, statCols, CARD_H - 420, { valueSize: 70, labelColor: sub, valueColor: ink });
+  drawFooter(ctx, { color: faint });
+}
+
+async function drawHeroCard(report, content) {
+  const { canvas, ctx, logo } = await createShareCard();
+  paintBackground(ctx, { glowY: 820 });
+  drawBlockHierarchy(ctx, report, content, {
+    ink: WHITE,
+    sub: MUTED,
+    faint: 'rgba(255,255,255,0.42)',
+    showLogo: true,
+    logo
+  });
+  return canvasToBlob(canvas);
+}
+
+async function drawTransparentSticker(report, content, config) {
+  const { canvas, ctx } = await createShareCard();
+  ctx.clearRect(0, 0, CARD_W, CARD_H);
+  ctx.shadowColor = config.shadow;
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 2;
+
+  drawBlockHierarchy(ctx, report, content, {
+    ink: config.ink,
+    sub: config.sub,
+    faint: config.faint,
+    showLogo: false,
+    logo: null
+  });
 
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
   ctx.shadowOffsetY = 0;
+  return canvasToBlob(canvas);
 }
 
 export async function buildBlockReportCard(report, variant = 'card') {
   const content = buildBlockReportCardContent(report);
   if (!content) return null;
   const config = VARIANTS[variant] || VARIANTS.card;
-
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-
-  if (config.transparent) drawTransparentSticker(ctx, content, config);
-  else drawOpaqueCard(ctx, content);
-
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (!config.transparent) return drawHeroCard(report, content);
+  return drawTransparentSticker(report, content, config);
 }
 
-export async function shareBlockReportCard(blob, title = 'Relatório de Bloco — AB Fitness') {
-  if (!blob) return;
-  const file = new File([blob], 'ab-fitness-bloco.png', { type: 'image/png' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title });
-      return;
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `ab-fitness-bloco-${Date.now()}.png`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+export async function shareBlockReportCard(blob) {
+  return shareImageBlob(blob, 'ab-fitness-bloco.png');
 }

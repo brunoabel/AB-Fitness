@@ -2,9 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { ModalBackdrop, ModalPanel } from './ui/Modal';
 import confetti from 'canvas-confetti';
-import { Trophy, Clock, CheckCircle, Check, Dumbbell, Sparkles, Share2, ArrowRight, Copy } from 'lucide-react';
+import { Trophy, Clock, CheckCircle, Dumbbell, Sparkles, Share2, ArrowRight } from 'lucide-react';
 import { sound, triggerHaptic } from '../utils/audio';
-import { buildWorkoutResultCard, shareWorkoutResultCard, copyWorkoutResultCardToClipboard } from '../utils/workoutResultCard';
+import { buildWorkoutResultCard, shareWorkoutResultCard } from '../utils/workoutResultCard';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { isBeginnerProfile } from './onboarding/profileSchema';
 
@@ -12,6 +12,11 @@ const CARD_VARIANTS = [
   { id: 'card', label: 'Cartão' },
   { id: 'sticker-white', label: 'Sticker claro' },
   { id: 'sticker-dark', label: 'Sticker escuro' }
+];
+
+const CARD_FORMATS = [
+  { id: 'story', label: 'Story 9:16' },
+  { id: 'feed', label: 'Feed 1:1' }
 ];
 
 export default function CelebrationModal({ 
@@ -26,11 +31,12 @@ export default function CelebrationModal({
 }) {
   const reduce = useReducedMotion();
   const isSimpleMode = isBeginnerProfile(getLocalFitnessProfile());
-  const [copied, setCopied] = useState(false);
   const [cardVariant, setCardVariant] = useState('card');
+  const [aspectRatio, setAspectRatio] = useState('story');
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isSharing, setIsSharing] = useState(false);
   const previewUrlRef = useRef(null);
+  const blobRef = useRef(null);
 
   const cardParams = {
     workoutName: (workout?.title && workout?.name && workout.title !== workout.name)
@@ -42,11 +48,12 @@ export default function CelebrationModal({
     newPRs
   };
 
-  // Pré-visualização ao vivo: regenera o Canvas sempre que a variante muda
+  // Pré-visualização ao vivo: regenera o Canvas sempre que a variante ou o formato muda
   useEffect(() => {
     let active = true;
-    buildWorkoutResultCard(cardParams, cardVariant).then((blob) => {
+    buildWorkoutResultCard(cardParams, cardVariant, { aspectRatio }).then((blob) => {
       if (!active || !blob) return;
+      blobRef.current = blob;
       const url = URL.createObjectURL(blob);
       if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
       previewUrlRef.current = url;
@@ -56,7 +63,7 @@ export default function CelebrationModal({
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cardVariant]);
+  }, [cardVariant, aspectRatio]);
 
   useEffect(() => () => {
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
@@ -81,21 +88,19 @@ export default function CelebrationModal({
     triggerHaptic(10);
     setIsSharing(true);
     try {
-      const blob = await buildWorkoutResultCard(cardParams, cardVariant);
+      const blob = blobRef.current || (await buildWorkoutResultCard(cardParams, cardVariant, { aspectRatio }));
       await shareWorkoutResultCard(blob, { hasPRs: newPRs?.length > 0 });
     } catch {
-      // Falha a gerar/partilhar o cartão (ex.: navegador sem suporte a Canvas/Share) -> texto simples
+      // Falha a gerar/partilhar o cartão -> texto simples
       const textToShare = `Treino concluído no AB Fitness!\n"Consistência gera evolução permanente."\nTempo: ${durationMinutes} min • ${totalSetsCompleted} séries • ${totalVolumeKg} kg levantados.\nFoco e evolução contínua!`;
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Treino Concluído — AB Fitness', text: textToShare });
+          await navigator.share({ title: 'Treino Concluído · AB Fitness', text: textToShare });
         } catch {}
       } else {
         try {
           await navigator.clipboard.writeText(textToShare);
           triggerHaptic(15);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2500);
         } catch {}
       }
     } finally {
@@ -103,29 +108,12 @@ export default function CelebrationModal({
     }
   };
 
-  const handleCopyImage = async () => {
-    triggerHaptic(10);
-    setIsSharing(true);
-    try {
-      const blob = await buildWorkoutResultCard(cardParams, cardVariant);
-      const ok = await copyWorkoutResultCardToClipboard(blob);
-      if (ok) {
-        triggerHaptic(15);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2500);
-      } else {
-        await shareWorkoutResultCard(blob, { hasPRs: newPRs?.length > 0 });
-      }
-    } catch {}
-    setIsSharing(false);
-  };
-
   return (
     <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
       <ModalPanel 
         onClose={onClose}
         ariaLabel="Treino Concluído"
-        className="w-full max-w-sm bg-app rounded-t-3xl sm:rounded-2xl overflow-hidden border border-white/[0.08] flex flex-col"
+        className="w-full max-w-sm bg-app rounded-t-3xl sm:rounded-2xl overflow-y-auto max-h-[92dvh] border border-white/[0.08] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Banner com Troféu */}
@@ -263,11 +251,15 @@ export default function CelebrationModal({
               }}
             >
               {previewUrl && (
-                <img src={previewUrl} alt="Pré-visualização do cartão de partilha" className="w-full aspect-[9/16] object-cover" />
+                <img
+                  src={previewUrl}
+                  alt="Pré-visualização do cartão de partilha"
+                  className={`w-full ${aspectRatio === 'feed' ? 'aspect-square' : 'aspect-[9/16]'} object-cover`}
+                />
               )}
             </div>
 
-            <div className="flex-1 min-w-0 space-y-1.5">
+            <div className="flex-1 min-w-0 space-y-2">
               <p className="text-[11px] text-zinc-500">
                 {cardVariant === 'card' ? 'Cartão com fundo, pronto a partilhar.' : 'Fundo transparente, para pôr sobre uma foto.'}
               </p>
@@ -278,15 +270,43 @@ export default function CelebrationModal({
                     type="button"
                     onClick={() => {
                       triggerHaptic(8);
+                      blobRef.current = null;
                       setCardVariant(v.id);
                     }}
-                    className={`text-left px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    className={`text-left px-2.5 min-h-[36px] py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       cardVariant === v.id ? 'bg-white text-black' : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]'
                     }`}
                   >
                     {v.label}
                   </button>
                 ))}
+              </div>
+              <div
+                role="radiogroup"
+                aria-label="Formato do cartão"
+                className="grid grid-cols-2 gap-1 p-1 rounded-full bg-surface border border-white/[0.08]"
+              >
+                {CARD_FORMATS.map((f) => {
+                  const active = aspectRatio === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => {
+                        triggerHaptic(8);
+                        blobRef.current = null;
+                        setAspectRatio(f.id);
+                      }}
+                      className={`min-h-[36px] rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                        active ? 'bg-primary text-app' : 'text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -302,34 +322,14 @@ export default function CelebrationModal({
             <ArrowRight className="w-4 h-4" />
           </button>
 
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={handleShare}
-              disabled={isSharing}
-              className="min-h-[44px] py-2.5 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 font-semibold text-xs border border-white/[0.08] transition-colors flex items-center justify-center gap-1.5 active:scale-[0.98] cursor-pointer disabled:opacity-60"
-            >
-              <Share2 className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Partilhar</span>
-            </button>
-
-            <button
-              onClick={handleCopyImage}
-              disabled={isSharing}
-              className="min-h-[44px] py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-semibold text-xs border border-white/10 transition-all flex items-center justify-center gap-1.5 active:scale-[0.98] cursor-pointer disabled:opacity-60"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400 stroke-[2.5]" />
-                  <span className="text-emerald-400">Copiado!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>Copiar imagem</span>
-                </>
-              )}
-            </button>
-          </div>
+          <button
+            onClick={handleShare}
+            disabled={isSharing}
+            className="w-full min-h-[48px] rounded-full bg-surface hover:bg-surface-2 text-white font-semibold text-sm border border-white/[0.08] transition-colors flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60"
+          >
+            <Share2 className="w-4 h-4" />
+            <span>Partilhar</span>
+          </button>
         </div>
       </ModalPanel>
     </ModalBackdrop>

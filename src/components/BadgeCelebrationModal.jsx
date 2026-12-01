@@ -52,7 +52,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
     } catch {
       const textToShare = `Desbloqueei "${badge?.title}" no AB Fitness!\n${badge?.desc || ''}`;
       if (navigator.share) {
-        try { await navigator.share({ title: `${badge?.title} — AB Fitness`, text: textToShare }); } catch {}
+        try { await navigator.share({ title: `${badge?.title} · AB Fitness`, text: textToShare }); } catch {}
       } else {
         try {
           await navigator.clipboard.writeText(textToShare);
@@ -137,7 +137,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
             ) : (
               <>
                 <Share2 className="w-3.5 h-3.5 text-zinc-400" />
-                <span>{isSharing ? 'A gerar cartão...' : 'Partilhar Troféu'}</span>
+                <span>{isSharing ? 'A gerar cartão...' : 'Partilhar'}</span>
               </>
             )}
           </button>

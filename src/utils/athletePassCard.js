@@ -4,6 +4,7 @@
  */
 
 import { getAthleteRank } from './userVerification.js';
+import { shareImageBlob } from './shareCardKit.js';
 
 export { getAthleteRank };
 
@@ -304,33 +305,8 @@ export async function buildAthletePassStoryBlob({ profile = {}, stats = {} } = {
 
 /** Partilha o Athlete Pass em Story via Web Share API com fallback para download PNG. */
 export async function shareAthletePassStory(blob, { username = '' } = {}) {
-  if (!blob) return 'failed';
   const cleanUser = sanitizeUsername(username);
   const fileName = cleanUser ? `ab-pass-${cleanUser}.png` : 'ab-athlete-pass.png';
-  const file = new File([blob], fileName, { type: 'image/png' });
-  const inviteUrl = cleanUser ? `https://www.abfitness.app/?u=${encodeURIComponent(cleanUser)}` : 'https://www.abfitness.app';
-
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({
-        files: [file],
-        title: cleanUser ? `@${cleanUser} — AB Fitness Pass` : 'AB Fitness Athlete Pass',
-        text: cleanUser
-          ? `Segue-me no AB Fitness (@${cleanUser}): ${inviteUrl}`
-          : `Vem treinar comigo no AB Fitness: ${inviteUrl}`
-      });
-      return 'shared';
-    } catch (err) {
-      if (err?.name === 'AbortError') return 'cancelled';
-    }
-  }
-
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return 'downloaded';
+  return shareImageBlob(blob, fileName);
 }
 

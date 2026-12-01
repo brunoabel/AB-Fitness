@@ -3,8 +3,11 @@
  * Gera um card cinematográfico 9:16 (1080x1920) em Canvas otimizado para Instagram Stories e WhatsApp.
  */
 
-export async function generateAndShareWorkoutCard(treino) {
-  if (!treino) return;
+import { canvasToBlob, shareImageBlob } from './shareCardKit.js';
+
+export async function generateAndShareWorkoutCard(input) {
+  const treino = input?.workout || input;
+  if (!treino) return 'failed';
 
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
@@ -126,30 +129,6 @@ export async function generateAndShareWorkoutCard(treino) {
   ctx.fillText('www.abfitness.app', 540, 1800);
 
   // 8. Compartilhar ou Baixar
-  canvas.toBlob(async (blob) => {
-    if (!blob) return;
-
-    const file = new File([blob], 'treino-ab-coach.png', { type: 'image/png' });
-
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({
-          files: [file],
-          title: `Treino AB Coach: ${treino.nome}`,
-          text: `Confira meu treino prescrito pelo AB Coach IA no AB Fitness!`
-        });
-        return;
-      } catch (err) {
-        if (err.name !== 'AbortError') console.warn('Erro ao compartilhar nativamente:', err);
-      }
-    }
-
-    // Fallback: Download da imagem
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `treino-ab-coach-${Date.now()}.png`;
-    link.click();
-    URL.revokeObjectURL(url);
-  }, 'image/png');
+  const blob = await canvasToBlob(canvas);
+  return shareImageBlob(blob, 'ab-fitness-treino-coach.png');
 }

@@ -190,10 +190,10 @@ export default function StreakMilestoneModal({ streakInfo, onClose }) {
               type="button"
               onClick={handleShare}
               disabled={isSharing}
-              className="w-full min-h-[40px] py-2 rounded-full text-zinc-400 hover:text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="w-full min-h-[44px] py-2 rounded-full text-zinc-400 hover:text-white font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               <Share2 className="w-3.5 h-3.5" />
-              <span>{isSharing ? 'A gerar…' : 'Partilhar sequência'}</span>
+              <span>{isSharing ? 'A gerar...' : 'Partilhar'}</span>
             </button>
           </motion.div>
         </motion.div>

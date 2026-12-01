@@ -250,7 +250,7 @@ export default function PrescribedWorkoutCard({
           className="w-full py-2 px-3 rounded-lg text-zinc-300 hover:text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px]"
         >
           <Share2 className="w-3.5 h-3.5 stroke-[1.8]" />
-          <span>{isSharing ? 'A gerar Stories...' : 'Partilhar Treino (Stories 9:16)'}</span>
+          <span>{isSharing ? 'A gerar...' : 'Partilhar'}</span>
         </button>
 
         {canSchedule && (

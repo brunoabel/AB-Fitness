@@ -302,7 +302,7 @@ export default function BodyPortfolio() {
           className="w-full min-h-[48px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {busy === 'card' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4 stroke-[2.2]" />}
-          <span>Partilhar card de evolução</span>
+          <span>Partilhar</span>
         </button>
         {!canShare && (
           <p className="text-[11px] text-zinc-400 text-center">

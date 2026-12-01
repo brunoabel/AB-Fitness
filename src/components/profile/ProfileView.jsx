@@ -1,10 +1,10 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Plus, Link2, Check, X, HandMetal } from 'lucide-react';
+import { Plus, Check, X, HandMetal, Share2 } from 'lucide-react';
 import { useAuth } from '../../context';
 import AthleteCard from '../social/AthleteCard';
 import { Skeleton } from '../ui/Skeleton';
-import { athleteLink, canUseSocial, getMyCardStats, getMyProfile, listAthletePosts, updateMyProfile } from '../../services/socialService';
+import { canUseSocial, getMyCardStats, getMyProfile, listAthletePosts, updateMyProfile } from '../../services/socialService';
 import { timeAgo } from '../social/ui';
 import { isAthleteVerified, isAthleteCeo, isAthletePro } from '../../utils/userVerification';
 import { triggerHaptic } from '../../utils/audio';
@@ -34,8 +34,8 @@ export default function ProfileView() {
   const [editing, setEditing] = useState(false);
   const [newPostOpen, setNewPostOpen] = useState(false);
   const [printModeOpen, setPrintModeOpen] = useState(false);
+  const [shareFormat, setShareFormat] = useState('story');
   const [exportingStory, setExportingStory] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [posts, setPosts] = useState([]);
   const [postNotice, setPostNotice] = useState('');
   const [selectedPost, setSelectedPost] = useState(null);
@@ -188,16 +188,6 @@ export default function ProfileView() {
     }
     setSavingCard(false);
     setCustomizing(false);
-  };
-
-  const handleCopyInviteLink = async () => {
-    triggerHaptic(12);
-    const url = state.profile?.username ? athleteLink(state.profile.username) : 'https://www.abfitness.app';
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2200);
-    } catch {}
   };
 
   const renderPosts = () => (
@@ -468,34 +458,46 @@ export default function ProfileView() {
                 )}
               </div>
 
-              <div className="space-y-2 pt-2">
+              <div className="space-y-3 pt-2">
+                <div
+                  role="radiogroup"
+                  aria-label="Formato do cartão"
+                  className="grid grid-cols-2 gap-1 p-1 rounded-full bg-surface border border-white/[0.08]"
+                >
+                  {[
+                    { id: 'story', label: 'Story 9:16' },
+                    { id: 'feed', label: 'Feed 4:5' }
+                  ].map((opt) => {
+                    const active = shareFormat === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          triggerHaptic(8);
+                          setShareFormat(opt.id);
+                        }}
+                        className={`min-h-[44px] rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                          active ? 'bg-accent text-white border border-accent-hover' : 'text-zinc-400 hover:text-white'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
                 <button
                   type="button"
-                  onClick={handleCopyInviteLink}
-                  className="w-full min-h-[48px] rounded-full bg-transparent border border-white/[0.12] hover:border-white/[0.25] text-white font-semibold text-xs inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  disabled={exportingStory}
+                  onClick={() => handleShareStory(shareFormat)}
+                  className="w-full min-h-[48px] rounded-full bg-primary text-app hover:bg-zinc-200 font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60"
                 >
-                  {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Link2 className="w-4 h-4 text-zinc-300" />}
-                  <span>{copiedLink ? 'Link copiado' : 'Copiar link'}</span>
+                  <Share2 className="w-4 h-4" />
+                  <span>{exportingStory ? 'A gerar...' : 'Partilhar'}</span>
                 </button>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    disabled={exportingStory}
-                    onClick={() => handleShareStory('story')}
-                    className="min-h-[48px] rounded-full bg-primary text-app hover:bg-zinc-200 font-semibold text-xs cursor-pointer transition-colors disabled:opacity-60"
-                  >
-                    Story
-                  </button>
-                  <button
-                    type="button"
-                    disabled={exportingStory}
-                    onClick={() => handleShareStory('feed')}
-                    className="min-h-[48px] rounded-full bg-white/[0.08] border border-white/[0.12] text-white font-semibold text-xs cursor-pointer transition-colors disabled:opacity-60"
-                  >
-                    Feed 4:5
-                  </button>
-                </div>
               </div>
             </div>
           </motion.div>

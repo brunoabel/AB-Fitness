@@ -1,99 +1,93 @@
 /**
- * streakResultCard.js — Cartão de Partilha da Sequência (AB Fitness)
- * Gera um cartão 9:16 (1080x1920) em Canvas com o número de dias e a patente editorial do
- * marco atingido — mesmo formato e pipeline de partilha dos outros cartões (workout/badge).
+ * streakResultCard.js · Cartão de partilha da sequência (AB Fitness).
+ * Mesma linguagem do cartão da corrida (utils/shareCardKit.js): fogo desenhado a branco, o número de dias
+ * como herói e o nome do marco. Story 1080x1920 ou Feed 1080x1080.
  */
+import {
+  FONT,
+  MUTED,
+  createShareCard,
+  paintBackground,
+  drawHeader,
+  drawFooter,
+  text,
+  wrapText,
+  canvasToBlob,
+  shareImageBlob
+} from './shareCardKit.js';
 
-import { TIER_COLORS } from './streakMilestones';
-
-const W = 1080;
-const H = 1920;
-
-function label(ctx, text, x, y, { size = 26, weight = 700, color = '#a1a1aa', align = 'left' } = {}) {
-  ctx.font = `${weight} ${size}px system-ui, -apple-system, sans-serif`;
-  ctx.fillStyle = color;
-  ctx.textAlign = align;
-  ctx.fillText(text, x, y);
-}
-
-/** Desenha o cartão 1080x1920 da sequência e devolve o PNG como Blob. */
-export async function buildStreakResultCard({ streakDays, title, tier = 'base' } = {}) {
-  const colors = TIER_COLORS[tier] || TIER_COLORS.base;
-
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#0b0d12');
-  bg.addColorStop(1, '#050608');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  const cx = W / 2;
-  const cy = 620;
-
-  const glow = ctx.createRadialGradient(cx, cy, 60, cx, cy, 640);
-  glow.addColorStop(0, colors.glow);
-  glow.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, 1200);
-
-  label(ctx, 'AB FITNESS · SEQUÊNCIA', cx, 150, { size: 28, weight: 800, color: '#ffffff', align: 'center' });
-
-  // Anel da sequência
-  const outerR = 240;
-  ctx.beginPath();
-  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.04)';
+/** Chama desenhada em coordenadas normalizadas (-1..1), centrada em (cx, cy) com raio `r`. */
+function drawFlame(ctx, cx, cy, r) {
+  const P = (x, y) => [cx + x * r, cy + y * r];
+  const shape = (pts) => {
+    ctx.beginPath();
+    ctx.moveTo(...P(0, 1));
+    pts.forEach((c) => ctx.bezierCurveTo(...P(c[0], c[1]), ...P(c[2], c[3]), ...P(c[4], c[5])));
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.shadowColor = 'rgba(255,255,255,0.45)';
+  ctx.shadowBlur = r * 0.35;
+  ctx.fillStyle = '#ffffff';
+  // Chama com a ponta principal e uma língua mais pequena à esquerda (sem ela parecia uma gota)
+  shape([
+    [-0.6, 1, -0.9, 0.55, -0.62, 0.05],
+    [-0.5, -0.2, -0.42, -0.35, -0.46, -0.62],
+    [-0.26, -0.46, -0.14, -0.3, -0.08, -0.12],
+    [-0.06, -0.5, 0.04, -0.8, 0.12, -1],
+    [0.36, -0.7, 0.86, -0.25, 0.68, 0.35],
+    [0.58, 0.8, 0.32, 1, 0, 1]
+  ]);
   ctx.fill();
-  ctx.lineWidth = 8;
-  ctx.strokeStyle = colors.primary;
-  ctx.stroke();
+  ctx.shadowBlur = 0;
+  // Núcleo escuro: dá a forma de chama em vez de uma gota
+  ctx.fillStyle = '#0b1424';
   ctx.beginPath();
-  ctx.arc(cx, cy, outerR - 26, 0, Math.PI * 2);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.stroke();
-
-  label(ctx, `${streakDays}`, cx, cy + 50, { size: 150, weight: 900, color: '#ffffff', align: 'center' });
-  label(ctx, streakDays === 1 ? 'DIA SEGUIDO' : 'DIAS SEGUIDOS', cx, cy + 100, { size: 26, weight: 700, color: colors.primary, align: 'center' });
-
-  if (title) {
-    label(ctx, title.toUpperCase(), W / 2, 1060, { size: 54, weight: 900, color: '#ffffff', align: 'center' });
-  }
-
-  label(ctx, 'Sobrecarga progressiva · Consistência', W / 2, H - 140, {
-    size: 24,
-    weight: 600,
-    color: 'rgba(255,255,255,0.35)',
-    align: 'center'
-  });
-  label(ctx, 'www.abfitness.app', W / 2, H - 90, { size: 28, weight: 800, color: 'rgba(255,255,255,0.55)', align: 'center' });
-
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  ctx.moveTo(...P(0.02, 0.9));
+  ctx.bezierCurveTo(...P(-0.26, 0.9), ...P(-0.34, 0.66), ...P(-0.22, 0.46));
+  ctx.bezierCurveTo(...P(-0.12, 0.3), ...P(0.02, 0.22), ...P(0.06, 0.02));
+  ctx.bezierCurveTo(...P(0.2, 0.2), ...P(0.36, 0.42), ...P(0.3, 0.64));
+  ctx.bezierCurveTo(...P(0.25, 0.82), ...P(0.14, 0.9), ...P(0.02, 0.9));
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 }
 
-/** Partilha nativa (Instagram Stories/WhatsApp) com fallback para download. */
-export async function shareStreakResultCard(blob, { streakDays = 0 } = {}) {
-  if (!blob) return;
-  const file = new File([blob], 'ab-fitness-sequencia.png', { type: 'image/png' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({
-        files: [file],
-        title: `${streakDays} dias seguidos — AB Fitness`
-      });
-      return;
-    } catch (err) {
-      if (err.name === 'AbortError') return;
+/** Desenha o cartão da sequência e devolve o PNG como Blob. `tier` mantém-se por compatibilidade. */
+export async function buildStreakResultCard({ streakDays, title, aspectRatio = 'story' } = {}) {
+  const days = Math.max(0, Math.round(Number(streakDays) || 0));
+  const { canvas, ctx, logo, width, height, isStory } = await createShareCard({ aspectRatio });
+  paintBackground(ctx, { glowY: isStory ? 760 : 440 });
+  drawHeader(ctx, logo);
+
+  const cx = width / 2;
+  const daysUnit = days === 1 ? 'dia seguido' : 'dias seguidos';
+
+  if (isStory) {
+    drawFlame(ctx, cx, 520, 150);
+    text(ctx, String(days), cx, 1040, { size: 380, weight: 800, align: 'center' });
+    text(ctx, daysUnit, cx, 1140, { size: 52, weight: 600, color: MUTED, align: 'center' });
+    if (title) {
+      const lines = wrapText(ctx, title, width - 200, 2, `700 64px ${FONT}`);
+      lines.forEach((line, i) => text(ctx, line, cx, 1330 + i * 80, { size: 64, weight: 700, align: 'center' }));
     }
+    text(ctx, 'Sem falhar um treino planeado.', cx, height - 230, { size: 34, weight: 600, color: MUTED, align: 'center' });
+  } else {
+    drawFlame(ctx, cx, 290, 95);
+    text(ctx, String(days), cx, 635, { size: 255, weight: 800, align: 'center' });
+    text(ctx, daysUnit, cx, 710, { size: 40, weight: 600, color: MUTED, align: 'center' });
+    if (title) {
+      const lines = wrapText(ctx, title, width - 180, 1, `700 50px ${FONT}`);
+      lines.forEach((line, i) => text(ctx, line, cx, 815 + i * 62, { size: 50, weight: 700, align: 'center' }));
+    }
+    text(ctx, 'Sem falhar um treino planeado.', cx, 925, { size: 28, weight: 600, color: MUTED, align: 'center' });
   }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `ab-fitness-sequencia-${Date.now()}.png`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  drawFooter(ctx);
+  return canvasToBlob(canvas);
+}
+
+/** Partilha pela folha do sistema; no computador descarrega a imagem. */
+export async function shareStreakResultCard(blob, { streakDays = 0 } = {}) {
+  return shareImageBlob(blob, `ab-fitness-sequencia-${streakDays}-dias.png`);
 }

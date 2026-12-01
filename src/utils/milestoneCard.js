@@ -1,16 +1,32 @@
 /**
- * milestoneCard.js — Card de Marco do Portfólio Corporal (AB Fitness)
- * Gera um card 9:16 (1080x1920) com antes/depois, variação corporal e melhores marcas de força.
+ * milestoneCard.js · Cartão de evolução do Portfólio Corporal (AB Fitness).
+ * Mesma linguagem da base comum (utils/shareCardKit.js): fundo preto com brilho navy,
+ * um número grande como herói (a maior mudança), antes/depois lado a lado e melhores marcas.
+ * Story 1080x1920.
  */
 
-import { formatDatePt } from './bodyPortfolio';
-
-const W = 1080;
-const H = 1920;
-const ACCENT = '#ffffff';
+import {
+  CARD_W,
+  CARD_H,
+  PAD,
+  FONT,
+  WHITE,
+  MUTED,
+  createShareCard,
+  paintBackground,
+  drawHeader,
+  drawFooter,
+  drawStatRow,
+  text,
+  wrapText,
+  canvasToBlob,
+  shareImageBlob,
+  shortDatePt
+} from './shareCardKit.js';
 
 function loadBlobImage(blob) {
-  return new Promise((resolve, reject) => {
+  if (!blob) return Promise.resolve(null);
+  return new Promise((resolve) => {
     const url = URL.createObjectURL(blob);
     const img = new Image();
     img.onload = () => {
@@ -19,44 +35,167 @@ function loadBlobImage(blob) {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('Falha ao carregar foto.'));
+      resolve(null);
     };
     img.src = url;
   });
 }
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-/** Desenha a imagem em modo "cover" dentro do retângulo arredondado. */
 function drawCover(ctx, img, x, y, w, h, r) {
+  if (!img) return;
   const scale = Math.max(w / img.width, h / img.height);
   const dw = img.width * scale;
   const dh = img.height * scale;
   ctx.save();
-  roundRect(ctx, x, y, w, h, r);
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
   ctx.clip();
   ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   ctx.restore();
 }
 
-function label(ctx, text, x, y, { size = 26, weight = 700, color = '#a1a1aa', align = 'left' } = {}) {
-  ctx.font = `${weight} ${size}px system-ui, -apple-system, sans-serif`;
-  ctx.fillStyle = color;
-  ctx.textAlign = align;
-  ctx.fillText(text, x, y);
+function shortIsoDate(iso) {
+  if (typeof iso !== 'string') return '';
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return iso;
+  return shortDatePt(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
 }
 
-function signed(n, unit) {
-  const v = Math.round(n * 10) / 10;
-  return `${v > 0 ? '+' : ''}${v.toLocaleString('pt-PT')} ${unit}`;
+/** Formata um valor numérico em pt-PT (vírgula decimal, sem ",0" quando inteiro). */
+export function formatValuePt(value) {
+  const n = Math.round((Number(value) || 0) * 10) / 10;
+  if (Object.is(n, -0) || n === 0) return '0';
+  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+}
+
+/** Formata uma variação com sinal (+ / -) em pt-PT, sem ",0" quando inteiro. */
+export function formatSignedDelta(value) {
+  const n = Math.round((Number(value) || 0) * 10) / 10;
+  if (Object.is(n, -0) || n === 0) return '0';
+  const abs = Number.isInteger(n) ? String(Math.abs(n)) : Math.abs(n).toFixed(1).replace('.', ',');
+  return n > 0 ? `+${abs}` : `-${abs}`;
+}
+
+/**
+ * Deriva o conteúdo do cartão de evolução (lógica pura testável):
+ * escolhe a maior mudança como herói sem repetir números nas linhas secundárias.
+ */
+export function buildMilestoneCardContent({ deltas = [], lifts = [], days = 0, hasPhotos = false } = {}) {
+  const safeDeltas = Array.isArray(deltas)
+    ? deltas.filter((d) => d && Number.isFinite(Number(d.first)) && Number.isFinite(Number(d.last)))
+    : [];
+  const safeLifts = Array.isArray(lifts)
+    ? lifts.filter((l) => l && Number.isFinite(Number(l.e1RM)))
+    : [];
+  const roundedDays = Math.max(0, Math.round(Number(days) || 0));
+
+  let bestDeltaIndex = -1;
+  let bestRel = -1;
+  safeDeltas.forEach((d, idx) => {
+    const first = Number(d.first);
+    const diff = Number(d.last) - first;
+    if (diff === 0) return;
+    const rel = first > 0 ? Math.abs(diff / first) : Math.abs(diff);
+    if (rel > bestRel) {
+      bestRel = rel;
+      bestDeltaIndex = idx;
+    }
+  });
+
+  let hero;
+  let heroLiftIndex = -1;
+
+  if (bestDeltaIndex >= 0) {
+    const d = safeDeltas[bestDeltaIndex];
+    const diff = Number(d.last) - Number(d.first);
+    hero = {
+      kind: 'delta',
+      deltaIndex: bestDeltaIndex,
+      liftIndex: -1,
+      value: formatSignedDelta(diff),
+      unit: d.unit || '',
+      label: d.label || 'Evolução',
+      detail: `De ${formatValuePt(d.first)} para ${formatValuePt(d.last)} ${d.unit || ''}`.trim()
+    };
+  } else if (safeLifts.length > 0) {
+    let bestGainIdx = -1;
+    let bestGainPct = 0;
+    safeLifts.forEach((l, idx) => {
+      const pct = Number(l.deltaPct);
+      if (Number.isFinite(pct) && pct > bestGainPct) {
+        bestGainPct = pct;
+        bestGainIdx = idx;
+      }
+    });
+    if (bestGainIdx >= 0) {
+      const l = safeLifts[bestGainIdx];
+      heroLiftIndex = bestGainIdx;
+      hero = {
+        kind: 'lift-gain',
+        deltaIndex: -1,
+        liftIndex: bestGainIdx,
+        value: `+${Math.round(bestGainPct)}`,
+        unit: '%',
+        label: l.name || 'Força máxima',
+        detail: `${formatValuePt(l.e1RM)} kg · 1RM estimado`
+      };
+    } else {
+      const l = safeLifts[0];
+      heroLiftIndex = 0;
+      hero = {
+        kind: 'lift',
+        deltaIndex: -1,
+        liftIndex: 0,
+        value: formatValuePt(l.e1RM),
+        unit: 'kg',
+        label: l.name || 'Melhor marca',
+        detail: `${formatValuePt(l.weight)} kg x ${Number(l.reps) || 0} · 1RM estimado`
+      };
+    }
+  } else if (roundedDays > 0) {
+    hero = {
+      kind: 'days',
+      deltaIndex: -1,
+      liftIndex: -1,
+      value: String(roundedDays),
+      unit: roundedDays === 1 ? 'dia' : 'dias',
+      label: 'Evolução registada',
+      detail: ''
+    };
+  } else {
+    hero = {
+      kind: 'empty',
+      deltaIndex: -1,
+      liftIndex: -1,
+      value: '0',
+      unit: 'kg',
+      label: 'Evolução registada',
+      detail: ''
+    };
+  }
+
+  const title =
+    hero.kind === 'days' || roundedDays <= 0
+      ? 'A minha evolução'
+      : `${roundedDays} ${roundedDays === 1 ? 'dia' : 'dias'} de evolução`;
+
+  const maxSecondaryDeltas = hasPhotos ? 2 : 3;
+  const secondaryDeltas = safeDeltas
+    .filter((_, idx) => idx !== hero.deltaIndex)
+    .slice(0, maxSecondaryDeltas)
+    .map((d) => [d.label, `${formatSignedDelta(Number(d.last) - Number(d.first))} ${d.unit || ''}`.trim()]);
+
+  const maxLifts = hasPhotos && secondaryDeltas.length > 0 ? 2 : 3;
+  const topLifts = safeLifts
+    .filter((_, idx) => idx !== heroLiftIndex)
+    .slice(0, maxLifts)
+    .map((l) => ({
+      name: l.name || 'Exercício',
+      detail: `${formatValuePt(l.weight)} kg x ${Number(l.reps) || 0}`,
+      value: `${formatValuePt(l.e1RM)} kg`
+    }));
+
+  return { title, hero, secondaryDeltas, topLifts };
 }
 
 /**
@@ -67,111 +206,118 @@ function signed(n, unit) {
  * @param {Array<{name: string, e1RM: number, weight: number, reps: number}>} p.lifts
  * @param {number} p.days
  */
-export async function buildMilestoneCard({ before, after, deltas = [], lifts = [], days = 0 }) {
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
+export async function buildMilestoneCard({ before, after, deltas = [], lifts = [], days = 0 } = {}) {
+  const hasPhotoInputs = Boolean(before?.blob && after?.blob);
+  const [{ canvas, ctx, logo }, imgA, imgB] = await Promise.all([
+    createShareCard(),
+    hasPhotoInputs ? loadBlobImage(before.blob) : Promise.resolve(null),
+    hasPhotoInputs ? loadBlobImage(after.blob) : Promise.resolve(null)
+  ]);
+  const hasPhotos = Boolean(imgA && imgB);
+  const content = buildMilestoneCardContent({ deltas, lifts, days, hasPhotos });
 
-  // Fundo
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#0b0d12');
-  bg.addColorStop(1, '#050608');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
+  paintBackground(ctx, { glowY: hasPhotos ? 620 : 760 });
+  drawHeader(ctx, logo);
 
-  // Cabeçalho
-  label(ctx, 'AB FITNESS  ·  PORTFÓLIO', 80, 130, { size: 28, weight: 800, color: ACCENT });
-  label(ctx, days > 0 ? `${days} dias de evolução` : 'A minha evolução', 80, 215, { size: 68, weight: 900, color: '#ffffff' });
+  text(ctx, 'PORTFÓLIO CORPORAL', PAD, 276, { size: 28, weight: 700, color: MUTED, spacing: 3 });
+  text(ctx, content.title, PAD, 346, { size: 54, weight: 700 });
 
-  let y = 280;
+  // Herói
+  const heroTop = hasPhotos ? 426 : 490;
+  const numSize = hasPhotos
+    ? content.hero.value.length >= 5 ? 164 : 192
+    : content.hero.value.length >= 5 ? 200 : 240;
+  const numOffset = hasPhotos ? 172 : 215;
+  const unitSize = hasPhotos ? 66 : 82;
 
-  // Antes / Depois
-  const hasPhotos = before && after;
+  text(ctx, content.hero.label, PAD, heroTop, { size: hasPhotos ? 36 : 40, weight: 600, color: MUTED });
+  text(ctx, content.hero.value, PAD, heroTop + numOffset, { size: numSize, weight: 800 });
+  ctx.font = `800 ${numSize}px ${FONT}`;
+  const numW = ctx.measureText(content.hero.value).width;
+  if (content.hero.unit) {
+    text(ctx, content.hero.unit, PAD + numW + 18, heroTop + numOffset, { size: unitSize, weight: 600 });
+  }
+  if (content.hero.detail) {
+    text(ctx, content.hero.detail, PAD, heroTop + numOffset + (hasPhotos ? 56 : 64), {
+      size: hasPhotos ? 30 : 34,
+      weight: 600,
+      color: MUTED
+    });
+  }
+
   if (hasPhotos) {
-    const [imgA, imgB] = await Promise.all([loadBlobImage(before.blob), loadBlobImage(after.blob)]);
-    const pw = 445;
-    const ph = 740;
-    drawCover(ctx, imgA, 80, y, pw, ph, 28);
-    drawCover(ctx, imgB, 80 + pw + 30, y, pw, ph, 28);
+    const gap = 28;
+    const pw = (CARD_W - PAD * 2 - gap) / 2;
+    const ph = 566;
+    const photoY = 706;
+    drawCover(ctx, imgA, PAD, photoY, pw, ph, 24);
+    drawCover(ctx, imgB, PAD + pw + gap, photoY, pw, ph, 24);
 
-    ctx.strokeStyle = ACCENT;
-    ctx.lineWidth = 4;
-    roundRect(ctx, 80 + pw + 30, y, pw, ph, 28);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath();
+    ctx.roundRect(PAD, photoY, pw, ph, 24);
     ctx.stroke();
 
-    const tag = (text, x, color, textColor) => {
-      ctx.font = '800 26px system-ui, -apple-system, sans-serif';
-      const tw = ctx.measureText(text).width + 36;
-      ctx.fillStyle = color;
-      roundRect(ctx, x, y + ph - 70, tw, 48, 24);
-      ctx.fill();
-      label(ctx, text, x + 18, y + ph - 37, { size: 26, weight: 800, color: textColor });
-    };
-    tag(`ANTES · ${formatDatePt(before.date)}`, 100, 'rgba(0,0,0,0.65)', '#ffffff');
-    tag(`DEPOIS · ${formatDatePt(after.date)}`, 100 + pw + 30, ACCENT, '#050608');
-    y += ph + 70;
+    ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+    ctx.beginPath();
+    ctx.roundRect(PAD + pw + gap, photoY, pw, ph, 24);
+    ctx.stroke();
+
+    const labelY = photoY + ph + 44;
+    const beforeLabel = before.date ? `Antes · ${shortIsoDate(before.date)}` : 'Antes';
+    const afterLabel = after.date ? `Depois · ${shortIsoDate(after.date)}` : 'Depois';
+    text(ctx, beforeLabel, PAD, labelY, { size: 28, weight: 600, color: MUTED });
+    text(ctx, afterLabel, PAD + pw + gap, labelY, { size: 28, weight: 700, color: WHITE });
+
+    if (content.secondaryDeltas.length > 0 && content.topLifts.length > 0) {
+      drawStatRow(ctx, content.secondaryDeltas, 1404, { labelSize: 28, valueSize: 56, gap: 64 });
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(PAD, 1516, CARD_W - PAD * 2, 2);
+      text(ctx, 'MELHORES MARCAS', PAD, 1568, { size: 24, weight: 700, color: MUTED, spacing: 2.5 });
+      content.topLifts.slice(0, 2).forEach((lift, i) => {
+        const y = 1630 + i * 70;
+        const name = wrapText(ctx, lift.name, CARD_W - PAD * 2 - 220, 1, `600 34px ${FONT}`)[0] || lift.name;
+        text(ctx, name, PAD, y, { size: 34, weight: 600 });
+        text(ctx, lift.value, CARD_W - PAD, y, { size: 36, weight: 700, align: 'right' });
+      });
+    } else if (content.topLifts.length > 0) {
+      text(ctx, 'MELHORES MARCAS', PAD, 1424, { size: 26, weight: 700, color: MUTED, spacing: 2.5 });
+      content.topLifts.slice(0, 3).forEach((lift, i) => {
+        const y = 1492 + i * 86;
+        const name = wrapText(ctx, lift.name, CARD_W - PAD * 2 - 220, 1, `600 38px ${FONT}`)[0] || lift.name;
+        text(ctx, name, PAD, y, { size: 38, weight: 600 });
+        text(ctx, lift.value, CARD_W - PAD, y, { size: 40, weight: 700, align: 'right' });
+      });
+    } else if (content.secondaryDeltas.length > 0) {
+      drawStatRow(ctx, content.secondaryDeltas, 1476, { labelSize: 32, valueSize: 72, gap: 80 });
+    }
   } else {
-    y += 40;
-  }
-
-  // Variações corporais
-  const shown = deltas.slice(0, 3);
-  if (shown.length) {
-    const colW = (W - 160 - (shown.length - 1) * 24) / shown.length;
-    shown.forEach((d, i) => {
-      const x = 80 + i * (colW + 24);
-      ctx.fillStyle = 'rgba(255,255,255,0.04)';
-      roundRect(ctx, x, y, colW, 190, 24);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      label(ctx, d.label.toUpperCase(), x + 30, y + 52, { size: 24, weight: 700 });
-      label(ctx, signed(d.last - d.first, d.unit), x + 30, y + 120, { size: 52, weight: 900, color: '#ffffff' });
-      label(ctx, `${d.first.toLocaleString('pt-PT')} → ${d.last.toLocaleString('pt-PT')} ${d.unit}`, x + 30, y + 162, { size: 24, weight: 600, color: '#71717a' });
-    });
-    y += 250;
-  }
-
-  // Melhores marcas
-  if (lifts.length) {
-    label(ctx, 'MELHORES MARCAS (1RM EST.)', 80, y + 20, { size: 26, weight: 800, color: ACCENT });
-    y += 60;
-    lifts.slice(0, 3).forEach((l) => {
-      ctx.fillStyle = 'rgba(255,255,255,0.04)';
-      roundRect(ctx, 80, y, W - 160, 110, 22);
-      ctx.fill();
-      const name = l.name.length > 30 ? `${l.name.slice(0, 29)}…` : l.name;
-      label(ctx, name, 115, y + 48, { size: 32, weight: 700, color: '#ffffff' });
-      label(ctx, `${l.weight} kg × ${l.reps}`, 115, y + 86, { size: 24, weight: 600, color: '#71717a' });
-      label(ctx, `${l.e1RM} kg`, W - 115, y + 70, { size: 44, weight: 900, color: ACCENT, align: 'right' });
-      y += 130;
-    });
-  }
-
-  // Rodapé
-  label(ctx, 'www.abfitness.app', W / 2, H - 90, { size: 28, weight: 800, color: 'rgba(255,255,255,0.55)', align: 'center' });
-
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-}
-
-/** Partilha nativa com fallback para download. */
-export async function shareMilestoneCard(blob) {
-  if (!blob) return;
-  const file = new File([blob], 'ab-fitness-evolucao.png', { type: 'image/png' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: 'A minha evolução no AB Fitness' });
-      return;
-    } catch (err) {
-      if (err.name === 'AbortError') return;
+    if (content.secondaryDeltas.length > 0) {
+      drawStatRow(ctx, content.secondaryDeltas, 896, { labelSize: 30, valueSize: 68, gap: 78 });
+    }
+    if (content.topLifts.length > 0) {
+      const liftStartY = content.secondaryDeltas.length > 0 ? 1140 : 940;
+      if (content.secondaryDeltas.length > 0) {
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(PAD, liftStartY - 62, CARD_W - PAD * 2, 2);
+      }
+      text(ctx, 'MELHORES MARCAS (1RM EST.)', PAD, liftStartY, { size: 28, weight: 700, color: MUTED, spacing: 2.5 });
+      content.topLifts.slice(0, 3).forEach((lift, i) => {
+        const y = liftStartY + 84 + i * 136;
+        const name = wrapText(ctx, lift.name, CARD_W - PAD * 2 - 240, 1, `600 40px ${FONT}`)[0] || lift.name;
+        text(ctx, name, PAD, y, { size: 40, weight: 600 });
+        text(ctx, lift.detail, PAD, y + 42, { size: 28, weight: 500, color: MUTED });
+        text(ctx, lift.value, CARD_W - PAD, y + 12, { size: 46, weight: 700, align: 'right' });
+      });
     }
   }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `ab-fitness-evolucao-${Date.now()}.png`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  drawFooter(ctx);
+  return canvasToBlob(canvas);
+}
+
+/** Partilha pela folha do sistema; no computador descarrega a imagem. */
+export async function shareMilestoneCard(blob) {
+  return shareImageBlob(blob, 'ab-fitness-evolucao.png');
 }

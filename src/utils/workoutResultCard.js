@@ -1,46 +1,52 @@
 /**
- * workoutResultCard.js — Card de Conquista (AB Fitness)
- * Gera um card 9:16 (1080x1920) em Canvas com o resumo do treino concluído e, quando existem,
- * os novos Recordes Pessoais — pronto para Instagram Stories/WhatsApp.
+ * workoutResultCard.js · Cartão de treino concluído (AB Fitness).
+ * Gera PNG 9:16 (1080x1920) ou 1:1 (1080x1080) em Canvas com o resumo do treino e eventuais PRs.
  *
  * Três variantes (`variant`):
- * - 'card': fundo OLED opaco, para partilhar isolado (sem foto por baixo).
- * - 'sticker-white': fundo 100% transparente, texto branco com sombra escura — para colar
- *   sobre uma foto no editor de Stories/Reels.
- * - 'sticker-dark': igual, mas texto escuro com sombra clara — para fotos de fundo claro.
+ * - 'card': fundo preto com brilho navy, para partilhar isolado.
+ * - 'sticker-white': fundo transparente, texto branco com sombra suave (alinhado ao estilo Percurso).
+ * - 'sticker-dark': fundo transparente, texto escuro com sombra clara.
  */
 
-const W = 1080;
-const H = 1920;
-const ACCENT = '#ffffff';
-const NAVY = '#2B4A7A';
+import {
+  PAD,
+  FONT,
+  WHITE,
+  MUTED,
+  FAINT,
+  createShareCard,
+  paintBackground,
+  drawHeader,
+  drawFooter,
+  drawStatRow,
+  text,
+  wrapText,
+  canvasToBlob,
+  formatVolume,
+  shareImageBlob,
+  shortDatePt
+} from './shareCardKit.js';
 
 const VARIANTS = {
-  card: { transparent: false },
-  'sticker-white': { transparent: true, ink: '#ffffff', sub: 'rgba(255,255,255,0.75)', shadow: 'rgba(0,0,0,0.65)' },
-  'sticker-dark': { transparent: true, ink: '#0a0a0c', sub: 'rgba(10,10,12,0.75)', shadow: 'rgba(255,255,255,0.55)' }
+  card: { transparent: false, ink: WHITE, sub: MUTED, faint: FAINT },
+  'sticker-white': {
+    transparent: true,
+    ink: '#ffffff',
+    sub: 'rgba(255,255,255,0.72)',
+    faint: 'rgba(255,255,255,0.52)',
+    shadow: 'rgba(0,0,0,0.45)'
+  },
+  'sticker-dark': {
+    transparent: true,
+    ink: '#0a0a0c',
+    sub: 'rgba(10,10,12,0.72)',
+    faint: 'rgba(10,10,12,0.52)',
+    shadow: 'rgba(255,255,255,0.55)'
+  }
 };
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
-function label(ctx, text, x, y, { size = 26, weight = 700, color = '#a1a1aa', align = 'left' } = {}) {
-  ctx.font = `${weight} ${size}px system-ui, -apple-system, sans-serif`;
-  ctx.fillStyle = color;
-  ctx.textAlign = align;
-  ctx.fillText(text, x, y);
-}
-
 /**
- * Deriva o conteúdo textual do card a partir dos dados do treino — lógica pura,
- * sem Canvas, para poder ser testada isoladamente.
+ * Deriva o conteúdo textual do card a partir dos dados do treino (lógica pura, testável sem Canvas).
  */
 export function buildWorkoutCardContent({
   workoutName,
@@ -78,145 +84,146 @@ export function buildWorkoutCardContent({
   return { hasPRs, eyebrow, headline, title, prLines, stats };
 }
 
-/** Desenha a variante 'card': fundo OLED opaco, estatísticas em texto corrido com divisores. */
-function drawOpaqueCard(ctx, content) {
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#0b0d12');
-  bg.addColorStop(1, '#050608');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  const glow = ctx.createRadialGradient(W / 2, 260, 40, W / 2, 260, 560);
-  glow.addColorStop(0, 'rgba(43, 74, 122, 0.22)');
-  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, 900);
-
-  label(ctx, content.eyebrow, W / 2, 150, { size: 28, weight: 800, color: ACCENT, align: 'center' });
-  label(ctx, content.headline, W / 2, 245, { size: 64, weight: 900, color: '#ffffff', align: 'center' });
-  label(ctx, content.title, W / 2, 300, { size: 32, weight: 700, color: 'rgba(255,255,255,0.65)', align: 'center' });
-
-  let y = 390;
-
-  if (content.hasPRs) {
-    content.prLines.forEach((pr) => {
-      ctx.fillStyle = 'rgba(255,255,255,0.05)';
-      roundRect(ctx, 80, y, W - 160, 150, 26);
-      ctx.fill();
-      ctx.strokeStyle = `${NAVY}80`;
-      ctx.lineWidth = 2;
-      roundRect(ctx, 80, y, W - 160, 150, 26);
-      ctx.stroke();
-
-      label(ctx, pr.sub.toUpperCase(), 115, y + 48, { size: 22, weight: 700, color: '#a1a1aa' });
-      label(ctx, pr.name, 115, y + 96, { size: 36, weight: 800, color: '#ffffff' });
-      label(ctx, pr.value, W - 115, y + 90, { size: 48, weight: 900, color: ACCENT, align: 'right' });
-      y += 170;
-    });
-    y += 60;
+/** Desenha a hierarquia comum (título, herói e linha inferior), para cartão opaco ou sticker. */
+function drawWorkoutHierarchy(ctx, content, totalVolumeKg, { width, height, isStory, ink, sub, faint, showLogo, logo }) {
+  if (showLogo) {
+    drawHeader(ctx, logo);
   } else {
-    y += 100;
+    const topY = isStory ? 156 : 94;
+    const brandSize = isStory ? 30 : 26;
+    text(ctx, 'AB Fitness', PAD, topY, { size: brandSize, weight: 700, color: ink });
+    text(ctx, shortDatePt(new Date()), width - PAD, topY, { size: brandSize, weight: 600, color: sub, align: 'right' });
   }
 
-  // Estatísticas em texto corrido com divisores finos (sem caixas KPI)
-  const segW = (W - 160) / 3;
-  content.stats.forEach((s, i) => {
-    const cx = 80 + segW * i + segW / 2;
-    label(ctx, s.label, cx, y, { size: 22, weight: 700, color: '#71717a', align: 'center' });
-    label(ctx, s.unit ? `${s.value} ${s.unit}` : s.value, cx, y + 66, { size: 50, weight: 900, color: '#ffffff', align: 'center' });
-    if (i > 0) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(80 + segW * i, y - 30);
-      ctx.lineTo(80 + segW * i, y + 50);
-      ctx.stroke();
-    }
-  });
+  const eyebrowText = content.hasPRs ? 'NOVO RECORDE PESSOAL' : 'TREINO CONCLUÍDO';
+  const statsVol = formatVolume(totalVolumeKg);
+  const statCols = [
+    ['Tempo', `${content.stats[0].value} min`],
+    ['Séries', content.stats[1].value],
+    // Sem recorde o volume já é o herói: não o repetir em baixo
+    ...(content.hasPRs ? [['Volume', `${statsVol.value} ${statsVol.unit}`]] : [])
+  ];
 
-  label(ctx, 'Sobrecarga progressiva · Consistência', W / 2, H - 140, {
-    size: 24,
-    weight: 600,
-    color: 'rgba(255,255,255,0.35)',
-    align: 'center'
-  });
-  label(ctx, 'www.abfitness.app', W / 2, H - 90, { size: 28, weight: 800, color: 'rgba(255,255,255,0.55)', align: 'center' });
+  if (isStory) {
+    text(ctx, eyebrowText, PAD, 330, { size: 30, weight: 700, color: sub, spacing: 3 });
+    const titleLines = wrapText(ctx, content.title, width - PAD * 2, 2, `700 64px ${FONT}`);
+    titleLines.forEach((line, i) => text(ctx, line, PAD, 420 + i * 78, { size: 64, weight: 700, color: ink }));
+
+    const heroTop = 420 + titleLines.length * 78 + 170;
+    if (content.hasPRs) {
+      const [main, ...rest] = content.prLines;
+      text(ctx, main.name, PAD, heroTop, { size: 44, weight: 600, color: sub });
+      const [num, unit = ''] = main.value.split(' ');
+      text(ctx, num, PAD, heroTop + 230, { size: 250, weight: 800, color: ink });
+      ctx.font = `800 250px ${FONT}`;
+      const w = ctx.measureText(num).width;
+      text(ctx, unit || 's', PAD + w + 20, heroTop + 230, { size: 80, weight: 600, color: ink });
+      text(ctx, main.sub, PAD, heroTop + 300, { size: 34, weight: 600, color: sub });
+      rest.forEach((pr, i) => {
+        const y = heroTop + 400 + i * 70;
+        text(ctx, pr.name, PAD, y, { size: 38, weight: 600, color: ink });
+        text(ctx, pr.value, width - PAD, y, { size: 38, weight: 700, color: ink, align: 'right' });
+      });
+    } else {
+      text(ctx, 'Volume levantado', PAD, heroTop, { size: 40, weight: 600, color: sub });
+      text(ctx, statsVol.value, PAD, heroTop + 250, { size: 280, weight: 800, color: ink });
+      ctx.font = `800 280px ${FONT}`;
+      const w = ctx.measureText(statsVol.value).width;
+      text(ctx, statsVol.unit, PAD + w + 20, heroTop + 250, { size: 90, weight: 600, color: ink });
+    }
+
+    drawStatRow(ctx, statCols, height - 420, { labelColor: sub, valueColor: ink });
+  } else {
+    text(ctx, eyebrowText, PAD, 196, { size: 26, weight: 700, color: sub, spacing: 3 });
+    const titleLines = wrapText(ctx, content.title, width - PAD * 2, 2, `700 52px ${FONT}`);
+    titleLines.forEach((line, i) => text(ctx, line, PAD, 262 + i * 62, { size: 52, weight: 700, color: ink }));
+
+    const heroTop = 262 + titleLines.length * 62 + 54;
+    if (content.hasPRs) {
+      const [main, ...rest] = content.prLines;
+      text(ctx, main.name, PAD, heroTop, { size: 34, weight: 600, color: sub });
+      const [num, unit = ''] = main.value.split(' ');
+      text(ctx, num, PAD, heroTop + 148, { size: 168, weight: 800, color: ink });
+      ctx.font = `800 168px ${FONT}`;
+      const w = ctx.measureText(num).width;
+      text(ctx, unit || 's', PAD + w + 16, heroTop + 148, { size: 58, weight: 600, color: ink });
+      text(ctx, main.sub, PAD, heroTop + 198, { size: 28, weight: 600, color: sub });
+      const maxSecondary = titleLines.length > 1 ? 1 : 2;
+      rest.slice(0, maxSecondary).forEach((pr, i) => {
+        const y = heroTop + 258 + i * 50;
+        text(ctx, pr.name, PAD, y, { size: 32, weight: 600, color: ink });
+        text(ctx, pr.value, width - PAD, y, { size: 32, weight: 700, color: ink, align: 'right' });
+      });
+    } else {
+      text(ctx, 'Volume levantado', PAD, heroTop, { size: 34, weight: 600, color: sub });
+      text(ctx, statsVol.value, PAD, heroTop + 168, { size: 196, weight: 800, color: ink });
+      ctx.font = `800 196px ${FONT}`;
+      const w = ctx.measureText(statsVol.value).width;
+      text(ctx, statsVol.unit, PAD + w + 18, heroTop + 168, { size: 66, weight: 600, color: ink });
+    }
+
+    drawStatRow(ctx, statCols, height - 210, { labelColor: sub, valueColor: ink });
+  }
+
+  drawFooter(ctx, { color: faint });
 }
 
-/** Desenha um sticker transparente: sem fundo, sem caixas — só tipografia com sombra para legibilidade sobre qualquer foto. */
-function drawTransparentSticker(ctx, content, { ink, sub, shadow }) {
-  ctx.clearRect(0, 0, W, H);
-  ctx.shadowColor = shadow;
-  ctx.shadowBlur = 16;
-  ctx.shadowOffsetY = 4;
+async function drawHeroCard(content, totalVolumeKg, aspectRatio) {
+  const { canvas, ctx, logo, width, height, isStory } = await createShareCard({ aspectRatio });
+  paintBackground(ctx, { glowY: isStory ? 820 : 420 });
+  drawWorkoutHierarchy(ctx, content, totalVolumeKg, {
+    width,
+    height,
+    isStory,
+    ink: WHITE,
+    sub: MUTED,
+    faint: FAINT,
+    showLogo: true,
+    logo
+  });
+  return canvasToBlob(canvas);
+}
 
-  const top = H / 2 - 420;
+/**
+ * Desenha um sticker transparente alinhado ao estilo "Percurso" da corrida:
+ * sem caixas nem cartão de fundo, mesma hierarquia tipográfica com sombra suave.
+ */
+async function drawTransparentSticker(content, totalVolumeKg, config, aspectRatio) {
+  const { canvas, ctx, width, height, isStory } = await createShareCard({ aspectRatio });
+  ctx.clearRect(0, 0, width, height);
+  ctx.shadowColor = config.shadow;
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 2;
 
-  label(ctx, 'AB FITNESS', W / 2, top, { size: 34, weight: 900, color: ink, align: 'center' });
-  label(ctx, content.title, W / 2, top + 64, { size: 30, weight: 700, color: sub, align: 'center' });
-
-  label(ctx, content.headline, W / 2, top + 170, { size: 56, weight: 900, color: ink, align: 'center' });
-
-  let y = top + 280;
-
-  if (content.hasPRs) {
-    const pr = content.prLines[0];
-    label(ctx, `${pr.name} · ${pr.value}`, W / 2, y, { size: 38, weight: 800, color: ink, align: 'center' });
-    y += 90;
-  }
-
-  const segW = (W - 160) / 3;
-  content.stats.forEach((s, i) => {
-    const cx = 80 + segW * i + segW / 2;
-    label(ctx, s.label, cx, y, { size: 22, weight: 700, color: sub, align: 'center' });
-    label(ctx, s.unit ? `${s.value} ${s.unit}` : s.value, cx, y + 64, { size: 46, weight: 900, color: ink, align: 'center' });
+  drawWorkoutHierarchy(ctx, content, totalVolumeKg, {
+    width,
+    height,
+    isStory,
+    ink: config.ink,
+    sub: config.sub,
+    faint: config.faint,
+    showLogo: false,
+    logo: null
   });
 
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
   ctx.shadowOffsetY = 0;
+  return canvasToBlob(canvas);
 }
 
-/** Desenha o card no formato pedido por `variant` e devolve o PNG como Blob (canal alfa preservado nas variantes sticker). */
-export async function buildWorkoutResultCard(params, variant = 'card') {
+/** Desenha o card no formato pedido por `variant` e `options.aspectRatio` ('story' ou 'feed'). */
+export async function buildWorkoutResultCard(params, variant = 'card', options = {}) {
   const content = buildWorkoutCardContent(params);
   const config = VARIANTS[variant] || VARIANTS.card;
-
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-
-  if (config.transparent) {
-    drawTransparentSticker(ctx, content, config);
-  } else {
-    drawOpaqueCard(ctx, content);
-  }
-
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  const aspectRatio = options?.aspectRatio || params?.aspectRatio || 'story';
+  if (!config.transparent) return drawHeroCard(content, params?.totalVolumeKg, aspectRatio);
+  return drawTransparentSticker(content, params?.totalVolumeKg, config, aspectRatio);
 }
 
 /** Partilha nativa (Instagram Stories/WhatsApp) com fallback para download. */
 export async function shareWorkoutResultCard(blob, { hasPRs = false } = {}) {
-  if (!blob) return;
-  const file = new File([blob], 'ab-fitness-treino.png', { type: 'image/png' });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({
-        files: [file],
-        title: hasPRs ? 'Novo Recorde Pessoal — AB Fitness' : 'Treino Concluído — AB Fitness'
-      });
-      return;
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `ab-fitness-treino-${Date.now()}.png`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return shareImageBlob(blob, hasPRs ? 'ab-fitness-novo-recorde.png' : 'ab-fitness-treino.png');
 }
 
 /** Copia a imagem diretamente para a área de transferência (colar no editor de Stories). Devolve `true` em sucesso. */
