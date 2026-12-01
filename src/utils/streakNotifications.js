@@ -30,9 +30,9 @@ export function getStreakReminderPrefs({ storage } = {}) {
   }
 }
 
-export function saveStreakReminderPrefs(patch, { storage } = {}) {
+export function saveStreakReminderPrefs(patch = {}, { storage } = {}) {
   const store = resolveStorage(storage);
-  const next = { ...getStreakReminderPrefs({ storage }), ...(patch || {}) };
+  const next = { ...getStreakReminderPrefs({ storage }), ...patch };
   if (store) {
     try {
       store.setItem(STREAK_REMINDERS_PREF_KEY, JSON.stringify(next));

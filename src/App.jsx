@@ -19,6 +19,14 @@ import { flushWearableSyncQueue } from './services/wearables/wearableManager';
 import { syncAthleteData, applyStreakShields } from './services/athleteSyncService';
 import { hydrateWorkoutHistory } from './services/historySyncService';
 import { captureAttribution } from './utils/attribution';
+import {
+  getHydrationPrefs,
+  saveHydrationPrefs,
+  getHydrationToday,
+  computeDailyWaterTargetMl,
+  shouldTriggerHydrationReminder,
+  sendHydrationNotification
+} from './utils/hydration';
 
 // Origem do visitante (utm, ?ref= de indicação) guardada antes de qualquer redirecionamento
 captureAttribution();
@@ -325,7 +333,6 @@ function AppContent() {
     const checkHydration = async () => {
       if (!alive || document.visibilityState !== 'visible') return;
       try {
-        const { getHydrationPrefs, saveHydrationPrefs, getHydrationToday, computeDailyWaterTargetMl, shouldTriggerHydrationReminder, sendHydrationNotification } = await import('./utils/hydration');
         const prefs = getHydrationPrefs();
         if (!prefs.enabled) return;
         const profile = getLocalFitnessProfile();
@@ -335,7 +342,11 @@ function AppContent() {
         const todayLog = getHydrationToday();
         const now = new Date();
         if (shouldTriggerHydrationReminder({ now, prefs, consumedMl: todayLog.consumedMl, targetMl })) {
-          const sent = await sendHydrationNotification({ remainingMl: Math.max(0, targetMl - todayLog.consumedMl) });
+          const sent = await sendHydrationNotification({
+            remainingMl: Math.max(0, targetMl - todayLog.consumedMl),
+            targetMl,
+            fullName
+          });
           if (sent) saveHydrationPrefs({ lastNotifiedAt: now.toISOString() });
         }
       } catch {}

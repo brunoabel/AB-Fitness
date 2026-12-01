@@ -39,8 +39,6 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
     let alive = true;
     let currentUrl = null;
     if (!report || pickingNew) {
-      setPreviewUrl(null);
-      setPreviewBlob(null);
       return undefined;
     }
     buildBlockReportCard(report, variant)
@@ -56,6 +54,8 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
       if (currentUrl) URL.revokeObjectURL(currentUrl);
     };
   }, [report, variant, pickingNew]);
+
+  const activePreviewUrl = !report || pickingNew ? null : previewUrl;
 
   const handleStart = (blockId) => {
     triggerHaptic([12, 30, 12]);
@@ -278,9 +278,9 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                   ))}
                 </div>
 
-                {previewUrl && (
+                {activePreviewUrl && (
                   <div className={`mx-auto w-44 aspect-[9/16] rounded-2xl overflow-hidden border border-white/[0.1] ${variant === 'sticker-dark' ? 'bg-zinc-200' : 'bg-black'}`}>
-                    <img src={previewUrl} alt="Pré-visualização do relatório do bloco" className="w-full h-full object-contain" />
+                    <img src={activePreviewUrl} alt="Pré-visualização do relatório do bloco" className="w-full h-full object-contain" />
                   </div>
                 )}
 

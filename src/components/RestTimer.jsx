@@ -377,7 +377,7 @@ export default function RestTimer({
       });
       syncRestLiveActivity({
         endAt: endAtRef.current,
-        totalSeconds,
+        totalSeconds: totalSecondsRef.current,
         exerciseName: exerciseNameRef.current,
         nextSetInfo: nextSetInfoRef.current,
         nextSetShort: nextSetShortRef.current
@@ -421,20 +421,24 @@ export default function RestTimer({
         return;
       }
       if (evt.action === 'add15') {
-        const nextTotal = Math.max(1, Math.round(Number(evt.totalSeconds) || (totalSeconds + 15)));
+        const nextTotal = Math.max(1, Math.round(Number(evt.totalSeconds) || (totalSecondsRef.current + 15)));
         if (Number.isFinite(evt.endAt) && evt.endAt > 0) {
           const remaining = Math.max(0, Math.ceil((evt.endAt - Date.now()) / 1000));
+          if (remaining === 0) {
+            finishNowRef.current({ late: true, endedAt: evt.endAt });
+            return;
+          }
           endAtRef.current = evt.endAt;
           if (remaining > 10) announcedTenRef.current = false;
           setTotalSeconds(Math.max(remaining, nextTotal));
           setTimeLeft(remaining);
-          setIsActive(remaining > 0);
+          setIsActive(true);
           lastReportedSecondRef.current = remaining;
-          onRestStateChangeRef.current?.(
-            remaining > 0
-              ? { endAt: evt.endAt, totalSeconds: Math.max(remaining, nextTotal), pausedRemaining: null }
-              : null
-          );
+          onRestStateChangeRef.current?.({
+            endAt: evt.endAt,
+            totalSeconds: Math.max(remaining, nextTotal),
+            pausedRemaining: null
+          });
           restMediaSessionService.updateRestSession({
             timeLeft: remaining,
             totalSeconds: Math.max(remaining, nextTotal),
@@ -455,7 +459,7 @@ export default function RestTimer({
         }
       }
     });
-  }, [totalSeconds]);
+  }, []);
 
   const progressPercent = totalSeconds > 0 && timeLeft > 0
     ? Math.min(100, Math.max(0, ((totalSeconds - timeLeft) / totalSeconds) * 100))

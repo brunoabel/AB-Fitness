@@ -7,7 +7,6 @@
 
 import {
   CARD_W,
-  CARD_H,
   PAD,
   FONT,
   WHITE,

@@ -340,6 +340,7 @@ export default function SetRow({
     adjustWeight,
     adjustReps,
     adjustDuration,
+    getStep: () => weightStep,
     switchToReps: () => {
       const target = isTimed ? durationInputRef.current : repsInputRef.current;
       target?.focus();
@@ -357,6 +358,7 @@ export default function SetRow({
     onFieldFocus?.({
       field,
       step: weightStep,
+      getStep: () => toolbarActionsRef.current.getStep?.(),
       isTimed,
       adjust: (delta) => {
         if (field === 'weight') toolbarActionsRef.current.adjustWeight?.(delta);

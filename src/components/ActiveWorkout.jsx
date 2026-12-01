@@ -876,7 +876,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
           <SetInputToolbar
             key={focusedFieldMeta.field}
             field={focusedFieldMeta.field}
-            step={focusedFieldMeta.step}
+            step={focusedFieldMeta.getStep?.() ?? focusedFieldMeta.step}
             isTimed={focusedFieldMeta.isTimed}
             bottomOffset={keyboard.bottomOffset}
             onAdjust={(delta) => focusedFieldMeta.adjust?.(delta)}

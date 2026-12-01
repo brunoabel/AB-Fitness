@@ -397,6 +397,7 @@ export default function FocusExerciseCard({
     adjustWeight,
     adjustReps,
     adjustDuration,
+    getStep: () => weightStep,
     switchToReps: () => {
       const target = isTimed ? durationInputRef.current : repsInputRef.current;
       target?.focus();
@@ -405,7 +406,7 @@ export default function FocusExerciseCard({
   };
 
   const scrollInputIntoView = (el) => {
-    if (!el || typeof el.scrollIntoView !== 'function') return;
+    if (!el || typeof el.scrollIntoView === 'function') return;
     setTimeout(() => {
       el.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
     }, 80);
@@ -417,6 +418,7 @@ export default function FocusExerciseCard({
     onFieldFocus?.({
       field,
       step: weightStep,
+      getStep: () => toolbarActionsRef.current.getStep?.(),
       isTimed,
       adjust: (delta) => {
         if (field === 'weight') toolbarActionsRef.current.adjustWeight?.(delta);

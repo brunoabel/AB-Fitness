@@ -7,6 +7,9 @@
 import { localDateKey } from './dateKey.js';
 import { isNativeApp } from '../platform/native.js';
 import { ensureNativeNotificationPermission, syncNativeHydrationReminders } from '../platform/nativeNotifications.js';
+import { formatLiters, buildHydrationReminderBody, extractFirstName } from './hydrationNotifications.js';
+
+export { formatLiters };
 
 const LOG_KEY_PREFIX = 'ab_hydration_log_v1_';
 const PREFS_KEY = 'ab_hydration_prefs_v1';
@@ -41,11 +44,6 @@ export function computeDailyWaterTargetMl(weightKg, goal = null) {
   return Math.min(5500, Math.max(1500, rounded));
 }
 
-export function formatLiters(ml) {
-  const safe = Math.max(0, Number(ml) || 0);
-  return `${(safe / 1000).toFixed(2).replace('.', ',')} L`;
-}
-
 export function getHydrationPrefs({ storage } = {}) {
   const store = resolveStorage(storage);
   if (!store) return { ...DEFAULT_HYDRATION_PREFS };
@@ -59,9 +57,9 @@ export function getHydrationPrefs({ storage } = {}) {
   }
 }
 
-export function saveHydrationPrefs(patch, { storage } = {}) {
+export function saveHydrationPrefs(patch = {}, { storage } = {}) {
   const store = resolveStorage(storage);
-  const next = { ...getHydrationPrefs({ storage }), ...(patch || {}) };
+  const next = { ...getHydrationPrefs({ storage }), ...patch };
   if (store) {
     try {
       store.setItem(PREFS_KEY, JSON.stringify(next));
@@ -173,11 +171,11 @@ export function syncHydrationReminders(prefs, targetOrOptions) {
   return Promise.resolve(0);
 }
 
-export async function sendHydrationNotification({ remainingMl }) {
+export async function sendHydrationNotification({ remainingMl = 0, targetMl = 2500, fullName = '' } = {}) {
   const { supported, permission } = getNotificationSupport();
   if (!supported || permission !== 'granted') return false;
   const body = remainingMl > 0
-    ? `Faltam ${formatLiters(remainingMl)} para cumprires a tua meta de hidratação hoje.`
+    ? buildHydrationReminderBody({ firstName: extractFirstName(fullName), remainingMl, targetMl })
     : 'Hora de beber um copo de água.';
   try {
     if (navigator.serviceWorker?.ready) {

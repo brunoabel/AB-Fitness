@@ -13,6 +13,8 @@ import {
 } from '../../utils/football';
 import { pushFootballSession, deleteFootballSessionRemote } from '../../services/athleteSyncService';
 import { WEEKDAY_NAMES } from '../../utils/weekReschedule';
+import { cancelStreakReminders } from '../../platform/nativeNotifications.js';
+import { endStreakLiveActivity } from '../../platform/nativeLiveActivity.js';
 
 const Sheet = lazy(() => import('../social/ui').then((m) => ({ default: m.Sheet })));
 
@@ -97,10 +99,15 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout }) {
 
   const saveLog = () => {
     triggerHaptic(14);
-    const date = when === 'today' ? localDateKey(new Date()) : localDateKey(new Date(Date.now() - 86400000));
+    const todayKey = localDateKey(new Date());
+    const date = when === 'today' ? todayKey : localDateKey(new Date(Date.now() - 86400000));
     const saved = addFootballSession({ kind: logKind, minutes, rpe, date });
     setSessions(getFootballSessions());
     pushFootballSession(user?.id, saved).catch(() => {});
+    if (date === todayKey) {
+      cancelStreakReminders();
+      endStreakLiveActivity({ immediate: true });
+    }
     setLogKind(null);
   };
 

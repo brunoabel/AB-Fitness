@@ -19,6 +19,7 @@ import { getLocalCustomPlan } from '../services/workoutService.js';
 import { WEEKLY_SCHEDULE } from '../data/workouts.js';
 import { computeStreak } from '../utils/streak.js';
 import { getShieldedDays, shieldStatus } from '../utils/streakShield.js';
+import { readWeekReschedule, applyWeekReschedule } from '../utils/weekReschedule.js';
 
 export async function syncAppHydrationReminders({ fullName = '', now = new Date() } = {}) {
   if (!isNativeApp()) return 0;
@@ -48,7 +49,8 @@ export async function syncAppStreakState({ isPro = false, now = new Date() } = {
 
   const completedDays = getCompletedDays();
   const runsHistory = getRunsHistory();
-  const schedule = getLocalCustomPlan() || WEEKLY_SCHEDULE;
+  const baseSchedule = getLocalCustomPlan() || WEEKLY_SCHEDULE;
+  const schedule = applyWeekReschedule(baseSchedule, readWeekReschedule(now).moves);
   const streak = computeStreak(completedDays, schedule, runsHistory, now);
   const shield = shieldStatus({
     shieldedDays: getShieldedDays(),

@@ -1,4 +1,7 @@
-import { formatLiters } from './hydration.js';
+export function formatLiters(ml) {
+  const safe = Math.max(0, Number(ml) || 0);
+  return `${(safe / 1000).toFixed(2).replace('.', ',')} L`;
+}
 
 export const HYDRATION_NOTIFICATION_ID_BASE = 2001;
 export const HYDRATION_NOTIFICATION_MAX_SLOTS = 20;

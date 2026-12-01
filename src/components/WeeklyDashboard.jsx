@@ -24,7 +24,7 @@ const TrainingBlockModal = lazy(() => import('./blocks/TrainingBlockModal'));
 
 import { loadMesocycle, startReactiveDeload, dismissDeloadRecommendation, isDeloadRecommendationDismissed } from '../utils/mesocycleState';
 import { getWorkoutHistory, getRunsHistory } from '../utils/storage';
-import { createFreeWorkout } from '../utils/activeWorkoutHelpers';
+import { createFreeWorkout, getCurrentReadinessScore } from '../utils/activeWorkoutHelpers';
 import { getActiveBlock, computeBlockReport } from '../utils/trainingBlocks';
 import { computeWorkloadACWR } from '../utils/workloadAcwr';
 import { valueMomentPaywall, isValuePaywallSnoozed, snoozeValuePaywall } from '../utils/valueMoment';
@@ -128,8 +128,8 @@ export default function WeeklyDashboard({
       })
       .catch(() => {});
     // Prontidão de hoje para o histórico e sinais de deload reativo (import dinâmico: o motor puxa o catálogo)
-    Promise.all([import('../utils/activeWorkoutHelpers'), import('../engine/deload')])
-      .then(([{ getCurrentReadinessScore }, { evaluateDeloadSignals }]) => {
+    import('../engine/deload')
+      .then(({ evaluateDeloadSignals }) => {
         const readiness = recordReadiness(getCurrentReadinessScore({ applyLoadLock: false }));
         if (!alive || isDeloadRecommendationDismissed()) return;
         const advice = evaluateDeloadSignals({ history: getWorkoutHistory(), checkins: getCheckins(), readiness, profile: fitnessProfile });
