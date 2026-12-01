@@ -6,5 +6,6 @@ import SwiftUI
 struct RestTimerWidgetBundle: WidgetBundle {
     var body: some Widget {
         RestTimerLiveActivity()
+        StreakLiveActivity()
     }
 }

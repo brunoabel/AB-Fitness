@@ -3,7 +3,15 @@ import assert from 'node:assert/strict';
 import { apiUrl, isNativeApp, canSellOnWeb, nativeSpeak, nativeStopSpeech } from './native.js';
 import { internalPathForLink, externalUrlForInternalLink } from './nativeBoot.js';
 import { buildHydrationDailySlots, HYDRATION_NOTIFICATION_MAX_SLOTS } from './nativeNotifications.js';
-import { buildRestLiveActivityPayload, syncRestLiveActivity, endRestLiveActivity, onRestAction } from './nativeLiveActivity.js';
+import {
+  buildRestLiveActivityPayload,
+  syncRestLiveActivity,
+  endRestLiveActivity,
+  onRestAction,
+  buildStreakLiveActivityPayload,
+  syncStreakLiveActivity,
+  endStreakLiveActivity
+} from './nativeLiveActivity.js';
 import { isNativeBackgroundLocationAvailable, normalizeNativeLocation, mapNativeLocationError } from './nativeLocation.js';
 import { isAppleHealthPlatform, getAppleHealthCoachConsent } from '../services/wearables/appleHealthService.js';
 import { isSpeechSupported } from '../utils/speech.js';
@@ -85,6 +93,14 @@ describe('ponte de plataforma', () => {
     const unsubscribe = onRestAction(() => {});
     assert.equal(typeof unsubscribe, 'function');
     unsubscribe();
+
+    assert.deepEqual(
+      buildStreakLiveActivityPayload({ midnightAt: 1700006400000.6, streakDays: 12 }),
+      { midnightAt: 1700006400001, streakDays: 12 }
+    );
+    assert.equal(buildStreakLiveActivityPayload({ midnightAt: 1700006400000, streakDays: 0 }), null);
+    assert.equal(syncStreakLiveActivity({ midnightAt: Date.now() + 60000, streakDays: 5 }), false);
+    assert.equal(endStreakLiveActivity({ immediate: true }), false);
   });
 
   it('GPS em segundo plano e Apple Health: normalização e no-op seguro fora do iOS', () => {

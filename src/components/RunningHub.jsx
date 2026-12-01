@@ -43,6 +43,8 @@ import useRunPreferences from '../hooks/useRunPreferences';
 import useRunGpsWatch from '../hooks/useRunGpsWatch';
 import { PERMISSION_EXPLAINED_KEY } from './running/runPrefs';
 import { computeTargetProgress } from '../utils/runGoals';
+import { cancelStreakReminders } from '../platform/nativeNotifications.js';
+import { endStreakLiveActivity } from '../platform/nativeLiveActivity.js';
 import { selectGhostReference, evaluateGhostPacer } from '../utils/ghostPacer';
 import {
   advancePointTelemetry,
@@ -730,6 +732,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     if (savedRun) clearActiveRunDraft();
     else console.warn('Sem espaço para gravar a corrida; o rascunho foi mantido.');
     reloadHistory();
+    cancelStreakReminders();
+    endStreakLiveActivity({ immediate: true });
 
     const nextStreak = computeStreak(completedDaysForStreak, activeSchedule, getRunsHistory());
     const streakInfoResult = getStreakMilestoneInfo(nextStreak, prevStreak);

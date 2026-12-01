@@ -3,10 +3,19 @@
  * Na web nunca importa o plugin e devolve resultados no-op seguros.
  */
 import { isNativeApp } from './native.js';
+import {
+  buildHydrationDailySlots,
+  buildHydrationNotificationsPlan,
+  HYDRATION_NOTIFICATION_ID_BASE,
+  HYDRATION_NOTIFICATION_MAX_SLOTS
+} from '../utils/hydrationNotifications.js';
+import { STREAK_NOTIFICATION_IDS } from '../utils/streakNotifications.js';
 
 export const REST_TIMER_NOTIFICATION_ID = 1001;
-export const HYDRATION_NOTIFICATION_ID_BASE = 2001;
-export const HYDRATION_NOTIFICATION_MAX_SLOTS = 20;
+export { HYDRATION_NOTIFICATION_ID_BASE, HYDRATION_NOTIFICATION_MAX_SLOTS, STREAK_NOTIFICATION_IDS };
+export { buildHydrationDailySlots };
+
+const POST_WORKOUT_PERM_REQUESTED_KEY = 'ab_notif_perm_requested_after_workout_v1';
 
 let localNotifModule = null;
 let restPermRequested = false;
@@ -19,28 +28,6 @@ function mapCapPermission(display) {
   if (display === 'granted') return 'granted';
   if (display === 'denied') return 'denied';
   return 'default';
-}
-
-function formatLitersLabel(ml) {
-  const safe = Math.max(0, Number(ml) || 0);
-  return `${(safe / 1000).toFixed(2).replace('.', ',')} L`;
-}
-
-/**
- * Gera os horários diários ({ hour, minute }) para lembretes de hidratação.
- * Função pura e testável; respeita o teto de slots para ficar abaixo do limite de 64 pendentes do iOS.
- */
-export function buildHydrationDailySlots(prefs) {
-  if (!prefs?.enabled) return [];
-  const intervalMinutes = Math.max(30, Math.round(Number(prefs.intervalMinutes) || 120));
-  const startHour = Math.min(23, Math.max(0, Math.floor(Number.isFinite(prefs.startHour) ? prefs.startHour : 8)));
-  const endHour = Math.min(24, Math.max(startHour + 1, Math.floor(Number.isFinite(prefs.endHour) ? prefs.endHour : 21)));
-
-  const slots = [];
-  for (let m = startHour * 60; m < endHour * 60 && slots.length < HYDRATION_NOTIFICATION_MAX_SLOTS; m += intervalMinutes) {
-    slots.push({ hour: Math.floor(m / 60), minute: m % 60 });
-  }
-  return slots;
 }
 
 export async function ensureNativeNotificationPermission() {
@@ -107,7 +94,7 @@ export async function cancelRestEndNotification() {
   }
 }
 
-export async function syncNativeHydrationReminders(prefs, targetMl = 0) {
+export async function syncNativeHydrationReminders(prefs, targetOrOptions = 0) {
   if (!isNativeApp()) return 0;
   try {
     const { LocalNotifications } = await loadLocalNotifications();
@@ -126,28 +113,93 @@ export async function syncNativeHydrationReminders(prefs, targetMl = 0) {
     const perm = mapCapPermission((await LocalNotifications.checkPermissions())?.display);
     if (perm !== 'granted') return 0;
 
-    const slots = buildHydrationDailySlots(prefs);
-    if (slots.length === 0) return 0;
+    const opts = typeof targetOrOptions === 'object' && targetOrOptions !== null
+      ? targetOrOptions
+      : { targetMl: Number(targetOrOptions) || 0 };
 
-    const body = targetMl > 0
-      ? `Mantém-te hidratado — meta diária de ${formatLitersLabel(targetMl)}.`
-      : 'Hora de beber um copo de água.';
+    const plan = buildHydrationNotificationsPlan({
+      prefs,
+      consumedMl: opts.consumedMl ?? 0,
+      targetMl: opts.targetMl ?? 2500,
+      fullName: opts.fullName ?? '',
+      now: opts.now ?? new Date()
+    });
+    if (plan.length === 0) return 0;
 
     await LocalNotifications.schedule({
-      notifications: slots.map((slot, idx) => ({
-        id: HYDRATION_NOTIFICATION_ID_BASE + idx,
-        title: 'Hora de beber água',
-        body,
+      notifications: plan.map((item) => ({
+        id: item.id,
+        title: item.title,
+        body: item.body,
         schedule: {
-          on: { hour: slot.hour, minute: slot.minute },
-          repeats: true,
+          at: item.at,
           allowWhileIdle: true
         },
         sound: 'default'
       }))
     });
-    return slots.length;
+    return plan.length;
   } catch {
     return 0;
   }
+}
+
+export async function cancelStreakReminders() {
+  if (!isNativeApp()) return false;
+  try {
+    const { LocalNotifications } = await loadLocalNotifications();
+    await LocalNotifications.cancel({
+      notifications: STREAK_NOTIFICATION_IDS.map((id) => ({ id }))
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function syncNativeStreakReminders(plan = []) {
+  if (!isNativeApp()) return 0;
+  try {
+    const { LocalNotifications } = await loadLocalNotifications();
+    await LocalNotifications.cancel({
+      notifications: STREAK_NOTIFICATION_IDS.map((id) => ({ id }))
+    }).catch(() => {});
+
+    if (!Array.isArray(plan) || plan.length === 0) return 0;
+
+    const perm = mapCapPermission((await LocalNotifications.checkPermissions())?.display);
+    if (perm !== 'granted') return 0;
+
+    const nowMs = Date.now();
+    const valid = plan.filter((item) => item?.at instanceof Date && item.at.getTime() > nowMs + 1500);
+    if (valid.length === 0) return 0;
+
+    await LocalNotifications.schedule({
+      notifications: valid.map((item) => ({
+        id: item.id,
+        title: item.title,
+        body: item.body,
+        schedule: {
+          at: item.at,
+          allowWhileIdle: true
+        },
+        sound: 'default'
+      }))
+    });
+    return valid.length;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Pede permissão de notificações na altura certa (ao concluir o primeiro treino), nunca no arranque.
+ */
+export async function requestNotificationPermissionAfterFirstWorkout() {
+  if (!isNativeApp()) return 'unsupported';
+  try {
+    if (localStorage.getItem(POST_WORKOUT_PERM_REQUESTED_KEY) === 'true') return 'already_requested';
+    localStorage.setItem(POST_WORKOUT_PERM_REQUESTED_KEY, 'true');
+  } catch {}
+  return ensureNativeNotificationPermission();
 }

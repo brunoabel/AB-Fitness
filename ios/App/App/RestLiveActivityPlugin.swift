@@ -128,6 +128,66 @@ private actor RestLiveActivityCoordinator {
             await activity.end(nil, dismissalPolicy: policy)
         }
     }
+
+    func startOrUpdateStreak(midnightMs: Double, streakDays: Int) async -> Bool {
+        await enqueue {
+            await self.startOrUpdateStreakInternal(midnightMs: midnightMs, streakDays: streakDays)
+        }
+    }
+
+    private func startOrUpdateStreakInternal(midnightMs: Double, streakDays: Int) async -> Bool {
+        guard ActivityAuthorizationInfo().areActivitiesEnabled, streakDays > 0 else {
+            return false
+        }
+        let midnightDate = Date(timeIntervalSince1970: midnightMs / 1000.0)
+        guard midnightDate > Date() else {
+            await endStreakInternal(immediate: true)
+            return false
+        }
+        let dayStart = Calendar.current.startOfDay(for: Date())
+        let startDate = min(Date(), dayStart.addingTimeInterval(18 * 3600))
+        let state = StreakAttributes.ContentState(
+            startDate: startDate,
+            midnightDate: midnightDate,
+            streakDays: streakDays
+        )
+        let content = ActivityContent(state: state, staleDate: midnightDate)
+
+        let all = Activity<StreakAttributes>.activities
+        for stale in all where stale.activityState == .stale {
+            await stale.end(nil, dismissalPolicy: .immediate)
+        }
+        let active = all.filter { $0.activityState == .active }
+        if let current = active.first {
+            await current.update(content)
+            for extra in active.dropFirst() {
+                await extra.end(nil, dismissalPolicy: .immediate)
+            }
+            return true
+        }
+
+        do {
+            _ = try Activity.request(attributes: StreakAttributes(), content: content, pushType: nil)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    func endStreak(immediate: Bool) async {
+        await enqueue {
+            await self.endStreakInternal(immediate: immediate)
+        }
+    }
+
+    private func endStreakInternal(immediate: Bool) async {
+        let policy: ActivityUIDismissalPolicy = immediate
+            ? .immediate
+            : .after(Date().addingTimeInterval(4))
+        for activity in Activity<StreakAttributes>.activities where activity.activityState == .active || activity.activityState == .stale {
+            await activity.end(nil, dismissalPolicy: policy)
+        }
+    }
 }
 #endif
 
@@ -139,7 +199,9 @@ public final class RestLiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "isSupported", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startOrUpdate", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "consumePendingAction", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "consumePendingAction", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "startOrUpdateStreak", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "endStreak", returnType: CAPPluginReturnPromise)
     ]
 
     private var actionObserver: NSObjectProtocol?
@@ -235,5 +297,34 @@ public final class RestLiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         #endif
         call.resolve([:])
+    }
+
+    @objc public func startOrUpdateStreak(_ call: CAPPluginCall) {
+        #if canImport(ActivityKit)
+        if #available(iOS 16.2, *), let coordinator = coordinatorStorage as? RestLiveActivityCoordinator {
+            let midnightMs = call.getDouble("midnightAt") ?? 0
+            let streakDays = call.getInt("streakDays") ?? 0
+            Task {
+                let active = await coordinator.startOrUpdateStreak(midnightMs: midnightMs, streakDays: streakDays)
+                call.resolve(["active": active])
+            }
+            return
+        }
+        #endif
+        call.resolve(["active": false])
+    }
+
+    @objc public func endStreak(_ call: CAPPluginCall) {
+        #if canImport(ActivityKit)
+        if #available(iOS 16.2, *), let coordinator = coordinatorStorage as? RestLiveActivityCoordinator {
+            let immediate = call.getBool("immediate") ?? true
+            Task {
+                await coordinator.endStreak(immediate: immediate)
+                call.resolve()
+            }
+            return
+        }
+        #endif
+        call.resolve()
     }
 }

@@ -275,23 +275,51 @@ function AppContent() {
     return () => clearTimeout(t);
   }, []);
 
-  // Agendador leve de lembretes de hidratação (na app nativa sincroniza com LocalNotifications; na web corre enquanto a app está visível)
+  // Agendador leve de lembretes de hidratação e sequência (na app nativa sincroniza no arranque e ao voltar ao primeiro plano)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
+    const fullName = user?.user_metadata?.full_name || '';
     if (isNativeApp()) {
-      (async () => {
+      let cancelled = false;
+      let appHandle = null;
+
+      const syncNativeReminders = async () => {
+        if (cancelled) return;
         try {
-          const { getHydrationPrefs, computeDailyWaterTargetMl, syncHydrationReminders } = await import('./utils/hydration');
-          const prefs = getHydrationPrefs();
-          if (!prefs.enabled) return;
-          const profile = getLocalFitnessProfile();
-          const targetMl = Number.isFinite(prefs.customTargetMl) && prefs.customTargetMl >= 1000
-            ? prefs.customTargetMl
-            : computeDailyWaterTargetMl(profile?.weightKg, profile?.primaryGoal);
-          await syncHydrationReminders(prefs, targetMl);
+          const { syncAppHydrationReminders, syncAppStreakState } = await import('./platform/nativeReminders.js');
+          await Promise.all([
+            syncAppHydrationReminders({ fullName }),
+            syncAppStreakState({ isPro })
+          ]);
         } catch {}
-      })();
-      return undefined;
+      };
+
+      syncNativeReminders();
+
+      const onVis = () => {
+        if (document.visibilityState === 'visible') syncNativeReminders();
+      };
+      document.addEventListener('visibilitychange', onVis);
+
+      import('@capacitor/app')
+        .then(async ({ App }) => {
+          if (cancelled) return;
+          const handle = await App.addListener('appStateChange', ({ isActive }) => {
+            if (isActive) syncNativeReminders();
+          });
+          if (cancelled) {
+            handle?.remove?.().catch?.(() => {});
+            return;
+          }
+          appHandle = handle;
+        })
+        .catch(() => {});
+
+      return () => {
+        cancelled = true;
+        document.removeEventListener('visibilitychange', onVis);
+        appHandle?.remove?.().catch?.(() => {});
+      };
     }
     let alive = true;
     const checkHydration = async () => {
@@ -322,7 +350,7 @@ function AppContent() {
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, []);
+  }, [isPro, user?.user_metadata?.full_name]);
 
   const wearableCallbackHandledRef = useRef(false);
 

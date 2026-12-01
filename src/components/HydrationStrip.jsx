@@ -14,6 +14,11 @@ import {
   syncHydrationReminders
 } from '../utils/hydration';
 import { isNativeApp } from '../platform/native.js';
+import { ensureNativeNotificationPermission, cancelStreakReminders } from '../platform/nativeNotifications.js';
+import { endStreakLiveActivity } from '../platform/nativeLiveActivity.js';
+import { syncAppStreakState } from '../platform/nativeReminders.js';
+import { getStreakReminderPrefs, saveStreakReminderPrefs } from '../utils/streakNotifications.js';
+import { useAuth } from '../context';
 import { getLocalFitnessProfile, subscribeFitnessProfile } from '../services/fitnessProfileService';
 import { sound, triggerHaptic } from '../utils/audio';
 
@@ -30,9 +35,12 @@ const INTERVAL_OPTIONS = [
  * meta mínima calculada automaticamente pelo peso do perfil + registo em 1 toque + lembretes.
  */
 export default function HydrationStrip() {
+  const { user, isPro } = useAuth();
+  const fullName = user?.user_metadata?.full_name || '';
   const [profile, setProfile] = useState(() => getLocalFitnessProfile());
   const [log, setLog] = useState(() => getHydrationToday());
   const [prefs, setPrefs] = useState(() => getHydrationPrefs());
+  const [streakPrefs, setStreakPrefs] = useState(() => getStreakReminderPrefs());
   const [showSettings, setShowSettings] = useState(false);
   const [permMessage, setPermMessage] = useState(null);
 
@@ -53,6 +61,9 @@ export default function HydrationStrip() {
     const wasReached = log.consumedMl >= targetMl;
     const next = addWaterToday(ml);
     setLog(next);
+    if (prefs.enabled) {
+      syncHydrationReminders(prefs, { consumedMl: next.consumedMl, targetMl, fullName });
+    }
     if (!wasReached && next.consumedMl >= targetMl) {
       triggerHaptic([12, 30, 18]);
       sound.playSuccess();
@@ -63,7 +74,11 @@ export default function HydrationStrip() {
 
   const handleUndo = () => {
     triggerHaptic(6);
-    setLog(undoLastWaterToday());
+    const next = undoLastWaterToday();
+    setLog(next);
+    if (prefs.enabled) {
+      syncHydrationReminders(prefs, { consumedMl: next.consumedMl, targetMl, fullName });
+    }
   };
 
   const handleToggleReminders = async () => {
@@ -72,7 +87,7 @@ export default function HydrationStrip() {
     if (prefs.enabled) {
       const next = saveHydrationPrefs({ enabled: false });
       setPrefs(next);
-      syncHydrationReminders(next, targetMl);
+      syncHydrationReminders(next, { consumedMl: log.consumedMl, targetMl, fullName });
       return;
     }
     const { supported } = getNotificationSupport();
@@ -85,7 +100,7 @@ export default function HydrationStrip() {
     if (result === 'granted') {
       const next = saveHydrationPrefs({ enabled: true, lastNotifiedAt: new Date().toISOString() });
       setPrefs(next);
-      syncHydrationReminders(next, targetMl);
+      syncHydrationReminders(next, { consumedMl: log.consumedMl, targetMl, fullName });
     } else {
       setPrefs(saveHydrationPrefs({ enabled: false }));
       setPermMessage(
@@ -96,12 +111,35 @@ export default function HydrationStrip() {
     }
   };
 
+  const handleToggleStreakReminders = async () => {
+    triggerHaptic(10);
+    setPermMessage(null);
+    if (streakPrefs.enabled) {
+      const next = saveStreakReminderPrefs({ enabled: false });
+      setStreakPrefs(next);
+      await cancelStreakReminders();
+      endStreakLiveActivity({ immediate: true });
+      return;
+    }
+    if (isNativeApp()) {
+      const perm = await ensureNativeNotificationPermission();
+      if (perm !== 'granted') {
+        setStreakPrefs(saveStreakReminderPrefs({ enabled: false }));
+        setPermMessage('Notificações desativadas. Ativa nas Definições do iPhone para receber alertas de sequência.');
+        return;
+      }
+    }
+    const next = saveStreakReminderPrefs({ enabled: true });
+    setStreakPrefs(next);
+    syncAppStreakState({ isPro }).catch(() => {});
+  };
+
   const handleSelectInterval = (minutes) => {
     triggerHaptic(6);
     const next = saveHydrationPrefs({ intervalMinutes: minutes });
     setPrefs(next);
     if (next.enabled) {
-      syncHydrationReminders(next, targetMl);
+      syncHydrationReminders(next, { consumedMl: log.consumedMl, targetMl, fullName });
     }
   };
 
@@ -257,8 +295,37 @@ export default function HydrationStrip() {
               </div>
 
               {permMessage && (
-                <p className="text-[11px] text-amber-300 leading-relaxed">{permMessage}</p>
+                <p className="text-[11px] text-rose-300 leading-relaxed">{permMessage}</p>
               )}
+
+              <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[12px] font-semibold text-white">Lembretes de sequência</p>
+                  <p className="text-[11px] text-zinc-500">
+                    Avisa às 19h00 e 21h30 em dias de treino sem registo, e mostra a contagem na Dynamic Island depois das 18h00.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label="Lembretes de sequência"
+                  aria-checked={streakPrefs.enabled}
+                  onClick={handleToggleStreakReminders}
+                  className="min-w-[44px] min-h-[44px] -mr-1.5 flex items-center justify-end cursor-pointer shrink-0"
+                >
+                  <span
+                    className={`relative w-11 h-6 rounded-full transition-colors block ${
+                      streakPrefs.enabled ? 'bg-accent' : 'bg-white/[0.12]'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
+                        streakPrefs.enabled ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </span>
+                </button>
+              </div>
             </div>
           </motion.div>
         )}

@@ -135,3 +135,37 @@ export function onRestAction(callback) {
     }
   };
 }
+
+export function buildStreakLiveActivityPayload({ midnightAt, streakDays } = {}) {
+  const days = Math.floor(Number(streakDays) || 0);
+  if (!(days > 0) || !Number.isFinite(midnightAt) || midnightAt <= 0) return null;
+  return {
+    midnightAt: Math.round(midnightAt),
+    streakDays: days
+  };
+}
+
+export function syncStreakLiveActivity(params = {}) {
+  if (!isNativeApp()) return false;
+  const payload = buildStreakLiveActivityPayload(params);
+  if (!payload) {
+    endStreakLiveActivity({ immediate: true });
+    return false;
+  }
+  try {
+    getPlugin().startOrUpdateStreak(payload).catch(() => {});
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function endStreakLiveActivity({ immediate = true } = {}) {
+  if (!isNativeApp()) return false;
+  try {
+    getPlugin().endStreak({ immediate }).catch(() => {});
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -24,8 +24,9 @@ import { registerSessionAndCheckDue } from '../utils/sessionCheckin';
 import { getHomeAlternative, hasExerciseVideo as hasVerifiedExerciseVideo } from '../data/exerciseMedia';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { sound, triggerHaptic } from '../utils/audio';
-import { cancelRestEndNotification } from '../platform/nativeNotifications.js';
-import { endRestLiveActivity } from '../platform/nativeLiveActivity.js';
+import { cancelRestEndNotification, cancelStreakReminders, requestNotificationPermissionAfterFirstWorkout } from '../platform/nativeNotifications.js';
+import { endRestLiveActivity, endStreakLiveActivity } from '../platform/nativeLiveActivity.js';
+import { syncAppHydrationReminders } from '../platform/nativeReminders.js';
 import {
   getSavedWeights,
   saveExerciseWeights,
@@ -533,8 +534,15 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
     flushSavedWeights(exercisesData);
     cancelRestEndNotification();
     endRestLiveActivity({ immediate: true });
+    cancelStreakReminders();
+    endStreakLiveActivity({ immediate: true });
     setRestTimerState(null);
     triggerHaptic([30, 80, 30]);
+    requestNotificationPermissionAfterFirstWorkout().then((perm) => {
+      if (perm === 'granted') {
+        syncAppHydrationReminders({ fullName: user?.user_metadata?.full_name || '' }).catch(() => {});
+      }
+    }).catch(() => {});
 
     const runsForStreak = getRunsHistory();
     const activeSchedule = getLocalCustomPlan() || WEEKLY_SCHEDULE;

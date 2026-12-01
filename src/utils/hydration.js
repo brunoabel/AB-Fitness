@@ -166,9 +166,9 @@ export async function requestHydrationNotificationPermission() {
   }
 }
 
-export function syncHydrationReminders(prefs, targetMl) {
+export function syncHydrationReminders(prefs, targetOrOptions) {
   if (isNativeApp()) {
-    return syncNativeHydrationReminders(prefs, targetMl);
+    return syncNativeHydrationReminders(prefs, targetOrOptions);
   }
   return Promise.resolve(0);
 }
