@@ -13,6 +13,7 @@ const HistoryView = lazy(() => import('../HistoryView'));
 const ProgressionCharts = lazy(() => import('../ProgressionCharts'));
 const BadgesView = lazy(() => import('../BadgesView'));
 const BodyPortfolio = lazy(() => import('../BodyPortfolio'));
+const AthleteOwnAssessments = lazy(() => import('../trainer/AthleteOwnAssessments'));
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 42 };
 
@@ -185,7 +186,12 @@ export default function ProfileDashboard({ history = [], postsCount = 0, renderP
             {current.id === 'sessions' && <HistoryView />}
             {current.id === 'exercises' && <ProgressionCharts />}
             {current.id === 'badges' && <BadgesView />}
-            {current.id === 'body' && <BodyPortfolio />}
+            {current.id === 'body' && (
+              <div className="space-y-8">
+                <AthleteOwnAssessments />
+                <BodyPortfolio />
+              </div>
+            )}
             {current.id === 'posts' && renderPosts?.()}
           </PushedScreen>
         )}

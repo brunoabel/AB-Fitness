@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
+  ArrowLeftRight,
   Camera,
   Check,
   ChevronDown,
@@ -12,6 +13,7 @@ import {
   Trash2,
   X
 } from 'lucide-react';
+import AssessmentCompareSheet from './AssessmentCompareSheet';
 import {
   CIRCUMFERENCE_SITES,
   PROTOCOLS,
@@ -119,9 +121,10 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
   const [savingAssessment, setSavingAssessment] = useState(false);
   const [panelError, setPanelError] = useState('');
 
-  // Histórico expandido & lightbox
+  // Histórico expandido, comparador & lightbox
   const [expandedId, setExpandedId] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [compareOpen, setCompareOpen] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
 
   const latestAthleteRef = useRef(athleteId);
@@ -165,6 +168,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
     setShowExtraEditor(false);
     setExpandedId(null);
     setConfirmDeleteId(null);
+    setCompareOpen(false);
     setLightboxPhoto(null);
 
     const requestedId = athleteId;
@@ -583,26 +587,41 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(10);
-              if (!creating) {
-                resetFormFromFitness();
-                setCreating(true);
-              } else {
-                setCreating(false);
-              }
-            }}
-            className={`min-h-[38px] px-4 rounded-full text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-              creating
-                ? 'bg-white/[0.08] text-zinc-200 hover:bg-white/[0.12]'
-                : 'bg-primary hover:bg-primary-hover text-app'
-            }`}
-          >
-            {creating ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />}
-            <span>{creating ? 'Cancelar' : 'Nova'}</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {assessments.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(8);
+                  setCompareOpen(true);
+                }}
+                className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>Comparar</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(10);
+                if (!creating) {
+                  resetFormFromFitness();
+                  setCreating(true);
+                } else {
+                  setCreating(false);
+                }
+              }}
+              className={`min-h-[38px] px-4 rounded-full text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                creating
+                  ? 'bg-white/[0.08] text-zinc-200 hover:bg-white/[0.12]'
+                  : 'bg-primary hover:bg-primary-hover text-app'
+              }`}
+            >
+              {creating ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />}
+              <span>{creating ? 'Cancelar' : 'Nova'}</span>
+            </button>
+          </div>
         </div>
 
         {creating && (
@@ -1015,6 +1034,14 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
           </div>
         )}
       </div>
+
+      {compareOpen && assessments.length >= 2 && (
+        <AssessmentCompareSheet
+          assessments={assessments}
+          photoUrls={photoUrls}
+          onClose={() => setCompareOpen(false)}
+        />
+      )}
 
       {lightboxPhoto && (
         <div
