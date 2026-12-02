@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ModalBackdrop, ModalPanel } from './ui/Modal';
 import confetti from 'canvas-confetti';
-import { Trophy, Clock, CheckCircle, Dumbbell, Sparkles, Share2, ArrowRight } from 'lucide-react';
+import { Trophy, Share2 } from 'lucide-react';
 import { sound, triggerHaptic } from '../utils/audio';
 import { buildWorkoutResultCard, shareWorkoutResultCard } from '../utils/workoutResultCard';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
@@ -19,24 +19,29 @@ const CARD_FORMATS = [
   { id: 'feed', label: 'Feed 1:1' }
 ];
 
-export default function CelebrationModal({ 
-  workout, 
-  durationMinutes = 0, 
-  totalSetsCompleted = 0, 
-  totalVolumeKg = 0, 
+export default function CelebrationModal({
+  workout,
+  durationMinutes = 0,
+  totalSetsCompleted = 0,
+  totalVolumeKg = 0,
   newPRs = [],
   insights = null,
   coachNarrative = null,
-  onClose 
+  onClose
 }) {
   const reduce = useReducedMotion();
   const isSimpleMode = isBeginnerProfile(getLocalFitnessProfile());
+  const [shareStudioOpen, setShareStudioOpen] = useState(false);
   const [cardVariant, setCardVariant] = useState('card');
   const [aspectRatio, setAspectRatio] = useState('story');
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isSharing, setIsSharing] = useState(false);
   const previewUrlRef = useRef(null);
   const blobRef = useRef(null);
+
+  const workoutSubtitle = (workout?.title && workout?.name && workout.title !== workout.name)
+    ? `${workout.title} · ${workout.name}`
+    : (workout?.title || workout?.name || 'Sessão registada');
 
   const cardParams = {
     workoutName: (workout?.title && workout?.name && workout.title !== workout.name)
@@ -48,8 +53,9 @@ export default function CelebrationModal({
     newPRs
   };
 
-  // Pré-visualização ao vivo: regenera o Canvas sempre que a variante ou o formato muda
+  // Só gera a pré-visualização quando o utilizador abre o estúdio de partilha
   useEffect(() => {
+    if (!shareStudioOpen) return undefined;
     let active = true;
     buildWorkoutResultCard(cardParams, cardVariant, { aspectRatio }).then((blob) => {
       if (!active || !blob) return;
@@ -63,18 +69,16 @@ export default function CelebrationModal({
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cardVariant, aspectRatio]);
+  }, [shareStudioOpen, cardVariant, aspectRatio]);
 
   useEffect(() => () => {
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
   }, []);
 
   useEffect(() => {
-    // Tocar fanfarra e haptic
     sound.playCelebration();
     triggerHaptic([50, 100, 50, 150, 50, 200]);
 
-    // Uma rajada curta e monocromática (respeita reduced motion)
     if (reduce) return;
     const colors = ['#ffffff', '#c9d3e6'];
     try {
@@ -91,7 +95,6 @@ export default function CelebrationModal({
       const blob = blobRef.current || (await buildWorkoutResultCard(cardParams, cardVariant, { aspectRatio }));
       await shareWorkoutResultCard(blob, { hasPRs: newPRs?.length > 0 });
     } catch {
-      // Falha a gerar/partilhar o cartão -> texto simples
       const textToShare = `Treino concluído no AB Fitness!\n"Consistência gera evolução permanente."\nTempo: ${durationMinutes} min • ${totalSetsCompleted} séries • ${totalVolumeKg} kg levantados.\nFoco e evolução contínua!`;
       if (navigator.share) {
         try {
@@ -108,17 +111,20 @@ export default function CelebrationModal({
     }
   };
 
+  const hasPRs = Array.isArray(newPRs) && newPRs.length > 0;
+  const hasHighlights = Boolean(!coachNarrative && insights?.highlights && insights.highlights.length > 0);
+  const hasCallouts = hasPRs || Boolean(coachNarrative) || hasHighlights;
+
   return (
     <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-      <ModalPanel 
+      <ModalPanel
         onClose={onClose}
         ariaLabel="Treino Concluído"
-        className="w-full max-w-sm bg-app rounded-t-3xl sm:rounded-2xl overflow-y-auto max-h-[92dvh] border border-white/[0.08] flex flex-col"
+        className="w-full max-w-sm bg-[#050608] rounded-t-3xl sm:rounded-3xl overflow-y-auto max-h-[92dvh] border border-white/[0.09] border-t-white/[0.16] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Banner com Troféu */}
-        {/* O AB Coach celebra contigo (treino concluído ou novo PR) */}
-        <div className="relative aspect-[16/9] bg-app overflow-hidden">
+        {/* Foto editorial com transição suave para o preto */}
+        <div className="relative aspect-[16/9] bg-black overflow-hidden shrink-0">
           <img
             src="/coach/ab-coach-celebrate.jpg"
             alt="AB Coach a celebrar o teu treino"
@@ -127,45 +133,59 @@ export default function CelebrationModal({
             decoding="async"
             className="absolute inset-0 w-full h-full object-cover object-[50%_30%]"
           />
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-zinc-950 to-transparent" />
-          {newPRs?.length > 0 && (
-            <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white text-app text-[12px] font-bold">
-              <Trophy className="w-3.5 h-3.5" strokeWidth={2.25} />
-              {newPRs.length === 1
-                ? (isSimpleMode ? 'Novo recorde' : 'Novo PR')
-                : `${newPRs.length} ${isSimpleMode ? 'novos recordes' : 'novos PRs'}`}
-            </span>
-          )}
+          <div
+            aria-hidden
+            className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#050608] via-[#050608]/55 to-transparent"
+          />
         </div>
-        <div className="relative -mt-2 pb-5 px-6 text-center flex flex-col items-center border-b border-white/10">
 
-          <span className="px-3 py-1 rounded-full bg-white/[0.06] text-zinc-300 text-xs font-semibold mb-1 flex items-center gap-1.5 border border-white/[0.1]">
-            <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Sessão finalizada</span>
+        {/* Cabeçalho editorial */}
+        <div className="relative -mt-4 pb-5 px-6 text-center space-y-1">
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-400">
+            Sessão concluída
           </span>
-
-          <h2 className="text-xl font-bold text-white tracking-[-0.02em]">
+          <h2 className="font-heading text-[26px] font-bold text-white tracking-[-0.03em] leading-tight">
             Treino Concluído
           </h2>
-
-          <p className="text-xs text-zinc-400 font-semibold mt-0.5">
-            {(workout?.title && workout?.name && workout.title !== workout.name) 
-              ? `${workout.title} • ${workout.name}` 
-              : (workout?.title || workout?.name || 'Treino Concluído')}
+          <p className="text-[13px] text-zinc-400 truncate">
+            {workoutSubtitle}
           </p>
         </div>
 
-        {/* Mensagem de Consistência, Conquistas ou Novos PRs */}
-        <div className="px-5 py-3 space-y-2">
-          {/* Destaque de Novos Recordes Pessoais (PR) */}
-          {newPRs && newPRs.length > 0 && (
-            <div className="p-3 rounded-xl bg-accent/70 border border-accent-hover text-left flex items-center gap-2.5">
-              <Trophy className="w-4 h-4 text-white shrink-0" strokeWidth={1.75} />
-              <div className="min-w-0 flex-1">
-                <span className="text-xs font-semibold text-white block">
-                  {newPRs.length === 1 ? 'Novo recorde pessoal' : `${newPRs.length} novos recordes pessoais`}
+        {/* Registo aberto de 3 métricas */}
+        <div className="mx-6 py-4 border-y border-white/[0.07] grid grid-cols-3 divide-x divide-white/[0.08] text-center">
+          <div className="px-2">
+            <span className="font-display text-[22px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
+              {durationMinutes}
+            </span>
+            <span className="text-[11px] text-zinc-500 mt-1 block">min</span>
+          </div>
+          <div className="px-2">
+            <span className="font-display text-[22px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
+              {totalSetsCompleted}
+            </span>
+            <span className="text-[11px] text-zinc-500 mt-1 block">séries</span>
+          </div>
+          <div className="px-2">
+            <span className="font-display text-[22px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
+              {totalVolumeKg}
+            </span>
+            <span className="text-[11px] text-zinc-500 mt-1 block">kg</span>
+          </div>
+        </div>
+
+        {/* Destaques subtis sem caixas pesadas */}
+        {hasCallouts && (
+          <div className="px-6 pt-4 space-y-3">
+            {hasPRs && (
+              <div className="border-l-2 border-white/40 pl-3.5 text-left space-y-0.5">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300">
+                  <Trophy className="w-3 h-3 text-white" strokeWidth={2} />
+                  {newPRs.length === 1
+                    ? (isSimpleMode ? 'Novo recorde' : 'Novo recorde pessoal')
+                    : `${newPRs.length} ${isSimpleMode ? 'novos recordes' : 'novos recordes pessoais'}`}
                 </span>
-                <p className="text-xs font-bold text-zinc-100 truncate tabular-nums">
+                <p className="text-[13px] font-medium text-white tabular-nums leading-snug">
                   {newPRs
                     .map((p) =>
                       p.isTimed
@@ -177,160 +197,189 @@ export default function CelebrationModal({
                     .join(' · ')}
                 </p>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Destaque de Análise do Treinador Inteligente (AB Coach) */}
-          {coachNarrative && (
-            <div className="p-3.5 rounded-xl bg-accent/60 text-white border border-accent-hover text-left flex items-start gap-3">
-              <Sparkles className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
-              <div className="min-w-0 flex-1">
-                <span className="text-xs font-bold text-white/80 block">
-                  Análise AB Coach
+            {coachNarrative && (
+              <div className="border-l-2 border-white/15 pl-3.5 text-left space-y-0.5">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
+                  AB Coach
                 </span>
-                <p className="text-xs font-semibold leading-relaxed mt-0.5">
+                <p className="text-[13px] text-zinc-200 leading-relaxed">
                   {coachNarrative}
                 </p>
               </div>
-            </div>
-          )}
+            )}
 
-          {/* Destaques Determinísticos (Variação de Volume / Sobrecarga) */}
-          {insights?.highlights && insights.highlights.length > 0 && !coachNarrative && (
-            <div className="space-y-1.5">
-              {insights.highlights.slice(0, 2).map((h, i) => (
-                <div key={i} className="p-2.5 rounded-xl bg-surface border border-white/10 text-left text-xs text-zinc-200 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-                  <span className="font-medium text-[11px] leading-tight">{h.text}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Resumo Estatístico do Treino: texto corrido, sem caixa */}
-        <div className="px-5 py-2">
-          <div className="flex items-center justify-center gap-6 text-center">
-            <div className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-zinc-500" />
-              <span className="font-display text-base font-semibold text-white tabular-nums tracking-[-0.015em]">
-                {durationMinutes}<span className="text-xs font-medium text-zinc-400"> min</span>
-              </span>
-            </div>
-
-            <div className="w-px h-5 bg-white/10" aria-hidden />
-
-            <div className="flex items-center gap-1.5">
-              <CheckCircle className="w-4 h-4 text-emerald-500" />
-              <span className="font-display text-base font-semibold text-white tabular-nums tracking-[-0.015em]">
-                {totalSetsCompleted}<span className="text-xs font-medium text-zinc-400"> séries</span>
-              </span>
-            </div>
-
-            <div className="w-px h-5 bg-white/10" aria-hidden />
-
-            <div className="flex items-center gap-1.5">
-              <Dumbbell className="w-4 h-4 text-zinc-500" />
-              <span className="font-display text-base font-semibold text-white tabular-nums tracking-[-0.015em]">
-                {totalVolumeKg}<span className="text-xs font-medium text-zinc-400"> kg</span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Pré-visualização & Escolha de Formato de Partilha */}
-        <div className="px-5 pt-1">
-          <div className="flex gap-3 items-start">
-            <div
-              className="w-20 shrink-0 rounded-xl overflow-hidden border border-white/10"
-              style={cardVariant === 'card' ? undefined : {
-                backgroundImage: 'linear-gradient(45deg, #27272a 25%, transparent 25%), linear-gradient(-45deg, #27272a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #27272a 75%), linear-gradient(-45deg, transparent 75%, #27272a 75%)',
-                backgroundSize: '10px 10px',
-                backgroundPosition: '0 0, 0 5px, 5px -5px, -5px 0px',
-                backgroundColor: '#18181b'
-              }}
-            >
-              {previewUrl && (
-                <img
-                  src={previewUrl}
-                  alt="Pré-visualização do cartão de partilha"
-                  className={`w-full ${aspectRatio === 'feed' ? 'aspect-square' : 'aspect-[9/16]'} object-cover`}
-                />
-              )}
-            </div>
-
-            <div className="flex-1 min-w-0 space-y-2">
-              <p className="text-[11px] text-zinc-500">
-                {cardVariant === 'card' ? 'Cartão com fundo, pronto a partilhar.' : 'Fundo transparente, para pôr sobre uma foto.'}
-              </p>
-              <div className="flex flex-col gap-1">
-                {CARD_VARIANTS.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(8);
-                      blobRef.current = null;
-                      setCardVariant(v.id);
-                    }}
-                    className={`text-left px-2.5 min-h-[36px] py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      cardVariant === v.id ? 'bg-white text-black' : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]'
-                    }`}
-                  >
-                    {v.label}
-                  </button>
+            {hasHighlights && (
+              <div className="space-y-1.5">
+                {insights.highlights.slice(0, 2).map((h, i) => (
+                  <div key={i} className="flex items-start gap-2 text-left text-[12px] text-zinc-300 leading-snug">
+                    <span className="w-1.5 h-1.5 rounded-full bg-zinc-400 shrink-0 mt-1.5" />
+                    <span>{h.text}</span>
+                  </div>
                 ))}
               </div>
-              <div
-                role="radiogroup"
-                aria-label="Formato do cartão"
-                className="grid grid-cols-2 gap-1 p-1 rounded-full bg-surface border border-white/[0.08]"
-              >
-                {CARD_FORMATS.map((f) => {
-                  const active = aspectRatio === f.id;
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => {
-                        triggerHaptic(8);
-                        blobRef.current = null;
-                        setAspectRatio(f.id);
-                      }}
-                      className={`min-h-[36px] rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-                        active ? 'bg-primary text-app' : 'text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            )}
           </div>
-        </div>
+        )}
 
-        {/* Botões de Ação */}
-        <div className="p-5 pt-3 space-y-2">
-          <button
-            onClick={onClose}
-            className="w-full min-h-[48px] py-3.5 rounded-full bg-primary text-app hover:bg-primary-hover font-bold text-sm transition-colors flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
-          >
-            <span>Concluir e Voltar ao Painel</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+        {/* Ações principais / Estúdio de Partilha progressivo */}
+        <AnimatePresence mode="wait" initial={false}>
+          {!shareStudioOpen ? (
+            <motion.div
+              key="actions-default"
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={reduce ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="p-6 pt-5 space-y-2.5"
+            >
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full min-h-[52px] rounded-full bg-primary text-app hover:bg-primary-hover font-semibold text-[15px] transition-[background-color,transform] flex items-center justify-center active:scale-[0.98] cursor-pointer select-none"
+              >
+                Concluir
+              </button>
 
-          <button
-            onClick={handleShare}
-            disabled={isSharing}
-            className="w-full min-h-[48px] rounded-full bg-surface hover:bg-surface-2 text-white font-semibold text-sm border border-white/[0.08] transition-colors flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60"
-          >
-            <Share2 className="w-4 h-4" />
-            <span>Partilhar</span>
-          </button>
-        </div>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(10);
+                  setShareStudioOpen(true);
+                }}
+                className="w-full min-h-[48px] rounded-full bg-white/[0.06] hover:bg-white/[0.11] text-white font-semibold text-[14px] border border-white/[0.09] transition-[background-color,transform] flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer select-none"
+              >
+                <Share2 className="w-4 h-4" strokeWidth={1.9} />
+                <span>Partilhar resultado</span>
+              </button>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="share-studio"
+              initial={reduce ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: 6 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="px-6 pt-5 pb-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[12px] font-semibold text-zinc-300">
+                  Partilhar resultado
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(8);
+                    setShareStudioOpen(false);
+                  }}
+                  className="min-h-[36px] px-2 -mr-2 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer"
+                >
+                  Fechar
+                </button>
+              </div>
+
+              <div className="flex gap-3.5 items-start">
+                <div
+                  className="w-20 shrink-0 rounded-xl overflow-hidden border border-white/10"
+                  style={cardVariant === 'card' ? undefined : {
+                    backgroundImage: 'linear-gradient(45deg, #27272a 25%, transparent 25%), linear-gradient(-45deg, #27272a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #27272a 75%), linear-gradient(-45deg, transparent 75%, #27272a 75%)',
+                    backgroundSize: '10px 10px',
+                    backgroundPosition: '0 0, 0 5px, 5px -5px, -5px 0px',
+                    backgroundColor: '#18181b'
+                  }}
+                >
+                  {previewUrl && (
+                    <img
+                      src={previewUrl}
+                      alt="Pré-visualização do cartão de partilha"
+                      className={`w-full ${aspectRatio === 'feed' ? 'aspect-square' : 'aspect-[9/16]'} object-cover`}
+                    />
+                  )}
+                </div>
+
+                <div className="flex-1 min-w-0 space-y-2.5">
+                  <p className="text-[11px] text-zinc-400 leading-snug">
+                    {cardVariant === 'card'
+                      ? 'Cartão sólido pronto para publicar.'
+                      : 'Sticker transparente para colocar sobre uma foto.'}
+                  </p>
+                  <div className="flex flex-col gap-1">
+                    {CARD_VARIANTS.map((v) => {
+                      const active = cardVariant === v.id;
+                      return (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic(8);
+                            blobRef.current = null;
+                            setCardVariant(v.id);
+                          }}
+                          className={`text-left px-3 min-h-[36px] py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-white text-black'
+                              : 'bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.09]'
+                          }`}
+                        >
+                          {v.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div
+                    role="radiogroup"
+                    aria-label="Formato do cartão"
+                    className="grid grid-cols-2 gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]"
+                  >
+                    {CARD_FORMATS.map((f) => {
+                      const active = aspectRatio === f.id;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => {
+                            triggerHaptic(8);
+                            blobRef.current = null;
+                            setAspectRatio(f.id);
+                          }}
+                          className={`min-h-[36px] rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-white text-black'
+                              : 'text-zinc-400 hover:text-white'
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  disabled={isSharing}
+                  className="w-full min-h-[50px] rounded-full bg-primary text-app hover:bg-primary-hover font-semibold text-[14px] transition-[background-color,transform] flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60 select-none"
+                >
+                  <Share2 className="w-4 h-4" strokeWidth={1.9} />
+                  <span>{isSharing ? 'A preparar...' : 'Partilhar agora'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full min-h-[40px] text-center text-[13px] font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer select-none"
+                >
+                  Concluir
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </ModalPanel>
     </ModalBackdrop>
   );

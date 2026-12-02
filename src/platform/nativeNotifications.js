@@ -16,9 +16,15 @@ export { HYDRATION_NOTIFICATION_ID_BASE, HYDRATION_NOTIFICATION_MAX_SLOTS, STREA
 export { buildHydrationDailySlots };
 
 const POST_WORKOUT_PERM_REQUESTED_KEY = 'ab_notif_perm_requested_after_workout_v1';
+const ALL_HYDRATION_NOTIFICATION_IDS = Array.from(
+  { length: HYDRATION_NOTIFICATION_MAX_SLOTS },
+  (_, idx) => HYDRATION_NOTIFICATION_ID_BASE + idx
+);
 
 let localNotifModule = null;
 let restPermRequested = false;
+let hydrationSyncSeq = 0;
+let hydrationSyncChain = Promise.resolve(0);
 
 function loadLocalNotifications() {
   return localNotifModule || (localNotifModule = import('@capacitor/local-notifications'));
@@ -94,54 +100,67 @@ export async function cancelRestEndNotification() {
   }
 }
 
-export async function syncNativeHydrationReminders(prefs, targetOrOptions = 0) {
-  if (!isNativeApp()) return 0;
-  try {
-    const { LocalNotifications } = await loadLocalNotifications();
-    const pending = await LocalNotifications.getPending().catch(() => ({ notifications: [] }));
-    const maxId = HYDRATION_NOTIFICATION_ID_BASE + HYDRATION_NOTIFICATION_MAX_SLOTS - 1;
-    const toCancel = (pending?.notifications || [])
-      .filter((n) => n.id >= HYDRATION_NOTIFICATION_ID_BASE && n.id <= maxId)
-      .map((n) => ({ id: n.id }));
+export function syncNativeHydrationReminders(prefs, targetOrOptions = 0) {
+  if (!isNativeApp()) return Promise.resolve(0);
+  const seq = ++hydrationSyncSeq;
+  hydrationSyncChain = hydrationSyncChain
+    .catch(() => 0)
+    .then(async () => {
+      if (seq !== hydrationSyncSeq) return 0;
+      try {
+        const { LocalNotifications } = await loadLocalNotifications();
+        if (seq !== hydrationSyncSeq) return 0;
 
-    if (toCancel.length > 0) {
-      await LocalNotifications.cancel({ notifications: toCancel }).catch(() => {});
-    }
+        await LocalNotifications.cancel({
+          notifications: ALL_HYDRATION_NOTIFICATION_IDS.map((id) => ({ id }))
+        }).catch(() => {});
 
-    if (!prefs?.enabled) return 0;
+        const delivered = await LocalNotifications.getDeliveredNotifications().catch(() => ({ notifications: [] }));
+        const maxId = HYDRATION_NOTIFICATION_ID_BASE + HYDRATION_NOTIFICATION_MAX_SLOTS - 1;
+        const staleDelivered = (delivered?.notifications || []).filter((n) => {
+          const id = Number(n?.id);
+          return id >= HYDRATION_NOTIFICATION_ID_BASE && id <= maxId;
+        });
+        if (staleDelivered.length > 0) {
+          await LocalNotifications.removeDeliveredNotifications({ notifications: staleDelivered }).catch(() => {});
+        }
 
-    const perm = mapCapPermission((await LocalNotifications.checkPermissions())?.display);
-    if (perm !== 'granted') return 0;
+        if (!prefs?.enabled || seq !== hydrationSyncSeq) return 0;
 
-    const opts = typeof targetOrOptions === 'object' && targetOrOptions !== null
-      ? targetOrOptions
-      : { targetMl: Number(targetOrOptions) || 0 };
+        const perm = mapCapPermission((await LocalNotifications.checkPermissions())?.display);
+        if (perm !== 'granted' || seq !== hydrationSyncSeq) return 0;
 
-    const plan = buildHydrationNotificationsPlan({
-      prefs,
-      consumedMl: opts.consumedMl ?? 0,
-      targetMl: opts.targetMl ?? 2500,
-      fullName: opts.fullName ?? '',
-      now: opts.now ?? new Date()
+        const opts = typeof targetOrOptions === 'object' && targetOrOptions !== null
+          ? targetOrOptions
+          : { targetMl: Number(targetOrOptions) || 0 };
+
+        const plan = buildHydrationNotificationsPlan({
+          prefs,
+          consumedMl: opts.consumedMl ?? 0,
+          targetMl: opts.targetMl ?? 2500,
+          fullName: opts.fullName ?? '',
+          now: opts.now ?? new Date()
+        });
+        if (plan.length === 0 || seq !== hydrationSyncSeq) return 0;
+
+        await LocalNotifications.schedule({
+          notifications: plan.map((item) => ({
+            id: item.id,
+            title: item.title,
+            body: item.body,
+            schedule: {
+              at: item.at,
+              allowWhileIdle: true
+            },
+            sound: 'default'
+          }))
+        });
+        return plan.length;
+      } catch {
+        return 0;
+      }
     });
-    if (plan.length === 0) return 0;
-
-    await LocalNotifications.schedule({
-      notifications: plan.map((item) => ({
-        id: item.id,
-        title: item.title,
-        body: item.body,
-        schedule: {
-          at: item.at,
-          allowWhileIdle: true
-        },
-        sound: 'default'
-      }))
-    });
-    return plan.length;
-  } catch {
-    return 0;
-  }
+  return hydrationSyncChain;
 }
 
 export async function cancelStreakReminders() {

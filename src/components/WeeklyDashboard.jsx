@@ -275,27 +275,27 @@ export default function WeeklyDashboard({
                 <span
                   className={`w-9 h-9 rounded-full border flex items-center justify-center transition-[background-color,border-color,transform] duration-150 ease-out active:scale-95 ${
                     isDaySelected
-                      ? 'bg-accent text-white border-accent-hover'
+                      ? 'bg-white text-black border-white'
                       : isDayToday
-                        ? 'bg-white/[0.05] text-white border-white/25'
-                        : 'bg-transparent text-zinc-500 border-white/[0.06] group-hover:border-white/[0.14]'
+                        ? 'bg-white/[0.06] text-white border-white/25'
+                        : 'bg-transparent text-zinc-500 border-white/[0.07] group-hover:border-white/[0.15]'
                   }`}
                 >
                   {isDone ? (
-                    <Check className="w-4 h-4 stroke-[2.5] text-emerald-400" />
+                    <Check className={`w-4 h-4 stroke-[2.5] ${isDaySelected ? 'text-black' : 'text-emerald-400'}`} />
                   ) : day.isRestDay ? (
                     <span
                       className={`w-2.5 h-[2px] rounded-full ${
-                        isDaySelected ? 'bg-white/75' : 'bg-zinc-600'
+                        isDaySelected ? 'bg-black/60' : 'bg-zinc-600'
                       }`}
                     />
                   ) : (
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
                         isDaySelected
-                          ? 'bg-white'
+                          ? 'bg-black'
                           : isDayToday
-                            ? 'bg-accent-hover'
+                            ? 'bg-white/80'
                             : 'bg-zinc-600'
                       }`}
                     />
@@ -335,7 +335,7 @@ export default function WeeklyDashboard({
 
       {/* 2. ÚNICO PROTAGONISTA EM DESTAQUE — PALCO DO TREINO DO DIA */}
       <section aria-label="Treino em Destaque" className="space-y-4">
-        <div className="relative overflow-hidden rounded-3xl bg-surface-2/60 border border-accent-hover/70 p-6 sm:p-7">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#0E131D] via-[#080A0F] to-[#050608] border border-white/[0.08] border-t-white/[0.14] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)] p-6 sm:p-7">
           <div className="flex items-center justify-between gap-3 text-xs text-zinc-400 mb-3">
             <span className="flex items-center gap-2 min-w-0">
               <span className="font-medium text-zinc-300 truncate">
@@ -360,7 +360,7 @@ export default function WeeklyDashboard({
             {selectedWorkout.title}
           </h1>
 
-          <p className="text-sm text-zinc-300 font-normal mt-2 max-w-xl leading-relaxed">
+          <p className="text-sm text-zinc-400 font-normal mt-2 max-w-xl leading-relaxed">
             {selectedWorkout.focus || selectedWorkout.description}
           </p>
 
@@ -421,7 +421,7 @@ export default function WeeklyDashboard({
                   triggerHaptic(12);
                   onStartWorkout(createFreeWorkout());
                 }}
-                className="w-full py-1 text-center text-[12px] font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer select-none"
+                className="w-full pt-0.5 pb-1 text-center text-[12px] font-medium text-zinc-500 hover:text-zinc-200 transition-colors cursor-pointer select-none"
               >
                 Iniciar treino livre
               </button>

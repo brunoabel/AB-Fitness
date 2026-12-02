@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import {
+  ArrowUpRight,
   BookOpen,
   Check,
   Dumbbell,
@@ -9,7 +10,6 @@ import {
   MoreHorizontal,
   Play,
   Plus,
-  RefreshCw,
   Shuffle,
   Square,
   Trash2,
@@ -98,6 +98,7 @@ export default function FocusExerciseCard({
   const [showMoreSheet, setShowMoreSheet] = useState(false);
   const [selectedSetIdx, setSelectedSetIdx] = useState(null);
   const [invalidWeight, setInvalidWeight] = useState(false);
+  const [rirExpandedForIdx, setRirExpandedForIdx] = useState(null);
 
   // Cronómetro ao vivo de isometria baseado no relógio (não congela em segundo plano)
   const [isHoldingTimer, setIsHoldingTimer] = useState(false);
@@ -380,15 +381,14 @@ export default function FocusExerciseCard({
     return true;
   };
 
-  // Limpa jargões de laboratório como RIR das explicações automáticas
-  const cleanRationale = progressionHint?.rationale
-    ? progressionHint.rationale
-        .replace(/\(RIR \d+(\.\d+)?\)/g, '(com reserva de força)')
-        .replace(/\(RIR 0\)/g, '(no limite)')
-        .replace(/RIR 0/g, 'sem reserva')
-    : '';
-
   const showActionableHint = Boolean(progressionHint && progressionHint.type !== 'MAINTAIN');
+  const hintMicroLabel = showActionableHint
+    ? (progressionHint.suggestedWeight > 0 && progressionHint.suggestedReps
+        ? `Sugerido: ${progressionHint.suggestedWeight} kg × ${progressionHint.suggestedReps}`
+        : HUMAN_HINT_LABEL[progressionHint.type] || progressionHint.badge)
+    : '';
+  const currentRir = rirSetIdx !== -1 ? rirFromSet(sets[rirSetIdx]) : null;
+  const showCollapsedRir = currentRir !== null && rirExpandedForIdx !== rirSetIdx;
   const activeDurationValue =
     activeSet?.seconds !== undefined ? activeSet.seconds : activeSet?.reps ?? '';
   const showCompletedSummaryHero = isAllDone && selectedSetIdx === null;
@@ -430,37 +430,27 @@ export default function FocusExerciseCard({
     });
   };
 
+  const headerEyebrow = [
+    exercise.target ? displayLabel(exercise.target) : null,
+    best1RM ? `PR ${best1RM} kg` : bestDuration ? `PR ${formatDurationSeconds(bestDuration)}` : null
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
     <div className="space-y-5">
-      {/* 1. CABEÇALHO EDITORIAL ABERTO NO FUNDO PRETO PURO */}
+      {/* 1. CABEÇALHO EDITORIAL MONUMENTAL NO PRETO PURO */}
       <div className="flex items-start justify-between gap-3 pt-1">
         <div className="space-y-1 min-w-0">
-          {exercise.target && (
-            <span className="block text-xs font-medium text-zinc-400 truncate">{displayLabel(exercise.target)}</span>
+          {headerEyebrow && (
+            <span className="block text-xs font-medium text-zinc-400 truncate tabular-nums">
+              {headerEyebrow}
+            </span>
           )}
 
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
+          <h2 className="text-[26px] sm:text-3xl font-heading font-bold text-white tracking-tight leading-[1.12]">
             {exercise.name}
           </h2>
-
-          {(best1RM || bestDuration) && (
-            <div className="flex items-center gap-3 pt-0.5 text-xs text-zinc-400">
-              {best1RM && (
-                <span>
-                  Recorde pessoal:{' '}
-                  <strong className="text-white font-display tabular-nums">{best1RM} kg</strong>
-                </span>
-              )}
-              {bestDuration && (
-                <span>
-                  Recorde de tempo:{' '}
-                  <strong className="text-white font-display tabular-nums">
-                    {formatDurationSeconds(bestDuration)}
-                  </strong>
-                </span>
-              )}
-            </div>
-          )}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
@@ -471,31 +461,16 @@ export default function FocusExerciseCard({
               triggerHaptic(8);
             }}
             aria-expanded={showVideo}
-            className={`px-3 py-2 rounded-full border active:scale-[0.97] transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer min-h-[44px] flex items-center gap-1.5 text-xs font-semibold ${
+            aria-label={showVideo ? 'Ocultar vídeo de execução' : 'Ver vídeo de execução'}
+            title={showVideo ? 'Ocultar vídeo de execução' : 'Ver vídeo de execução'}
+            className={`w-11 h-11 rounded-full border active:scale-[0.95] transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer flex items-center justify-center ${
               showVideo
                 ? 'bg-accent text-white border-accent-hover'
                 : 'bg-white/[0.04] text-zinc-200 border-white/[0.08] hover:border-white/[0.16]'
             }`}
-            title={showVideo ? 'Ocultar vídeo de execução' : 'Ver vídeo de execução'}
           >
-            <Play className="w-3.5 h-3.5 fill-current stroke-[1.75]" />
-            <span>Vídeo</span>
+            <Play className="w-4 h-4 fill-current stroke-[1.75]" />
           </button>
-
-          {onOpenSwap && (
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(8);
-                onOpenSwap(exercise);
-              }}
-              aria-label="Trocar exercício"
-              title="Aparelho ocupado? Trocar exercício"
-              className="p-2.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white hover:border-white/[0.16] active:scale-[0.97] transition-[color,border-color,transform] duration-150 ease-out cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-            >
-              <RefreshCw className="w-4 h-4 stroke-[1.75]" />
-            </button>
-          )}
 
           <button
             type="button"
@@ -505,7 +480,7 @@ export default function FocusExerciseCard({
             }}
             aria-label="Mais ferramentas do exercício"
             title="Ferramentas e opções"
-            className="p-2.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white hover:border-white/[0.16] active:scale-[0.97] transition-[color,border-color,transform] duration-150 ease-out cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+            className="w-11 h-11 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white hover:border-white/[0.16] active:scale-[0.95] transition-[color,border-color,transform] duration-150 ease-out cursor-pointer flex items-center justify-center"
           >
             <MoreHorizontal className="w-4 h-4 stroke-[1.75]" />
           </button>
@@ -533,41 +508,21 @@ export default function FocusExerciseCard({
         )}
       </AnimatePresence>
 
-      {/* 3. DIRETRIZES ACIONÁVEIS E NOTA DO PT */}
-      {showActionableHint && (
-        <div className="bg-surface-2/80 border-l-2 border-accent-hover rounded-r-xl px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs">
-          <div className="min-w-0">
-            <span className="font-semibold text-white">
-              {HUMAN_HINT_LABEL[progressionHint.type] || progressionHint.badge}
-            </span>
-            {cleanRationale && (
-              <p className="text-[11px] text-zinc-300 leading-snug mt-0.5">{cleanRationale}</p>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => onApplyProgressionHint(progressionHint)}
-            className="shrink-0 min-h-[36px] px-3.5 rounded-full bg-primary text-app font-semibold text-xs cursor-pointer hover:bg-zinc-200 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out tap-44"
-          >
-            Aplicar
-          </button>
-        </div>
-      )}
-
+      {/* 3. NOTA TÉCNICA DO TREINADOR (LINHA SILENCIOSA) */}
       {exercise.notes && (
-        <div className="border-l-2 border-accent-hover pl-3 py-0.5 text-xs text-zinc-300 leading-relaxed">
-          <strong className="text-white font-semibold">Nota do treinador:</strong> {exercise.notes}
+        <div className="border-l-2 border-accent-hover pl-3 py-0.5 text-xs text-zinc-400 leading-relaxed">
+          <strong className="text-zinc-200 font-semibold">Nota do treinador:</strong> {exercise.notes}
         </div>
       )}
 
-      {/* 4. PALCO DA SÉRIE ATIVA (ACTIVE SET STAGE ESTILO MOTRA) */}
+      {/* 4. PALCO DA SÉRIE ATIVA (NÚMEROS MONUMENTAIS + 1 CTA PURO) */}
       {showCompletedSummaryHero ? (
-        <div className="rounded-3xl bg-surface-2/70 border border-accent-hover p-5 text-center space-y-3.5">
+        <div className="rounded-[28px] bg-surface-2/65 border border-white/[0.08] border-t-white/[0.14] p-6 text-center space-y-3.5">
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-white">
             <Check className="w-4 h-4 stroke-[2.25]" />
             Séries concluídas
           </p>
-          <p className="text-xs text-zinc-400">Toca numa série para a ajustar.</p>
+          <p className="text-xs text-zinc-400">Toca numa série abaixo para ajustar.</p>
           {onNextExercise && (
             <button
               type="button"
@@ -575,7 +530,7 @@ export default function FocusExerciseCard({
                 triggerHaptic(12);
                 onNextExercise();
               }}
-              className="w-full py-3.5 rounded-full bg-primary text-app hover:bg-zinc-200 font-semibold text-sm active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out cursor-pointer min-h-[52px]"
+              className="w-full py-3.5 rounded-full bg-primary text-app hover:bg-zinc-200 font-semibold text-[15px] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out cursor-pointer min-h-[54px]"
             >
               {isLastExercise ? 'Concluir treino' : 'Próximo exercício'}
             </button>
@@ -583,7 +538,7 @@ export default function FocusExerciseCard({
         </div>
       ) : (
         activeSet && (
-          <div className="rounded-3xl bg-surface-2/70 border border-accent-hover p-5 overflow-hidden">
+          <div className="rounded-[28px] bg-surface-2/65 border border-white/[0.08] border-t-white/[0.14] px-5 py-5 overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={activeIdx}
@@ -591,242 +546,240 @@ export default function FocusExerciseCard({
                 animate={{ opacity: 1, y: 0 }}
                 exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
                 transition={{ duration: reducedMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-5"
+                className="space-y-4"
               >
-                {/* Linha de topo do Hero */}
-                <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="text-xs font-semibold text-white tabular-nums">
-                  Série {labels[activeIdx]} de {sets.length}
-                </span>
-                {!isSimpleMode && (
-                  <button
-                    type="button"
-                    onClick={cycleSetType}
-                    disabled={activeIsDone}
-                    className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/[0.06] border border-white/[0.1] text-zinc-200 hover:border-white/25 disabled:opacity-50 cursor-pointer transition-colors tap-44"
-                    title={`Tipo: ${activeTypeConfig.title}`}
-                  >
-                    {activeType === 'N'
-                      ? 'Normal'
-                      : activeType === 'W'
-                        ? 'Aquec.'
-                        : activeType === 'D'
-                          ? 'Drop'
-                          : 'Falha'}
-                  </button>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                {activePrev && !activeIsDone && (
-                  <button
-                    type="button"
-                    onClick={applyPreviousToActive}
-                    className="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-white tabular-nums cursor-pointer active:scale-[0.98] transition-[background-color,color,transform] duration-150 ease-out tap-44"
-                  >
-                    Última: {formatPrevLabel(activePrev)}
-                  </button>
-                )}
-                {sets.length > 1 && !activeIsDone && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(10);
-                      onRemoveSet(exercise.id, activeIdx);
-                      setSelectedSetIdx(null);
-                    }}
-                    aria-label="Eliminar série"
-                    title="Eliminar série"
-                    className="min-w-[44px] min-h-[44px] -my-2 -mr-2 flex items-center justify-center rounded-full text-zinc-500 hover:text-red-400 cursor-pointer transition-colors"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Mostradores numéricos limpos lado a lado */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 items-end">
-              {/* Coluna Carga */}
-              <div className="flex flex-col items-center space-y-2">
-                <span className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
-                  {isTimed && !allowsWeight ? 'Modalidade' : `Carga (${isTimed ? '+kg' : 'kg'})`}
-                </span>
-                {isTimed && !allowsWeight ? (
-                  <div className="h-12 flex items-center justify-center text-lg font-display font-semibold text-zinc-300">
-                    Peso Livre
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-center gap-1.5 w-full">
-                    <button
-                      type="button"
-                      onClick={() => adjustWeight(-weightStep)}
-                      disabled={activeIsDone}
-                      aria-label={`Diminuir ${String(weightStep).replace('.', ',')} kg`}
-                      className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.94] transition-[background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-30"
-                    >
-                      <Minus className="w-4 h-4 stroke-[2]" />
-                    </button>
-                    <input
-                      ref={weightInputRef}
-                      type="number"
-                      inputMode="decimal"
-                      min={0}
-                      max={500}
-                      step={weightStep >= 1 ? String(weightStep) : '0.5'}
-                      disabled={activeIsDone}
-                      value={activeSet.weight ?? ''}
-                      placeholder={
-                        activePrev?.weight !== undefined ? String(activePrev.weight) : isTimed ? '0' : '—'
-                      }
-                      onFocus={(e) => notifyFieldFocus('weight', e)}
-                      onBlur={() => onFieldBlur?.()}
-                      onChange={(e) => {
-                        setInvalidWeight(false);
-                        onSetUpdate(exercise.id, activeIdx, { weight: e.target.value });
-                      }}
-                      aria-label="Carga em quilogramas"
-                      className={`w-full max-w-[92px] h-12 bg-transparent text-center font-display text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-white placeholder:text-zinc-600 focus:outline-none rounded-xl ${
-                        invalidWeight ? 'ring-2 ring-red-500' : 'focus:bg-white/[0.04]'
-                      }`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => adjustWeight(weightStep)}
-                      disabled={activeIsDone}
-                      aria-label={`Aumentar ${String(weightStep).replace('.', ',')} kg`}
-                      className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.94] transition-[background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-30"
-                    >
-                      <Plus className="w-4 h-4 stroke-[2]" />
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {/* Coluna Reps ou Tempo */}
-              <div className="flex flex-col items-center space-y-2">
-                <span className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
-                  {isTimed ? 'Tempo (seg)' : 'Repetições'}
-                </span>
-                {isTimed ? (
-                  <div className="flex flex-col items-center gap-1.5 w-full">
-                    <div className="flex items-center justify-center gap-1.5 w-full">
+                {/* Linha de topo serena */}
+                <div className="flex items-center justify-between gap-2 min-h-[28px]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {!isSimpleMode && !activeIsDone ? (
                       <button
                         type="button"
-                        onClick={() => adjustDuration(-5)}
-                        disabled={activeIsDone}
-                        aria-label="Diminuir 5 segundos"
-                        className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.94] transition-[background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-30"
+                        onClick={cycleSetType}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-white tabular-nums cursor-pointer tap-44 hover:text-zinc-200 transition-colors"
+                        title={`Tipo: ${activeTypeConfig.title} (toca para alternar)`}
                       >
-                        <Minus className="w-4 h-4 stroke-[2]" />
-                      </button>
-                      <input
-                        ref={durationInputRef}
-                        type="number"
-                        inputMode="numeric"
-                        min={1}
-                        max={3600}
-                        step="5"
-                        disabled={activeIsDone}
-                        value={activeDurationValue}
-                        placeholder={
-                          activePrev?.seconds !== undefined
-                            ? String(activePrev.seconds)
-                            : activePrev?.reps !== undefined
-                              ? String(activePrev.reps)
-                              : String(defaultDuration)
-                        }
-                        onFocus={(e) => notifyFieldFocus('duration', e)}
-                        onBlur={() => onFieldBlur?.()}
-                        onChange={(e) =>
-                          onSetUpdate(exercise.id, activeIdx, {
-                            seconds: e.target.value,
-                            reps: e.target.value
-                          })
-                        }
-                        aria-label="Duração em segundos"
-                        className="w-full max-w-[92px] h-12 bg-transparent text-center font-display text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-white placeholder:text-zinc-600 focus:outline-none focus:bg-white/[0.04] rounded-xl"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => adjustDuration(5)}
-                        disabled={activeIsDone}
-                        aria-label="Aumentar 5 segundos"
-                        className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.94] transition-[background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-30"
-                      >
-                        <Plus className="w-4 h-4 stroke-[2]" />
-                      </button>
-                    </div>
-                    {!activeIsDone && (
-                      <button
-                        type="button"
-                        onClick={toggleHoldTimer}
-                        className={`inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-full text-xs font-semibold border cursor-pointer transition-[background-color,border-color] duration-150 ease-out ${
-                          isHoldingTimer
-                            ? 'bg-accent border-accent-hover text-white'
-                            : 'bg-transparent border-white/[0.1] text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {isHoldingTimer ? (
-                          <>
-                            <Square className="w-2.5 h-2.5 fill-white" />
-                            <span className="tabular-nums">{holdTimerSeconds}s · Parar</span>
-                          </>
-                        ) : (
-                          <>
-                            <Play className="w-2.5 h-2.5 fill-current" />
-                            <span>Cronometrar</span>
-                          </>
+                        <span>Série {labels[activeIdx]} de {sets.length}</span>
+                        {activeType !== 'N' && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.08] text-zinc-200">
+                            {activeType === 'W' ? 'Aquec.' : activeType === 'D' ? 'Drop' : 'Falha'}
+                          </span>
                         )}
                       </button>
+                    ) : (
+                      <span className="text-xs font-semibold text-white tabular-nums">
+                        Série {labels[activeIdx]} de {sets.length}
+                      </span>
                     )}
                   </div>
-                ) : (
-                  <div className="flex items-center justify-center gap-1.5 w-full">
+
+                  {activePrev && !activeIsDone && (
                     <button
                       type="button"
-                      onClick={() => adjustReps(-1)}
-                      disabled={activeIsDone}
-                      aria-label="Diminuir 1 repetição"
-                      className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.94] transition-[background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-30"
+                      onClick={applyPreviousToActive}
+                      className="text-[11px] font-medium text-zinc-400 hover:text-white tabular-nums cursor-pointer active:scale-[0.98] transition-colors tap-44"
                     >
-                      <Minus className="w-4 h-4 stroke-[2]" />
+                      Ant. {formatPrevLabel(activePrev)}
                     </button>
-                    <input
-                      ref={repsInputRef}
-                      type="number"
-                      inputMode="numeric"
-                      min={1}
-                      max={200}
-                      disabled={activeIsDone}
-                      value={activeSet.reps ?? ''}
-                      placeholder={activePrev?.reps !== undefined ? String(activePrev.reps) : '—'}
-                      onFocus={(e) => notifyFieldFocus('reps', e)}
-                      onBlur={() => onFieldBlur?.()}
-                      onChange={(e) => onSetUpdate(exercise.id, activeIdx, { reps: e.target.value })}
-                      aria-label="Repetições"
-                      className="w-full max-w-[92px] h-12 bg-transparent text-center font-display text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-white placeholder:text-zinc-600 focus:outline-none focus:bg-white/[0.04] rounded-xl"
-                    />
+                  )}
+                </div>
+
+                {showActionableHint && !activeIsDone && (
+                  <div className="flex justify-center">
                     <button
                       type="button"
-                      onClick={() => adjustReps(1)}
-                      disabled={activeIsDone}
-                      aria-label="Aumentar 1 repetição"
-                      className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.94] transition-[background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-30"
+                      onClick={() => {
+                        triggerHaptic(10);
+                        onApplyProgressionHint(progressionHint);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-[11px] font-medium text-zinc-200 tabular-nums cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150"
                     >
-                      <Plus className="w-4 h-4 stroke-[2]" />
+                      <ArrowUpRight className="w-3 h-3 text-white" strokeWidth={2.2} />
+                      <span>{hintMicroLabel}</span>
                     </button>
                   </div>
                 )}
-              </div>
-            </div>
 
-                {/* UM único CTA primário no Hero */}
+                {/* Mostradores numéricos monumentais sem círculos pesados */}
+                <div className="grid grid-cols-2 divide-x divide-white/[0.06] py-2 items-end">
+                  {/* Coluna Carga */}
+                  <div className="flex flex-col items-center space-y-2 pr-2">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+                      {isTimed && !allowsWeight ? 'Modalidade' : `Carga · ${isTimed ? '+kg' : 'kg'}`}
+                    </span>
+                    {isTimed && !allowsWeight ? (
+                      <div className="h-14 flex items-center justify-center text-lg font-display font-semibold text-zinc-300">
+                        Peso Livre
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center gap-0.5 w-full">
+                        <button
+                          type="button"
+                          onClick={() => adjustWeight(-weightStep)}
+                          disabled={activeIsDone}
+                          aria-label={`Diminuir ${String(weightStep).replace('.', ',')} kg`}
+                          className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                        >
+                          <Minus className="w-4 h-4 stroke-[2]" />
+                        </button>
+                        <input
+                          ref={weightInputRef}
+                          type="number"
+                          inputMode="decimal"
+                          min={0}
+                          max={500}
+                          step={weightStep >= 1 ? String(weightStep) : '0.5'}
+                          disabled={activeIsDone}
+                          value={activeSet.weight ?? ''}
+                          placeholder={
+                            activePrev?.weight !== undefined ? String(activePrev.weight) : isTimed ? '0' : '0'
+                          }
+                          onFocus={(e) => notifyFieldFocus('weight', e)}
+                          onBlur={() => onFieldBlur?.()}
+                          onChange={(e) => {
+                            setInvalidWeight(false);
+                            onSetUpdate(exercise.id, activeIdx, { weight: e.target.value });
+                          }}
+                          aria-label="Carga em quilogramas"
+                          className={`w-full max-w-[96px] h-14 bg-transparent text-center font-display text-[44px] sm:text-5xl font-bold tracking-tight tabular-nums text-white placeholder:text-zinc-600 focus:outline-none rounded-xl ${
+                            invalidWeight ? 'ring-2 ring-red-500' : 'focus:bg-white/[0.04]'
+                          }`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => adjustWeight(weightStep)}
+                          disabled={activeIsDone}
+                          aria-label={`Aumentar ${String(weightStep).replace('.', ',')} kg`}
+                          className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                        >
+                          <Plus className="w-4 h-4 stroke-[2]" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Coluna Reps ou Tempo */}
+                  <div className="flex flex-col items-center space-y-2 pl-2">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+                      {isTimed ? 'Tempo · seg' : 'Repetições'}
+                    </span>
+                    {isTimed ? (
+                      <div className="flex flex-col items-center gap-1.5 w-full">
+                        <div className="flex items-center justify-center gap-0.5 w-full">
+                          <button
+                            type="button"
+                            onClick={() => adjustDuration(-5)}
+                            disabled={activeIsDone}
+                            aria-label="Diminuir 5 segundos"
+                            className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                          >
+                            <Minus className="w-4 h-4 stroke-[2]" />
+                          </button>
+                          <input
+                            ref={durationInputRef}
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            max={3600}
+                            step="5"
+                            disabled={activeIsDone}
+                            value={activeDurationValue}
+                            placeholder={
+                              activePrev?.seconds !== undefined
+                                ? String(activePrev.seconds)
+                                : activePrev?.reps !== undefined
+                                  ? String(activePrev.reps)
+                                  : String(defaultDuration)
+                            }
+                            onFocus={(e) => notifyFieldFocus('duration', e)}
+                            onBlur={() => onFieldBlur?.()}
+                            onChange={(e) =>
+                              onSetUpdate(exercise.id, activeIdx, {
+                                seconds: e.target.value,
+                                reps: e.target.value
+                              })
+                            }
+                            aria-label="Duração em segundos"
+                            className="w-full max-w-[96px] h-14 bg-transparent text-center font-display text-[44px] sm:text-5xl font-bold tracking-tight tabular-nums text-white placeholder:text-zinc-600 focus:outline-none focus:bg-white/[0.04] rounded-xl"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => adjustDuration(5)}
+                            disabled={activeIsDone}
+                            aria-label="Aumentar 5 segundos"
+                            className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                          >
+                            <Plus className="w-4 h-4 stroke-[2]" />
+                          </button>
+                        </div>
+                        {!activeIsDone && (
+                          <button
+                            type="button"
+                            onClick={toggleHoldTimer}
+                            className={`inline-flex items-center gap-1.5 min-h-[34px] px-3.5 rounded-full text-xs font-semibold border cursor-pointer transition-[background-color,border-color] duration-150 ease-out ${
+                              isHoldingTimer
+                                ? 'bg-accent border-accent-hover text-white'
+                                : 'bg-transparent border-white/[0.1] text-zinc-400 hover:text-white'
+                            }`}
+                          >
+                            {isHoldingTimer ? (
+                              <>
+                                <Square className="w-2.5 h-2.5 fill-white" />
+                                <span className="tabular-nums">{holdTimerSeconds}s · Parar</span>
+                              </>
+                            ) : (
+                              <>
+                                <Play className="w-2.5 h-2.5 fill-current" />
+                                <span>Cronometrar</span>
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center gap-0.5 w-full">
+                        <button
+                          type="button"
+                          onClick={() => adjustReps(-1)}
+                          disabled={activeIsDone}
+                          aria-label="Diminuir 1 repetição"
+                          className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                        >
+                          <Minus className="w-4 h-4 stroke-[2]" />
+                        </button>
+                        <input
+                          ref={repsInputRef}
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          max={200}
+                          disabled={activeIsDone}
+                          value={activeSet.reps ?? ''}
+                          placeholder={activePrev?.reps !== undefined ? String(activePrev.reps) : '0'}
+                          onFocus={(e) => notifyFieldFocus('reps', e)}
+                          onBlur={() => onFieldBlur?.()}
+                          onChange={(e) => onSetUpdate(exercise.id, activeIdx, { reps: e.target.value })}
+                          aria-label="Repetições"
+                          className="w-full max-w-[96px] h-14 bg-transparent text-center font-display text-[44px] sm:text-5xl font-bold tracking-tight tabular-nums text-white placeholder:text-zinc-600 focus:outline-none focus:bg-white/[0.04] rounded-xl"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => adjustReps(1)}
+                          disabled={activeIsDone}
+                          aria-label="Aumentar 1 repetição"
+                          className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                        >
+                          <Plus className="w-4 h-4 stroke-[2]" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* UM único CTA branco puro */}
                 <button
                   type="button"
                   onClick={(e) => handleToggleSetDone(activeIdx, e)}
-                  className={`w-full py-3.5 rounded-full font-semibold text-sm flex items-center justify-center gap-2 min-h-[52px] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 ease-out cursor-pointer ${
+                  className={`w-full py-3.5 rounded-full font-semibold text-[15px] flex items-center justify-center gap-2 min-h-[54px] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 ease-out cursor-pointer ${
                     activeIsDone
                       ? 'bg-accent/50 border border-accent-hover text-white hover:bg-accent/70'
                       : 'bg-primary text-app hover:bg-zinc-200'
@@ -845,29 +798,50 @@ export default function FocusExerciseCard({
         )
       )}
 
-      {rirSetIdx !== -1 && (
-        <div className="border-t border-white/[0.06] pt-4">
-          <RirPicker
-            label={`Série ${labels[rirSetIdx]}: quantas reps mais conseguias fazer?`}
-            value={rirFromSet(sets[rirSetIdx])}
-            target={Number.isFinite(Number(exercise.targetRir)) ? Number(exercise.targetRir) : null}
-            onChange={(rir) => onSetUpdate(exercise.id, rirSetIdx, { rpe: rpeFromRir(rir) })}
-          />
+      {!isSimpleMode && rirSetIdx !== -1 && (
+        <div className="border-t border-white/[0.06] pt-3">
+          {showCollapsedRir ? (
+            <div className="px-1 flex items-center justify-between gap-2 text-xs">
+              <span className="text-zinc-400 tabular-nums">
+                Série {labels[rirSetIdx]} · Reserva: <strong className="text-white font-semibold">{currentRir}</strong> reps
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(6);
+                  setRirExpandedForIdx(rirSetIdx);
+                }}
+                className="text-zinc-400 hover:text-white font-medium cursor-pointer py-1 px-2"
+              >
+                Alterar
+              </button>
+            </div>
+          ) : (
+            <RirPicker
+              label={`Série ${labels[rirSetIdx]}: quantas reps mais conseguias fazer?`}
+              value={currentRir}
+              target={Number.isFinite(Number(exercise.targetRir)) ? Number(exercise.targetRir) : null}
+              onChange={(rir) => {
+                onSetUpdate(exercise.id, rirSetIdx, { rpe: rpeFromRir(rir) });
+                setRirExpandedForIdx(null);
+              }}
+            />
+          )}
         </div>
       )}
 
-      {/* 5. LISTA AGRUPADA ESTILO IOS (COMPACTA E ESCANEÁVEL) */}
-      <div className="space-y-2">
+      {/* 5. LISTA EDITORIAL ABERTA NO PRETO PURO (SEM CAIXA ENCAIXOTADA) */}
+      <div className="space-y-1.5">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
             Séries
           </span>
-          <span className="text-[11px] text-zinc-400 tabular-nums">
+          <span className="text-[11px] text-zinc-500 tabular-nums">
             Descanso {exercise.restTime || 60}s
           </span>
         </div>
 
-        <div className="bg-surface border border-white/[0.06] rounded-2xl divide-y divide-white/[0.06] overflow-hidden">
+        <div className="border-t border-white/[0.06] divide-y divide-white/[0.06]">
           {sets.map((set, idx) => {
             const isRowDone = Boolean(set.done || set.completed);
             const isSelected = !showCompletedSummaryHero && idx === activeIdx;
@@ -1091,6 +1065,22 @@ export default function FocusExerciseCard({
                     <span className="text-[11px] font-semibold text-zinc-300">
                       {isExpressMode ? 'Ativo' : 'Desativado'}
                     </span>
+                  </button>
+                )}
+
+                {sets.length > 1 && activeSet && !activeIsDone && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(10);
+                      setShowMoreSheet(false);
+                      onRemoveSet(exercise.id, activeIdx);
+                      setSelectedSetIdx(null);
+                    }}
+                    className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-rose-500/10 border border-white/[0.06] text-left flex items-center gap-3 text-sm font-medium text-rose-300 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
+                  >
+                    <Trash2 className="w-4 h-4 stroke-[1.75] shrink-0" />
+                    <span>Eliminar série {labels[activeIdx]}</span>
                   </button>
                 )}
               </div>

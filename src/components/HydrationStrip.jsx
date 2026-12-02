@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Droplets, Bell, BellOff, RotateCcw, Check } from 'lucide-react';
 import {
@@ -52,6 +52,22 @@ export default function HydrationStrip() {
     }
     return computeDailyWaterTargetMl(profile?.weightKg, profile?.primaryGoal);
   }, [profile?.weightKg, profile?.primaryGoal, prefs.customTargetMl]);
+
+  const prevSyncMetaRef = useRef({ targetMl, fullName });
+  useEffect(() => {
+    const prev = prevSyncMetaRef.current;
+    if (prev.targetMl === targetMl && prev.fullName === fullName) return;
+    prevSyncMetaRef.current = { targetMl, fullName };
+    if (!isNativeApp()) return;
+    const currentPrefs = getHydrationPrefs();
+    if (!currentPrefs.enabled) return;
+    const currentLog = getHydrationToday();
+    syncHydrationReminders(currentPrefs, {
+      consumedMl: currentLog.consumedMl,
+      targetMl,
+      fullName
+    });
+  }, [targetMl, fullName]);
 
   const pct = Math.min(100, Math.round((log.consumedMl / targetMl) * 100));
   const goalReached = log.consumedMl >= targetMl;

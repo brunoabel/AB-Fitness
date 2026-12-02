@@ -171,11 +171,11 @@ export function syncHydrationReminders(prefs, targetOrOptions) {
   return Promise.resolve(0);
 }
 
-export async function sendHydrationNotification({ remainingMl = 0, targetMl = 2500, fullName = '' } = {}) {
+export async function sendHydrationNotification({ remainingMl = 0, consumedMl = null, targetMl = 2500, fullName = '' } = {}) {
   const { supported, permission } = getNotificationSupport();
   if (!supported || permission !== 'granted') return false;
   const body = remainingMl > 0
-    ? buildHydrationReminderBody({ firstName: extractFirstName(fullName), remainingMl, targetMl })
+    ? buildHydrationReminderBody({ firstName: extractFirstName(fullName), remainingMl, consumedMl, targetMl })
     : 'Hora de beber um copo de água.';
   try {
     if (navigator.serviceWorker?.ready) {

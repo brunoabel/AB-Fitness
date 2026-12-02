@@ -9,6 +9,7 @@ import {
   recommendRunSessionType
 } from '../../utils/runGoals';
 import { triggerHaptic } from '../../utils/audio';
+import { isNativeApp } from '../../platform/native.js';
 import useMuscleRecovery from '../../hooks/useMuscleRecovery';
 import { getLocalCustomPlan } from '../../services/workoutService';
 import { WEEKLY_SCHEDULE } from '../../data/workouts';
@@ -116,7 +117,7 @@ export default function RunHome({
 
         {/* Sugestão Híbrida (Força + Corrida sem conflito) */}
         {!recovery.loading && (
-          <div className="pl-3 py-1 border-l-2 border-accent-hover space-y-0.5">
+          <div className="pl-3 py-1 border-l-2 border-white/30 space-y-0.5">
             <p className="text-[12px] font-semibold text-white">
               Sugestão híbrida hoje: {hybridRunSuggestion.label}
             </p>
@@ -144,7 +145,7 @@ export default function RunHome({
                 }}
                 className={`min-h-[44px] px-4 rounded-full border text-xs font-semibold whitespace-nowrap transition-[background-color,border-color,color] duration-150 cursor-pointer ${
                   active
-                    ? 'bg-accent border-accent-hover text-white'
+                    ? 'bg-white border-white text-black'
                     : 'bg-transparent border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/[0.16]'
                 }`}
               >
@@ -158,10 +159,18 @@ export default function RunHome({
           <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-200 text-xs space-y-1.5">
             <div className="flex items-center gap-2 font-bold text-red-300">
               <AlertTriangle className="w-4 h-4 shrink-0" />
-              <span>{gpsError || 'Localização bloqueada no navegador.'}</span>
+              <span>{gpsError || (isNativeApp() ? 'Localização desativada para a app.' : 'Localização bloqueada no navegador.')}</span>
             </div>
             <p className="text-zinc-300 leading-relaxed">
-              No iPhone: <em>Definições &gt; Privacidade &gt; Localização &gt; Safari</em> (ativar Localização Precisa). No Android: toca no cadeado junto ao endereço &gt; <em>Permissões &gt; Localização</em>.
+              {isNativeApp() ? (
+                <>
+                  No iPhone: <em>Definições &gt; Privacidade e Segurança &gt; Serviços de Localização &gt; AB Fitness</em> (ativar Localização Precisa).
+                </>
+              ) : (
+                <>
+                  No iPhone: <em>Definições &gt; Privacidade &gt; Localização &gt; Safari</em> (ativar Localização Precisa). No Android: toca no cadeado junto ao endereço &gt; <em>Permissões &gt; Localização</em>.
+                </>
+              )}
             </p>
           </div>
         )}
@@ -217,7 +226,7 @@ export default function RunHome({
                         · {formatRunRelativeDate(run.date || run.timestamp)}
                       </span>
                       {run.isSimulation && (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-accent/50 border border-accent-hover text-zinc-200 font-medium">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.1] text-zinc-300 font-medium">
                           Passadeira
                         </span>
                       )}
@@ -231,27 +240,15 @@ export default function RunHome({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic(10);
-                        setSelectedRunForShare(run);
-                      }}
-                      className="min-h-[42px] min-w-[42px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
-                      aria-label="Partilhar corrida"
-                      title="Partilhar cartão da corrida"
-                    >
-                      <Share2 className="w-4 h-4" />
-                    </button>
-
+                  <div className="flex items-center shrink-0" onClick={(e) => e.stopPropagation()}>
                     <button
                       type="button"
                       onClick={() => {
                         triggerHaptic(8);
+                        setConfirmDeleteRunId(null);
                         setOpenMenuRunId(menuOpen ? null : run.id);
                       }}
-                      className="min-h-[42px] min-w-[42px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
+                      className="min-h-[44px] min-w-[44px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
                       aria-label="Mais opções"
                       title="Mais opções"
                     >
@@ -262,8 +259,20 @@ export default function RunHome({
                   {menuOpen && (
                     <div
                       onClick={(e) => e.stopPropagation()}
-                      className="absolute right-0 top-12 z-20 min-w-[170px] rounded-2xl bg-surface-2 border border-white/[0.12] p-1.5 space-y-0.5"
+                      className="absolute right-0 top-12 z-20 min-w-[176px] rounded-2xl bg-surface-2 border border-white/[0.12] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.75)] space-y-0.5"
                     >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(10);
+                          setOpenMenuRunId(null);
+                          setSelectedRunForShare(run);
+                        }}
+                        className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>Partilhar cartão</span>
+                      </button>
                       {run.coordinates && run.coordinates.length > 0 && (
                         <button
                           type="button"

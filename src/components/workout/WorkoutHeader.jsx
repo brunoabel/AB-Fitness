@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { ChevronLeft, Layers, Check, Bell } from 'lucide-react';
+import { ChevronLeft, MoreHorizontal, Check, Bell } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 
 export const formatElapsed = (sec) => {
@@ -34,13 +34,13 @@ function WorkoutElapsedClock({ computeElapsed, isRunning }) {
   }, [computeElapsed, isRunning]);
 
   return (
-    <span className={`font-display text-xs font-semibold tabular-nums tracking-tight ${isRunning ? 'text-white' : 'text-zinc-500'}`}>
+    <span className={`font-display text-[15px] font-semibold tabular-nums tracking-tight ${isRunning ? 'text-white' : 'text-zinc-500'}`}>
       {formatElapsed(seconds)}
     </span>
   );
 }
 
-/** Barra superior fixa do treino ativo: pausar, cronómetro, modo foco, concluir e progresso. */
+/** Barra superior fixa do treino ativo: pausar, cronómetro limpo, menu de sessão e concluir. */
 export default function WorkoutHeader({
   workoutTitle,
   computeElapsed,
@@ -48,8 +48,8 @@ export default function WorkoutHeader({
   completionPercentage,
   completedWorkingSetsCount,
   totalWorkingSetsCount,
-  isFocusMode,
-  onToggleFocus,
+  onOpenSessionMenu,
+  sessionMenuDot = false,
   onPause,
   onFinish,
   isFinishing,
@@ -67,32 +67,32 @@ export default function WorkoutHeader({
   const ringC = 2 * Math.PI * ringR;
 
   return (
-    <header className="sticky top-0 z-30 bg-black/80 backdrop-blur-2xl border-b border-white/[0.06] pt-[env(safe-area-inset-top,0px)]">
+    <header className="sticky top-0 z-30 bg-black/85 backdrop-blur-2xl border-b border-white/[0.06] pt-[env(safe-area-inset-top,0px)]">
       <div className="max-w-4xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-        {/* Esquerda: Pausar com alvo tátil */}
+        {/* Esquerda: Pausar discreto */}
         <button
           type="button"
           onClick={onPause}
-          className="flex items-center gap-0.5 text-xs font-semibold text-zinc-400 hover:text-white px-2 py-2 rounded-full active:scale-[0.97] transition-[color,transform] duration-150 ease-out cursor-pointer min-h-[44px]"
+          className="flex items-center gap-0.5 text-xs font-semibold text-zinc-400 hover:text-white px-2 py-2 rounded-full active:scale-[0.97] transition-[color,transform] duration-150 ease-out cursor-pointer min-h-[44px] min-w-[44px]"
           title="Pausar e regressar ao painel"
           aria-label="Pausar treino"
         >
-          <ChevronLeft className="w-4 h-4 stroke-[1.75]" />
-          <span className="hidden xs:inline sm:inline">Pausar</span>
+          <ChevronLeft className="w-5 h-5 sm:w-4 sm:h-4 stroke-[1.75]" />
+          <span className="hidden sm:inline">Pausar</span>
         </button>
 
-        {/* Centro: HUD compacto do treino */}
+        {/* Centro: HUD minimalista */}
         <div className="flex flex-col items-center justify-center text-center min-w-0">
-          <span className="text-zinc-400 text-[11px] font-medium truncate max-w-[175px] sm:max-w-xs tracking-tight">
+          <span className="hidden sm:block text-zinc-500 text-[11px] font-medium truncate max-w-xs tracking-tight">
             {workoutTitle || 'Sessão de Treino'}
           </span>
-          <div className="flex items-center gap-1.5 mt-0.5 text-zinc-500 text-xs tabular-nums">
+          <div className="flex items-center gap-2 text-zinc-500 text-xs tabular-nums">
             <WorkoutElapsedClock computeElapsed={computeElapsed} isRunning={isTimerRunning} />
             {totalWorkingSetsCount > 0 && !hasCompactRest && (
               <>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="text-zinc-700">·</span>
                 <span>
-                  {completedWorkingSetsCount}/{totalWorkingSetsCount} séries
+                  {completedWorkingSetsCount}/{totalWorkingSetsCount}
                 </span>
               </>
             )}
@@ -142,25 +142,30 @@ export default function WorkoutHeader({
           </div>
         </div>
 
-        {/* Direita: Alternar Foco + Concluir Treino */}
+        {/* Direita: Opções da sessão + Concluir */}
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(10);
-              onToggleFocus();
-            }}
-            className={`p-2 rounded-full border active:scale-[0.97] transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center ${
-              isFocusMode
-                ? 'bg-accent text-white border-accent-hover'
-                : 'bg-transparent text-zinc-400 border-white/[0.08] hover:text-white hover:border-white/[0.16]'
-            }`}
-            title={isFocusMode ? 'Ver lista completa' : 'Modo foco'}
-            aria-label={isFocusMode ? 'Ver lista completa' : 'Modo foco'}
-            aria-pressed={isFocusMode}
-          >
-            <Layers className="w-4 h-4 stroke-[1.75]" />
-          </button>
+          {onOpenSessionMenu && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(8);
+                onOpenSessionMenu();
+              }}
+              className="relative p-2 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white hover:border-white/[0.16] active:scale-[0.97] transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+              title="Opções e notas da sessão"
+              aria-label="Opções e notas da sessão"
+            >
+              <MoreHorizontal className="w-4 h-4 stroke-[1.75]" />
+              {sessionMenuDot && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute top-2 right-2 w-1.5 h-1.5 rounded-full ${
+                    sessionMenuDot === 'live' ? 'bg-emerald-400' : 'bg-white'
+                  }`}
+                />
+              )}
+            </button>
+          )}
 
           <button
             type="button"
@@ -168,7 +173,7 @@ export default function WorkoutHeader({
             disabled={isFinishing}
             aria-busy={isFinishing}
             aria-label="Concluir treino"
-            className="px-4 py-2 rounded-full bg-primary text-app hover:bg-zinc-200 font-semibold text-xs active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out flex items-center gap-1.5 cursor-pointer min-h-[44px] disabled:opacity-60 disabled:cursor-default"
+            className="px-4 py-2 rounded-full bg-primary text-app hover:bg-zinc-200 font-semibold text-xs active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out flex items-center gap-1.5 cursor-pointer min-h-[40px] disabled:opacity-60 disabled:cursor-default"
           >
             <Check className="w-4 h-4 stroke-[2.25]" />
             <span className="hidden sm:inline">Concluir</span>

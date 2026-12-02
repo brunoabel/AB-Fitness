@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { AnimatePresence } from 'motion/react';
-import { Dumbbell, Info, Plus, Users, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Dumbbell, Layers, Plus, Users, X, Zap } from 'lucide-react';
 import RestTimer from './RestTimer';
 import WorkoutHeader from './workout/WorkoutHeader';
-import WorkoutDock from './workout/WorkoutDock';
 import SetInputToolbar from './workout/SetInputToolbar';
 import ExerciseListView from './workout/ExerciseListView';
 import ExercisePillsBar from './workout/ExercisePillsBar';
@@ -677,7 +676,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   };
 
   return (
-    <div className="min-h-dvh bg-app text-zinc-100 pb-40">
+    <div className="min-h-dvh bg-app text-zinc-100 pb-36">
       <WorkoutHeader
         workoutTitle={workout?.title || workout?.name}
         computeElapsed={computeElapsed}
@@ -685,8 +684,8 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
         completionPercentage={completionPercentage}
         completedWorkingSetsCount={completedWorkingSetsCount}
         totalWorkingSetsCount={totalWorkingSetsCount}
-        isFocusMode={isFocusMode}
-        onToggleFocus={() => setIsFocusMode(!isFocusMode)}
+        onOpenSessionMenu={() => setShowContextSheet(true)}
+        sessionMenuDot={liveRoomCode ? 'live' : contextItemCount > 0 ? 'alert' : false}
         onPause={handlePauseAndExit}
         onFinish={handleFinishWorkout}
         isFinishing={isFinishing}
@@ -697,49 +696,22 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
         }}
       />
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-48 space-y-4">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          {contextItemCount > 0 ? (
-            <button
-              type="button"
-              onClick={() => {
-                setShowContextSheet(true);
-                triggerHaptic(8);
-              }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent/40 border border-accent-hover text-xs font-medium text-zinc-100 hover:bg-accent/60 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
-            >
-              <Info className="w-3.5 h-3.5 text-zinc-200 stroke-[1.75]" />
-              <span>
-                {hasFatigueAlert
-                  ? 'Alerta de recuperação e notas'
-                  : 'Notas da sessão'}
-              </span>
-              {contextItemCount > 1 && (
-                <span className="text-[11px] text-zinc-300 tabular-nums">({contextItemCount})</span>
-              )}
-            </button>
-          ) : <span />}
-
-          {canUseRealtime && (
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-36 space-y-5">
+        {canUseRealtime && liveRoomCode && (
+          <div className="flex justify-end">
             <button
               type="button"
               onClick={() => {
                 setShowLiveBuddySheet(true);
                 triggerHaptic(8);
               }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium active:scale-[0.97] transition-[background-color,border-color,transform] duration-150 cursor-pointer ${
-                liveRoomCode
-                  ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
-                  : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white hover:border-white/[0.16]'
-              }`}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-medium active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
             >
               <Users className="w-3.5 h-3.5 stroke-[1.75]" />
-              <span>
-                {liveRoomCode ? `Ao vivo · ${Math.max(1, liveMembers.length)}` : 'Em dupla'}
-              </span>
+              <span>Ao vivo · {Math.max(1, liveMembers.length)}</span>
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         <ExercisePillsBar
           exercises={currentExercisesList}
@@ -748,7 +720,6 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
           isExpressMode={isExpressMode}
           isFocusMode={isFocusMode}
           onSelectExercise={setFocusedExerciseId}
-          onToggleExpressMode={toggleExpressMode}
           onAddExercise={() => setIsAddExerciseOpen(true)}
         />
 
@@ -835,6 +806,45 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
             onFieldBlur={handleFieldBlur}
           />
         )}
+
+        {isFocusMode && currentExercisesList.length > 1 && (
+          <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                if (currentFocusedIndex > 0) {
+                  triggerHaptic(8);
+                  setFocusedExerciseId(currentExercisesList[currentFocusedIndex - 1].id);
+                }
+              }}
+              disabled={currentFocusedIndex <= 0}
+              className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs font-medium text-zinc-400 hover:text-white disabled:opacity-25 disabled:pointer-events-none cursor-pointer transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4 stroke-[1.75]" />
+              <span>Anterior</span>
+            </button>
+
+            <span className="text-[11px] font-medium text-zinc-500 tabular-nums">
+              {currentFocusedIndex + 1} de {currentExercisesList.length}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(8);
+                if (currentFocusedIndex < currentExercisesList.length - 1) {
+                  setFocusedExerciseId(currentExercisesList[currentFocusedIndex + 1].id);
+                } else {
+                  handleFinishWorkout();
+                }
+              }}
+              className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs font-semibold text-zinc-200 hover:text-white cursor-pointer transition-colors"
+            >
+              <span>{currentFocusedIndex >= currentExercisesList.length - 1 ? 'Concluir' : 'Próximo'}</span>
+              <ChevronRight className="w-4 h-4 stroke-[1.75]" />
+            </button>
+          </div>
+        )}
       </main>
 
       {!isFinishing && (
@@ -848,26 +858,6 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
           onRestStateChange={setRestTimerState}
           compactInHeader={keyboard.open && !restForceExpanded}
           onCompactStateChange={setRestCompactState}
-        />
-      )}
-
-      {!keyboard.open && currentExercisesList.length > 0 && (
-        <WorkoutDock
-          index={Math.max(0, currentFocusedIndex)}
-          total={currentExercisesList.length}
-          exerciseName={activeExercise?.name || 'Treino Livre'}
-          onPrev={() => {
-            if (currentFocusedIndex > 0) {
-              setFocusedExerciseId(currentExercisesList[currentFocusedIndex - 1].id);
-            }
-          }}
-          onNext={() => {
-            if (currentFocusedIndex < currentExercisesList.length - 1) {
-              setFocusedExerciseId(currentExercisesList[currentFocusedIndex + 1].id);
-            } else {
-              handleFinishWorkout();
-            }
-          }}
         />
       )}
 
@@ -910,16 +900,21 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Notas da sessão"
+            aria-label="Opções da sessão"
             className="bg-surface border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-white">Notas da Sessão</h3>
+              <div className="min-w-0">
+                <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block truncate">
+                  {workout?.title || workout?.name || 'Sessão de Treino'}
+                </span>
+                <h3 className="text-base font-bold text-white">Opções da sessão</h3>
+              </div>
               <button
                 type="button"
                 onClick={() => setShowContextSheet(false)}
-                aria-label="Fechar notas da sessão"
+                aria-label="Fechar opções da sessão"
                 className="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
                 <X className="w-4 h-4 stroke-[1.75]" />
@@ -964,6 +959,80 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
                 "{workout.latestCoachReply.coach_reply}"
               </div>
             )}
+
+            <div className="space-y-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(10);
+                  setIsFocusMode(!isFocusMode);
+                  setShowContextSheet(false);
+                }}
+                className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-surface-3 border border-white/[0.06] text-left flex items-center justify-between gap-3 text-sm font-medium text-white cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150"
+              >
+                <span className="flex items-center gap-3">
+                  <Layers className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
+                  <span>{isFocusMode ? 'Ver lista completa' : 'Voltar ao modo foco'}</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(10);
+                  toggleExpressMode();
+                  setShowContextSheet(false);
+                }}
+                className={`w-full px-4 py-3 rounded-2xl border text-left flex items-center justify-between gap-3 text-sm font-medium cursor-pointer active:scale-[0.98] transition-[background-color,border-color,transform] duration-150 ${
+                  isExpressMode
+                    ? 'bg-accent/60 border-accent-hover text-white'
+                    : 'bg-surface-2 hover:bg-surface-3 border-white/[0.06] text-white'
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <Zap className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
+                  <span>Modo Express 30m (45s)</span>
+                </span>
+                <span className="text-[11px] font-semibold text-zinc-300">
+                  {isExpressMode ? 'Ativo' : 'Desativado'}
+                </span>
+              </button>
+
+              {canUseRealtime && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(10);
+                    setShowContextSheet(false);
+                    setShowLiveBuddySheet(true);
+                  }}
+                  className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-surface-3 border border-white/[0.06] text-left flex items-center justify-between gap-3 text-sm font-medium text-white cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150"
+                >
+                  <span className="flex items-center gap-3">
+                    <Users className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
+                    <span>{liveRoomCode ? 'Sala em dupla (ao vivo)' : 'Treinar em dupla'}</span>
+                  </span>
+                  {liveRoomCode && (
+                    <span className="text-[11px] font-semibold text-emerald-400 tabular-nums">
+                      {Math.max(1, liveMembers.length)} ativo(s)
+                    </span>
+                  )}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(10);
+                  setShowContextSheet(false);
+                  setIsAddExerciseOpen(true);
+                }}
+                className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-surface-3 border border-white/[0.06] text-left flex items-center gap-3 text-sm font-medium text-white cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150"
+              >
+                <Plus className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
+                <span>Adicionar exercício à sessão</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

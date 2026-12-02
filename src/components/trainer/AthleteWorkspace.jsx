@@ -16,7 +16,8 @@ import {
   Pencil,
   TrendingUp,
   Award,
-  Share2
+  Share2,
+  MoreHorizontal
 } from 'lucide-react';
 import { SkeletonList } from '../ui/Skeleton';
 import { useAuth } from '../../context';
@@ -78,6 +79,8 @@ export default function AthleteWorkspace({
   const [savingTags, setSavingTags] = useState(false);
   const [confirmArchiveProgId, setConfirmArchiveProgId] = useState(null);
   const [confirmUnlink, setConfirmUnlink] = useState(false);
+  const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
+  const [openProgMenuId, setOpenProgMenuId] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [actionError, setActionError] = useState(null);
 
@@ -129,6 +132,8 @@ export default function AthleteWorkspace({
   useEffect(() => {
     setConfirmArchiveProgId(null);
     setConfirmUnlink(false);
+    setHeaderMenuOpen(false);
+    setOpenProgMenuId(null);
     setActionError(null);
     setTags(initialTags);
     setNote(athleteSummary?.private_notes || '');
@@ -210,6 +215,7 @@ export default function AthleteWorkspace({
     }
     triggerHaptic(10);
     setConfirmArchiveProgId(null);
+    setOpenProgMenuId(null);
     setActionError(null);
     try {
       const { error } = await archiveAssignedProgram(programId);
@@ -325,43 +331,66 @@ export default function AthleteWorkspace({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="relative flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={handleShareReportCard}
-                  disabled={sharingReport}
-                  className="min-h-[42px] px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.08] text-white font-semibold text-[12px] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                  title="Partilhar relatório visual do atleta"
-                >
-                  <Share2 className="w-3.5 h-3.5" strokeWidth={2} />
-                  <span>{sharingReport ? '...' : 'Relatório'}</span>
-                </button>
-                {!isNativeApp() && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(10);
-                      exportAthleteMonthlyPdf(context, programs, feedback, {
-                        trainerName: user?.user_metadata?.full_name || '',
-                        volumeTrend,
-                        topPrs: strengthStats.topPrs
-                      });
-                    }}
-                    className="min-h-[42px] px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.08] text-white font-semibold text-[12px] inline-flex items-center gap-1.5 cursor-pointer"
-                    title="Exportar relatório mensal em PDF"
-                  >
-                    <FileDown className="w-3.5 h-3.5" strokeWidth={2} />
-                    PDF
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => { triggerHaptic(10); setBuildingProgram({ mode: 'create', seedProgram: lastProgram }); }}
-                  className="min-h-[42px] px-3.5 rounded-xl bg-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  onClick={() => {
+                    triggerHaptic(10);
+                    setHeaderMenuOpen(false);
+                    setBuildingProgram({ mode: 'create', seedProgram: lastProgram });
+                  }}
+                  className="min-h-[42px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.5} />
-                  Prescrever
+                  <span>Prescrever</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(8);
+                    setHeaderMenuOpen((v) => !v);
+                  }}
+                  aria-label="Mais opções do atleta"
+                  aria-expanded={headerMenuOpen}
+                  className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] text-zinc-200 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+
+                {headerMenuOpen && (
+                  <div className="absolute right-0 top-13 z-30 min-w-[210px] rounded-2xl bg-surface-2 border border-white/[0.12] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.75)] space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setHeaderMenuOpen(false);
+                        handleShareReportCard();
+                      }}
+                      disabled={sharingReport}
+                      className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <Share2 className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
+                      <span>{sharingReport ? 'A preparar relatório...' : 'Partilhar relatório visual'}</span>
+                    </button>
+                    {!isNativeApp() && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(10);
+                          setHeaderMenuOpen(false);
+                          exportAthleteMonthlyPdf(context, programs, feedback, {
+                            trainerName: user?.user_metadata?.full_name || '',
+                            volumeTrend,
+                            topPrs: strengthStats.topPrs
+                          });
+                        }}
+                        className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <FileDown className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
+                        <span>Exportar PDF mensal</span>
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -652,37 +681,58 @@ export default function AthleteWorkspace({
                           </p>
                         )}
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="relative flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
-                          onClick={() => { triggerHaptic(8); setBuildingProgram({ mode: 'edit', program: p }); }}
+                          onClick={() => {
+                            triggerHaptic(8);
+                            setOpenProgMenuId(null);
+                            setBuildingProgram({ mode: 'edit', program: p });
+                          }}
                           title="Editar treino"
-                          className="min-h-[34px] px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          className="min-h-[38px] px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
                           <span>Editar</span>
                         </button>
                         <button
                           type="button"
-                          onClick={() => { triggerHaptic(8); setBuildingProgram({ mode: 'create', seedProgram: p }); }}
-                          title="Duplicar e progredir carga"
-                          className="min-h-[34px] px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          onClick={() => {
+                            triggerHaptic(8);
+                            setConfirmArchiveProgId(null);
+                            setOpenProgMenuId((prev) => (prev === p.id ? null : p.id));
+                          }}
+                          aria-label={`Mais ações para ${p.title}`}
+                          aria-expanded={openProgMenuId === p.id}
+                          className="w-9 h-9 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
                         >
-                          <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
-                          <span>Progredir</span>
+                          <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => handleArchiveProgram(p.id)}
-                          title="Arquivar prescrição"
-                          className={`min-h-[34px] px-2.5 rounded-lg text-[12px] font-semibold cursor-pointer inline-flex items-center justify-center transition-colors ${
-                            isConfirming
-                              ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300'
-                              : 'bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-400 hover:text-white'
-                          }`}
-                        >
-                          {isConfirming ? 'Confirmar' : <Archive className="w-3.5 h-3.5" strokeWidth={1.75} />}
-                        </button>
+
+                        {openProgMenuId === p.id && (
+                          <div className="absolute right-0 top-11 z-30 min-w-[190px] rounded-2xl bg-surface-2 border border-white/[0.12] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.75)] space-y-0.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                triggerHaptic(8);
+                                setOpenProgMenuId(null);
+                                setBuildingProgram({ mode: 'create', seedProgram: p });
+                              }}
+                              className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
+                            >
+                              <Copy className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
+                              <span>Duplicar e progredir</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleArchiveProgram(p.id)}
+                              className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer"
+                            >
+                              <Archive className="w-3.5 h-3.5" strokeWidth={1.75} />
+                              <span>{isConfirming ? 'Confirmar arquivo' : 'Arquivar prescrição'}</span>
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );

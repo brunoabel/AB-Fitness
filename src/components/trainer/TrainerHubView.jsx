@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, RefreshCw, Ticket, Layers } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Ticket, Layers, MoreHorizontal } from 'lucide-react';
 import { useAuth } from '../../context';
 import {
   getRosterOverview,
@@ -33,6 +33,7 @@ export default function TrainerHubView({ onBack }) {
   const [filter, setFilter] = useState('all');
   const [invitingOpen, setInvitingOpen] = useState(false);
   const [templatesOpen, setTemplatesOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedAthleteId, setSelectedAthleteId] = useState(null);
   const [quickAssign, setQuickAssign] = useState(null); // { athleteId, athleteName, lastProgram }
   const [loadError, setLoadError] = useState(null);
@@ -168,7 +169,8 @@ export default function TrainerHubView({ onBack }) {
             </div>
           </div>
 
-          <div className={`${selectedAthleteId ? 'hidden md:flex' : 'flex'} items-center gap-2 shrink-0`}>
+          {/* Desktop: Modelos + Convidar + Atualizar */}
+          <div className="hidden md:flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => { triggerHaptic(10); setTemplatesOpen(true); }}
@@ -195,6 +197,67 @@ export default function TrainerHubView({ onBack }) {
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} strokeWidth={1.75} />
             </button>
           </div>
+
+          {/* Mobile: no máximo 2 controlos no topo (Convidar + •••) */}
+          {!selectedAthleteId && (
+            <div className="relative flex md:hidden items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(10);
+                  setMobileMenuOpen(false);
+                  setInvitingOpen(true);
+                }}
+                className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Ticket className="w-4 h-4" strokeWidth={2} />
+                <span>Convidar</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(8);
+                  setMobileMenuOpen((v) => !v);
+                }}
+                aria-label="Mais opções"
+                aria-expanded={mobileMenuOpen}
+                className="w-11 h-11 rounded-full bg-surface border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer active:scale-95 flex items-center justify-center"
+              >
+                <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
+              </button>
+
+              {mobileMenuOpen && (
+                <div className="absolute right-0 top-13 z-30 min-w-[196px] rounded-2xl bg-surface-2 border border-white/[0.12] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.75)] space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(10);
+                      setMobileMenuOpen(false);
+                      setTemplatesOpen(true);
+                    }}
+                    className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <Layers className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
+                    <span>Modelos de treino</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(10);
+                      setMobileMenuOpen(false);
+                      setRefreshing(true);
+                      load();
+                    }}
+                    disabled={refreshing}
+                    className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className={`w-4 h-4 text-zinc-400 ${refreshing ? 'animate-spin' : ''}`} strokeWidth={1.75} />
+                    <span>Atualizar lista</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Ledger Editorial de Comando (sem caixas KPI) */}

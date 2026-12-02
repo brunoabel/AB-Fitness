@@ -16,31 +16,77 @@ describe('hydrationNotifications', () => {
     assert.equal(extractFirstName(null), '');
   });
 
-  it('gera textos em pt-PT sem travessões conforme o que falta e a presença de nome', () => {
-    const withName = buildHydrationReminderBody({
+  it('gera textos em pt-PT adaptados ao consumo real e sem travessões', () => {
+    const zeroConsumed = buildHydrationReminderBody({
       firstName: 'Bruno',
-      remainingMl: 750,
+      consumedMl: 0,
+      remainingMl: 2800,
       targetMl: 2800
     });
-    assert.equal(withName, 'Bruno, faltam 750 ml para a tua meta de 2,80 L. Um copo agora e ficas quase lá.');
-    assert.equal(withName.includes('—'), false);
+    assert.equal(zeroConsumed.startsWith('Bruno, ainda não registaste água hoje'), true);
+    assert.equal(zeroConsumed.includes('2,80 L'), true);
+    assert.equal(zeroConsumed.includes('quase lá'), false);
+
+    const earlyConsumed = buildHydrationReminderBody({
+      firstName: 'Bruno',
+      consumedMl: 500,
+      remainingMl: 2300,
+      targetMl: 2800
+    });
+    assert.equal(earlyConsumed.includes('500 ml'), true);
+    assert.equal(earlyConsumed.includes('2,80 L'), true);
+    assert.equal(earlyConsumed.includes('quase lá'), false);
+
+    const midConsumed = buildHydrationReminderBody({
+      firstName: 'Bruno',
+      consumedMl: 1500,
+      remainingMl: 1300,
+      targetMl: 2800
+    });
+    assert.equal(midConsumed.includes('1,50 L'), true);
+    assert.equal(midConsumed.includes('1,30 L'), true);
+
+    const lateConsumed = buildHydrationReminderBody({
+      firstName: 'Bruno',
+      consumedMl: 2250,
+      remainingMl: 550,
+      targetMl: 2800
+    });
+    assert.equal(lateConsumed.includes('550 ml'), true);
+    assert.equal(lateConsumed.includes('2,80 L'), true);
 
     const lowWithName = buildHydrationReminderBody({
       firstName: 'Bruno',
+      consumedMl: 2550,
       remainingMl: 250,
       targetMl: 2800
     });
-    assert.equal(lowWithName, 'Bruno, só mais um copo para fechares a meta de hoje.');
+    assert.equal(lowWithName, 'Bruno, só mais um copo (250 ml) para fechares a meta de hoje.');
 
     const lowWithoutName = buildHydrationReminderBody({
       firstName: '',
+      consumedMl: 2300,
       remainingMl: 200,
       targetMl: 2500
     });
-    assert.equal(lowWithoutName, 'Só mais um copo para fechares a meta de hoje.');
+    assert.equal(lowWithoutName, 'Só mais um copo (200 ml) para fechares a meta de hoje.');
+
+    const tomorrowMsg = buildHydrationReminderBody({
+      firstName: 'Bruno',
+      consumedMl: 0,
+      remainingMl: 2800,
+      targetMl: 2800,
+      isTomorrow: true
+    });
+    assert.equal(tomorrowMsg, 'Bruno, bom dia. Nova meta de 2,80 L hoje, começa com um copo de água.');
+    assert.equal(tomorrowMsg.includes('quase lá'), false);
+
+    for (const msg of [zeroConsumed, earlyConsumed, midConsumed, lateConsumed, lowWithName, lowWithoutName, tomorrowMsg]) {
+      assert.equal(msg.includes('—'), false);
+    }
   });
 
-  it('agenda apenas horários futuros de hoje e a primeira notificação de amanhã', () => {
+  it('agenda apenas horários futuros de hoje com variação entre slots e manhã seguinte', () => {
     const now = new Date(2026, 11, 1, 13, 0, 0, 0); // 13:00
     const prefs = { enabled: true, startHour: 8, endHour: 21, intervalMinutes: 120 };
     const plan = buildHydrationNotificationsPlan({
@@ -57,13 +103,15 @@ describe('hydrationNotifications', () => {
       plan.slice(0, 4).map((n) => n.at.getHours()),
       [14, 16, 18, 20]
     );
-    assert.ok(plan[0].body.startsWith('Bruno, faltam 750 ml'));
+    assert.notEqual(plan[0].body, plan[1].body);
+    assert.ok(plan[0].body.startsWith('Bruno, '));
+    assert.ok(plan[0].body.includes('750 ml'));
 
     const tomorrow = plan[4];
     assert.equal(tomorrow.id, HYDRATION_TOMORROW_NOTIFICATION_ID);
     assert.equal(tomorrow.at.getDate(), 2);
     assert.equal(tomorrow.at.getHours(), 8);
-    assert.ok(tomorrow.body.includes('2,80 L'));
+    assert.ok(tomorrow.body.includes('Nova meta de 2,80 L'));
   });
 
   it('quando a meta de hoje está cumprida, cancela o resto de hoje e mantém apenas amanhã', () => {

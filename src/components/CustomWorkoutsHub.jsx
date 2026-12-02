@@ -9,7 +9,8 @@ import {
   Search,
   ChevronDown,
   ChevronUp,
-  RotateCcw
+  RotateCcw,
+  MoreHorizontal
 } from 'lucide-react';
 import CustomWorkoutModal from './CustomWorkoutModal';
 import {
@@ -30,6 +31,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [workoutToEdit, setWorkoutToEdit] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [openMenuId, setOpenMenuId] = useState(null);
   const [confirmResetTpl, setConfirmResetTpl] = useState(false);
 
   const reloadWorkouts = () => {
@@ -38,6 +40,8 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
 
   const handleOpenCreateModal = () => {
     triggerHaptic(15);
+    setOpenMenuId(null);
+    setConfirmDeleteId(null);
     setWorkoutToEdit(null);
     setIsModalOpen(true);
   };
@@ -45,6 +49,8 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
   const handleOpenEditModal = (workout, e) => {
     e?.stopPropagation();
     triggerHaptic(15);
+    setOpenMenuId(null);
+    setConfirmDeleteId(null);
     setWorkoutToEdit(workout);
     setIsModalOpen(true);
   };
@@ -65,6 +71,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
     }
     triggerHaptic([30, 40]);
     setConfirmDeleteId(null);
+    setOpenMenuId(null);
     const updated = deleteCustomWorkout(workoutId);
     setWorkouts(updated);
   };
@@ -72,6 +79,8 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
   const handleDuplicate = (workoutId, e) => {
     e?.stopPropagation();
     triggerHaptic(20);
+    setOpenMenuId(null);
+    setConfirmDeleteId(null);
     const updated = duplicateCustomWorkout(workoutId);
     setWorkouts(updated);
   };
@@ -114,6 +123,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
   const countIniciante = workouts.filter((w) => w.level === 'Iniciante').length;
   const countIntermedio = workouts.filter((w) => w.level === 'Intermédio' || w.level === 'Intermediário').length;
   const countAvancado = workouts.filter((w) => w.level === 'Avançado').length;
+  const showControls = workouts.length > 4 || searchQuery.trim().length > 0 || selectedLevel !== 'Todos';
 
   return (
     <div className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1360px] mx-auto px-4 sm:px-6 pt-4 pb-10 space-y-6 animate-fadeIn">
@@ -128,73 +138,80 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic(12);
-              onStartWorkout(createFreeWorkout());
-            }}
-            className="min-h-[42px] px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-white text-xs font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
-          >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            <span>Treino livre</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleOpenCreateModal}
-            className="min-h-[42px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app text-xs font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
-          >
-            <Plus className="w-4 h-4 stroke-[2.25]" />
-            <span>Novo</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleOpenCreateModal}
+          className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app text-[13px] font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer shrink-0"
+        >
+          <Plus className="w-4 h-4 stroke-[2.25]" />
+          <span>Novo</span>
+        </button>
       </header>
 
-      {/* Pesquisa + Filtros em pílulas com seleção em Azul Marinho */}
-      <div className="space-y-3">
-        <div className="relative">
-          <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 stroke-[1.75]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Procurar treino ou exercício..."
-            className="w-full min-h-[46px] pl-10 pr-4 rounded-full bg-surface border border-white/[0.08] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover transition-colors"
-          />
+      {/* Arranque rápido para treino livre sem competir no cabeçalho */}
+      <button
+        type="button"
+        onClick={() => {
+          triggerHaptic(12);
+          onStartWorkout(createFreeWorkout());
+        }}
+        className="w-full py-3.5 px-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer active:scale-[0.99]"
+      >
+        <div className="min-w-0">
+          <span className="block text-[14px] font-semibold text-white">Treino livre</span>
+          <span className="block text-[12px] text-zinc-400 mt-0.5">Começar do zero sem plano fixo</span>
         </div>
+        <span className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-white shrink-0">
+          <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+        </span>
+      </button>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-          {[
-            { id: 'Todos', label: 'Todos', count: workouts.length },
-            { id: 'Iniciante', label: 'Iniciante', count: countIniciante },
-            { id: 'Intermédio', label: 'Intermédio', count: countIntermedio },
-            { id: 'Avançado', label: 'Avançado', count: countAvancado }
-          ].map((tab) => {
-            const isSelected = selectedLevel === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setSelectedLevel(tab.id);
-                  triggerHaptic(10);
-                }}
-                className={`min-h-[38px] px-4 rounded-full border text-xs font-semibold whitespace-nowrap transition-[background-color,border-color,color] duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
-                  isSelected
-                    ? 'bg-accent border-accent-hover text-white'
-                    : 'bg-transparent border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/[0.16]'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span className={`tabular-nums ${isSelected ? 'text-zinc-200' : 'text-zinc-500'}`}>
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
+      {/* Pesquisa + Filtros progressivos (só quando há mais de 4 planos ou filtro ativo) */}
+      {showControls && (
+        <div className="space-y-3">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 stroke-[1.75]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Procurar treino ou exercício..."
+              className="w-full min-h-[46px] pl-10 pr-4 rounded-full bg-surface border border-white/[0.08] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 transition-colors"
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            {[
+              { id: 'Todos', label: 'Todos', count: workouts.length },
+              { id: 'Iniciante', label: 'Iniciante', count: countIniciante },
+              { id: 'Intermédio', label: 'Intermédio', count: countIntermedio },
+              { id: 'Avançado', label: 'Avançado', count: countAvancado }
+            ].map((tab) => {
+              const isSelected = selectedLevel === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedLevel(tab.id);
+                    triggerHaptic(10);
+                  }}
+                  className={`min-h-[38px] px-4 rounded-full border text-xs font-semibold whitespace-nowrap transition-[background-color,border-color,color] duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
+                    isSelected
+                      ? 'bg-white border-white text-black'
+                      : 'bg-transparent border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/[0.16]'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span className={`tabular-nums ${isSelected ? 'text-black/60' : 'text-zinc-500'}`}>
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Lista aberta diretamente no preto OLED (sem caixas empilhadas) */}
       {filteredWorkouts.length === 0 ? (
@@ -224,7 +241,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
               onClick={handleResetTemplates}
               className={`min-h-[42px] px-4 rounded-full border text-xs font-semibold active:scale-[0.97] transition-[background-color,border-color,color,transform] duration-150 ease-out cursor-pointer inline-flex items-center gap-1.5 ${
                 confirmResetTpl
-                  ? 'bg-accent/60 border-accent-hover text-white'
+                  ? 'bg-white border-white text-black'
                   : 'bg-transparent border-white/[0.1] hover:border-white/[0.2] text-zinc-300'
               }`}
             >
@@ -272,7 +289,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                 </div>
 
                 {/* Ações discretas + toggle da sequência de exercícios */}
-                <div className="flex items-center justify-between gap-3 pt-1">
+                <div className="relative flex items-center justify-between gap-3 pt-1">
                   {workout.exercises?.length > 0 ? (
                     <button
                       type="button"
@@ -286,46 +303,58 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                     <span />
                   )}
 
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={(e) => handleOpenEditModal(workout, e)}
-                      className="min-h-[36px] min-w-[36px] rounded-full text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer flex items-center justify-center"
-                      title="Editar plano"
-                      aria-label={`Editar ${workout.title}`}
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      triggerHaptic(8);
+                      setConfirmDeleteId(null);
+                      setOpenMenuId((prev) => (prev === workout.id ? null : workout.id));
+                    }}
+                    className="min-h-[40px] min-w-[40px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer flex items-center justify-center"
+                    aria-label={`Mais opções para ${workout.title}`}
+                    aria-expanded={openMenuId === workout.id}
+                    title="Mais opções"
+                  >
+                    <MoreHorizontal className="w-4 h-4" />
+                  </button>
 
-                    <button
-                      type="button"
-                      onClick={(e) => handleDuplicate(workout.id, e)}
-                      className="min-h-[36px] min-w-[36px] rounded-full text-zinc-500 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer flex items-center justify-center"
-                      title="Duplicar plano"
-                      aria-label={`Duplicar ${workout.title}`}
+                  {openMenuId === workout.id && (
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute right-0 top-11 z-20 min-w-[172px] rounded-2xl bg-surface-2 border border-white/[0.12] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.75)] space-y-0.5"
                     >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={(e) => handleDeleteWorkout(workout.id, workout.title, e)}
-                      className={`min-h-[36px] px-2.5 rounded-full text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center ${
-                        confirmDeleteId === workout.id
-                          ? 'bg-red-500/20 border border-red-400/40 text-red-300'
-                          : 'min-w-[36px] text-zinc-500 hover:text-red-400 hover:bg-red-500/10'
-                      }`}
-                      title="Eliminar plano"
-                      aria-label={`Eliminar ${workout.title}`}
-                    >
-                      {confirmDeleteId === workout.id ? 'Confirmar' : <Trash2 className="w-3.5 h-3.5" />}
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={(e) => handleOpenEditModal(workout, e)}
+                        className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span>Editar plano</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDuplicate(workout.id, e)}
+                        className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Duplicar</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteWorkout(workout.id, workout.title, e)}
+                        className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>{confirmDeleteId === workout.id ? 'Confirmar eliminação' : 'Eliminar'}</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Lista de exercícios expandida sem caixas */}
                 {isExpanded && workout.exercises?.length > 0 && (
-                  <ul className="divide-y divide-white/[0.05] pl-3 border-l-2 border-accent-hover/70">
+                  <ul className="divide-y divide-white/[0.05] pl-3 border-l-2 border-white/[0.14]">
                     {workout.exercises.map((ex, idx) => (
                       <li
                         key={ex.id || idx}

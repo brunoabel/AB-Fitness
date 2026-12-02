@@ -397,6 +397,7 @@ function AppContent() {
         if (shouldTriggerHydrationReminder({ now, prefs, consumedMl: todayLog.consumedMl, targetMl })) {
           const sent = await sendHydrationNotification({
             remainingMl: Math.max(0, targetMl - todayLog.consumedMl),
+            consumedMl: todayLog.consumedMl,
             targetMl,
             fullName
           });

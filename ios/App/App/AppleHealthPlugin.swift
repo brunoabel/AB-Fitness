@@ -22,7 +22,7 @@ public final class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func isAvailable(_ call: CAPPluginCall) {
         #if canImport(HealthKit)
-        call.resolve(["available": HKHealthStore.isHealthDataAvailable()])
+        call.resolve(["available": HKHealthStore.isHealthDataAvailable() && Self.hasHealthKitEntitlement()])
         #else
         call.resolve(["available": false])
         #endif
@@ -32,6 +32,10 @@ public final class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         #if canImport(HealthKit)
         guard HKHealthStore.isHealthDataAvailable() else {
             call.resolve(["authorized": false, "error": "HealthKit indisponível neste dispositivo."])
+            return
+        }
+        guard Self.hasHealthKitEntitlement() else {
+            call.resolve(["authorized": false, "error": "Apple Health requer conta Apple Developer paga (build de produção)."])
             return
         }
 
@@ -52,7 +56,7 @@ public final class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func readBiometrics(_ call: CAPPluginCall) {
         #if canImport(HealthKit)
-        guard HKHealthStore.isHealthDataAvailable() else {
+        guard HKHealthStore.isHealthDataAvailable(), Self.hasHealthKitEntitlement() else {
             call.resolve([:])
             return
         }
@@ -178,6 +182,10 @@ public final class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         #if canImport(HealthKit)
         guard HKHealthStore.isHealthDataAvailable() else {
             call.resolve(["saved": false, "error": "HealthKit indisponível."])
+            return
+        }
+        guard Self.hasHealthKitEntitlement() else {
+            call.resolve(["saved": false, "error": "HealthKit indisponível nesta compilação."])
             return
         }
 
@@ -345,6 +353,23 @@ public final class AppleHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             types.insert(distance)
         }
         return types
+    }
+
+    private static func hasHealthKitEntitlement() -> Bool {
+        #if targetEnvironment(simulator)
+        return true
+        #else
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url),
+              let text = String(data: data, encoding: .isoLatin1) else {
+            #if DEBUG
+            return false
+            #else
+            return true
+            #endif
+        }
+        return text.contains("com.apple.developer.healthkit")
+        #endif
     }
 
     private static func parseIsoDate(_ raw: String?) -> Date? {

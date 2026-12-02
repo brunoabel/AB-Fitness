@@ -154,7 +154,7 @@ export default function Header({
                   onOpenAICoach();
                 }}
                 aria-label="Abrir AB Coach IA"
-                className="lg:hidden tap-44 min-h-[36px] pl-1 pr-2.5 rounded-full bg-accent/45 hover:bg-accent/70 border border-accent-hover inline-flex items-center gap-1.5 text-[12px] font-semibold text-white cursor-pointer shrink-0 transition-colors"
+                className="lg:hidden tap-44 min-h-[36px] pl-1 pr-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.10] inline-flex items-center gap-1.5 text-[12px] font-semibold text-zinc-100 cursor-pointer shrink-0 transition-colors"
               >
                 <CoachAvatar size={24} alt="" />
                 <span>Coach</span>
@@ -172,14 +172,14 @@ export default function Header({
               aria-label={`${streak} ${streak === 1 ? 'dia em sequência' : 'dias em sequência'}. Tocar para ver detalhes`}
               className={`tap-44 min-h-[36px] px-3 rounded-full border inline-flex items-center gap-1.5 text-[14px] font-semibold text-white tabular-nums cursor-pointer shrink-0 transition-colors ${
                 streak > 0
-                  ? 'bg-orange-500/15 border-orange-500/35 hover:bg-orange-500/20'
-                  : 'bg-surface border-white/[0.08] hover:border-white/[0.16]'
+                  ? 'bg-white/[0.07] border-white/[0.12] hover:bg-white/[0.12]'
+                  : 'bg-white/[0.03] border-white/[0.07] hover:border-white/[0.14]'
               }`}
             >
               <Flame
-                className={`w-4 h-4 transition-transform ${
+                className={`w-3.5 h-3.5 transition-transform ${
                   streak > 0
-                    ? 'text-orange-400 fill-orange-500 drop-shadow-[0_0_8px_rgba(249,115,22,0.75)]'
+                    ? 'text-white fill-white'
                     : 'text-zinc-500'
                 }`}
                 strokeWidth={1.8}
@@ -211,14 +211,14 @@ export default function Header({
                 <span
                   className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ${
                     streak > 0
-                      ? 'bg-orange-500/15 border-orange-500/30'
+                      ? 'bg-white/[0.08] border-white/[0.14]'
                       : 'bg-white/[0.04] border-white/[0.08]'
                   }`}
                 >
                   <Flame
-                    className={`w-5 h-5 ${
+                    className={`w-4 h-4 ${
                       streak > 0
-                        ? 'text-orange-400 fill-orange-500 drop-shadow-[0_0_8px_rgba(249,115,22,0.75)]'
+                        ? 'text-white fill-white'
                         : 'text-zinc-500'
                     }`}
                     strokeWidth={1.8}

@@ -39,28 +39,75 @@ export function buildHydrationDailySlots(prefs) {
   return slots;
 }
 
-function formatRemainingAmount(ml) {
+function formatAmount(ml) {
   const safe = Math.max(0, Math.round(Number(ml) || 0));
   if (safe < 1000) return `${safe} ml`;
   return formatLiters(safe);
 }
 
-/** Constrói o texto personalizado de hidratação em pt-PT (sem travessões nem emojis). */
-export function buildHydrationReminderBody({ firstName = '', remainingMl = 0, targetMl = 2500 } = {}) {
-  const namePrefix = firstName ? `${firstName}, ` : '';
-  const safeRemaining = Math.max(0, Math.round(Number(remainingMl) || 0));
+function withNamePrefix(firstName, sentence) {
+  if (firstName) {
+    return `${firstName}, ${sentence.charAt(0).toLowerCase()}${sentence.slice(1)}`;
+  }
+  return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}`;
+}
 
-  if (safeRemaining > 0 && safeRemaining < 300) {
-    return namePrefix
-      ? `${namePrefix}só mais um copo para fechares a meta de hoje.`
-      : 'Só mais um copo para fechares a meta de hoje.';
+/** Constrói o texto personalizado de hidratação em pt-PT (sem travessões nem emojis). */
+export function buildHydrationReminderBody({
+  firstName = '',
+  remainingMl = 0,
+  targetMl = 2500,
+  consumedMl = null,
+  slotIndex = 0,
+  isTomorrow = false
+} = {}) {
+  const safeTarget = Math.max(1000, Math.round(Number(targetMl) || 2500));
+  const safeRemaining = Math.max(0, Math.round(Number(remainingMl) || 0));
+  const safeConsumed = consumedMl != null && Number.isFinite(Number(consumedMl))
+    ? Math.max(0, Math.round(Number(consumedMl)))
+    : Math.max(0, safeTarget - safeRemaining);
+
+  const targetLabel = formatLiters(safeTarget);
+  const remainingLabel = formatAmount(safeRemaining);
+  const consumedLabel = formatAmount(safeConsumed);
+  const variant = Math.abs(Math.floor(Number(slotIndex) || 0)) % 2;
+
+  if (isTomorrow) {
+    return withNamePrefix(
+      firstName,
+      `Bom dia. Nova meta de ${targetLabel} hoje, começa com um copo de água.`
+    );
   }
 
-  const remainingLabel = formatRemainingAmount(safeRemaining);
-  const targetLabel = formatLiters(targetMl);
-  return namePrefix
-    ? `${namePrefix}faltam ${remainingLabel} para a tua meta de ${targetLabel}. Um copo agora e ficas quase lá.`
-    : `Faltam ${remainingLabel} para a tua meta de ${targetLabel}. Um copo agora e ficas quase lá.`;
+  if (safeRemaining > 0 && safeRemaining < 300) {
+    return withNamePrefix(
+      firstName,
+      `Só mais um copo (${remainingLabel}) para fechares a meta de hoje.`
+    );
+  }
+
+  if (safeConsumed === 0) {
+    return variant === 0
+      ? withNamePrefix(firstName, `Ainda não registaste água hoje. Começa com um copo rumo aos ${targetLabel}.`)
+      : withNamePrefix(firstName, `A tua meta de hoje é ${targetLabel}. Bebe um copo agora para arrancar.`);
+  }
+
+  const progress = safeConsumed / safeTarget;
+  if (progress < 0.45) {
+    return variant === 0
+      ? withNamePrefix(firstName, `Já levas ${consumedLabel} de ${targetLabel}. Bebe mais um copo para manter o ritmo.`)
+      : withNamePrefix(firstName, `Já vais em ${consumedLabel} hoje. Mais um copo para avançar rumo aos ${targetLabel}.`);
+  }
+
+  if (progress < 0.75) {
+    return variant === 0
+      ? withNamePrefix(firstName, `Já vais a meio caminho (${consumedLabel} de ${targetLabel}). Faltam ${remainingLabel} para a meta.`)
+      : withNamePrefix(firstName, `Bom ritmo: ${consumedLabel} bebidos hoje. Mais um copo para aproximar os ${targetLabel}.`);
+  }
+
+  return variant === 0
+    ? withNamePrefix(firstName, `Estás na reta final: faltam ${remainingLabel} para fechares os ${targetLabel}.`)
+    : withNamePrefix(firstName, `Quase lá: já levas ${consumedLabel} e faltam apenas ${remainingLabel} para a meta.`);
 }
 
 /**
@@ -86,12 +133,8 @@ export function buildHydrationNotificationsPlan({
   const list = [];
 
   if (remainingMl > 0) {
-    const bodyToday = buildHydrationReminderBody({
-      firstName,
-      remainingMl,
-      targetMl: safeTarget
-    });
     const maxTodaySlots = Math.min(slots.length, HYDRATION_NOTIFICATION_MAX_SLOTS - 1);
+    let futureIdx = 0;
     for (let i = 0; i < maxTodaySlots; i += 1) {
       const slot = slots[i];
       const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), slot.hour, slot.minute, 0, 0);
@@ -100,8 +143,15 @@ export function buildHydrationNotificationsPlan({
           id: HYDRATION_NOTIFICATION_ID_BASE + i,
           at,
           title: 'Hora de beber água',
-          body: bodyToday
+          body: buildHydrationReminderBody({
+            firstName,
+            remainingMl,
+            consumedMl: safeConsumed,
+            targetMl: safeTarget,
+            slotIndex: futureIdx
+          })
         });
+        futureIdx += 1;
       }
     }
   }
@@ -124,7 +174,9 @@ export function buildHydrationNotificationsPlan({
     body: buildHydrationReminderBody({
       firstName,
       remainingMl: safeTarget,
-      targetMl: safeTarget
+      consumedMl: 0,
+      targetMl: safeTarget,
+      isTomorrow: true
     })
   });
 
