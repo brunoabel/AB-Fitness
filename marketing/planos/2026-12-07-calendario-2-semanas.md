@@ -52,7 +52,7 @@ Rota C do `/marketing-man`. Só planeamento: cada peça passa depois pela Rota A
 - Quem aceitar: acesso de membro fundador ao Trainer Hub (grátis) e convite para um post em colaboração na semana 2.
 
 ## Links da bio
-- Brasil e geral: `https://www.abfitness.app/?utm_source=instagram&utm_medium=social&utm_campaign=bio&utm_term=br`
+- Bio (os dois mercados, sem `utm_term` para a página seguir o idioma do aparelho): `https://www.abfitness.app/?utm_source=instagram&utm_medium=social&utm_campaign=bio`
 - Stories PT: `node tools/marketing/utm-link.mjs story <peca> --mercado pt`
 - DMs a PTs: `node tools/marketing/utm-link.mjs pt-outreach --mercado br --meio dm` (ou `--mercado pt`)
 
@@ -63,6 +63,6 @@ Rota C do `/marketing-man`. Só planeamento: cada peça passa depois pela Rota A
 
 ## Pendentes antes de dia 7
 1. Renovar o token com `instagram_manage_insights`.
-2. Trocar a bio para o link com `utm` e pôr palavras-chave no nome do perfil ("AB Fitness | App de treino e musculação").
+2. Nome do perfil "AB Fitness | App de Musculação" (30 caracteres), bio neutra para BR e PT e link da bio com `utm_campaign=bio` sem `utm_term`.
 3. Trocar o logo antigo no slide final do carrossel Trainer Hub (`tmp/marketing/carrossel-trainerhub-2026-11-23/`).
 4. ~~Versão PT-BR da página da lista~~ feita: links com `--mercado br` abrem em PT-BR, `--mercado pt` em PT-PT; sem `utm_term`, vale o idioma do aparelho.
