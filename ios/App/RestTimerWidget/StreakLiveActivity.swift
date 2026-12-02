@@ -4,7 +4,9 @@ import SwiftUI
 
 @available(iOS 16.2, *)
 private enum StreakStyle {
-    static let navyBadge = Color(red: 0.114, green: 0.208, blue: 0.341)
+    // Bloco do logo igual ao ícone do app: preto com contorno branco subtil
+    static let logoBadge = Color.black
+    static let logoBadgeStroke = Color.white.opacity(0.18)
     static let secondaryText = Color(white: 0.62)
     static let track = Color.white.opacity(0.12)
 }
@@ -22,7 +24,11 @@ private struct StreakLockScreenView: View {
             HStack(alignment: .center, spacing: 12) {
                 ZStack {
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(StreakStyle.navyBadge)
+                        .fill(StreakStyle.logoBadge)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                .strokeBorder(StreakStyle.logoBadgeStroke, lineWidth: 1)
+                        )
                     Image("ABLogo")
                         .renderingMode(.template)
                         .resizable()
@@ -110,7 +116,11 @@ struct StreakLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(StreakStyle.navyBadge)
+                            .fill(StreakStyle.logoBadge)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .strokeBorder(StreakStyle.logoBadgeStroke, lineWidth: 1)
+                            )
                         Image("ABLogo")
                             .renderingMode(.template)
                             .resizable()

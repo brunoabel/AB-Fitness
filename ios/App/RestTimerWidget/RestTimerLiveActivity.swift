@@ -7,7 +7,9 @@ import AppIntents
 
 @available(iOS 16.2, *)
 private enum RestStyle {
-    static let navyBadge = Color(red: 0.114, green: 0.208, blue: 0.341)
+    // Bloco do logo igual ao ícone do app: preto com contorno branco subtil
+    static let logoBadge = Color.black
+    static let logoBadgeStroke = Color.white.opacity(0.18)
     static let secondaryText = Color(white: 0.62)
     static let track = Color.white.opacity(0.12)
     static let buttonSurface = Color.white.opacity(0.14)
@@ -21,7 +23,11 @@ private struct RestLogoBadge: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 11, style: .continuous)
-                .fill(RestStyle.navyBadge)
+                .fill(RestStyle.logoBadge)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .strokeBorder(RestStyle.logoBadgeStroke, lineWidth: 1)
+                )
             Image("ABLogo")
                 .renderingMode(.template)
                 .resizable()
