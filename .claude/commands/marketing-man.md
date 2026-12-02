@@ -10,6 +10,22 @@ Regras que valem para o fluxo inteiro:
 - Nunca use dados, métricas, preços ou depoimentos inventados. Toda prova vem do app real (tela capturada ou vídeo 3D real) ou de fonte citada.
 - **Idioma:** peça brasileira 100% PT-BR, peça global 100% EN, nunca misturar. A UI do app está em PT-PT: veja a regra em `.claude/product-marketing.md` antes de usar uma tela numa peça PT-BR.
 - Skills: carregue só as listadas na rota escolhida. Globais em `~/.claude/skills/`; do projeto (`remotion-motion-craft`, `video-frame-qa`, `higgsfield-*`) em `.claude/skills/`; `instagram-skills:*` é plugin.
+- **Vídeo:** leia também `marketing/BRAND_VIDEO_KIT.md` e `marketing/VIDEO_LEARNINGS.md`. Cada feedback do utilizador sobre um vídeo vira uma linha nova em `VIDEO_LEARNINGS.md` (mais recente primeiro).
+
+## Equipa (Rota B)
+Este comando corre na sessão principal e é o **CMO orquestrador**: define estratégia, fala com o utilizador e segura todos os gates. A execução de vídeo vai para três subagentes em `.claude/agents/` (Agent tool), que não falam com o utilizador nem publicam:
+| Agente | Faz | Entrega em `marketing/campaigns/<NN-slug>/` |
+| --- | --- | --- |
+| `script-director` | 5 hooks (0-3s), storyboard cronometrado, loop de curiosidade | `script.md` |
+| `video-editor` | análise da trilha, recorte em compassos, -14 LUFS; corte de voz só com gravação real | `audio-plan.md`, `beats.json` |
+| `motion-engineer` | UI reconstruída em HyperFrames, tipografia na batida, SFX, render e QA de frames | `hf/`, render em `tmp/marketing/<NN-slug>/` |
+
+Ordem e gates (nenhum render pesado sem aprovação):
+1. Orquestrador escreve `brief.md` na pasta da campanha (diferenciais confirmados no código, público, dor, "momento uau").
+2. `script-director` → **Gate 1** (ângulo + 5 hooks) e **Gate 2** (storyboard) ao utilizador.
+3. `video-editor` → **Gate 3a** (recorte da trilha) ao utilizador; depois render do áudio.
+4. `motion-engineer` → **Gate 3b** (lista de cenas e tempos) ao utilizador; depois render e QA, e a B6 abaixo.
+5. ETAPA 4 (preview e SIM) como sempre.
 
 ---
 
@@ -29,8 +45,8 @@ node --env-file=.env scripts/publish-instagram.mjs --check-storage
 ### Onde estão os assets reais
 | Asset | Onde | Como acessar |
 | --- | --- | --- |
-| Vídeos 3D de exercícios | Cloudflare R2 `https://pub-585d42eb1aa64a67aedf483ec328d3fe.r2.dev/exercise-videos/{male,female}/<slug>.mp4` (170 auditados em `src/data/exerciseVideos.js`, demais em `src/data/exerciseCatalog.js`) | `node tools/marketing/find-exercise-media.mjs <termo> [--download tmp/marketing/current]` |
-| Posters dos exercícios | R2 `/exercise-posters/{male,female}/<slug>.jpg` | campo `poster` do buscador |
+| Vídeos 3D de exercícios | `public/exercise-videos/<slug>.mp4` (Open Exercises Dataset, CC BY 4.0, crédito obrigatório; mapa em `src/data/exerciseAnimations.js`). O bucket R2 antigo está morto. | cópia direta do ficheiro (o `find-exercise-media.mjs` ainda aponta para o R2) |
+| Posters dos exercícios | `public/exercise-posters/` | uso direto |
 | Telas reais do app | Capturadas na hora com Playwright | `node tools/marketing/capture-ui.mjs --out tmp/marketing/current/ui-<nome>.png` (precisa do dev server: preview `ab-fitness-dev`, porta 5173) |
 | Código da UI (para reconstruir em HTML) | `src/components/`, tokens em `src/index.css` (`@theme`) | leitura direta |
 | Telas antigas de referência | `public/screens/*.png` | só como referência visual, prefira capturas novas |

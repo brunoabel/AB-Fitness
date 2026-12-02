@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { width: 100%; height: 100%; background: #000; }
+    </style>
+  </head>
+  <body>
+    <!-- Campanha 01 "Entrar dentro do app" · teste sem trilha · grelha 120 BPM (compasso 2,0 s). Secções: 0-4 gancho, 4-10 entrada, 10-16 3D, 16-22 registo, 22-28 Live Activity, 28-34 loop, 34-40 fecho -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="40" data-fps="30" data-width="1080" data-height="1920">
+      <div id="gancho" data-composition-id="gancho" data-composition-src="compositions/gancho.html" data-start="0" data-duration="4" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:1"></div>
+      <div id="entrada" data-composition-id="entrada" data-composition-src="compositions/entrada.html" data-start="4" data-duration="6.4" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:2"></div>
+      <div id="tecnica" data-composition-id="tecnica" data-composition-src="compositions/tecnica.html" data-start="10" data-duration="6.4" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:3"></div>
+      <div id="registo" data-composition-id="registo" data-composition-src="compositions/registo.html" data-start="15.7" data-duration="6.4" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:4"></div>
+      <div id="bloqueio" data-composition-id="bloqueio" data-composition-src="compositions/bloqueio.html" data-start="21.8" data-duration="6.2" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:5"></div>
+      <div id="loop" data-composition-id="loop" data-composition-src="compositions/loop.html" data-start="28" data-duration="6" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:6"></div>
+      <div id="fecho" data-composition-id="fecho" data-composition-src="compositions/fecho.html" data-start="34" data-duration="6" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:7"></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

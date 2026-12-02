@@ -9,7 +9,7 @@
 **One-liner:** App de treino de musculação, corrida e recuperação muscular, com AB Coach e um Trainer Hub para Personal Trainers acompanharem os seus alunos.
 **What it does:** Regista cargas e séries com sobrecarga progressiva, mostra um mapa de recuperação por região muscular com protocolos de mobilidade, faz corrida com GPS e junta tudo num perfil de atleta com conquistas e comunidade. O Personal Trainer convida alunos por código, prescreve programas e vê aderência, esforço e dor reportada de cada um.
 **Product category:** App de treino / registo de musculação e corrida (PWA instalável).
-**Product type:** PWA (Vite + React), instalável no telemóvel. Não existe build nativo nem listagem em App Store/Google Play no repositório.
+**Product type:** PWA (Vite + React) e app iOS nativo via Capacitor (`app.abfitness`, pasta `ios/`). O app iOS ainda não está na App Store (submissão em preparação); não dizer "baixe na App Store". Sem build Android.
 **Business model:** Freemium com plano **AB Fitness PRO** por subscrição Stripe, 14 dias grátis (`TRIAL_DAYS = 14`). Preço: **[NÃO DEFINIDO]** no código (vem do `STRIPE_PRO_PRICE_ID`, só aparece no checkout). Nunca citar valor.
 **Estado de lançamento:** `PRIVATE_LAUNCH_MODE = true`. O app está fechado: entram `admin`, `ceo`, `coach` e alunos com vínculo ativo a um PT. Os restantes caem na lista de acesso antecipado (waitlist com link de convite). CTA público hoje = entrar na lista, não "baixe agora".
 
@@ -42,12 +42,13 @@
 
 ## Differentiation (funcionalidades que existem no código)
 **Key differentiators:**
-- **Catálogo de exercícios com vídeo 3D anatómico:** 375 exercícios em `EXERCISE_CATALOG`, 170 com vídeo auditado (`VERIFIED_EXERCISE_VIDEOS`). Vídeos no R2, avatar anatómico com o músculo trabalhado destacado. Manuais de atleta e biomecânica por exercício.
+- **Catálogo de exercícios com vídeo 3D anatómico:** 508 exercícios em `EXERCISE_CATALOG` (`src/data/exerciseMedia.js`), 478 com animação 3D (`EXERCISE_ANIMATIONS`), mais 26 drills de recuperação animados. Vídeos do Open Exercises Dataset (CC BY 4.0) servidos pelo app em `public/exercise-videos/`; **crédito obrigatório** em qualquer peça que os mostre. Avatar anatómico com o músculo trabalhado destacado. Manuais de atleta e biomecânica por exercício.
 - **Mapa de recuperação muscular:** 13 regiões musculares, planos por região (13) e 39 drills de recuperação/mobilidade.
 - **Sobrecarga progressiva e mesociclo:** registo de séries/cargas, gráficos de progressão, calculadora de discos, timer de descanso. PRO: mesociclo de 5 semanas com RIR alvo por semana e deload planeado.
 - **AB Coach:** assistente no app. Gratuito: 5 mensagens/dia. PRO: até 50/dia.
 - **Trainer Hub (B2B):** código de convite, roster com notas e etiquetas, construtor de programas (carga, descanso, superséries/bi-sets), alertas (Dor reportada, RPE alto, Sem treinar há +4d), contexto do atleta (sessões e volume 7d, recuperação, restrições articulares, wearable), relatório mensal em PDF. Aluno que se vincula a um PT recebe 14 dias de PRO.
 - **Corrida com GPS:** HUD ao vivo, mapa, resumo e cartão de partilha.
+- **iOS nativo (Live Activity e Dynamic Island):** o descanso entre séries aparece no ecrã bloqueado e na Dynamic Island (compacta, mínima, expandida), com logo AB, próximo exercício e botões "+15s" e "Saltar" que funcionam sem abrir o app; "Pronto" no fim do descanso. Também uma Live Activity de sequência ("Acaba à meia-noite") e lembretes de água e de sequência. Fonte: `ios/App/RestTimerWidget/`.
 - **Wearables:** Whoop, Garmin, Fitbit e Strava alimentam um índice de prontidão.
 - **Comunidade:** feed do clube, ranking de squad, head-to-head, mensagens diretas, Athlete Pass com 14 temas, 16 badges, marcos de sequência.
 **How we do it differently:** Treino, corrida, recuperação e acompanhamento do PT no mesmo app, com a mesma base de dados do atleta.
@@ -114,7 +115,7 @@
   - números de utilizadores, resultados ou preços não confirmados.
 
 ## Proof Points
-**Metrics:** **[NÃO DEFINIDO]**. Só são citáveis contagens de produto verificadas no código: 375 exercícios no catálogo, 170 com vídeo 3D auditado, 13 regiões musculares, 39 drills de recuperação, 16 badges, 14 temas do Athlete Pass, 4 integrações de wearable.
+**Metrics:** **[NÃO DEFINIDO]**. Só são citáveis contagens de produto verificadas no código: 508 exercícios no catálogo, 478 com vídeo 3D, 13 regiões musculares, 39 drills de recuperação, 16 badges, 14 temas do Athlete Pass, 4 integrações de wearable.
 **Customers:** **[NÃO DEFINIDO]**.
 **Testimonials:** nenhum. Proibido inventar.
 **Value themes:**
@@ -142,4 +143,5 @@ Não há campanhas pagas configuradas. **Agent may not (without approval):** gas
 
 ## Changelog
 *Newest first.*
+- v1.1 (2026-12-01) — App iOS nativo (Capacitor), Live Activity e Dynamic Island do descanso e da sequência; catálogo 508/478 e vídeos do Open Exercises Dataset (CC BY 4.0) em vez do R2.
 - v1 (2026-11-23) — Initial context, auto-draft do código para unificar as skills do `/marketing-man`.

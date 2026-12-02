@@ -1,0 +1,212 @@
+<template>
+  <style>
+
+@font-face { font-family: 'Plus Jakarta Sans'; font-weight: 500 800; src: url('assets/fonts/plus-jakarta-sans-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 400 700; src: url('assets/fonts/inter-latin.woff2') format('woff2'); }
+
+.u-screen { position: absolute; left: 0; top: 0; width: 390px; height: 866px; background: #000; overflow: hidden; color: #fff; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+.u-screen * { box-sizing: border-box; }
+.u-disp { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+.u-tab { font-variant-numeric: tabular-nums; }
+.u-status { position: absolute; left: 0; right: 0; top: 0; height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 34px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.u-status-r { display: flex; align-items: center; gap: 6px; }
+.u-bars { display: flex; align-items: flex-end; gap: 1.5px; height: 11px; }
+.u-bars i { display: block; width: 3px; background: #fff; border-radius: 1px; }
+.u-batt { width: 25px; height: 12px; border: 1.2px solid rgba(255,255,255,0.45); border-radius: 3.5px; padding: 1.5px; position: relative; }
+.u-batt i { display: block; height: 100%; width: 78%; background: #fff; border-radius: 1.5px; }
+.u-head { position: absolute; left: 0; right: 0; top: 47px; height: 58px; background: rgba(0,0,0,0.8); border-bottom: 1px solid rgba(255,255,255,0.06); }
+.u-head-row { height: 56px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; }
+.u-pause { display: flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; color: #8e929f; padding: 8px; }
+.u-hud { display: flex; flex-direction: column; align-items: center; text-align: center; position: absolute; left: 0; right: 0; top: 9px; }
+.u-hud-t { font-size: 11px; font-weight: 500; color: #8e929f; letter-spacing: -0.01em; }
+.u-hud-r { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; font-size: 12px; color: #767a87; height: 32px; }
+.u-hud-r b { font-family: 'Plus Jakarta Sans'; font-weight: 600; color: #fff; letter-spacing: -0.02em; }
+.u-rest { position: absolute; left: 50%; top: 0; height: 32px; padding: 0 10px; border-radius: 999px; background: #0a1128; border: 1px solid rgba(43,74,122,0.8); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; }
+.u-head-rt { display: flex; align-items: center; gap: 6px; }
+.u-iconbtn { width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.08); color: #8e929f; }
+.u-iconbtn.on { background: #1d3557; color: #fff; border-color: #2b4a7a; }
+.u-donebtn { height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; color: #000; display: flex; align-items: center; }
+.u-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255,255,255,0.04); }
+.u-prog i { display: block; height: 100%; background: #fff; }
+.u-title { position: absolute; left: 16px; right: 112px; top: 121px; }
+.u-target { font-size: 12px; font-weight: 500; color: #8e929f; display: block; }
+.u-h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.22; margin-top: 4px; }
+.u-video { position: absolute; right: 16px; top: 124px; height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04); color: #dee0e5; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.u-video-on { position: absolute; inset: -1px; border-radius: 999px; background: #1d3557; border: 1px solid #2b4a7a; color: #fff; display: flex; align-items: center; justify-content: center; gap: 6px; opacity: 0; }
+.u-hint { position: absolute; left: 16px; right: 16px; top: 217px; height: 38px; background: rgba(10,17,40,0.8); border-left: 2px solid #2b4a7a; border-radius: 0 12px 12px 0; padding: 0 14px; display: flex; align-items: center; font-size: 12px; font-weight: 600; }
+.u-card { position: absolute; left: 16px; right: 16px; top: 271px; height: 226px; border-radius: 24px; background: rgba(10,17,40,0.7); border: 1px solid #2b4a7a; }
+.u-card-row { position: absolute; left: 20px; right: 20px; top: 20px; height: 24px; display: flex; align-items: center; justify-content: space-between; }
+.u-card-l { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+.u-chip { padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #dee0e5; }
+.u-card-r { display: flex; align-items: center; gap: 4px; color: #767a87; }
+.u-last { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #b9bcc6; }
+.u-cols { position: absolute; left: 20px; right: 20px; top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.u-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.u-lab { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #8e929f; }
+.u-ctrl { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; }
+.u-pm { width: 38px; height: 38px; border-radius: 999px; background: rgba(255,255,255,0.06); color: #dee0e5; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.u-field { position: relative; width: 70px; height: 48px; border-radius: 12px; }
+.u-field-bg { position: absolute; inset: 0; border-radius: 12px; background: rgba(255,255,255,0.05); opacity: 0; }
+.u-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Plus Jakarta Sans'; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.u-ph { color: #4a4d57; }
+.u-caret { position: absolute; top: 11px; width: 2px; height: 26px; background: #fff; border-radius: 1px; opacity: 0; }
+.u-cta { position: absolute; left: 20px; right: 20px; top: 154px; height: 52px; border-radius: 999px; background: #fff; color: #000; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.u-list-h { position: absolute; left: 20px; right: 20px; top: 521px; display: flex; justify-content: space-between; font-size: 11px; }
+.u-list-h span:first-child { font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #767a87; }
+.u-list-h span:last-child { color: #8e929f; }
+.u-list { position: absolute; left: 16px; right: 16px; top: 545px; border-radius: 16px; background: #070709; border: 1px solid rgba(255,255,255,0.06); overflow: hidden; }
+.u-row { position: relative; height: 52px; padding: 0 12px 0 16px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(255,255,255,0.06); }
+.u-row:first-child { border-top: 0; }
+.u-row.sel { background: rgba(29,53,87,0.2); box-shadow: inset 2px 0 0 #2b4a7a; }
+.u-row-n { width: 24px; font-family: 'Plus Jakarta Sans'; font-size: 12px; font-weight: 600; color: #767a87; }
+.u-row-m { font-family: 'Plus Jakarta Sans'; font-size: 14px; color: #767a87; font-variant-numeric: tabular-nums; flex: 1; text-align: right; padding-right: 14px; }
+.u-row-m.w { color: #fff; font-weight: 600; }
+.u-tick { width: 28px; height: 28px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; color: transparent; }
+.u-tick.on { background: #1d3557; border-color: #2b4a7a; color: #fff; }
+.u-touch { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1.5px solid rgba(255,255,255,0.5); opacity: 0; }
+/* teclado e barra de atalhos */
+.u-kb { position: absolute; left: 0; right: 0; top: 590px; height: 276px; }
+.u-tb { position: absolute; left: 0; right: 0; top: 0; height: 60px; background: #0a1128; border-top: 1px solid rgba(255,255,255,0.08); padding: 8px 12px; }
+.u-tb-set { position: absolute; left: 12px; right: 12px; top: 8px; height: 44px; display: flex; align-items: center; justify-content: space-between; }
+.u-tb-l { display: flex; align-items: center; gap: 6px; }
+.u-tbb { height: 44px; min-width: 52px; padding: 0 13px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.u-tbb.ok { background: rgba(255,255,255,0.08); min-width: 50px; }
+.u-tbb.fin { background: #fff; color: #000; border-color: #fff; padding: 0 15px; }
+.u-keys { position: absolute; left: 0; right: 0; top: 60px; bottom: 0; background: #0e0f12; padding: 8px 6px 30px; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 46px; gap: 7px 6px; }
+.u-key { border-radius: 7px; background: #2c2e35; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; font-weight: 400; line-height: 1; }
+.u-key small { font-size: 9px; font-weight: 600; letter-spacing: 0.12em; color: #b9bcc6; margin-top: 2px; }
+.u-key.fn { background: transparent; }
+/* ecrã bloqueado + Live Activity (RestTimerLiveActivity.swift) */
+.u-lock-ic { position: absolute; left: 0; right: 0; top: 56px; display: flex; justify-content: center; color: rgba(255,255,255,0.9); }
+.u-date { position: absolute; left: 0; right: 0; top: 84px; text-align: center; font-size: 17px; font-weight: 600; color: rgba(255,255,255,0.82); letter-spacing: -0.01em; }
+.u-clock { position: absolute; left: 0; right: 0; top: 102px; text-align: center; font-family: 'Plus Jakarta Sans'; font-size: 88px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: rgba(255,255,255,0.96); }
+.u-la { position: absolute; left: 12px; right: 12px; border-radius: 24px; background: #0e0f12; border: 1px solid rgba(255,255,255,0.08); padding: 12px 16px; }
+.u-la-row { display: flex; align-items: center; gap: 12px; }
+.u-badge { width: 40px; height: 40px; border-radius: 11px; background: #1d3557; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.u-badge img { width: 28px; height: 28px; }
+.u-la-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.u-la-k { font-size: 10px; font-weight: 700; letter-spacing: 0.11em; color: #9e9e9e; white-space: nowrap; }
+.u-la-n { font-size: 15px; font-weight: 600; white-space: nowrap; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; }
+.u-la-i { font-size: 12px; font-weight: 500; color: #9e9e9e; white-space: nowrap; }
+.u-la-t { position: relative; width: 96px; height: 40px; flex-shrink: 0; }
+.u-la-t span { position: absolute; right: 0; top: 0; font-family: 'Plus Jakarta Sans'; font-size: 36px; font-weight: 700; line-height: 40px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.u-bar { height: 9px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 10px; }
+.u-bar i { display: block; height: 100%; width: 100%; background: #fff; border-radius: 999px; transform-origin: 0 50%; }
+.u-la-btns { display: flex; gap: 8px; margin-top: 10px; }
+.u-la-b { flex: 1; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.u-la-b.add { background: rgba(255,255,255,0.14); color: #fff; }
+.u-la-b.skip { background: #fff; color: #000; }
+.u-pronto { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+.u-pronto i { width: 17px; height: 17px; border-radius: 999px; background: #fff; color: #000; display: inline-flex; align-items: center; justify-content: center; }
+.u-lock-btn { position: absolute; top: 788px; width: 50px; height: 50px; border-radius: 999px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; color: #fff; }
+.u-home { position: absolute; left: 50%; top: 852px; width: 134px; height: 5px; margin-left: -67px; border-radius: 999px; background: rgba(255,255,255,0.85); }
+/* Dynamic Island */
+.u-di { position: absolute; left: 50%; top: 11px; width: 170px; height: 37px; margin-left: -85px; border-radius: 999px; background: #000; border: 1px solid rgba(255,255,255,0.28); display: flex; align-items: center; justify-content: space-between; padding: 0 11px 0 13px; }
+.u-di img { width: 15px; height: 15px; }
+.u-di-r { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; position: relative; }
+.u-ring { display: block; transform: rotate(-90deg); }
+
+#root { position: absolute; inset: 0; overflow: hidden; color: #fff; font-family: 'Inter', sans-serif; }
+.txt { position: absolute; left: 100px; width: 810px; text-align: center; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 64px; line-height: 1.12; letter-spacing: -0.025em; }
+.txt .w { display: inline-block; opacity: 0; }
+.warp { position: absolute; left: 0; top: 0; width: 1080px; height: 2398px; transform-origin: 0 0; transform: var(--m); }
+.glow { position: absolute; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%, rgba(10,17,40,0.95) 0%, rgba(10,17,40,0.55) 40%, rgba(0,0,0,0) 72%); }
+
+
+  #en-clipwrap { position: absolute; inset: 0; transform-origin: 0 0; transform: var(--cam); }
+  #en-phone { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; }
+  #en-txt { top: 300px; }
+  #en-workcam { position: absolute; inset: 0; }
+
+  </style>
+  <div id="root" data-composition-id="entrada" data-width="1080" data-height="1920">
+
+    <div id="en-clipwrap" style="--cam:none;opacity:0"><video id="en-phone" class="clip" src="assets/video/phone-ui.mp4" muted playsinline data-start="0.867" data-duration="4.167" data-track-index="1"></video></div>
+    <div id="en-workcam"><div class="warp" id="en-workw" style="--m:matrix3d(0.315169981,0.0269115375,0,0.000101613921,0.221827473,0.209830551,0,-0.000036784456,0,0,1,0,49.68,690.16,0,1);opacity:0"><div class="u-screen" style="zoom:2.769230769230769">
+  
+  <div class="u-status"><span class="u-tab">18:46</span><span class="u-status-r"><span class="u-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8.5px"></i><i style="height:11px"></i></span>
+  <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.2 5.6 8.6a3.4 3.4 0 0 1 4.8 0Z M3.6 6.6a6.3 6.3 0 0 1 8.8 0l-1.3 1.4a4.4 4.4 0 0 0-6.2 0Z M1.4 4.3a9.4 9.4 0 0 1 13.2 0l-1.3 1.4a7.5 7.5 0 0 0-10.6 0Z" fill="#fff"/></svg>
+  <span class="u-batt"><i></i></span></span></div>
+  <div class="u-head"><div class="u-head-row">
+    <div class="u-pause"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m15 18-6-6 6-6"/></svg><span>Pausar</span></div>
+    <div class="u-head-rt"><div class="u-iconbtn on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></div><div class="u-donebtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg></div></div>
+  </div>
+  <div class="u-hud"><span class="u-hud-t">Peito e Tríceps</span>
+    <div class="u-hud-r"><span id="ew-hudn" style="display:flex;gap:6px;align-items:center"><b class="u-tab">12:48</b><span>·</span><span>1/4 séries</span></span></div>
+  </div>
+  <div class="u-prog"><i id="ew-prog" style="width:25%"></i></div></div>
+  <div class="u-title"><span class="u-target">Peito</span><div class="u-h2">Supino Reto com Barra</div></div>
+  <div class="u-video" id="ew-vbtn" data-layout-allow-overlap><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg><span>Vídeo</span><div class="u-video-on" id="ew-von"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><polygon points="6 3 20 12 6 21 6 3" fill="currentColor"/></svg><span>Vídeo</span></div></div>
+  <div class="u-hint">Meta de hoje: Subir carga</div>
+  <div class="u-card" id="ew-card">
+    <div class="u-card-row"><div class="u-card-l"><span id="ew-serie" style="position:relative;display:inline-block;width:78px;height:16px"><span id="ew-s2" style="position:absolute;left:0;top:0">Série 2 de 4</span><span id="ew-s3" style="position:absolute;left:0;top:0;opacity:0">Série 3 de 4</span></span><span class="u-chip">Normal</span></div>
+      <div class="u-card-r"><span class="u-last u-tab">Última: 60×8</span><span style="width:30px;display:flex;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></span></div></div>
+    <div class="u-cols">
+      <div class="u-col"><span class="u-lab">Carga (kg)</span><div class="u-ctrl"><div class="u-pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/></svg></div><div class="u-field"><div class="u-field-bg" id="ew-wbg"></div><div class="u-val" id="ew-wv"><span class="u-ph">60</span></div></div><div class="u-pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="M12 5v14"/></svg></div></div></div>
+      <div class="u-col"><span class="u-lab">Repetições</span><div class="u-ctrl"><div class="u-pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/></svg></div><div class="u-field"><div class="u-field-bg" id="ew-rbg"></div><div class="u-val" id="ew-rv"><span class="u-ph">8</span></div></div><div class="u-pm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14"/><path d="M12 5v14"/></svg></div></div></div>
+    </div>
+    <div class="u-cta" id="ew-cta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg><span id="ew-ctat" style="position:relative;display:inline-block;width:116px;height:18px"><span id="ew-c2" style="position:absolute;left:0;top:0;white-space:nowrap">Concluir série 2</span><span id="ew-c3" style="position:absolute;left:0;top:0;white-space:nowrap;opacity:0">Concluir série 3</span></span></div>
+    
+  </div>
+  <div class="u-list-h"><span>Séries</span><span>Descanso 90s</span></div>
+  <div class="u-list">
+    <div class="u-row"><span class="u-row-n">1</span><span class="u-row-m w">60 kg × 8</span><span class="u-tick on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg></span></div>
+    <div class="u-row sel" id="ew-r2"><span class="u-row-n" style="color:#dee0e5">2</span><span class="u-row-m" style="position:relative"><span id="ew-r2a">Ant: 60×8</span><span id="ew-r2b" class="w" style="position:absolute;right:14px;top:0;opacity:0;color:#fff;font-weight:600">65 kg × 8</span></span><span class="u-tick" style="position:relative"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg><span id="ew-r2t" class="u-tick on" style="position:absolute;inset:-1px;opacity:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg></span></span></div>
+    <div class="u-row"><span class="u-row-n">3</span><span class="u-row-m">Ant: 60×8</span><span class="u-tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg></span></div>
+    <div class="u-row"><span class="u-row-n">4</span><span class="u-row-m">Ant: 60×8</span><span class="u-tick"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg></span></div>
+  </div>
+  <div class="u-touch" id="ew-touch" style="left:332px;top:146px"></div></div></div></div>
+    <div class="warp" id="en-lockw" style="--m:matrix3d(0.62,0,0,0,-7.26428582e-18,0.62,0,-3.5401003e-20,0,0,1,0,205.2,216,0,1)"><div class="u-screen" style="zoom:2.769230769230769;background:transparent">
+      <div id="en-lockbg" style="position:absolute;inset:0;background:#000;opacity:0"></div>
+      <div id="en-lockc">
+  
+  <div class="u-status"><span class="u-tab">18:47</span><span class="u-status-r"><span class="u-bars"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8.5px"></i><i style="height:11px"></i></span>
+  <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.2 5.6 8.6a3.4 3.4 0 0 1 4.8 0Z M3.6 6.6a6.3 6.3 0 0 1 8.8 0l-1.3 1.4a4.4 4.4 0 0 0-6.2 0Z M1.4 4.3a9.4 9.4 0 0 1 13.2 0l-1.3 1.4a7.5 7.5 0 0 0-10.6 0Z" fill="#fff"/></svg>
+  <span class="u-batt"><i></i></span></span></div>
+  <div class="u-lock-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="16" height="11" x="4" y="11" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg></div>
+  <div class="u-date">Terça-feira, 1 de dezembro</div>
+  <div class="u-clock">18:47</div>
+  <div class="u-la" id="el-la" style="top:600px">
+      <div class="u-la-row"><div class="u-badge"><img src="assets/ab-logo-branco.svg" alt=""></div><div class="u-la-mid"><span class="u-la-k">DESCANSO CONCLUÍDO</span><span class="u-la-n" style="font-size:12.5px">Hora da série 2 · Supino Reto com Barra</span></div>
+      <span class="u-pronto"><i><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" ><path d="M20 6 9 17l-5-5"/></svg></i>Pronto</span></div>
+      <div class="u-bar"><i></i></div></div>
+  <div class="u-lock-btn" style="left:46px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" x2="18" y1="6" y2="6"/></svg></div>
+  <div class="u-lock-btn" style="left:294px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
+  <div class="u-home"></div>
+  </div>
+      <div class="u-di" id="el-di"><img src="assets/ab-logo-branco.svg" alt=""><div class="u-di-r"><svg class="u-ring" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2"/><circle id="el-ring" cx="8" cy="8" r="6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-dasharray="37.699" stroke-dashoffset="0.000"/></svg><span style="position:relative;display:inline-block;width:42px;height:15px"><span id="el-t0" style="position:absolute;right:0;top:0;white-space:nowrap;">Pronto</span></span></div></div>
+    </div></div>
+    <div id="en-txt" class="txt" aria-label="Toque. Você está dentro."><span class="w">Toque.</span> <span class="w">Você</span> <span class="w">está</span> <span class="w">dentro.</span></div>
+
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      const S = [[0.6,"#en-lockw","matrix3d(0.62,0,0,0,-7.26428582e-18,0.62,0,-3.5401003e-20,0,0,1,0,205.2,216,0,1)"],[0.633,"#en-lockw","matrix3d(0.619964546,-0.00000502286735,0,8.96710409e-9,0.0000446318792,0.619963264,0,4.95808207e-9,0,0,1,0,205.167601,216.058553,0,1)"],[0.667,"#en-lockw","matrix3d(0.619716373,-0.0000401463668,0,7.17874043e-8,0.000357073024,0.619706079,0,3.96546794e-8,0,0,1,0,204.940812,216.468421,0,1)"],[0.7,"#en-lockw","matrix3d(0.619042799,-0.000135158148,0,2.42746679e-7,0.00120528588,0.619007735,0,1.33742164e-7,0,0,1,0,204.32524,217.58092,0,1)"],[0.733,"#en-lockw","matrix3d(0.617731265,-0.000318816506,0,5.77551382e-7,0.00285772916,0.617646638,0,3.16582206e-7,0,0,1,0,203.126495,219.747366,0,1)"],[0.767,"#en-lockw","matrix3d(0.615569468,-0.000617624347,0,0.00000113501087,0.00558391203,0.615399233,0,6.16863484e-7,0,0,1,0,201.150185,223.319074,0,1)"],[0.8,"#en-lockw","matrix3d(0.612345527,-0.00105401326,0,0.00000197950339,0.00965511951,0.61203828,0,0.00000106194195,0,0,1,0,198.20192,228.64736,0,1)"],[0.833,"#en-lockw","matrix3d(0.607848147,-0.00164378231,0,0.00000318439584,0.0153452185,0.607330195,0,0.00000167669797,0,0,1,0,194.087308,236.083539,0,1)"],[0.867,"#en-lockw","matrix3d(0.601866714,-0.00239251946,0,0.00000483670724,0.022931357,0.601030846,0,0.00000248152162,0,0,1,0,188.611959,245.978927,0,1)"],[0.9,"#en-lockw","matrix3d(0.594149094,-0.00316656684,0,0.00000705243722,0.0326319253,0.592842338,0,0.00000354837017,0,0,1,0,181.7208,258.79932,0,1)"],[0.933,"#en-lockw","matrix3d(0.584545438,-0.00397830093,0,0.000010002543,0.0446688877,0.582390835,0,0.00000478467399,0,0,1,0,173.194074,274.859259,0,1)"],[0.967,"#en-lockw","matrix3d(0.572654455,-0.00479347639,0,0.0000137734902,0.0593680299,0.569358126,0,0.00000620311213,0,0,1,0,162.943215,294.493507,0,1)"],[1,"#en-lockw","matrix3d(0.558180547,-0.00548847992,0,0.0000185799278,0.0769022266,0.55319996,0,0.00000767701178,0,0,1,0,150.90752,318.0672,0,1)"],[1.033,"#en-lockw","matrix3d(0.540681934,-0.0059146519,0,0.0000246294427,0.097530475,0.533325233,0,0.0000090760477,0,0,1,0,136.979081,345.984284,0,1)"],[1.067,"#en-lockw","matrix3d(0.520387303,-0.00565052498,0,0.0000325981023,0.121159176,0.508792371,0,0.00000992339217,0,0,1,0,120.859603,378.668385,0,1)"],[1.1,"#en-lockw","matrix3d(0.496611961,-0.00457215798,0,0.0000427741134,0.147866723,0.478501347,0,0.00000971959468,0,0,1,0,102.435,416.705,0,1)"],[1.133,"#en-lockw","matrix3d(0.472388698,-0.00221427763,0,0.0000542014718,0.173393494,0.445335707,0,0.00000781012294,0,0,1,0,84.4918015,455.392625,0,1)"],[1.167,"#en-lockw","matrix3d(0.450177497,0.000697117904,0,0.0000647252153,0.194082647,0.41337761,0,0.00000431308899,0,0,1,0,69.5408356,490.002913,0,1)"],[1.2,"#en-lockw","matrix3d(0.430738689,0.00457947662,0,0.0000747473419,0.210251851,0.382967261,0,-6.53387299e-7,0,0,1,0,56.87616,520.3332,0,1)"],[1.233,"#en-lockw","matrix3d(0.413670992,0.00841083315,0,0.0000835862789,0.222709573,0.35498295,0,-0.00000638040576,0,0,1,0,46.1061881,546.542944,0,1)"],[1.267,"#en-lockw","matrix3d(0.399266442,0.0122895895,0,0.0000914239894,0.232092087,0.330154569,0,-0.0000122580584,0,0,1,0,37.2403704,568.479259,0,1)"],[1.3,"#en-lockw","matrix3d(0.386761974,0.0155785494,0,0.0000977183023,0.238726889,0.308531802,0,-0.0000177531524,0,0,1,0,30.57316,587.00956,0,1)"],[1.333,"#en-lockw","matrix3d(0.37598862,0.018527566,0,0.000102677033,0.242647862,0.289486905,0,-0.000023168228,0,0,1,0,25.9799496,602.238477,0,1)"],[1.367,"#en-lockw","matrix3d(0.366628951,0.0207898525,0,0.000106167698,0.24444614,0.273093154,0,-0.0000281985353,0,0,1,0,23.1462815,614.743204,0,1)"],[1.4,"#en-lockw","matrix3d(0.358991609,0.0224307562,0,0.000108553946,0.245054859,0.259859016,0,-0.0000325398831,0,0,1,0,21.4252,624.41856,0,1)"],[1.433,"#en-lockw","matrix3d(0.353143054,0.0234983911,0,0.000110062476,0.245300518,0.250068116,0,-0.0000356488123,0,0,1,0,20.4459259,632.000926,0,1)"],[1.467,"#en-lockw","matrix3d(0.349127003,0.0244971262,0,0.000111164971,0.245394474,0.24330047,0,-0.000037592506,0,0,1,0,19.9928474,637.960889,0,1)"],[1.5,"#en-lockw","matrix3d(0.346139707,0.0253146042,0,0.000111661292,0.245257804,0.238844964,0,-0.0000383360294,0,0,1,0,20.37228,643.37364,0,1)"],[1.533,"#en-lockw","matrix3d(0.344097362,0.0262272644,0,0.000111960909,0.244702213,0.235978143,0,-0.000038499321,0,0,1,0,21.4380504,647.857561,0,1)"],[1.567,"#en-lockw","matrix3d(0.342166508,0.0263924389,0,0.000111531221,0.243924334,0.234291373,0,-0.0000382059964,0,0,1,0,23.0869837,651.535467,0,1)"],[1.6,"#en-lockw","matrix3d(0.340530563,0.0262233567,0,0.000110888738,0.24286498,0.233030569,0,-0.000038048692,0,0,1,0,24.77,654.15,0,1)"],[3.9,"#en-workw","matrix3d(0.315169981,0.0269115375,0,0.000101613921,0.221827473,0.209830551,0,-0.000036784456,0,0,1,0,49.68,690.16,0,1)"],[3.933,"#en-workw","matrix3d(0.317255721,0.0263190221,0,0.000101962005,0.223892929,0.212500099,0,-0.0000360861804,0,0,1,0,47.721396,688.606482,0,1)"],[3.967,"#en-workw","matrix3d(0.320606782,0.0254983294,0,0.000102260143,0.226455256,0.215826503,0,-0.000035919776,0,0,1,0,44.1334359,685.221313,0,1)"],[4,"#en-workw","matrix3d(0.325479312,0.0241432813,0,0.000102202242,0.229724483,0.221145696,0,-0.0000355821007,0,0,1,0,39.0777762,679.457356,0,1)"],[4.033,"#en-workw","matrix3d(0.332037659,0.0223082502,0,0.000101654038,0.233505321,0.228849653,0,-0.0000348093934,0,0,1,0,32.9435692,671.475512,0,1)"],[4.067,"#en-workw","matrix3d(0.340767319,0.0201304286,0,0.000100662222,0.238295871,0.240423858,0,-0.0000325555116,0,0,1,0,25.5569783,661.195449,0,1)"],[4.1,"#en-workw","matrix3d(0.351666784,0.0176060423,0,0.0000991496248,0.243279717,0.255191155,0,-0.0000295845621,0,0,1,0,17.181726,648.616794,0,1)"],[4.133,"#en-workw","matrix3d(0.365635136,0.0148609612,0,0.0000973957664,0.24853639,0.273825711,0,-0.0000260169009,0,0,1,0,7.49446842,632.769858,0,1)"],[4.167,"#en-workw","matrix3d(0.382567258,0.01176275,0,0.0000951563578,0.252842281,0.29522489,0,-0.0000228013144,0,0,1,0,-2.79599746,613.781442,0,1)"],[4.2,"#en-workw","matrix3d(0.402659859,0.00837718176,0,0.000092308107,0.256382208,0.320419049,0,-0.0000190867188,0,0,1,0,-13.3692224,591.975602,0,1)"],[4.233,"#en-workw","matrix3d(0.425141464,0.00425666371,0,0.000088183264,0.258417443,0.349207951,0,-0.000014930259,0,0,1,0,-23.5143914,567.794112,0,1)"],[4.267,"#en-workw","matrix3d(0.450252727,-0.000316074483,0,0.0000829010841,0.258876275,0.382156075,0,-0.0000101081261,0,0,1,0,-33.1255237,540.920851,0,1)"],[4.3,"#en-workw","matrix3d(0.478313523,-0.00522020815,0,0.0000765722756,0.257183228,0.418967145,0,-0.00000522707686,0,0,1,0,-42.0369802,510.609232,0,1)"],[4.333,"#en-workw","matrix3d(0.50977512,-0.00941599936,0,0.0000698522167,0.252593519,0.459336112,0,-5.39154264e-7,0,0,1,0,-49.6363489,476.592631,0,1)"],[4.367,"#en-workw","matrix3d(0.543827677,-0.0128333077,0,0.0000625769471,0.243778041,0.50212112,0,0.00000351379249,0,0,1,0,-54.5502378,439.582217,0,1)"],[4.4,"#en-workw","matrix3d(0.579866423,-0.015006886,0,0.0000548930473,0.229565334,0.546414047,0,0.00000666547388,0,0,1,0,-55.5733575,400.119685,0,1)"],[4.433,"#en-workw","matrix3d(0.616939303,-0.0163505233,0,0.0000464491504,0.209085153,0.59127607,0,0.00000867378078,0,0,1,0,-51.5803361,358.842881,0,1)"],[4.467,"#en-workw","matrix3d(0.65393129,-0.0164568472,0,0.0000378508338,0.182853656,0.635254023,0,0.00000943600624,0,0,1,0,-42.2999629,316.708017,0,1)"],[4.5,"#en-workw","matrix3d(0.685552673,-0.0157319926,0,0.0000305988248,0.15714427,0.672082897,0,0.00000921375746,0,0,1,0,-31.3750396,280.165777,0,1)"],[4.533,"#en-workw","matrix3d(0.711570759,-0.0142655761,0,0.0000247518584,0.133129102,0.701825582,0,0.00000846299157,0,0,1,0,-19.5534175,249.947061,0,1)"],[4.567,"#en-workw","matrix3d(0.732530746,-0.0124703589,0,0.0000198719863,0.111035196,0.725490272,0,0.00000751973443,0,0,1,0,-7.27577072,225.704184,0,1)"],[4.6,"#en-workw","matrix3d(0.749035163,-0.0105508226,0,0.000015798775,0.0909692351,0.744009949,0,0.00000650175311,0,0,1,0,5.15939681,206.545233,0,1)"],[4.633,"#en-workw","matrix3d(0.761802538,-0.00868724818,0,0.0000123867501,0.0731169092,0.758317818,0,0.00000550080009,0,0,1,0,17.2319506,191.54158,0,1)"],[4.667,"#en-workw","matrix3d(0.771274575,-0.00694226878,0,0.0000095381525,0.0573710119,0.768936154,0,0.00000448494378,0,0,1,0,28.7789062,180.027445,0,1)"],[4.7,"#en-workw","matrix3d(0.777972296,-0.00535476976,0,0.00000715902193,0.0436726713,0.776434812,0,0.00000349962755,0,0,1,0,39.5661723,171.528975,0,1)"],[4.733,"#en-workw","matrix3d(0.782436258,-0.00394484958,0,0.00000520044587,0.0319906937,0.781431124,0,0.00000259336889,0,0,1,0,49.3768522,165.530098,0,1)"],[4.767,"#en-workw","matrix3d(0.785231868,-0.00274540506,0,0.00000362128272,0.0223408361,0.784600759,0,0.00000184074203,0,0,1,0,57.9410925,161.531424,0,1)"],[4.8,"#en-workw","matrix3d(0.786794499,-0.00178485639,0,0.00000238380299,0.0146766837,0.786432664,0,0.00000123496085,0,0,1,0,65.0830895,159.041362,0,1)"],[4.833,"#en-workw","matrix3d(0.787466284,-0.0010702163,0,0.00000143981598,0.00887481667,0.787311923,0,7.68735213e-7,0,0,1,0,70.7395865,157.683385,0,1)"],[4.867,"#en-workw","matrix3d(0.787594585,-0.000571609372,0,7.66034482e-7,0.00475146109,0.787568034,0,4.22255473e-7,0,0,1,0,74.9255647,157.089942,0,1)"],[4.9,"#en-workw","matrix3d(0.787482181,-0.000253374661,0,3.34117137e-7,0.00209629306,0.787514609,0,1.90717065e-7,0,0,1,0,77.7133126,156.930453,0,1)"],[4.933,"#en-workw","matrix3d(0.78733238,-0.0000787468149,0,1.03023283e-7,0.000648419057,0.787379109,0,5.97697453e-8,0,0,1,0,79.2769786,156.948007,0,1)"],[4.967,"#en-workw","matrix3d(0.787240579,-0.000010317635,0,1.35009863e-8,0.000084507399,0.787290462,0,7.83681544e-9,0,0,1,0,79.903572,156.989535,0,1)"],[5,"#en-workw","matrix3d(0.787222222,0,0,0,0,0.787272727,0,0,0,0,1,0,80,157,0,1)"]];
+      for (const [t, el, m] of S) tl.set(el, { "--m": m }, Math.max(0, t - 0.001));
+      const C = [[3.9,"translate(485.408px,960.918px) scale(1) translate(-485.408px,-960.918px)"],[3.933,"translate(485.408px,960.918px) scale(1.002) translate(-485.408px,-960.918px)"],[3.967,"translate(485.408px,960.918px) scale(1.006) translate(-485.408px,-960.918px)"],[4,"translate(485.408px,960.918px) scale(1.014) translate(-485.408px,-960.918px)"],[4.033,"translate(485.408px,960.918px) scale(1.025) translate(-485.408px,-960.918px)"],[4.067,"translate(485.408px,960.918px) scale(1.039) translate(-485.408px,-960.918px)"],[4.1,"translate(485.408px,960.918px) scale(1.056) translate(-485.408px,-960.918px)"],[4.133,"translate(485.408px,960.918px) scale(1.076) translate(-485.408px,-960.918px)"],[4.167,"translate(485.408px,960.918px) scale(1.1) translate(-485.408px,-960.918px)"],[4.2,"translate(485.408px,960.918px) scale(1.126) translate(-485.408px,-960.918px)"],[4.233,"translate(485.408px,960.918px) scale(1.156) translate(-485.408px,-960.918px)"],[4.267,"translate(485.408px,960.918px) scale(1.189) translate(-485.408px,-960.918px)"],[4.3,"translate(485.408px,960.918px) scale(1.225) translate(-485.408px,-960.918px)"],[4.333,"translate(485.408px,960.918px) scale(1.264) translate(-485.408px,-960.918px)"],[4.367,"translate(485.408px,960.918px) scale(1.306) translate(-485.408px,-960.918px)"],[4.4,"translate(485.408px,960.918px) scale(1.351) translate(-485.408px,-960.918px)"],[4.433,"translate(485.408px,960.918px) scale(1.4) translate(-485.408px,-960.918px)"],[4.467,"translate(485.408px,960.918px) scale(1.451) translate(-485.408px,-960.918px)"],[4.5,"translate(485.408px,960.918px) scale(1.506) translate(-485.408px,-960.918px)"],[4.533,"translate(485.408px,960.918px) scale(1.564) translate(-485.408px,-960.918px)"],[4.567,"translate(485.408px,960.918px) scale(1.624) translate(-485.408px,-960.918px)"],[4.6,"translate(485.408px,960.918px) scale(1.688) translate(-485.408px,-960.918px)"],[4.633,"translate(485.408px,960.918px) scale(1.756) translate(-485.408px,-960.918px)"],[4.667,"translate(485.408px,960.918px) scale(1.826) translate(-485.408px,-960.918px)"],[4.7,"translate(485.408px,960.918px) scale(1.899) translate(-485.408px,-960.918px)"],[4.733,"translate(485.408px,960.918px) scale(1.976) translate(-485.408px,-960.918px)"],[4.767,"translate(485.408px,960.918px) scale(2.055) translate(-485.408px,-960.918px)"],[4.8,"translate(485.408px,960.918px) scale(2.138) translate(-485.408px,-960.918px)"],[4.833,"translate(485.408px,960.918px) scale(2.224) translate(-485.408px,-960.918px)"],[4.867,"translate(485.408px,960.918px) scale(2.313) translate(-485.408px,-960.918px)"],[4.9,"translate(485.408px,960.918px) scale(2.405) translate(-485.408px,-960.918px)"],[4.933,"translate(485.408px,960.918px) scale(2.5) translate(-485.408px,-960.918px)"],[4.967,"translate(485.408px,960.918px) scale(2.599) translate(-485.408px,-960.918px)"],[5,"translate(485.408px,960.918px) scale(2.7) translate(-485.408px,-960.918px)"]];
+      for (const [t, v] of C) tl.set("#en-clipwrap", { "--cam": v }, Math.max(0, t - 0.001));
+      // o ecrã bloqueado monta-se à volta da ilha
+      tl.fromTo("#en-lockbg", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0.0);
+      tl.fromTo("#en-lockc .u-clock, #en-lockc .u-date, #en-lockc .u-lock-ic", { opacity: 0, y: 14, filter: "blur(10px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "power3.out", stagger: 0.05 }, 0.02);
+      tl.fromTo("#el-la", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.12);
+      tl.fromTo("#en-lockc .u-lock-btn, #en-lockc .u-home, #en-lockc .u-status", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0.2);
+      tl.to("#el-di", { opacity: 0, duration: 0.3, ease: "power2.in" }, 0.6);
+      tl.fromTo("#en-clipwrap", { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut" }, 0.75);
+      tl.to("#en-lockw", { opacity: 0, duration: 0.12, ease: "power1.inOut" }, 1.5);
+      // toque no 7,0: o clipe composto troca o bloqueio pelo treino
+      tl.fromTo("#en-txt .w", { opacity: 0, y: 26, filter: "blur(12px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.55, ease: "power3.out", stagger: 0.07 }, 3.08);
+      tl.to("#en-txt .w", { opacity: 0, y: -14, filter: "blur(10px)", duration: 0.3, ease: "power2.in", stagger: 0.025 }, 4.15);
+      tl.set("#en-workw", { opacity: 1 }, 3.899);
+      tl.to("#en-clipwrap", { opacity: 0, duration: 0.5, ease: "power2.in" }, 4.3);
+      // dentro do app: deriva lenta e toque em Vídeo no 9,5
+      tl.fromTo("#en-workcam", { scale: 1, transformOrigin: "803.76px 475.28px" }, { scale: 1.03, duration: 1.4, ease: "sine.out" }, 5);
+      tl.fromTo("#ew-vbtn", { scale: 1 }, { scale: 0.94, duration: 0.07, ease: "power2.out", immediateRender: false }, 5.48); tl.to("#ew-vbtn", { scale: 1, duration: 0.22, ease: "power2.out" }, 5.56);
+      tl.fromTo("#ew-von", { opacity: 0 }, { opacity: 1, duration: 0.12, ease: "power2.out" }, 5.52);
+      tl.fromTo("#ew-touch", { opacity: 0, scale: 0.55 }, { opacity: 1, scale: 1, duration: 0.09, ease: "power2.out" }, 5.44); tl.to("#ew-touch", { opacity: 0, scale: 1.25, duration: 0.3, ease: "power2.out" }, 5.56);
+
+      window.__timelines["entrada"] = tl;
+    })();
+  </script>
+</template>
