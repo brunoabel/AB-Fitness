@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ModalBackdrop, ModalPanel } from './ui/Modal';
-import confetti from 'canvas-confetti';
-import { Trophy, Share2, ArrowRight, Check } from 'lucide-react';
+import { Trophy, Share2, Check } from 'lucide-react';
 import { sound, triggerHaptic } from '../utils/audio';
 import { ICON_MAP } from './BadgesView';
 import { buildBadgeResultCard, shareBadgeResultCard } from '../utils/badgeResultCard';
 
+const EASE_OUT = [0.23, 1, 0.32, 1];
 const TIER_LABEL = { gold: 'Medalha de Ouro', silver: 'Medalha de Prata', bronze: 'Medalha de Bronze' };
 
 const CATEGORY_NARRATIVE = {
@@ -16,30 +16,23 @@ const CATEGORY_NARRATIVE = {
 };
 
 /**
- * Celebração imersiva de desbloqueio de medalha — mesmo nível de produção do CelebrationModal
- * de Recorde Pessoal (confetes, haptic profundo, fanfarra e partilha em cartão 9:16), para que
- * uma conquista não seja um simples toast enquanto um PR ganha um ecrã inteiro.
+ * Celebração de desbloqueio de medalha no padrão Apple Studio OLED:
+ * anel SVG animado de precisão, medalhão monocromático e feedback multimodal sincronizado.
  */
 export default function BadgeCelebrationModal({ badge, onClose }) {
   const reduce = useReducedMotion();
   const [isSharing, setIsSharing] = useState(false);
   const [copied, setCopied] = useState(false);
   const IconComponent = ICON_MAP[badge?.icon] || Trophy;
-  const color = badge?.color || '#ffffff';
   const tierLabel = TIER_LABEL[badge?.tier] || 'Nova Conquista';
   const narrative = CATEGORY_NARRATIVE[badge?.category] || 'Mais uma prova do teu progresso no AB Fitness.';
 
   useEffect(() => {
-    sound.playVictory();
-    triggerHaptic([50, 100, 50, 150, 50, 200]);
-
-    // Uma rajada curta e monocromática (respeita reduced motion)
-    if (reduce) return;
-    const colors = ['#ffffff', '#c9d3e6'];
-    try {
-      confetti({ particleCount: 30, angle: 60, spread: 55, origin: { x: 0, y: 0.7 }, ticks: 110, colors, disableForReducedMotion: true });
-      confetti({ particleCount: 30, angle: 120, spread: 55, origin: { x: 1, y: 0.7 }, ticks: 110, colors, disableForReducedMotion: true });
-    } catch {}
+    const syncTimer = setTimeout(() => {
+      sound.playVictory();
+      triggerHaptic([18, 50, 24]);
+    }, reduce ? 0 : 220);
+    return () => clearTimeout(syncTimer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -69,79 +62,126 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
   if (!badge) return null;
 
   return (
-    <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 backdrop-blur-md p-4">
       <ModalPanel
         onClose={onClose}
         ariaLabel={badge.title || 'Conquista Desbloqueada'}
-        className="w-full max-w-sm bg-app rounded-t-3xl sm:rounded-2xl overflow-hidden border border-white/[0.08] flex flex-col"
+        className="relative w-full max-w-sm bg-gradient-to-b from-[#0E131D] via-[#07090E] to-[#050608] rounded-t-3xl sm:rounded-3xl overflow-hidden border border-white/[0.10] border-t-white/[0.18] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95)] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Medalhão em destaque com halo especular na cor do tier */}
-        <div className="relative pt-10 pb-6 px-6 flex flex-col items-center text-center overflow-hidden">
-          <div
-            aria-hidden
-            className="absolute inset-x-0 top-0 h-64"
-            style={{ background: `radial-gradient(circle at 50% 10%, ${color}33, transparent 70%)` }}
-          />
-          <div
-            className="relative w-28 h-28 rounded-full flex items-center justify-center border-2"
-            style={{ borderColor: color, background: 'rgba(255,255,255,0.03)' }}
+        {/* Brilho especular monocromático no topo */}
+        <motion.div
+          aria-hidden
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduce ? 0 : 0.45, ease: EASE_OUT }}
+          className="absolute inset-x-0 top-0 h-56 pointer-events-none"
+          style={{ background: 'radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255,255,255,0.10), transparent 70%)' }}
+        />
+
+        {/* Medalhão com anel vetorial animado */}
+        <div className="relative pt-9 pb-5 px-6 flex flex-col items-center text-center">
+          <div className="relative w-28 h-28 flex items-center justify-center">
+            <svg viewBox="0 0 112 112" className="absolute inset-0" aria-hidden>
+              <circle
+                cx="56"
+                cy="56"
+                r="50"
+                fill="none"
+                stroke="rgba(255,255,255,0.08)"
+                strokeWidth="2.5"
+              />
+              <motion.circle
+                cx="56"
+                cy="56"
+                r="50"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                transform="rotate(-90 56 56)"
+                initial={reduce ? false : { pathLength: 0, opacity: 0.4 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{ duration: reduce ? 0 : 0.6, ease: EASE_OUT }}
+              />
+            </svg>
+
+            <motion.div
+              initial={reduce ? false : { scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={reduce ? { duration: 0.16 } : { type: 'spring', duration: 0.5, bounce: 0.12 }}
+              className="relative w-20 h-20 rounded-full bg-white/[0.04] border border-white/[0.14] flex items-center justify-center"
+            >
+              <IconComponent className="w-10 h-10 text-white" strokeWidth={1.6} />
+            </motion.div>
+          </div>
+
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: reduce ? 0 : 0.16, duration: reduce ? 0 : 0.36, ease: EASE_OUT }}
+            className="mt-5 space-y-1.5"
           >
-            <div className="absolute inset-[6px] rounded-full border border-white/10" aria-hidden />
-            <IconComponent className="w-11 h-11" style={{ color }} strokeWidth={1.75} />
-          </div>
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+              {tierLabel} · Desbloqueada
+            </span>
+            <h2 className="font-heading text-[24px] font-bold text-white tracking-[-0.025em] leading-tight">
+              {badge.title}
+            </h2>
+            {badge.desc && (
+              <p className="text-[13px] text-zinc-400 leading-relaxed max-w-[280px] mx-auto">
+                {badge.desc}
+              </p>
+            )}
+          </motion.div>
+        </div>
 
-          <span className="relative mt-4 text-[11px] font-bold uppercase tracking-widest" style={{ color }}>
-            {tierLabel} · Desbloqueada
-          </span>
-          <h2 className="relative mt-1 text-2xl font-bold text-white tracking-[-0.02em] leading-tight">
-            {badge.title}
-          </h2>
-          <p className="relative mt-1.5 text-xs text-zinc-400 leading-relaxed max-w-[280px]">
-            {badge.desc}
+        {/* Narrativa em linha aberta sem caixa */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: reduce ? 0 : 0.26, duration: reduce ? 0 : 0.32, ease: EASE_OUT }}
+          className="mx-6 py-3.5 border-y border-white/[0.07] text-center"
+        >
+          <p className="text-[13px] text-zinc-300 leading-relaxed">
+            {narrative}
           </p>
-        </div>
-
-        {/* Narrativa motivacional curta */}
-        <div className="px-5 pb-2">
-          <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] text-left flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5" style={{ backgroundColor: `${color}1a`, color }}>
-              <Trophy className="w-4 h-4 stroke-[2.25]" />
-            </div>
-            <p className="text-xs font-medium text-zinc-200 leading-relaxed">
-              {narrative}
-            </p>
-          </div>
-        </div>
+        </motion.div>
 
         {/* Ações */}
-        <div className="p-5 pt-3 space-y-2">
+        <motion.div
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: reduce ? 0 : 0.32, duration: reduce ? 0 : 0.28, ease: EASE_OUT }}
+          className="p-6 pt-5 space-y-2.5"
+        >
           <button
+            type="button"
             onClick={onClose}
-            className="w-full min-h-[48px] py-3.5 rounded-full bg-primary text-app hover:bg-primary-hover font-bold text-sm transition-colors flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer"
+            className="w-full min-h-[52px] rounded-full bg-primary text-app hover:bg-primary-hover font-semibold text-[15px] transition-[background-color,transform] duration-150 flex items-center justify-center active:scale-[0.98] cursor-pointer select-none"
           >
-            <span>Continuar</span>
-            <ArrowRight className="w-4 h-4" />
+            Continuar
           </button>
 
           <button
+            type="button"
             onClick={handleShare}
             disabled={isSharing}
-            className="w-full min-h-[44px] py-2.5 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 hover:text-white font-semibold text-xs border border-white/[0.08] transition-colors flex items-center justify-center gap-1.5 active:scale-[0.98] cursor-pointer disabled:opacity-60"
+            className="w-full min-h-[48px] rounded-full bg-white/[0.06] hover:bg-white/[0.11] text-white font-semibold text-[14px] border border-white/[0.09] transition-[background-color,transform] duration-150 flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60 select-none"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400 stroke-[2.5]" />
-                <span className="text-emerald-400">Resumo Copiado!</span>
+                <Check className="w-4 h-4 text-emerald-400 stroke-[2.25]" />
+                <span className="text-emerald-400">Resumo copiado</span>
               </>
             ) : (
               <>
-                <Share2 className="w-3.5 h-3.5 text-zinc-400" />
+                <Share2 className="w-4 h-4" strokeWidth={1.9} />
                 <span>{isSharing ? 'A gerar cartão...' : 'Partilhar'}</span>
               </>
             )}
           </button>
-        </div>
+        </motion.div>
       </ModalPanel>
     </ModalBackdrop>
   );

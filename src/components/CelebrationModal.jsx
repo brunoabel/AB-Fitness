@@ -1,12 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, animate, useReducedMotion } from 'motion/react';
 import { ModalBackdrop, ModalPanel } from './ui/Modal';
-import confetti from 'canvas-confetti';
 import { Trophy, Share2 } from 'lucide-react';
 import { sound, triggerHaptic } from '../utils/audio';
 import { buildWorkoutResultCard, shareWorkoutResultCard } from '../utils/workoutResultCard';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { isBeginnerProfile } from './onboarding/profileSchema';
+
+const EASE_OUT = [0.23, 1, 0.32, 1];
 
 const CARD_VARIANTS = [
   { id: 'card', label: 'Cartão' },
@@ -38,10 +39,44 @@ export default function CelebrationModal({
   const [isSharing, setIsSharing] = useState(false);
   const previewUrlRef = useRef(null);
   const blobRef = useRef(null);
+  const heroCounterRef = useRef(null);
+
+  const hasPRs = Array.isArray(newPRs) && newPRs.length > 0;
 
   const workoutSubtitle = (workout?.title && workout?.name && workout.title !== workout.name)
     ? `${workout.title} · ${workout.name}`
     : (workout?.title || workout?.name || 'Sessão registada');
+
+  const heroMetric = useMemo(() => {
+    if (hasPRs) {
+      const pr = newPRs[0] || {};
+      const val = pr.isTimed
+        ? Number(pr.duration) || 0
+        : isSimpleMode
+          ? Number(pr.weight) || 0
+          : Number(pr.e1RM) || Number(pr.weight) || 0;
+      return {
+        target: Math.max(0, Math.round(val)),
+        unit: pr.isTimed ? 's' : 'kg',
+        formatPt: !pr.isTimed,
+        sublabel: `${pr.exerciseName || 'Exercício'}${pr.isTimed ? '' : (isSimpleMode ? '' : ' · 1RM est.')}`
+      };
+    }
+    if (Number(totalVolumeKg) > 0) {
+      return {
+        target: Math.max(0, Math.round(Number(totalVolumeKg))),
+        unit: 'kg',
+        formatPt: true,
+        sublabel: 'Volume levantado'
+      };
+    }
+    return {
+      target: Math.max(0, Math.round(Number(durationMinutes) || 0)),
+      unit: 'min',
+      formatPt: false,
+      sublabel: 'Tempo total'
+    };
+  }, [hasPRs, newPRs, isSimpleMode, totalVolumeKg, durationMinutes]);
 
   const cardParams = {
     workoutName: (workout?.title && workout?.name && workout.title !== workout.name)
@@ -75,16 +110,39 @@ export default function CelebrationModal({
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
   }, []);
 
+  // Coreografia multimodal: anel desenha primeiro, som/haptic no instante em que o visto fecha + contador sem re-render
   useEffect(() => {
-    sound.playCelebration();
-    triggerHaptic([50, 100, 50, 150, 50, 200]);
+    const syncTimer = setTimeout(() => {
+      sound.playCelebration();
+      triggerHaptic([18, 50, 24]);
+    }, reduce ? 0 : 240);
 
-    if (reduce) return;
-    const colors = ['#ffffff', '#c9d3e6'];
-    try {
-      confetti({ particleCount: 40, angle: 60, spread: 55, origin: { x: 0, y: 0.7 }, ticks: 110, colors, disableForReducedMotion: true });
-      confetti({ particleCount: 40, angle: 120, spread: 55, origin: { x: 1, y: 0.7 }, ticks: 110, colors, disableForReducedMotion: true });
-    } catch {}
+    let counterControls;
+    if (heroCounterRef.current) {
+      if (reduce) {
+        heroCounterRef.current.textContent = heroMetric.formatPt
+          ? heroMetric.target.toLocaleString('pt-PT')
+          : String(heroMetric.target);
+      } else {
+        counterControls = animate(0, heroMetric.target, {
+          duration: 0.72,
+          delay: 0.22,
+          ease: EASE_OUT,
+          onUpdate: (v) => {
+            if (!heroCounterRef.current) return;
+            const rounded = Math.round(v);
+            heroCounterRef.current.textContent = heroMetric.formatPt
+              ? rounded.toLocaleString('pt-PT')
+              : String(rounded);
+          }
+        });
+      }
+    }
+
+    return () => {
+      clearTimeout(syncTimer);
+      counterControls?.stop();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -93,7 +151,7 @@ export default function CelebrationModal({
     setIsSharing(true);
     try {
       const blob = blobRef.current || (await buildWorkoutResultCard(cardParams, cardVariant, { aspectRatio }));
-      await shareWorkoutResultCard(blob, { hasPRs: newPRs?.length > 0 });
+      await shareWorkoutResultCard(blob, { hasPRs });
     } catch {
       const textToShare = `Treino concluído no AB Fitness!\n"Consistência gera evolução permanente."\nTempo: ${durationMinutes} min • ${totalSetsCompleted} séries • ${totalVolumeKg} kg levantados.\nFoco e evolução contínua!`;
       if (navigator.share) {
@@ -111,72 +169,145 @@ export default function CelebrationModal({
     }
   };
 
-  const hasPRs = Array.isArray(newPRs) && newPRs.length > 0;
   const hasHighlights = Boolean(!coachNarrative && insights?.highlights && insights.highlights.length > 0);
   const hasCallouts = hasPRs || Boolean(coachNarrative) || hasHighlights;
 
   return (
-    <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 backdrop-blur-md p-4">
       <ModalPanel
         onClose={onClose}
         ariaLabel="Treino Concluído"
-        className="w-full max-w-sm bg-[#050608] rounded-t-3xl sm:rounded-3xl overflow-y-auto max-h-[92dvh] border border-white/[0.09] border-t-white/[0.16] flex flex-col"
+        className="relative w-full max-w-sm bg-gradient-to-b from-[#0E131D] via-[#07090E] to-[#050608] rounded-t-3xl sm:rounded-3xl overflow-y-auto max-h-[92dvh] border border-white/[0.10] border-t-white/[0.18] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95)] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Foto editorial com transição suave para o preto */}
-        <div className="relative aspect-[16/9] bg-black overflow-hidden shrink-0">
-          <img
-            src="/coach/ab-coach-celebrate.jpg"
-            alt="AB Coach a celebrar o teu treino"
-            width={800}
-            height={447}
-            decoding="async"
-            className="absolute inset-0 w-full h-full object-cover object-[50%_30%]"
-          />
-          <div
+        {/* Brilho especular arquitetónico subtil */}
+        <motion.div
+          aria-hidden
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: reduce ? 0 : 0.45, ease: EASE_OUT }}
+          className="absolute inset-x-0 top-0 h-52 pointer-events-none"
+          style={{ background: 'radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255,255,255,0.09), transparent 70%)' }}
+        />
+
+        {/* Ato 1: anel vetorial de conclusão + visto em spring */}
+        <div className="relative pt-8 pb-4 flex items-center justify-center">
+          <svg
+            viewBox="0 0 76 76"
+            className="w-[76px] h-[76px]"
             aria-hidden
-            className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#050608] via-[#050608]/55 to-transparent"
-          />
+          >
+            <circle
+              cx="38"
+              cy="38"
+              r="33"
+              fill="none"
+              stroke="rgba(255,255,255,0.09)"
+              strokeWidth="2.5"
+            />
+            <motion.circle
+              cx="38"
+              cy="38"
+              r="33"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              transform="rotate(-90 38 38)"
+              initial={reduce ? false : { pathLength: 0, opacity: 0.4 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: reduce ? 0 : 0.55, ease: EASE_OUT }}
+            />
+            <motion.path
+              d="M26 38.5 L34.5 47 L51 29.5"
+              fill="none"
+              stroke="#34d399"
+              strokeWidth="2.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={reduce ? false : { pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ delay: reduce ? 0 : 0.24, duration: reduce ? 0 : 0.3, ease: EASE_OUT }}
+            />
+          </svg>
         </div>
 
-        {/* Cabeçalho editorial */}
-        <div className="relative -mt-4 pb-5 px-6 text-center space-y-1">
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-400">
-            Sessão concluída
+        {/* Ato 2: título editorial + métrica herói monumental */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: reduce ? 0 : 0.14, duration: reduce ? 0 : 0.36, ease: EASE_OUT }}
+          className="relative px-6 text-center"
+        >
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+            {hasPRs
+              ? (newPRs.length === 1 ? 'Novo recorde pessoal' : `${newPRs.length} novos recordes`)
+              : 'Treino concluído'}
           </span>
-          <h2 className="font-heading text-[26px] font-bold text-white tracking-[-0.03em] leading-tight">
-            Treino Concluído
-          </h2>
-          <p className="text-[13px] text-zinc-400 truncate">
+          <h2 className="font-heading text-[18px] font-semibold text-white tracking-[-0.02em] truncate mt-1">
             {workoutSubtitle}
-          </p>
-        </div>
+          </h2>
+        </motion.div>
 
-        {/* Registo aberto de 3 métricas */}
-        <div className="mx-6 py-4 border-y border-white/[0.07] grid grid-cols-3 divide-x divide-white/[0.08] text-center">
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: reduce ? 0 : 0.22, duration: reduce ? 0 : 0.38, ease: EASE_OUT }}
+          className="relative px-6 pt-4 text-center"
+        >
+          <div className="inline-flex items-baseline justify-center">
+            <span
+              ref={heroCounterRef}
+              className="font-display text-[52px] font-bold text-white tracking-[-0.04em] leading-none tabular-nums"
+            >
+              {reduce
+                ? (heroMetric.formatPt ? heroMetric.target.toLocaleString('pt-PT') : heroMetric.target)
+                : 0}
+            </span>
+            <span className="text-[18px] font-medium text-zinc-400 ml-1.5">
+              {heroMetric.unit}
+            </span>
+          </div>
+          <p className="text-[12px] text-zinc-400 mt-1.5 truncate">
+            {heroMetric.sublabel}
+          </p>
+        </motion.div>
+
+        {/* Ato 3: registo aberto de 3 métricas */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: reduce ? 0 : 0.3, duration: reduce ? 0 : 0.36, ease: EASE_OUT }}
+          className="mx-6 mt-5 py-4 border-y border-white/[0.08] grid grid-cols-3 divide-x divide-white/[0.08] text-center"
+        >
           <div className="px-2">
-            <span className="font-display text-[22px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
+            <span className="font-display text-[20px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
               {durationMinutes}
             </span>
             <span className="text-[11px] text-zinc-500 mt-1 block">min</span>
           </div>
           <div className="px-2">
-            <span className="font-display text-[22px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
+            <span className="font-display text-[20px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
               {totalSetsCompleted}
             </span>
             <span className="text-[11px] text-zinc-500 mt-1 block">séries</span>
           </div>
           <div className="px-2">
-            <span className="font-display text-[22px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
-              {totalVolumeKg}
+            <span className="font-display text-[20px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
+              {Number(totalVolumeKg || 0).toLocaleString('pt-PT')}
             </span>
             <span className="text-[11px] text-zinc-500 mt-1 block">kg</span>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Destaques subtis sem caixas pesadas */}
+        {/* Destaques subtis em linha editorial aberta */}
         {hasCallouts && (
-          <div className="px-6 pt-4 space-y-3">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: reduce ? 0 : 0.36, duration: reduce ? 0 : 0.32, ease: EASE_OUT }}
+            className="px-6 pt-4 space-y-3"
+          >
             {hasPRs && (
               <div className="border-l-2 border-white/40 pl-3.5 text-left space-y-0.5">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300">
@@ -220,166 +351,172 @@ export default function CelebrationModal({
                 ))}
               </div>
             )}
-          </div>
+          </motion.div>
         )}
 
-        {/* Ações principais / Estúdio de Partilha progressivo */}
-        <AnimatePresence mode="wait" initial={false}>
-          {!shareStudioOpen ? (
-            <motion.div
-              key="actions-default"
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={reduce ? undefined : { opacity: 0 }}
-              transition={{ duration: 0.16 }}
-              className="p-6 pt-5 space-y-2.5"
-            >
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-full min-h-[52px] rounded-full bg-primary text-app hover:bg-primary-hover font-semibold text-[15px] transition-[background-color,transform] flex items-center justify-center active:scale-[0.98] cursor-pointer select-none"
+        {/* Ato 4: Ações principais / Estúdio de Partilha progressivo */}
+        <motion.div
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: reduce ? 0 : 0.38, duration: reduce ? 0 : 0.3, ease: EASE_OUT }}
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            {!shareStudioOpen ? (
+              <motion.div
+                key="actions-default"
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reduce ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.16, ease: EASE_OUT }}
+                className="p-6 pt-5 space-y-2.5"
               >
-                Concluir
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic(10);
-                  setShareStudioOpen(true);
-                }}
-                className="w-full min-h-[48px] rounded-full bg-white/[0.06] hover:bg-white/[0.11] text-white font-semibold text-[14px] border border-white/[0.09] transition-[background-color,transform] flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer select-none"
-              >
-                <Share2 className="w-4 h-4" strokeWidth={1.9} />
-                <span>Partilhar resultado</span>
-              </button>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="share-studio"
-              initial={reduce ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0, y: 6 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="px-6 pt-5 pb-6 space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-semibold text-zinc-300">
-                  Partilhar resultado
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    triggerHaptic(8);
-                    setShareStudioOpen(false);
-                  }}
-                  className="min-h-[36px] px-2 -mr-2 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer"
-                >
-                  Fechar
-                </button>
-              </div>
-
-              <div className="flex gap-3.5 items-start">
-                <div
-                  className="w-20 shrink-0 rounded-xl overflow-hidden border border-white/10"
-                  style={cardVariant === 'card' ? undefined : {
-                    backgroundImage: 'linear-gradient(45deg, #27272a 25%, transparent 25%), linear-gradient(-45deg, #27272a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #27272a 75%), linear-gradient(-45deg, transparent 75%, #27272a 75%)',
-                    backgroundSize: '10px 10px',
-                    backgroundPosition: '0 0, 0 5px, 5px -5px, -5px 0px',
-                    backgroundColor: '#18181b'
-                  }}
-                >
-                  {previewUrl && (
-                    <img
-                      src={previewUrl}
-                      alt="Pré-visualização do cartão de partilha"
-                      className={`w-full ${aspectRatio === 'feed' ? 'aspect-square' : 'aspect-[9/16]'} object-cover`}
-                    />
-                  )}
-                </div>
-
-                <div className="flex-1 min-w-0 space-y-2.5">
-                  <p className="text-[11px] text-zinc-400 leading-snug">
-                    {cardVariant === 'card'
-                      ? 'Cartão sólido pronto para publicar.'
-                      : 'Sticker transparente para colocar sobre uma foto.'}
-                  </p>
-                  <div className="flex flex-col gap-1">
-                    {CARD_VARIANTS.map((v) => {
-                      const active = cardVariant === v.id;
-                      return (
-                        <button
-                          key={v.id}
-                          type="button"
-                          onClick={() => {
-                            triggerHaptic(8);
-                            blobRef.current = null;
-                            setCardVariant(v.id);
-                          }}
-                          className={`text-left px-3 min-h-[36px] py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-white text-black'
-                              : 'bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.09]'
-                          }`}
-                        >
-                          {v.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div
-                    role="radiogroup"
-                    aria-label="Formato do cartão"
-                    className="grid grid-cols-2 gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]"
-                  >
-                    {CARD_FORMATS.map((f) => {
-                      const active = aspectRatio === f.id;
-                      return (
-                        <button
-                          key={f.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          onClick={() => {
-                            triggerHaptic(8);
-                            blobRef.current = null;
-                            setAspectRatio(f.id);
-                          }}
-                          className={`min-h-[36px] rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-white text-black'
-                              : 'text-zinc-400 hover:text-white'
-                          }`}
-                        >
-                          {f.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-2 pt-1">
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  disabled={isSharing}
-                  className="w-full min-h-[50px] rounded-full bg-primary text-app hover:bg-primary-hover font-semibold text-[14px] transition-[background-color,transform] flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60 select-none"
-                >
-                  <Share2 className="w-4 h-4" strokeWidth={1.9} />
-                  <span>{isSharing ? 'A preparar...' : 'Partilhar agora'}</span>
-                </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full min-h-[40px] text-center text-[13px] font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer select-none"
+                  className="w-full min-h-[52px] rounded-full bg-primary text-app hover:bg-primary-hover font-semibold text-[15px] transition-[background-color,transform] duration-150 flex items-center justify-center active:scale-[0.98] cursor-pointer select-none"
                 >
                   Concluir
                 </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(10);
+                    setShareStudioOpen(true);
+                  }}
+                  className="w-full min-h-[48px] rounded-full bg-white/[0.06] hover:bg-white/[0.11] text-white font-semibold text-[14px] border border-white/[0.09] transition-[background-color,transform] duration-150 flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer select-none"
+                >
+                  <Share2 className="w-4 h-4" strokeWidth={1.9} />
+                  <span>Partilhar resultado</span>
+                </button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="share-studio"
+                initial={reduce ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? undefined : { opacity: 0, y: 6 }}
+                transition={{ duration: 0.2, ease: EASE_OUT }}
+                className="px-6 pt-5 pb-6 space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] font-semibold text-zinc-300">
+                    Partilhar resultado
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(8);
+                      setShareStudioOpen(false);
+                    }}
+                    className="min-h-[36px] px-2 -mr-2 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer"
+                  >
+                    Fechar
+                  </button>
+                </div>
+
+                <div className="flex gap-3.5 items-start">
+                  <div
+                    className="w-20 shrink-0 rounded-xl overflow-hidden border border-white/10"
+                    style={cardVariant === 'card' ? undefined : {
+                      backgroundImage: 'linear-gradient(45deg, #27272a 25%, transparent 25%), linear-gradient(-45deg, #27272a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #27272a 75%), linear-gradient(-45deg, transparent 75%, #27272a 75%)',
+                      backgroundSize: '10px 10px',
+                      backgroundPosition: '0 0, 0 5px, 5px -5px, -5px 0px',
+                      backgroundColor: '#18181b'
+                    }}
+                  >
+                    {previewUrl && (
+                      <img
+                        src={previewUrl}
+                        alt="Pré-visualização do cartão de partilha"
+                        className={`w-full ${aspectRatio === 'feed' ? 'aspect-square' : 'aspect-[9/16]'} object-cover`}
+                      />
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0 space-y-2.5">
+                    <p className="text-[11px] text-zinc-400 leading-snug">
+                      {cardVariant === 'card'
+                        ? 'Cartão sólido pronto para publicar.'
+                        : 'Sticker transparente para colocar sobre uma foto.'}
+                    </p>
+                    <div className="flex flex-col gap-1">
+                      {CARD_VARIANTS.map((v) => {
+                        const active = cardVariant === v.id;
+                        return (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic(8);
+                              blobRef.current = null;
+                              setCardVariant(v.id);
+                            }}
+                            className={`text-left px-3 min-h-[36px] py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-white text-black'
+                                : 'bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.09]'
+                            }`}
+                          >
+                            {v.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div
+                      role="radiogroup"
+                      aria-label="Formato do cartão"
+                      className="grid grid-cols-2 gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]"
+                    >
+                      {CARD_FORMATS.map((f) => {
+                        const active = aspectRatio === f.id;
+                        return (
+                          <button
+                            key={f.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => {
+                              triggerHaptic(8);
+                              blobRef.current = null;
+                              setAspectRatio(f.id);
+                            }}
+                            className={`min-h-[36px] rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-white text-black'
+                                : 'text-zinc-400 hover:text-white'
+                            }`}
+                          >
+                            {f.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    disabled={isSharing}
+                    className="w-full min-h-[50px] rounded-full bg-primary text-app hover:bg-primary-hover font-semibold text-[14px] transition-[background-color,transform] duration-150 flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60 select-none"
+                  >
+                    <Share2 className="w-4 h-4" strokeWidth={1.9} />
+                    <span>{isSharing ? 'A preparar...' : 'Partilhar agora'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-full min-h-[40px] text-center text-[13px] font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer select-none"
+                  >
+                    Concluir
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
       </ModalPanel>
     </ModalBackdrop>
   );

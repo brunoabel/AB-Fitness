@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { saveCheckin } from '../../utils/sessionCheckin';
 import { triggerHaptic } from '../../utils/audio';
 
-const EASE = [0.22, 1, 0.36, 1];
-const SPRING = { type: 'spring', stiffness: 520, damping: 40 };
+const EASE_OUT = [0.23, 1, 0.32, 1];
+const SPRING_TAP = { type: 'spring', duration: 0.28, bounce: 0 };
 
 const EFFORT = [
   { id: 1, label: 'Muito leve' },
@@ -17,19 +17,21 @@ const EFFORT = [
 const PAIN = ['Ombro', 'Lombar', 'Joelho', 'Punho / cotovelo', 'Quadril'];
 const CHANGES = ['Mais carga', 'Menos volume', 'Treino mais curto', 'Trocar exercícios', 'Mais foco num músculo', 'Mais descanso'];
 
-function Chip({ selected, onClick, children }) {
+function Chip({ selected, onClick, reducedMotion, children }) {
   return (
     <motion.button
       type="button"
       aria-pressed={selected}
-      whileTap={{ scale: 0.96 }}
-      transition={SPRING}
+      whileTap={reducedMotion ? undefined : { scale: 0.96 }}
+      transition={SPRING_TAP}
       onClick={() => {
         triggerHaptic(8);
         onClick();
       }}
       className={`min-h-[44px] px-3.5 rounded-xl border text-[14px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors duration-150 ${
-        selected ? 'bg-accent/70 border-accent-hover text-white' : 'bg-surface-2 border-white/[0.08] text-zinc-300 hover:text-white'
+        selected
+          ? 'bg-white border-white text-black'
+          : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.07]'
       }`}
     >
       {selected && <Check className="w-3.5 h-3.5" strokeWidth={2.5} />}
@@ -52,9 +54,10 @@ const Q = ({ children }) => <h2 className="font-heading text-section font-semibo
 
 /**
  * Check-in do AB Coach a cada 3 sessões: carga percebida, desconforto, o que mudar e nota livre.
- * Usar dentro de <AnimatePresence>.
+ * Layout editorial Apple Studio OLED com entrada escalonada suave.
  */
 export default function SessionCheckin({ workout, onDone }) {
+  const reducedMotion = useReducedMotion();
   const [effort, setEffort] = useState(null);
   const [pain, setPain] = useState([]);
   const [changes, setChanges] = useState([]);
@@ -77,45 +80,79 @@ export default function SessionCheckin({ workout, onDone }) {
     setReply(coachReply({ effort, pain, changes }));
   };
 
+  const stagger = (idx) => (
+    reducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 8 },
+          animate: { opacity: 1, y: 0 },
+          transition: { delay: idx * 0.035, duration: 0.28, ease: EASE_OUT }
+        }
+  );
+
   return (
     <motion.div
       className="fixed inset-0 z-[60] bg-app flex flex-col"
       role="dialog"
       aria-modal="true"
       aria-label="Como foi o treino"
-      initial={{ opacity: 0, y: 24 }}
+      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 24 }}
-      transition={{ duration: 0.32, ease: EASE }}
+      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+      transition={{ duration: 0.26, ease: EASE_OUT }}
     >
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-        <div className="relative w-full max-w-md mx-auto aspect-[16/10] overflow-hidden">
-          <img
-            src="/coach/ab-coach-checkin.jpg"
-            alt="AB Coach a tomar notas"
-            width={800}
-            height={447}
-            decoding="async"
-            className="absolute inset-0 w-full h-full object-cover object-[55%_25%]"
-          />
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-app to-transparent" />
-        </div>
-
-        <div className="max-w-md mx-auto w-full px-5 pt-1 pb-6">
+        <div className="max-w-md mx-auto w-full px-5 pt-[calc(env(safe-area-inset-top,0px)+28px)] pb-8">
           <AnimatePresence mode="wait" initial={false}>
             {reply ? (
-              <motion.div key="reply" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
-                <h1 className="font-heading text-title-xl font-bold tracking-tight text-white">Obrigado, anotei tudo.</h1>
-                <p className="mt-3 text-body text-zinc-300 leading-relaxed">{reply}</p>
-              </motion.div>
-            ) : (
-              <motion.div key="form" exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }} className="space-y-7">
-                <div>
-                  <h1 className="font-heading text-title-xl font-bold tracking-tight text-white">Como foi o treino?</h1>
-                  <p className="mt-2 text-body text-zinc-400">A cada 3 sessões faço este check-in rápido para afinar o teu plano.</p>
+              <motion.div
+                key="reply"
+                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.28, ease: EASE_OUT }}
+                className="pt-6 space-y-5"
+              >
+                <div className="w-12 h-12 rounded-full bg-white/[0.04] border border-white/[0.10] flex items-center justify-center">
+                  <svg viewBox="0 0 28 28" className="w-6 h-6" aria-hidden>
+                    <motion.path
+                      d="M6.5 14.5 L11.5 19.5 L21.5 9"
+                      fill="none"
+                      stroke="#34d399"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={reducedMotion ? false : { pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: reducedMotion ? 0 : 0.36, ease: EASE_OUT }}
+                    />
+                  </svg>
                 </div>
 
-                <section>
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400 block">
+                    AB Coach · Registado
+                  </span>
+                  <h1 className="font-heading text-[28px] font-bold tracking-[-0.03em] text-white mt-1.5">
+                    Obrigado, anotei tudo.
+                  </h1>
+                  <p className="mt-3 text-[15px] text-zinc-300 leading-relaxed">{reply}</p>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div key="form" exit={reducedMotion ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.18, ease: EASE_OUT }} className="space-y-7">
+                <motion.div {...stagger(0)}>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400 block">
+                    AB Coach · Check-in rápido
+                  </span>
+                  <h1 className="font-heading text-[28px] font-bold tracking-[-0.03em] text-white mt-1.5">
+                    Como foi o treino?
+                  </h1>
+                  <p className="mt-1.5 text-[14px] text-zinc-400 leading-relaxed">
+                    A cada 3 sessões faço este check-in rápido para afinar o teu plano.
+                  </p>
+                </motion.div>
+
+                <motion.section {...stagger(1)}>
                   <Q>Como sentiste a carga?</Q>
                   <div role="radiogroup" aria-label="Carga percebida" className="grid grid-cols-5 gap-1.5">
                     {EFFORT.map((e) => (
@@ -124,14 +161,16 @@ export default function SessionCheckin({ workout, onDone }) {
                         type="button"
                         role="radio"
                         aria-checked={effort === e.id}
-                        whileTap={{ scale: 0.96 }}
-                        transition={SPRING}
+                        whileTap={reducedMotion ? undefined : { scale: 0.96 }}
+                        transition={SPRING_TAP}
                         onClick={() => {
                           triggerHaptic(8);
                           setEffort(e.id);
                         }}
                         className={`min-h-[64px] rounded-xl border flex flex-col items-center justify-center gap-1 px-1 cursor-pointer transition-colors duration-150 ${
-                          effort === e.id ? 'bg-accent border-accent-hover text-white' : 'bg-surface-2 border-white/[0.08] text-zinc-300'
+                          effort === e.id
+                            ? 'bg-white border-white text-black'
+                            : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.07]'
                         }`}
                       >
                         <span className="font-display font-bold text-[22px] leading-none tabular-nums">{e.id}</span>
@@ -139,28 +178,28 @@ export default function SessionCheckin({ workout, onDone }) {
                       </motion.button>
                     ))}
                   </div>
-                </section>
+                </motion.section>
 
-                <section>
+                <motion.section {...stagger(2)}>
                   <Q>Sentiste algum desconforto?</Q>
                   <div className="flex flex-wrap gap-2">
-                    <Chip selected={pain.length === 0} onClick={() => setPain([])}>Nenhum</Chip>
+                    <Chip selected={pain.length === 0} onClick={() => setPain([])} reducedMotion={reducedMotion}>Nenhum</Chip>
                     {PAIN.map((p) => (
-                      <Chip key={p} selected={pain.includes(p)} onClick={() => toggle(pain, setPain, p)}>{p}</Chip>
+                      <Chip key={p} selected={pain.includes(p)} onClick={() => toggle(pain, setPain, p)} reducedMotion={reducedMotion}>{p}</Chip>
                     ))}
                   </div>
-                </section>
+                </motion.section>
 
-                <section>
+                <motion.section {...stagger(3)}>
                   <Q>O que mudarias no treino?</Q>
                   <div className="flex flex-wrap gap-2">
                     {CHANGES.map((c) => (
-                      <Chip key={c} selected={changes.includes(c)} onClick={() => toggle(changes, setChanges, c)}>{c}</Chip>
+                      <Chip key={c} selected={changes.includes(c)} onClick={() => toggle(changes, setChanges, c)} reducedMotion={reducedMotion}>{c}</Chip>
                     ))}
                   </div>
-                </section>
+                </motion.section>
 
-                <section>
+                <motion.section {...stagger(4)}>
                   <label htmlFor="checkin-note" className="block font-heading text-section font-semibold text-white mb-3">Queres dizer mais alguma coisa?</label>
                   <textarea
                     id="checkin-note"
@@ -168,31 +207,43 @@ export default function SessionCheckin({ workout, onDone }) {
                     onChange={(e) => setNote(e.target.value.slice(0, 280))}
                     rows={3}
                     placeholder="Opcional"
-                    className="w-full px-4 py-3 rounded-2xl bg-surface-2 border border-white/[0.08] text-body text-white placeholder:text-zinc-600 resize-none focus:outline-none focus:border-accent-hover"
+                    className="w-full px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-body text-white placeholder:text-zinc-600 resize-none focus:outline-none focus:border-white/35 transition-colors"
                   />
-                </section>
+                </motion.section>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
       </div>
 
-      <div className="shrink-0 max-w-md mx-auto w-full px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+14px)] border-t border-white/[0.06] flex gap-2">
+      <div className="shrink-0 max-w-md mx-auto w-full px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+14px)] border-t border-white/[0.06] flex gap-2.5">
         {reply ? (
-          <motion.button type="button" whileTap={{ scale: 0.98 }} onClick={onDone} autoFocus className="flex-1 min-h-[54px] rounded-2xl bg-primary text-app font-bold text-body cursor-pointer">
+          <motion.button
+            type="button"
+            whileTap={reducedMotion ? undefined : { scale: 0.98 }}
+            transition={SPRING_TAP}
+            onClick={onDone}
+            autoFocus
+            className="flex-1 min-h-[52px] rounded-full bg-primary hover:bg-primary-hover text-app font-semibold text-[15px] cursor-pointer transition-colors"
+          >
             Voltar ao painel
           </motion.button>
         ) : (
           <>
-            <button type="button" onClick={onDone} className="min-h-[54px] px-4 rounded-2xl text-[14px] font-semibold text-zinc-400 hover:text-white cursor-pointer">
+            <button
+              type="button"
+              onClick={onDone}
+              className="min-h-[52px] px-4 rounded-full text-[14px] font-medium text-zinc-400 hover:text-white cursor-pointer transition-colors"
+            >
               Agora não
             </button>
             <motion.button
               type="button"
-              whileTap={effort ? { scale: 0.98 } : undefined}
+              whileTap={effort && !reducedMotion ? { scale: 0.98 } : undefined}
+              transition={SPRING_TAP}
               onClick={submit}
               disabled={!effort}
-              className="flex-1 min-h-[54px] rounded-2xl bg-primary text-app font-bold text-body cursor-pointer disabled:bg-surface-2 disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 min-h-[52px] rounded-full bg-primary hover:bg-primary-hover text-app font-semibold text-[15px] cursor-pointer disabled:bg-white/[0.06] disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
             >
               {effort ? 'Enviar ao coach' : 'Escolhe a carga'}
             </motion.button>

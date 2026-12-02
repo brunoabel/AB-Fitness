@@ -6,7 +6,7 @@ import { isBeginnerProfile } from '../onboarding/profileSchema';
 import { useAuth } from '../../context';
 import { triggerHaptic } from '../../utils/audio';
 
-const EASE = [0.22, 1, 0.36, 1];
+const EASE_OUT = [0.23, 1, 0.32, 1];
 
 const describeEffort = (rpe) => {
   if (rpe <= 3.5) return 'Muito leve';
@@ -50,16 +50,19 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
       role="dialog"
       aria-modal="true"
       aria-label="Check-in para o teu PT"
-      initial={{ opacity: 0, y: 24 }}
+      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 24 }}
-      transition={reducedMotion ? { duration: 0 } : { duration: 0.32, ease: EASE }}
+      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+      transition={reducedMotion ? { duration: 0.16 } : { duration: 0.28, ease: EASE_OUT }}
     >
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <div className="max-w-md mx-auto w-full px-5 pt-[calc(env(safe-area-inset-top,0px)+28px)] pb-6 space-y-7">
           <div>
-            <h1 className="font-heading text-title-xl font-bold tracking-tight text-white">Como foi a sessão?</h1>
-            <p className="mt-2 text-body text-zinc-400">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400 block">
+              Check-in do treinador
+            </span>
+            <h1 className="font-heading text-[28px] font-bold tracking-[-0.03em] text-white mt-1.5">Como foi a sessão?</h1>
+            <p className="mt-1.5 text-[14px] text-zinc-400">
               O teu PT vê isto no painel dele para ajustar o próximo treino.
             </p>
           </div>
@@ -100,7 +103,9 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
                 type="button"
                 onClick={() => setPain(false)}
                 className={`flex-1 min-h-[48px] rounded-xl border text-[14px] font-semibold cursor-pointer transition-colors ${
-                  !pain ? 'bg-accent/70 border-accent-hover text-white' : 'bg-surface-2 border-white/[0.08] text-zinc-300'
+                  !pain
+                    ? 'bg-white border-white text-black'
+                    : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.07]'
                 }`}
               >
                 Não
@@ -109,7 +114,9 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
                 type="button"
                 onClick={() => setPain(true)}
                 className={`flex-1 min-h-[48px] rounded-xl border text-[14px] font-semibold cursor-pointer transition-colors ${
-                  pain ? 'bg-rose-400/20 border-rose-400/60 text-rose-400' : 'bg-surface-2 border-white/[0.08] text-zinc-300'
+                  pain
+                    ? 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+                    : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.07]'
                 }`}
               >
                 Sim
@@ -127,17 +134,17 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
               onChange={(e) => setFeedback(e.target.value.slice(0, 280))}
               rows={3}
               placeholder="Opcional"
-              className="w-full px-4 py-3 rounded-2xl bg-surface-2 border border-white/[0.08] text-body text-white placeholder:text-zinc-600 resize-none focus:outline-none focus:border-accent-hover"
+              className="w-full px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-body text-white placeholder:text-zinc-600 resize-none focus:outline-none focus:border-white/35 transition-colors"
             />
           </section>
         </div>
       </div>
 
-      <div className="shrink-0 max-w-md mx-auto w-full px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+14px)] border-t border-white/[0.06] flex gap-2">
+      <div className="shrink-0 max-w-md mx-auto w-full px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+14px)] border-t border-white/[0.06] flex gap-2.5">
         <button
           type="button"
           onClick={onDone}
-          className="min-h-[54px] px-4 rounded-2xl text-[14px] font-semibold text-zinc-400 hover:text-white cursor-pointer"
+          className="min-h-[52px] px-4 rounded-full text-[14px] font-medium text-zinc-400 hover:text-white cursor-pointer transition-colors"
         >
           Agora não
         </button>
@@ -146,7 +153,7 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
           whileTap={reducedMotion ? undefined : { scale: 0.98 }}
           onClick={submit}
           disabled={sending}
-          className="flex-1 min-h-[54px] rounded-2xl bg-primary text-app font-bold text-body cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+          className="flex-1 min-h-[52px] rounded-full bg-primary hover:bg-primary-hover text-app font-semibold text-[15px] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
         >
           {sending ? 'A enviar...' : 'Enviar ao PT'}
         </motion.button>
