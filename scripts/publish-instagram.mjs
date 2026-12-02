@@ -98,7 +98,7 @@ async function checkConnection() {
 Para renovar:
   1. Acesse https://developers.facebook.com/tools/explorer/
   2. Selecione o app → gere um User Token com os scopes:
-       instagram_basic, instagram_content_publish,
+       instagram_basic, instagram_content_publish, instagram_manage_insights,
        pages_show_list, pages_read_engagement
   3. Troque o valor de IG_ACCESS_TOKEN no .env
   4. Volte a correr: node --env-file=.env scripts/publish-instagram.mjs --check
@@ -181,6 +181,16 @@ async function fetchInsights(limit) {
       engagement_rate_on_reach: values.reach ? Number((engagement / values.reach).toFixed(4)) : null,
       ...(errors ? { insights_errors: errors } : {})
     });
+  }
+
+  if (posts.some(p => Object.values(p.insights_errors || {}).some(msg => /Graph API 10\]/.test(msg)))) {
+    console.error(`
+⚠️   Insights recusados (Graph API 10): o token não tem a permissão instagram_manage_insights.
+    1. https://developers.facebook.com/tools/explorer/ → app "AB fitness" → User Token
+    2. Marque instagram_manage_insights além das permissões atuais e gere o token
+    3. Troque IG_ACCESS_TOKEN no .env (opcional: troque por um token de longa duração)
+    4. Volte a correr: node --env-file=.env scripts/publish-instagram.mjs --insights
+`);
   }
 
   const rank = (key) =>

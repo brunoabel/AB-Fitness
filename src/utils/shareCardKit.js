@@ -13,6 +13,8 @@ export const FONT = '"Plus Jakarta Sans", Inter, system-ui, sans-serif';
 export const WHITE = '#ffffff';
 export const MUTED = 'rgba(255,255,255,0.62)';
 export const FAINT = 'rgba(255,255,255,0.42)';
+/** Rodapé de marca dos cartões partilhados: site + Instagram oficial, para quem vê o Story encontrar a conta. */
+export const BRAND_FOOTER = 'abfitness.app  ·  @abfitness_app';
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 /** Devolve as dimensões do cartão para `'story'` (9:16) ou `'feed'`/`'post'` (1:1). */
@@ -100,7 +102,7 @@ export function drawHeader(ctx, logo, { date = new Date(), top, size } = {}) {
 
 export function drawFooter(ctx, { color = FAINT } = {}) {
   const isStory = ctx.canvas.height > 1200;
-  text(ctx, 'abfitness.app', ctx.canvas.width / 2, ctx.canvas.height - (isStory ? 80 : 42), {
+  text(ctx, BRAND_FOOTER, ctx.canvas.width / 2, ctx.canvas.height - (isStory ? 80 : 42), {
     size: isStory ? 26 : 22,
     weight: 600,
     color,

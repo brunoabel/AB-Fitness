@@ -126,7 +126,7 @@ export async function generateAndShareWorkoutCard(input) {
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 28px sans-serif';
-  ctx.fillText('www.abfitness.app', 540, 1800);
+  ctx.fillText('www.abfitness.app  ·  @abfitness_app', 540, 1800);
 
   // 8. Compartilhar ou Baixar
   const blob = await canvasToBlob(canvas);

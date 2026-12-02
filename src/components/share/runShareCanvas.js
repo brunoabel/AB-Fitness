@@ -337,7 +337,7 @@ export async function generateRunShareCanvas({
   ctx.textAlign = 'center';
   ctx.fillStyle = FAINT;
   ctx.font = `600 ${isStory ? 26 : 22}px ${FONT}`;
-  ctx.fillText('abfitness.app', W / 2, H - (isStory ? 80 : 42));
+  ctx.fillText('abfitness.app  ·  @abfitness_app', W / 2, H - (isStory ? 80 : 42));
   ctx.textAlign = 'left';
 
   return canvas;
