@@ -41,6 +41,7 @@ import VerifiedBadge from '../ui/VerifiedBadge';
 import { isAthleteVerified } from '../../utils/userVerification';
 import ProgramBuilderSheet from './ProgramBuilderSheet';
 import AthleteFeedback from './AthleteFeedback';
+import AthleteAssessmentsPanel from './AthleteAssessmentsPanel';
 import {
   computeFourWeekVolumeTrend,
   extractTopPrsAndLatestWeights,
@@ -762,6 +763,13 @@ export default function AthleteWorkspace({
               }}
             />
           </section>
+
+          {/* Anamnese e Avaliação Física */}
+          <AthleteAssessmentsPanel
+            athleteId={athleteId}
+            trainerId={user?.id}
+            athleteFitness={context?.fitness}
+          />
 
           {/* Nota Privada do Treinador */}
           <section className="space-y-2">
