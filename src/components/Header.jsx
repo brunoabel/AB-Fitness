@@ -154,7 +154,7 @@ export default function Header({
                   onOpenAICoach();
                 }}
                 aria-label="Abrir AB Coach IA"
-                className="lg:hidden tap-44 min-h-[36px] pl-1 pr-2.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.10] inline-flex items-center gap-1.5 text-[12px] font-semibold text-zinc-100 cursor-pointer shrink-0 transition-colors"
+                className="lg:hidden tap-44 min-h-[36px] pl-1 pr-2.5 rounded-full glass-btn inline-flex items-center gap-1.5 text-[12px] font-semibold text-white cursor-pointer shrink-0"
               >
                 <CoachAvatar size={24} alt="" />
                 <span>Coach</span>
@@ -170,11 +170,7 @@ export default function Header({
               }}
               aria-expanded={showStreakPopover}
               aria-label={`${streak} ${streak === 1 ? 'dia em sequência' : 'dias em sequência'}. Tocar para ver detalhes`}
-              className={`tap-44 min-h-[36px] px-3 rounded-full border inline-flex items-center gap-1.5 text-[14px] font-semibold text-white tabular-nums cursor-pointer shrink-0 transition-colors ${
-                streak > 0
-                  ? 'bg-white/[0.07] border-white/[0.12] hover:bg-white/[0.12]'
-                  : 'bg-white/[0.03] border-white/[0.07] hover:border-white/[0.14]'
-              }`}
+              className="tap-44 min-h-[36px] px-3 rounded-full glass-btn inline-flex items-center gap-1.5 text-[14px] font-semibold text-white tabular-nums cursor-pointer shrink-0"
             >
               <Flame
                 className={`w-3.5 h-3.5 transition-transform ${
@@ -205,7 +201,7 @@ export default function Header({
               exit={{ opacity: 0, y: -6, scale: 0.96 }}
               transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="fixed top-[calc(env(safe-area-inset-top,0px)+60px)] right-4 sm:right-6 w-[280px] rounded-2xl bg-surface/95 backdrop-blur-2xl border border-white/[0.12] p-4 shadow-[0_16px_40px_rgba(0,0,0,0.75)] space-y-2.5"
+              className="fixed top-[calc(env(safe-area-inset-top,0px)+60px)] right-4 sm:right-6 w-[280px] rounded-2xl glass-dock p-4 space-y-2.5"
             >
               <div className="flex items-center gap-2.5">
                 <span

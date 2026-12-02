@@ -158,7 +158,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="w-full min-h-[52px] rounded-full bg-primary text-app hover:bg-primary-hover font-semibold text-[15px] transition-[background-color,transform] duration-150 flex items-center justify-center active:scale-[0.98] cursor-pointer select-none"
+            className="w-full min-h-[52px] rounded-full bg-primary text-app hover:bg-primary-hover glass-btn-primary font-semibold text-[15px] flex items-center justify-center cursor-pointer select-none"
           >
             Continuar
           </button>
@@ -167,7 +167,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
             type="button"
             onClick={handleShare}
             disabled={isSharing}
-            className="w-full min-h-[48px] rounded-full bg-white/[0.06] hover:bg-white/[0.11] text-white font-semibold text-[14px] border border-white/[0.09] transition-[background-color,transform] duration-150 flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60 select-none"
+            className="w-full min-h-[48px] rounded-full glass-btn text-white font-semibold text-[14px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 select-none"
           >
             {copied ? (
               <>

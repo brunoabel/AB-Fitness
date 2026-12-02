@@ -463,10 +463,10 @@ export default function FocusExerciseCard({
             aria-expanded={showVideo}
             aria-label={showVideo ? 'Ocultar vídeo de execução' : 'Ver vídeo de execução'}
             title={showVideo ? 'Ocultar vídeo de execução' : 'Ver vídeo de execução'}
-            className={`w-11 h-11 rounded-full border active:scale-[0.95] transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer flex items-center justify-center ${
+            className={`w-11 h-11 rounded-full cursor-pointer flex items-center justify-center ${
               showVideo
-                ? 'bg-accent text-white border-accent-hover'
-                : 'bg-white/[0.04] text-zinc-200 border-white/[0.08] hover:border-white/[0.16]'
+                ? 'bg-white text-black border border-white active:scale-[0.95] transition-transform duration-150 ease-out'
+                : 'glass-btn text-zinc-200 hover:text-white'
             }`}
           >
             <Play className="w-4 h-4 fill-current stroke-[1.75]" />
@@ -480,7 +480,7 @@ export default function FocusExerciseCard({
             }}
             aria-label="Mais ferramentas do exercício"
             title="Ferramentas e opções"
-            className="w-11 h-11 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white hover:border-white/[0.16] active:scale-[0.95] transition-[color,border-color,transform] duration-150 ease-out cursor-pointer flex items-center justify-center"
+            className="w-11 h-11 rounded-full glass-btn text-zinc-200 hover:text-white cursor-pointer flex items-center justify-center"
           >
             <MoreHorizontal className="w-4 h-4 stroke-[1.75]" />
           </button>
@@ -530,7 +530,7 @@ export default function FocusExerciseCard({
                 triggerHaptic(12);
                 onNextExercise();
               }}
-              className="w-full py-3.5 rounded-full bg-primary text-app hover:bg-zinc-200 font-semibold text-[15px] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out cursor-pointer min-h-[54px]"
+              className="w-full py-3.5 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-[15px] cursor-pointer min-h-[54px]"
             >
               {isLastExercise ? 'Concluir treino' : 'Próximo exercício'}
             </button>
@@ -779,10 +779,10 @@ export default function FocusExerciseCard({
                 <button
                   type="button"
                   onClick={(e) => handleToggleSetDone(activeIdx, e)}
-                  className={`w-full py-3.5 rounded-full font-semibold text-[15px] flex items-center justify-center gap-2 min-h-[54px] active:scale-[0.98] transition-[background-color,border-color,color,transform] duration-150 ease-out cursor-pointer ${
+                  className={`w-full py-3.5 rounded-full font-semibold text-[15px] flex items-center justify-center gap-2 min-h-[54px] cursor-pointer ${
                     activeIsDone
-                      ? 'bg-accent/50 border border-accent-hover text-white hover:bg-accent/70'
-                      : 'bg-primary text-app hover:bg-zinc-200'
+                      ? 'glass-btn text-white'
+                      : 'bg-primary text-app hover:bg-zinc-200 glass-btn-primary'
                   }`}
                 >
                   <Check className="w-4 h-4 stroke-[2.25]" />

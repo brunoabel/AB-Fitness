@@ -340,7 +340,7 @@ export default function AthleteWorkspace({
                     setHeaderMenuOpen(false);
                     setBuildingProgram({ mode: 'create', seedProgram: lastProgram });
                   }}
-                  className="min-h-[42px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+                  className="min-h-[42px] px-4 rounded-full bg-primary hover:bg-primary-hover glass-btn-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.5} />
                   <span>Prescrever</span>
@@ -353,7 +353,7 @@ export default function AthleteWorkspace({
                   }}
                   aria-label="Mais opções do atleta"
                   aria-expanded={headerMenuOpen}
-                  className="w-11 h-11 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] text-zinc-200 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+                  className="w-11 h-11 rounded-full glass-btn text-zinc-200 hover:text-white flex items-center justify-center cursor-pointer"
                 >
                   <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
                 </button>
@@ -691,7 +691,7 @@ export default function AthleteWorkspace({
                             setBuildingProgram({ mode: 'edit', program: p });
                           }}
                           title="Editar treino"
-                          className="min-h-[38px] px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="min-h-[38px] px-3 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
                           <span>Editar</span>
@@ -705,7 +705,7 @@ export default function AthleteWorkspace({
                           }}
                           aria-label={`Mais ações para ${p.title}`}
                           aria-expanded={openProgMenuId === p.id}
-                          className="w-9 h-9 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+                          className="w-9 h-9 rounded-full glass-btn text-zinc-200 hover:text-white flex items-center justify-center cursor-pointer"
                         >
                           <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
                         </button>

@@ -588,7 +588,7 @@ export default function RestTimer({
         {/* Alerta de Fim de Descanso */}
         {isAlerting && (
           <div className="mb-2 animate-fadeIn">
-            <div className="bg-surface-2/95 backdrop-blur-2xl text-white p-3.5 rounded-3xl flex items-center justify-between gap-3 border border-accent-hover">
+            <div className="glass-dock text-white p-3.5 rounded-3xl flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <Bell className="w-4 h-4 text-white shrink-0" strokeWidth={1.75} />
                 <div className="min-w-0">
@@ -603,7 +603,7 @@ export default function RestTimer({
               <button
                 type="button"
                 onClick={() => setIsAlerting(false)}
-                className="px-4 py-2 bg-primary text-app text-xs font-semibold rounded-full hover:bg-zinc-200 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer shrink-0 min-h-[44px]"
+                className="px-4 py-2 bg-primary text-app text-xs font-semibold rounded-full hover:bg-zinc-200 glass-btn-primary cursor-pointer shrink-0 min-h-[44px]"
               >
                 Pronto
               </button>
@@ -613,17 +613,17 @@ export default function RestTimer({
 
         {/* Temporizador Ativo / Em Contagem */}
         {(isActive || timeLeft > 0) && (
-          <div className="rounded-3xl border backdrop-blur-2xl bg-black/85 border-accent-hover/80 text-zinc-100 overflow-hidden animate-fadeIn">
+          <div className="rounded-3xl glass-dock text-zinc-100 overflow-hidden animate-fadeIn">
             {/* Cabeçalho Compacto do Temporizador */}
             <div className="px-4 py-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={toggleTimer}
-                  className={`w-11 h-11 rounded-full border flex items-center justify-center touch-manipulation transition-[background-color,border-color,transform] duration-150 ease-out cursor-pointer select-none shrink-0 active:scale-[0.95] ${
+                  className={`w-11 h-11 rounded-full flex items-center justify-center touch-manipulation cursor-pointer select-none shrink-0 ${
                     isActive
-                      ? 'bg-accent text-white border-accent-hover hover:bg-accent-strong'
-                      : 'bg-white/[0.06] text-zinc-100 border-white/[0.1] hover:bg-white/[0.12]'
+                      ? 'bg-white text-black border border-white hover:bg-zinc-200 active:scale-[0.95] transition-[background-color,transform] duration-150 ease-out'
+                      : 'glass-btn text-zinc-100'
                   }`}
                   aria-label={isActive ? 'Pausar descanso' : 'Retomar descanso'}
                 >
@@ -765,7 +765,7 @@ export default function RestTimer({
             <button
               type="button"
               onClick={toggleTimer}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-black/80 hover:bg-surface-2 text-zinc-200 hover:text-white border border-white/[0.1] backdrop-blur-xl text-xs font-semibold active:scale-[0.97] transition-[background-color,color,transform] duration-150 ease-out cursor-pointer select-none"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full glass-btn text-zinc-100 hover:text-white text-xs font-semibold cursor-pointer select-none"
               title="Iniciar descanso"
             >
               <Play className="w-3 h-3 text-white fill-current" />

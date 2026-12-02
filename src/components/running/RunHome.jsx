@@ -87,7 +87,7 @@ export default function RunHome({
               setWeeklyGoalKm(next);
               triggerHaptic(8);
             }}
-            className="min-h-[44px] px-3.5 rounded-full bg-transparent border border-white/[0.1] hover:border-white/[0.2] text-xs font-semibold text-zinc-200 transition-colors cursor-pointer shrink-0 tabular-nums"
+            className="min-h-[44px] px-3.5 rounded-full glass-btn text-xs font-semibold text-zinc-100 cursor-pointer shrink-0 tabular-nums"
             title="Tocar para ajustar a tua meta semanal"
           >
             Meta: {weekly.goalKm} km
@@ -178,7 +178,7 @@ export default function RunHome({
         <button
           type="button"
           onClick={handleRequestStartRun}
-          className="w-full min-h-[58px] py-4 px-6 rounded-full bg-primary text-app hover:bg-zinc-200 font-semibold text-base flex items-center justify-center gap-2.5 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
+          className="w-full min-h-[58px] py-4 px-6 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-base flex items-center justify-center gap-2.5 cursor-pointer"
         >
           <Play className="w-5 h-5 fill-current" />
           <span>

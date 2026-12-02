@@ -3,6 +3,8 @@ import { Dumbbell, Footprints, UsersRound, CircleUserRound } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react';
 import { triggerHaptic } from '../utils/audio';
 
+const LIQUID_SPRING = { type: 'spring', stiffness: 440, damping: 30, mass: 0.85 };
+
 export default function Navigation({ activeTab, onTabChange }) {
   const reducedMotion = useReducedMotion();
 
@@ -19,16 +21,18 @@ export default function Navigation({ activeTab, onTabChange }) {
       aria-label="Navegação principal"
       className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] max-w-[390px] mx-auto z-40 lg:hidden"
     >
-      <div className="relative flex items-stretch justify-around h-[62px] rounded-full backdrop-blur-2xl backdrop-saturate-[200%] bg-zinc-900/45 border border-white/[0.16] shadow-[0_14px_38px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.28),inset_0_-1px_0.5px_rgba(255,255,255,0.06)] px-1.5">
+      <div className="glass-dock relative flex items-stretch justify-around h-[64px] rounded-full px-1.5">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
 
           return (
-            <button
+            <motion.button
               key={tab.id}
               type="button"
               aria-current={isActive ? 'page' : undefined}
+              whileTap={reducedMotion ? undefined : { scale: 0.94 }}
+              transition={LIQUID_SPRING}
               onClick={() => {
                 onTabChange(tab.id);
                 triggerHaptic(10);
@@ -38,13 +42,13 @@ export default function Navigation({ activeTab, onTabChange }) {
               {isActive && (
                 <motion.span
                   layoutId="liquid-tab-pill"
-                  className="absolute inset-1 rounded-full bg-white/[0.14] border border-white/[0.22] shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.32),0_2px_10px_rgba(0,0,0,0.25)]"
-                  transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 32 }}
+                  className="glass-lens absolute inset-1 rounded-full"
+                  transition={reducedMotion ? { duration: 0 } : LIQUID_SPRING}
                 />
               )}
               <motion.span
                 animate={{ scale: isActive && !reducedMotion ? 1.04 : 1 }}
-                transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 32 }}
+                transition={reducedMotion ? { duration: 0 } : LIQUID_SPRING}
                 className="relative z-10 flex flex-col items-center gap-0.5"
               >
                 <Icon
@@ -55,7 +59,7 @@ export default function Navigation({ activeTab, onTabChange }) {
                   {tab.label}
                 </span>
               </motion.span>
-            </button>
+            </motion.button>
           );
         })}
       </div>

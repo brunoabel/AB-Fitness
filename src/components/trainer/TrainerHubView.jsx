@@ -174,7 +174,7 @@ export default function TrainerHubView({ onBack }) {
             <button
               type="button"
               onClick={() => { triggerHaptic(10); setTemplatesOpen(true); }}
-              className="min-h-[44px] px-4 rounded-full bg-surface hover:bg-surface-2 border border-white/[0.08] text-white font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[44px] px-4 rounded-full glass-btn text-white font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Layers className="w-4 h-4 text-zinc-300" strokeWidth={1.75} />
               <span>Modelos</span>
@@ -182,7 +182,7 @@ export default function TrainerHubView({ onBack }) {
             <button
               type="button"
               onClick={() => { triggerHaptic(10); setInvitingOpen(true); }}
-              className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover glass-btn-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Ticket className="w-4 h-4" strokeWidth={2} />
               <span>Convidar</span>
@@ -191,7 +191,7 @@ export default function TrainerHubView({ onBack }) {
               type="button"
               onClick={() => { setRefreshing(true); triggerHaptic(10); load(); }}
               disabled={refreshing}
-              className="w-11 h-11 rounded-full bg-surface border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer active:scale-95 flex items-center justify-center disabled:opacity-50"
+              className="w-11 h-11 rounded-full glass-btn text-zinc-200 hover:text-white cursor-pointer flex items-center justify-center disabled:opacity-50"
               aria-label="Atualizar"
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} strokeWidth={1.75} />
@@ -208,7 +208,7 @@ export default function TrainerHubView({ onBack }) {
                   setMobileMenuOpen(false);
                   setInvitingOpen(true);
                 }}
-                className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover glass-btn-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Ticket className="w-4 h-4" strokeWidth={2} />
                 <span>Convidar</span>
@@ -221,7 +221,7 @@ export default function TrainerHubView({ onBack }) {
                 }}
                 aria-label="Mais opções"
                 aria-expanded={mobileMenuOpen}
-                className="w-11 h-11 rounded-full bg-surface border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer active:scale-95 flex items-center justify-center"
+                className="w-11 h-11 rounded-full glass-btn text-zinc-200 hover:text-white cursor-pointer flex items-center justify-center"
               >
                 <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
               </button>

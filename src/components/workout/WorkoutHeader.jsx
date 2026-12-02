@@ -110,7 +110,7 @@ export default function WorkoutHeader({
                     onExpandRest?.();
                   }}
                   aria-label="Abrir temporizador de descanso"
-                  className="tap-44 h-8 px-2.5 rounded-full bg-surface-2 border border-accent-hover/80 text-white inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums cursor-pointer active:scale-[0.96] transition-[background-color,transform] duration-150"
+                  className="tap-44 h-8 px-2.5 rounded-full glass-btn text-white inline-flex items-center gap-1.5 text-xs font-semibold tabular-nums cursor-pointer"
                 >
                   {restCompact.isAlerting ? (
                     <>
@@ -151,7 +151,7 @@ export default function WorkoutHeader({
                 triggerHaptic(8);
                 onOpenSessionMenu();
               }}
-              className="relative p-2 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-white hover:border-white/[0.16] active:scale-[0.97] transition-[color,background-color,border-color,transform] duration-150 ease-out cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="relative p-2 rounded-full glass-btn text-zinc-200 hover:text-white cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
               title="Opções e notas da sessão"
               aria-label="Opções e notas da sessão"
             >
@@ -173,7 +173,7 @@ export default function WorkoutHeader({
             disabled={isFinishing}
             aria-busy={isFinishing}
             aria-label="Concluir treino"
-            className="px-4 py-2 rounded-full bg-primary text-app hover:bg-zinc-200 font-semibold text-xs active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out flex items-center gap-1.5 cursor-pointer min-h-[40px] disabled:opacity-60 disabled:cursor-default"
+            className="px-4 py-2 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-xs flex items-center gap-1.5 cursor-pointer min-h-[40px] disabled:opacity-60 disabled:cursor-default"
           >
             <Check className="w-4 h-4 stroke-[2.25]" />
             <span className="hidden sm:inline">Concluir</span>

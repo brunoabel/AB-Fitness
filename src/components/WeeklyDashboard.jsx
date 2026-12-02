@@ -409,7 +409,7 @@ export default function WeeklyDashboard({
                   triggerHaptic(20);
                   onStartWorkout(selectedWorkout);
                 }}
-                className="w-full min-h-[54px] py-3.5 px-6 rounded-full bg-primary text-app hover:bg-zinc-200 font-semibold text-[15px] active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out flex items-center justify-center gap-2.5 cursor-pointer select-none"
+                className="w-full min-h-[54px] py-3.5 px-6 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-[15px] flex items-center justify-center gap-2.5 cursor-pointer select-none"
               >
                 <Play className="w-4 h-4 fill-current ml-0.5" />
                 <span>{isSelectedDayCompleted ? 'Rever treino' : 'Iniciar treino'}</span>
