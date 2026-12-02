@@ -668,7 +668,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   );
   const nextSetInfo = restNextUp.nextSetInfo || undefined;
   const hasFatigueAlert = Boolean(fatigueWarning && !fatigueDismissed);
-  const contextItemCount = (hasFatigueAlert ? 1 : 0) + (mesoParams ? 1 : 0) + (workout?.coachNotes ? 1 : 0);
+  const contextItemCount = (hasFatigueAlert ? 1 : 0) + (mesoParams ? 1 : 0) + (workout?.coachNotes ? 1 : 0) + (workout?.latestCoachReply?.coach_reply ? 1 : 0);
 
   const advancePostCelebration = () => {
     if (checkin === 'due') setCheckin('open');
@@ -953,6 +953,15 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
                   Instruções de {workout.trainerName || 'o teu PT'}:
                 </strong>{' '}
                 {workout.coachNotes}
+              </div>
+            )}
+
+            {workout?.latestCoachReply?.coach_reply && (
+              <div className="p-3.5 rounded-2xl bg-surface-2/60 border-l-2 border-emerald-400/70 text-xs text-zinc-200 leading-relaxed">
+                <strong className="text-white font-semibold">
+                  Resposta de {workout.trainerName || 'o teu PT'}:
+                </strong>{' '}
+                "{workout.latestCoachReply.coach_reply}"
               </div>
             )}
           </div>

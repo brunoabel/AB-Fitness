@@ -3,6 +3,7 @@ import { Search, ChevronRight, AlertTriangle, ClipboardPlus, ArrowUpDown, UserPl
 import { SkeletonList } from '../ui/Skeleton';
 import WeekStrip from './WeekStrip';
 import { isAlert, alertReason } from './RedFlagList';
+import { getProgramExpiryStatus } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
 
 const FILTERS = [
@@ -36,6 +37,9 @@ const timeAgo = (iso) => {
 const alertWeight = (ath) => {
   if (ath.last_pain_flag) return 3;
   if (Number(ath.last_actual_rpe) >= 9.5) return 2;
+  const expiry = getProgramExpiryStatus(ath.nearest_program_expires_at);
+  if (expiry?.expired) return 1.8;
+  if (expiry?.expiringSoon) return 1.5;
   if (isAlert(ath)) return 1;
   return 0;
 };

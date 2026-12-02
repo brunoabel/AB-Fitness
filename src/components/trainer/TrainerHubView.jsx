@@ -1,7 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, RefreshCw, Ticket, Layers } from 'lucide-react';
 import { useAuth } from '../../context';
-import { getRosterOverview, archiveRosterLink, listAssignedProgramsForAthlete } from '../../services/trainerService';
+import {
+  getRosterOverview,
+  archiveRosterLink,
+  listAssignedProgramsForAthlete,
+  getAthleteContext,
+  getAthleteStrengthSnapshot,
+  computeRosterAdherence
+} from '../../services/trainerService';
+import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
+import { extractTopPrsAndLatestWeights } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
 import InviteCodeSheet from './InviteCodeSheet';
 import RosterPanel from './RosterPanel';
@@ -72,9 +81,7 @@ export default function TrainerHubView({ onBack }) {
   }, []);
 
   const activeToday = roster.filter((a) => isSameDay(a.last_session_at)).length;
-  const avgAdherence = roster.length
-    ? Math.round((roster.reduce((acc, a) => acc + Math.min(1, (a.workouts_7d || 0) / 4), 0) / roster.length) * 100)
-    : 0;
+  const avgAdherence = computeRosterAdherence(roster);
   const alerts = roster.filter(isAlert);
   const selectedAthlete = roster.find((a) => a.athlete_id === selectedAthleteId) || null;
 
@@ -97,15 +104,23 @@ export default function TrainerHubView({ onBack }) {
     setActionError(null);
     const ath = roster.find((a) => a.athlete_id === athleteId);
     try {
-      const { data, error } = await listAssignedProgramsForAthlete(athleteId);
-      if (error) {
+      const [progsRes, ctxRes, snapRes] = await Promise.all([
+        listAssignedProgramsForAthlete(athleteId),
+        getAthleteContext(athleteId).catch(() => ({ data: null })),
+        getAthleteStrengthSnapshot(athleteId, 28).catch(() => ({ data: null }))
+      ]);
+      if (progsRes.error) {
         setActionError('Não foi possível carregar os programas do atleta.');
         return;
       }
+      const { latestWeightsByCode } = extractTopPrsAndLatestWeights(snapRes?.data?.logs || [], EXERCISE_CATALOG, 0);
       setQuickAssign({
         athleteId,
         athleteName: ath?.full_name || '',
-        lastProgram: data?.[0] || null
+        lastProgram: progsRes.data?.[0] || null,
+        recovery: ctxRes?.data?.recovery || null,
+        injuries: ctxRes?.data?.fitness?.injuries || [],
+        latestWeights: latestWeightsByCode
       });
     } catch {
       setActionError('Não foi possível carregar os programas do atleta.');
@@ -279,6 +294,8 @@ export default function TrainerHubView({ onBack }) {
         <ProgramBuilderSheet
           trainerId={user?.id}
           templateOnly
+          roster={roster}
+          onBulkAssigned={load}
           onClose={() => setTemplatesOpen(false)}
           onSaved={() => setTemplatesOpen(false)}
         />
@@ -290,6 +307,9 @@ export default function TrainerHubView({ onBack }) {
           athleteId={quickAssign.athleteId}
           athleteName={quickAssign.athleteName}
           lastProgram={quickAssign.lastProgram}
+          athleteRecovery={quickAssign.recovery}
+          athleteInjuries={quickAssign.injuries}
+          athleteLatestWeights={quickAssign.latestWeights}
           onClose={() => setQuickAssign(null)}
           onSaved={() => {
             setQuickAssign(null);

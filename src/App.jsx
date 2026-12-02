@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { Play, X } from 'lucide-react';
 import { Skeleton, SkeletonList } from './components/ui/Skeleton';
 import { AnimatePresence } from 'motion/react';
@@ -8,12 +8,20 @@ import Navigation from './components/Navigation';
 import InstallPrompt from './components/InstallPrompt';
 import { PRIVATE_LAUNCH_MODE } from './config/launchMode';
 import { getLocalFitnessProfile, syncFitnessProfileOnAuth, flushFitnessProfileSync } from './services/fitnessProfileService';
+import { isBeginnerProfile } from './components/onboarding/profileSchema';
 import BootSequence, { BOOT_SEEN_KEY } from './components/boot/BootSequence';
 import TrainModeSwitch from './components/TrainModeSwitch';
 import { animate, stagger } from 'motion';
 import { AuthProvider, useAuth } from './context';
 import { fetchUserSchedule, saveCustomUserPlan, getLocalCustomPlan, flushWorkoutSyncQueue, flushPlanSyncQueue } from './services/workoutService';
-import { flushPostWorkoutCheckinQueue } from './services/trainerService';
+import {
+  flushPostWorkoutCheckinQueue,
+  listMyAssignedPrograms,
+  getMyTrainer,
+  getLatestCoachReplyForAthlete,
+  mergeAssignedProgramsIntoSchedule,
+  canUseTrainerHub
+} from './services/trainerService';
 import { flushRunsSyncQueue } from './services/runningSyncService';
 import { flushWearableSyncQueue } from './services/wearables/wearableManager';
 import { syncAthleteData, applyStreakShields } from './services/athleteSyncService';
@@ -192,6 +200,51 @@ function AppContent() {
   }, [bootJustEnded]);
 
   const [schedule, setSchedule] = useState(() => getLocalCustomPlan() || WEEKLY_SCHEDULE);
+  const [trainerSync, setTrainerSync] = useState({ userId: null, programs: [], trainer: null, latestReply: null });
+
+  useEffect(() => {
+    const uid = user?.id;
+    if (!uid || isGuest || !canUseTrainerHub(uid)) return undefined;
+    let alive = true;
+    Promise.all([
+      listMyAssignedPrograms(uid).catch(() => ({ data: [] })),
+      getMyTrainer().catch(() => ({ data: null })),
+      getLatestCoachReplyForAthlete(uid).catch(() => ({ data: null }))
+    ]).then(([progsRes, trRes, replyRes]) => {
+      if (!alive) return;
+      setTrainerSync({
+        userId: uid,
+        programs: progsRes?.data || [],
+        trainer: trRes?.data || null,
+        latestReply: replyRes?.data || null
+      });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [user?.id, isGuest, hasActiveTrainer]);
+
+  const activeTrainerSync = useMemo(() => {
+    if (!user?.id || isGuest || trainerSync.userId !== user.id) {
+      return { programs: [], trainer: null, latestReply: null };
+    }
+    return trainerSync;
+  }, [user?.id, isGuest, trainerSync]);
+
+  const mergedTrainerPlan = useMemo(
+    () =>
+      mergeAssignedProgramsIntoSchedule(
+        schedule,
+        activeTrainerSync.programs,
+        activeTrainerSync.trainer?.full_name,
+        {
+          isBeginner: isBeginnerProfile(getLocalFitnessProfile()),
+          latestCoachReply: activeTrainerSync.latestReply
+        }
+      ),
+    [schedule, activeTrainerSync]
+  );
+
   const [currentView, setCurrentView] = useState('dashboard'); // 'dashboard' | 'active-workout'
   // Link de atleta partilhado (?u=username ou ?add=username) persiste no browser e abre Amigos
   const [activeTab, setActiveTab] = useState(() => {
@@ -237,7 +290,7 @@ function AppContent() {
   const [resumableDraft, setResumableDraft] = useState(() => getActiveDraft());
   const [runInProgress, setRunInProgress] = useState(false);
   const [activeWorkout, setActiveWorkout] = useState(() => resolveDraftWorkout(getActiveDraft(), getLocalCustomPlan() || WEEKLY_SCHEDULE));
-  const resumableWorkout = resumableDraft ? resolveDraftWorkout(resumableDraft, schedule) : null;
+  const resumableWorkout = resumableDraft ? resolveDraftWorkout(resumableDraft, mergedTrainerPlan.schedule) : null;
   const [completedDays, setCompletedDays] = useState(() => getCompletedDays());
   // Escudo de sequência (PRO): protege a falha recente desta semana; o Header recalcula com o dia protegido
   // Dias já tentados nesta sessão: se o aparelho não conseguir gravar o escudo (sem espaço), o efeito voltava a
@@ -509,7 +562,7 @@ function AppContent() {
   const handleStartWorkout = (workout) => {
     // Há um treino de outro dia por acabar: abrir este escrevia por cima do rascunho sem aviso
     const pending = getActiveDraft();
-    const targetDayId = workout?.dayId || workout?.id;
+    const targetDayId = workout?.dayId ?? workout?.id;
     const pendingHasSets = Object.values(pending?.exercisesData || {}).some(
       (sets) => Array.isArray(sets) && sets.some((st) => st?.completed || st?.done)
     );
@@ -797,7 +850,15 @@ function AppContent() {
                 </div>
               )}
 
-              {activeTab === 'dashboard' && user && !isGuest && <AssignedProgramsCard onStartWorkout={handleStartWorkout} />}
+              {activeTab === 'dashboard' && user && !isGuest && (
+                <AssignedProgramsCard
+                  onStartWorkout={handleStartWorkout}
+                  programs={mergedTrainerPlan.unscheduledPrograms}
+                  trainer={activeTrainerSync.trainer}
+                  latestCoachReply={activeTrainerSync.latestReply}
+                  externalData
+                />
+              )}
 
               {activeTab === 'dashboard' && <TrainModeSwitch mode={trainMode} onChange={setTrainMode} />}
 
@@ -807,7 +868,7 @@ function AppContent() {
                   onStartWorkout={handleStartWorkout}
                   onViewExercise={(ex) => setSelectedExerciseForModal(ex)}
                   onApplyPlan={handleOnboardingComplete}
-                  schedule={schedule}
+                  schedule={mergedTrainerPlan.schedule}
                 />
               )}
 

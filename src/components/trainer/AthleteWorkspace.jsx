@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   AlertTriangle,
@@ -12,10 +12,16 @@ import {
   Copy,
   UserMinus,
   FileDown,
-  Activity
+  Activity,
+  Pencil,
+  TrendingUp,
+  Award,
+  Share2
 } from 'lucide-react';
 import { SkeletonList } from '../ui/Skeleton';
 import { useAuth } from '../../context';
+import { isNativeApp } from '../../platform/native.js';
+import { shareAthleteReportCard } from './trainerReportCard';
 import {
   getAthleteContext,
   listAssignedProgramsForAthlete,
@@ -23,15 +29,24 @@ import {
   setRosterNote,
   setRosterTags,
   listAthleteFeedback,
-  exportAthleteMonthlyPdf
+  exportAthleteMonthlyPdf,
+  getAthleteStrengthSnapshot
 } from '../../services/trainerService';
 import { listAthleteReadiness } from '../../services/athleteSyncService';
+import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
 import { localDateKey } from '../../utils/dateKey';
 import { triggerHaptic } from '../../utils/audio';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { isAthleteVerified } from '../../utils/userVerification';
 import ProgramBuilderSheet from './ProgramBuilderSheet';
 import AthleteFeedback from './AthleteFeedback';
+import {
+  computeFourWeekVolumeTrend,
+  extractTopPrsAndLatestWeights,
+  formatFitnessLabels,
+  formatScheduledDays,
+  getProgramExpiryStatus
+} from './trainerAnalytics';
 
 /**
  * Dossiê do atleta em fluxo OLED sem blocos: telemetria de 7 dias, restrições articulares,
@@ -52,7 +67,9 @@ export default function AthleteWorkspace({
   const [programs, setPrograms] = useState([]);
   const [feedback, setFeedback] = useState([]);
   const [readiness, setReadiness] = useState([]);
-  const [buildingProgram, setBuildingProgram] = useState(null); // null | { seedProgram }
+  const [strengthRaw, setStrengthRaw] = useState(null);
+  const [sharingReport, setSharingReport] = useState(false);
+  const [buildingProgram, setBuildingProgram] = useState(null); // null | { mode, seedProgram, program }
   const [note, setNote] = useState(athleteSummary?.private_notes || '');
   const [savingNote, setSavingNote] = useState(false);
   const [noteSavedFlash, setNoteSavedFlash] = useState(false);
@@ -73,11 +90,12 @@ export default function AthleteWorkspace({
     setLoading(true);
     setLoadError(null);
     try {
-      const [ctx, progs, fb, checkins] = await Promise.all([
+      const [ctx, progs, fb, checkins, snapRes] = await Promise.all([
         getAthleteContext(requestedId),
         listAssignedProgramsForAthlete(requestedId),
         listAthleteFeedback(requestedId),
-        listAthleteReadiness(requestedId, 7).catch(() => [])
+        listAthleteReadiness(requestedId, 7).catch(() => []),
+        getAthleteStrengthSnapshot(requestedId, 28).catch(() => ({ data: null }))
       ]);
       if (latestAthleteRef.current !== requestedId) return;
       if (ctx.error || progs.error || fb.error) {
@@ -96,6 +114,7 @@ export default function AthleteWorkspace({
       setReadiness(checkins);
       setPrograms(progs.data || []);
       setFeedback(fb.data || []);
+      setStrengthRaw(snapRes?.data ? { ...snapRes.data, fetchedAt: Date.now() } : null);
     } catch {
       if (latestAthleteRef.current === requestedId) {
         setLoadError('Não foi possível carregar os dados do atleta.');
@@ -165,6 +184,24 @@ export default function AthleteWorkspace({
   const volume7d = Math.round(Number(athleteSummary?.volume_7d_kg || 0));
   const streak = athleteSummary?.streak ?? 0;
 
+  const fitnessLabels = useMemo(() => formatFitnessLabels(context?.fitness), [context?.fitness]);
+  const volumeTrend = useMemo(
+    () => (
+      strengthRaw?.fetchedAt
+        ? computeFourWeekVolumeTrend(strengthRaw.sessions || [], strengthRaw.logs || [], new Date(strengthRaw.fetchedAt))
+        : { buckets: [], totalSessions28d: 0, totalVolume28d: 0, deltaPct: null }
+    ),
+    [strengthRaw]
+  );
+  const strengthStats = useMemo(
+    () => extractTopPrsAndLatestWeights(strengthRaw?.logs || [], EXERCISE_CATALOG, 4),
+    [strengthRaw]
+  );
+  const maxBucketVol = useMemo(
+    () => Math.max(1, ...volumeTrend.buckets.map((b) => b.volumeKg || 0)),
+    [volumeTrend.buckets]
+  );
+
   const handleArchiveProgram = async (programId) => {
     if (confirmArchiveProgId !== programId) {
       triggerHaptic(8);
@@ -203,6 +240,27 @@ export default function AthleteWorkspace({
       setActionError('Não foi possível guardar a nota privada.');
     } finally {
       setSavingNote(false);
+    }
+  };
+
+  const handleShareReportCard = async () => {
+    if (sharingReport) return;
+    triggerHaptic(10);
+    setSharingReport(true);
+    setActionError(null);
+    try {
+      await shareAthleteReportCard({
+        athleteContext: context,
+        trainerName: user?.user_metadata?.full_name || '',
+        volumeTrend,
+        topPrs: strengthStats.topPrs,
+        programs,
+        readiness
+      });
+    } catch {
+      setActionError('Não foi possível gerar o cartão de relatório.');
+    } finally {
+      setSharingReport(false);
     }
   };
 
@@ -257,26 +315,48 @@ export default function AthleteWorkspace({
                     {isAthleteVerified(context?.profile) && <VerifiedBadge size={16} />}
                   </div>
                   <p className="text-[12px] text-zinc-400 truncate mt-0.5">
-                    {[context?.fitness?.experience_level, context?.fitness?.primary_goal]
-                      .filter(Boolean)
-                      .join(' · ') || 'Acompanhamento ativo'}
+                    {fitnessLabels.summaryLine || 'Acompanhamento ativo'}
                   </p>
+                  {fitnessLabels.metricsLine && (
+                    <p className="text-[11px] text-zinc-500 tabular-nums truncate mt-0.5">
+                      {fitnessLabels.metricsLine}
+                    </p>
+                  )}
                 </div>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => { triggerHaptic(10); exportAthleteMonthlyPdf(context, programs, feedback); }}
-                  className="min-h-[42px] px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.08] text-white font-semibold text-[12px] inline-flex items-center gap-1.5 cursor-pointer"
-                  title="Exportar relatório mensal em PDF"
+                  onClick={handleShareReportCard}
+                  disabled={sharingReport}
+                  className="min-h-[42px] px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.08] text-white font-semibold text-[12px] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  title="Partilhar relatório visual do atleta"
                 >
-                  <FileDown className="w-3.5 h-3.5" strokeWidth={2} />
-                  PDF
+                  <Share2 className="w-3.5 h-3.5" strokeWidth={2} />
+                  <span>{sharingReport ? '...' : 'Relatório'}</span>
                 </button>
+                {!isNativeApp() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(10);
+                      exportAthleteMonthlyPdf(context, programs, feedback, {
+                        trainerName: user?.user_metadata?.full_name || '',
+                        volumeTrend,
+                        topPrs: strengthStats.topPrs
+                      });
+                    }}
+                    className="min-h-[42px] px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/[0.08] text-white font-semibold text-[12px] inline-flex items-center gap-1.5 cursor-pointer"
+                    title="Exportar relatório mensal em PDF"
+                  >
+                    <FileDown className="w-3.5 h-3.5" strokeWidth={2} />
+                    PDF
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => { triggerHaptic(10); setBuildingProgram({ seedProgram: lastProgram }); }}
+                  onClick={() => { triggerHaptic(10); setBuildingProgram({ mode: 'create', seedProgram: lastProgram }); }}
                   className="min-h-[42px] px-3.5 rounded-xl bg-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.5} />
@@ -380,6 +460,82 @@ export default function AthleteWorkspace({
                 );
               })()}
             </div>
+
+            {/* Evolução & Força (28 dias) */}
+            {(volumeTrend.totalSessions28d > 0 || strengthStats.topPrs.length > 0) && (
+              <div className="p-3.5 rounded-xl bg-surface-2 border border-white/[0.08] space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="flex items-center gap-1.5 font-semibold text-white">
+                    <TrendingUp className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.9} />
+                    Evolução & Força (28d)
+                  </span>
+                  <div className="flex items-center gap-2 tabular-nums">
+                    <span className="text-[11px] text-zinc-400">
+                      {volumeTrend.totalSessions28d} sessões
+                    </span>
+                    {volumeTrend.deltaPct !== null && (
+                      <span
+                        className={`text-[11px] font-semibold ${
+                          volumeTrend.deltaPct >= 0 ? 'text-emerald-400' : 'text-zinc-400'
+                        }`}
+                      >
+                        {volumeTrend.deltaPct >= 0 ? `+${volumeTrend.deltaPct}%` : `${volumeTrend.deltaPct}%`} vs sem. ant.
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {volumeTrend.buckets.some((b) => b.volumeKg > 0 || b.sessionsCount > 0) && (
+                  <div className="grid grid-cols-4 gap-2 pt-1">
+                    {volumeTrend.buckets.map((b) => {
+                      const heightPct = b.volumeKg > 0 ? Math.max(18, Math.round((b.volumeKg / maxBucketVol) * 100)) : 8;
+                      const volLabel = b.volumeKg >= 1000
+                        ? `${(b.volumeKg / 1000).toFixed(1).replace('.', ',')} t`
+                        : `${b.volumeKg} kg`;
+                      return (
+                        <div key={b.label} className="space-y-1 text-center">
+                          <div className="h-10 flex items-end justify-center">
+                            <span
+                              className={`w-full rounded-sm transition-[height] ${
+                                b.volumeKg > 0 ? 'bg-white/75' : 'bg-white/[0.08]'
+                              }`}
+                              style={{ height: `${heightPct}%` }}
+                              title={`${b.label}: ${b.volumeKg.toLocaleString('pt-PT')} kg (${b.sessionsCount} sessões)`}
+                            />
+                          </div>
+                          <span className="block text-[10px] font-semibold text-white tabular-nums">{volLabel}</span>
+                          <span className="block text-[10px] text-zinc-500 tabular-nums">
+                            {b.label} · {b.sessionsCount}×
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {strengthStats.topPrs.length > 0 && (
+                  <div className="pt-2.5 border-t border-white/[0.06] space-y-1.5">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-400">
+                      <Award className="w-3 h-3" strokeWidth={2} />
+                      Top PRs estimados (28d)
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                      {strengthStats.topPrs.map((pr) => (
+                        <div
+                          key={pr.exerciseCode}
+                          className="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.06] flex items-center justify-between gap-2"
+                        >
+                          <span className="text-[12px] text-zinc-200 truncate">{pr.name}</span>
+                          <span className="text-[11px] font-semibold text-white tabular-nums shrink-0">
+                            {pr.weightKg}×{pr.reps} · e1RM {pr.e1rm} kg
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </section>
 
           {/* Restrições / Lesões em linha editorial */}
@@ -454,7 +610,7 @@ export default function AthleteWorkspace({
                 </div>
                 <button
                   type="button"
-                  onClick={() => { triggerHaptic(10); setBuildingProgram({ seedProgram: lastProgram }); }}
+                  onClick={() => { triggerHaptic(10); setBuildingProgram({ mode: 'create', seedProgram: lastProgram }); }}
                   className="self-start sm:self-auto min-h-[40px] px-3.5 rounded-xl bg-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.5} />
@@ -465,14 +621,30 @@ export default function AthleteWorkspace({
               <div className="divide-y divide-white/[0.06] border-y border-white/[0.08]">
                 {activePrograms.map((p) => {
                   const isConfirming = confirmArchiveProgId === p.id;
+                  const daysLabel = formatScheduledDays(p.scheduled_days);
+                  const expiry = getProgramExpiryStatus(p.expires_at);
                   return (
                     <div key={p.id} className="py-3 flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <p className="text-[15px] font-semibold text-white truncate">{p.title}</p>
-                        <p className="text-[12px] text-zinc-400 tabular-nums mt-0.5">
-                          {(p.structure_json || []).length} exercícios
-                          {p.target_rpe ? ` · RPE ${p.target_rpe}` : ''}
-                          {p.rest_timer_seconds ? ` · Descanso ${p.rest_timer_seconds}s` : ''}
+                        <p className="text-[12px] text-zinc-400 tabular-nums mt-0.5 flex items-center gap-1.5 flex-wrap">
+                          <span>{(p.structure_json || []).length} exercícios</span>
+                          {p.target_rpe && <span>· RPE {p.target_rpe}</span>}
+                          {p.rest_timer_seconds && <span>· Descanso {p.rest_timer_seconds}s</span>}
+                          {daysLabel && <span className="text-zinc-200 font-medium">· {daysLabel}</span>}
+                          {expiry && (
+                            <span
+                              className={`font-semibold ${
+                                expiry.expired
+                                  ? 'text-rose-400'
+                                  : expiry.expiringSoon
+                                    ? 'text-amber-300'
+                                    : 'text-zinc-400'
+                              }`}
+                            >
+                              · {expiry.label}
+                            </span>
+                          )}
                         </p>
                         {p.coach_notes && (
                           <p className="text-[12px] text-zinc-300 mt-1 line-clamp-2">
@@ -483,7 +655,16 @@ export default function AthleteWorkspace({
                       <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
-                          onClick={() => { triggerHaptic(8); setBuildingProgram({ seedProgram: p }); }}
+                          onClick={() => { triggerHaptic(8); setBuildingProgram({ mode: 'edit', program: p }); }}
+                          title="Editar treino"
+                          className="min-h-[34px] px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                        >
+                          <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          <span>Editar</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { triggerHaptic(8); setBuildingProgram({ mode: 'create', seedProgram: p }); }}
                           title="Duplicar e progredir carga"
                           className="min-h-[34px] px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                         >
@@ -510,13 +691,26 @@ export default function AthleteWorkspace({
             )}
           </section>
 
-          {/* Feedback Recente */}
+          {/* Feedback Recente + Inspeção Série a Série */}
           <section className="space-y-2">
             <h3 className="font-heading text-section font-semibold text-white flex items-center gap-2">
               <MessageSquareText className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-              Feedback pós-treino
+              Feedback & sessões executadas
             </h3>
-            <AthleteFeedback sessions={feedback} />
+            <AthleteFeedback
+              sessions={feedback}
+              athleteId={athleteId}
+              programs={programs}
+              onReplySaved={(sessionId, replyText) => {
+                setFeedback((prev) =>
+                  prev.map((s) =>
+                    s.id === sessionId
+                      ? { ...s, coach_reply: replyText || null, coach_replied_at: replyText ? new Date().toISOString() : null }
+                      : s
+                  )
+                );
+              }}
+            />
           </section>
 
           {/* Nota Privada do Treinador */}
@@ -607,12 +801,15 @@ export default function AthleteWorkspace({
 
       {buildingProgram && (
         <ProgramBuilderSheet
+          key={buildingProgram.mode === 'edit' ? buildingProgram.program?.id : 'create'}
           trainerId={user?.id}
           athleteId={athleteId}
           athleteName={displayName}
-          lastProgram={buildingProgram.seedProgram || lastProgram}
+          lastProgram={buildingProgram.mode === 'edit' ? null : (buildingProgram.seedProgram || lastProgram)}
+          editingProgram={buildingProgram.mode === 'edit' ? buildingProgram.program : null}
           athleteRecovery={context?.recovery}
           athleteInjuries={injuries}
+          athleteLatestWeights={strengthStats.latestWeightsByCode}
           onClose={() => setBuildingProgram(null)}
           onSaved={() => {
             setBuildingProgram(null);

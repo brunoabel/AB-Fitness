@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, ChevronRight } from 'lucide-react';
+import { getProgramExpiryStatus } from './trainerAnalytics';
 
 const isStale = (iso, days = 4) => !iso || Date.now() - new Date(iso).getTime() > days * 86400000;
 
@@ -16,6 +17,14 @@ export const alertDetails = (ath) => {
   }
   if (Number(ath.last_actual_rpe) >= 9.5) {
     return { label: `RPE ${ath.last_actual_rpe}`, barClass: 'bg-accent-hover', textClass: 'text-white' };
+  }
+  const expiry = getProgramExpiryStatus(ath.nearest_program_expires_at);
+  if (expiry?.expired || expiry?.expiringSoon) {
+    return {
+      label: expiry.label,
+      barClass: expiry.expired ? 'bg-rose-400' : 'bg-amber-400',
+      textClass: expiry.expired ? 'text-rose-400' : 'text-amber-300'
+    };
   }
   if (isStale(ath.last_session_at)) {
     return { label: 'Sem treinar há +4d', barClass: 'bg-zinc-500', textClass: 'text-zinc-400' };

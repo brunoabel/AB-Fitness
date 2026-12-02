@@ -1,16 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { X, Copy, Check, Share2 } from 'lucide-react';
+import QRCode from 'qrcode';
+import { X, Copy, Check, Share2, MessageCircle } from 'lucide-react';
 import { getMyInviteCode } from '../../services/trainerService';
+import { buildTrainerWhatsAppUrl } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
 
 import { publicOrigin } from '../../platform/native.js';
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
 
-/** Folha com o código de convite do trainer, cópia rápida e partilha nativa. */
+/** Folha com o código de convite do trainer, QR Code presencial, WhatsApp direto e partilha nativa. */
 export default function InviteCodeSheet({ trainerId, onClose }) {
   const reducedMotion = useReducedMotion();
   const [code, setCode] = useState(null);
+  const [qrDataUrl, setQrDataUrl] = useState('');
   const [copiedType, setCopiedType] = useState(null); // 'code' | 'link' | null
 
   useEffect(() => {
@@ -22,6 +25,24 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
 
   const link = code ? `${publicOrigin()}/?trainer=${code}` : '';
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  useEffect(() => {
+    if (!link) return undefined;
+    let alive = true;
+    QRCode.toDataURL(link, {
+      width: 220,
+      margin: 2,
+      errorCorrectionLevel: 'M',
+      color: { dark: '#000000', light: '#ffffff' }
+    })
+      .then((url) => {
+        if (alive) setQrDataUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [link]);
 
   const copy = async (text, type) => {
     try {
@@ -83,13 +104,30 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
             Partilha este código com o teu atleta. Ele pode abrir o link direto ou inserir o código em "Vincular Personal Trainer" no menu lateral.
           </p>
 
-          <div className="py-6 border-y border-white/[0.08] text-center">
-            <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500 mb-2">
-              Código de vínculo
-            </span>
-            <span className="font-display text-[36px] font-bold tracking-[0.26em] text-white tabular-nums">
-              {code || '......'}
-            </span>
+          <div className="py-5 border-y border-white/[0.08] text-center space-y-4">
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500 mb-1.5">
+                Código de vínculo
+              </span>
+              <span className="font-display text-[36px] font-bold tracking-[0.26em] text-white tabular-nums">
+                {code || '......'}
+              </span>
+            </div>
+
+            {qrDataUrl && (
+              <div className="space-y-1.5">
+                <div className="inline-block p-2.5 rounded-2xl bg-white">
+                  <img
+                    src={qrDataUrl}
+                    alt="QR Code do convite do treinador"
+                    className="w-36 h-36 rounded-md block"
+                  />
+                </div>
+                <p className="text-[11px] text-zinc-400">
+                  O aluno aponta a câmara no ginásio para vincular em segundos.
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
@@ -113,6 +151,26 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
               {copiedType === 'link' ? 'Link copiado' : 'Copiar link'}
             </button>
           </div>
+
+          <a
+            href={code ? buildTrainerWhatsAppUrl(code, link) : '#'}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => {
+              if (!code) {
+                e.preventDefault();
+                return;
+              }
+              triggerHaptic(10);
+            }}
+            aria-disabled={!code}
+            className={`w-full min-h-[48px] rounded-2xl border border-emerald-400/35 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 font-semibold text-[13px] inline-flex items-center justify-center gap-2 transition-colors ${
+              code ? 'cursor-pointer' : 'opacity-50 pointer-events-none'
+            }`}
+          >
+            <MessageCircle className="w-4 h-4" strokeWidth={2} />
+            Enviar convite por WhatsApp
+          </a>
 
           {canNativeShare && (
             <button
