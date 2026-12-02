@@ -65,4 +65,4 @@ Rota C do `/marketing-man`. Só planeamento: cada peça passa depois pela Rota A
 1. Renovar o token com `instagram_manage_insights`.
 2. Trocar a bio para o link com `utm` e pôr palavras-chave no nome do perfil ("AB Fitness | App de treino e musculação").
 3. Trocar o logo antigo no slide final do carrossel Trainer Hub (`tmp/marketing/carrossel-trainerhub-2026-11-23/`).
-4. Decidir se a página da lista ganha versão PT-BR (hoje está em PT-PT).
+4. ~~Versão PT-BR da página da lista~~ feita: links com `--mercado br` abrem em PT-BR, `--mercado pt` em PT-PT; sem `utm_term`, vale o idioma do aparelho.

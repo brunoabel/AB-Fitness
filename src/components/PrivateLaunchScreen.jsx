@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { 
   ShieldCheck, 
   Sparkles, 
@@ -20,6 +20,8 @@ import { useAuth } from '../context';
 import { triggerHaptic } from '../utils/audio';
 import ABLogo from './ABLogo';
 import { flushWaitlistSyncQueue, joinWaitlist } from '../services/waitlistService';
+import { getAttribution } from '../utils/attribution';
+import { detectWaitlistLocale, waitlistCopy } from '../utils/waitlistLocale';
 
 import { publicOrigin } from '../platform/native.js';
 const GOALS = [
@@ -31,6 +33,12 @@ const GOALS = [
 
 export default function PrivateLaunchScreen() {
   const { user, signInWithEmail, signOut, isAdmin, isCeo } = useAuth();
+  // Brasil e Portugal: utm_term do link (br | pt) ou idioma do aparelho escolhem a variante do texto
+  const locale = useMemo(
+    () => detectWaitlistLocale({ attribution: getAttribution(), languages: typeof navigator !== 'undefined' ? navigator.languages || [navigator.language] : [] }),
+    []
+  );
+  const t = waitlistCopy(locale);
 
   const [activeMode, setActiveMode] = useState('waitlist'); // 'waitlist' | 'admin-login'
   
@@ -73,7 +81,7 @@ export default function PrivateLaunchScreen() {
     triggerHaptic(15);
 
     if (!email || !email.includes('@')) {
-      setWaitlistError('Por favor, indica um e-mail válido.');
+      setWaitlistError(t.invalidEmail);
       return;
     }
 
@@ -85,7 +93,7 @@ export default function PrivateLaunchScreen() {
         goal: selectedGoal
       });
       if (res.error) {
-        setWaitlistError(res.error);
+        setWaitlistError(res.error.includes('e-mail') ? t.invalidEmail : res.error);
       } else {
         triggerHaptic([12, 40, 12]);
         setWaitlistCloudSaved(Boolean(res.cloudSaved));
@@ -95,7 +103,7 @@ export default function PrivateLaunchScreen() {
         setWaitlistSuccess(true);
       }
     } catch {
-      setWaitlistError('Não foi possível registar o e-mail no momento. Tenta novamente.');
+      setWaitlistError(t.genericError);
     } finally {
       setSubmitting(false);
     }
@@ -108,7 +116,7 @@ export default function PrivateLaunchScreen() {
     triggerHaptic(10);
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'AB Fitness', text: 'Entra na lista de acesso antecipado do AB Fitness.', url: referralLink });
+        await navigator.share({ title: 'AB Fitness', text: t.shareText, url: referralLink });
         return;
       }
       await navigator.clipboard.writeText(referralLink);
@@ -146,7 +154,7 @@ export default function PrivateLaunchScreen() {
   };
 
   return (
-    <div className="min-h-dvh bg-app text-zinc-100 flex flex-col justify-between selection:bg-zinc-200 selection:text-black antialiased">
+    <div lang={locale} className="min-h-dvh bg-app text-zinc-100 flex flex-col justify-between selection:bg-zinc-200 selection:text-black antialiased">
       {/* Barra superior de status do lançamento com suporte a safe area PWA/standalone */}
       <header className="w-full border-b border-white/[0.06] bg-black/80 backdrop-blur-md sticky top-0 z-40 pt-[max(env(safe-area-inset-top,0px),12px)] pb-3 px-4">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
@@ -198,7 +206,7 @@ export default function PrivateLaunchScreen() {
                 O padrão definitivo de treino e biomecânica.
               </h1>
               <p className="text-sm text-zinc-400 leading-relaxed max-w-sm mx-auto">
-                Estamos em fase final de lançamento fechado. O acesso imediato à plataforma está temporariamente restrito enquanto preparamos os servidores.
+                {t.heroText}
               </p>
             </div>
           </div>
@@ -209,9 +217,9 @@ export default function PrivateLaunchScreen() {
               <div className="flex items-start gap-2.5">
                 <Crown className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-white">Acesso Restrito ao Lançamento</p>
+                  <p className="font-semibold text-white">{t.restrictedTitle}</p>
                   <p className="text-zinc-400 mt-0.5">
-                    A tua conta (<strong className="text-zinc-200">{user.email}</strong>) não possui permissões de Administrador nesta fase de testes fechados.
+                    {t.restrictedBefore}<strong className="text-zinc-200">{user.email}</strong>{t.restrictedAfter}
                   </p>
                 </div>
               </div>
@@ -221,7 +229,7 @@ export default function PrivateLaunchScreen() {
                 className="w-full py-2 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                <span>Terminar Sessão</span>
+                <span>{t.signOut}</span>
               </button>
             </div>
           )}
@@ -241,12 +249,12 @@ export default function PrivateLaunchScreen() {
                   </div>
                   <div className="space-y-1.5">
                     <h3 className="text-lg font-bold text-white">
-                      {waitlistCloudSaved ? 'Vaga Reservada com Sucesso' : 'Pedido registado, a confirmar ligação'}
+                      {waitlistCloudSaved ? t.successTitle : t.pendingTitle}
                     </h3>
                     <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
                       {waitlistCloudSaved
-                        ? 'Adicionámos o teu e-mail à lista de acesso antecipado. Os convites saem por ordem da fila.'
-                        : 'Guardámos os teus dados neste dispositivo. Mantém a página aberta ou volta quando tiveres ligação estável para confirmar o envio automático para a equipa.'}
+                        ? t.successText
+                        : t.pendingText}
                     </p>
                   </div>
                   {waitlistCloudSaved && queueInfo && (
@@ -255,8 +263,8 @@ export default function PrivateLaunchScreen() {
                         <p className="font-display text-4xl font-black text-white tabular-nums">#{queueInfo.position}</p>
                       ) : null}
                       <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
-                        Cada amigo que se inscrever pelo teu link sobe-te na fila.
-                        {queueInfo.referralCount > 0 ? ` Já entraram ${queueInfo.referralCount} pelo teu link.` : ''}
+                        {t.referralText}
+                        {queueInfo.referralCount > 0 ? t.referralCount(queueInfo.referralCount) : ''}
                       </p>
                       <button
                         type="button"
@@ -264,7 +272,7 @@ export default function PrivateLaunchScreen() {
                         className="inline-flex items-center justify-center gap-2 w-full max-w-xs mx-auto bg-primary text-app font-semibold text-sm rounded-xl px-4 py-3"
                       >
                         <Share2 className="w-4 h-4" />
-                        Partilhar o meu link
+                        {t.shareButton}
                       </button>
                       <p className="text-[11px] text-zinc-500 break-all">{shareStatus || referralLink}</p>
                     </div>
@@ -278,7 +286,7 @@ export default function PrivateLaunchScreen() {
                     ) : (
                       <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-2 border border-white/[0.08] text-[11px] font-medium text-zinc-300">
                         <AlertCircle className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                        Guardado no dispositivo · será sincronizado automaticamente assim que houver rede
+                        {t.pendingBadge}
                       </span>
                     )}
                   </div>
@@ -291,7 +299,7 @@ export default function PrivateLaunchScreen() {
                       Garantir Acesso Antecipado VIP
                     </h2>
                     <p className="text-xs text-zinc-400">
-                      Entra na lista prioritária para receber convite de membro fundador.
+                      {t.formSubtitle}
                     </p>
                   </div>
 
@@ -305,7 +313,7 @@ export default function PrivateLaunchScreen() {
                   <div className="space-y-3">
                     <div>
                       <label className="block text-[12px] font-medium text-zinc-400 mb-1.5">
-                        O teu nome (opcional)
+                        {t.nameLabel}
                       </label>
                       <div className="relative">
                         <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -330,7 +338,7 @@ export default function PrivateLaunchScreen() {
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="o-teu-email@exemplo.com"
+                          placeholder={t.emailPlaceholder}
                           className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black/50 border border-white/[0.08] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-colors"
                         />
                       </div>
@@ -338,7 +346,7 @@ export default function PrivateLaunchScreen() {
 
                     <div>
                       <label className="block text-[12px] font-medium text-zinc-400 mb-1.5">
-                        Principal foco desportivo
+                        {t.goalLabel}
                       </label>
                       <div className="grid grid-cols-2 gap-2">
                         {GOALS.map((g) => {
@@ -359,7 +367,7 @@ export default function PrivateLaunchScreen() {
                               }`}
                             >
                               <Icon className={`w-3.5 h-3.5 flex-shrink-0 ${selected ? 'text-white' : 'text-zinc-500'}`} />
-                              <span className="text-[11px] font-medium leading-tight truncate">{g.label}</span>
+                              <span className="text-[11px] font-medium leading-tight truncate">{g.id === 'hibrido' ? t.goalHybrid : g.label}</span>
                             </button>
                           );
                         })}
@@ -372,7 +380,7 @@ export default function PrivateLaunchScreen() {
                     disabled={submitting}
                     className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-zinc-200 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
                   >
-                    <span>{submitting ? 'A registar...' : 'Garantir Vaga na Lista VIP'}</span>
+                    <span>{submitting ? t.submitting : 'Garantir Vaga na Lista VIP'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
 
@@ -386,7 +394,7 @@ export default function PrivateLaunchScreen() {
                       className="min-h-[44px] text-[12px] font-medium text-zinc-400 hover:text-white transition-colors underline underline-offset-4 cursor-pointer inline-flex items-center justify-center gap-1.5 py-1.5 px-3 touch-manipulation"
                     >
                       <Lock className="w-3.5 h-3.5 text-zinc-400" />
-                      <span>És membro fundador ou admin? Entrar aqui</span>
+                      <span>{t.founderLink}</span>
                     </button>
                   </div>
                 </form>
