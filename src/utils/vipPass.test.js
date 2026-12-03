@@ -6,6 +6,7 @@ import {
   buildVipInviteUrl,
   buildVipShareMessage,
   getVipPassStatus,
+  isRepeatedSignupResponse,
 } from './vipPass.js';
 
 test('normalizeVipCode limpa espacos e caracteres invalidos em maiusculas', () => {
@@ -62,4 +63,20 @@ test('getVipPassStatus distingue active, exhausted, expired e revoked', () => {
     getVipPassStatus({ uses_count: 0, max_uses: 3, revoked_at: '2026-12-02T00:00:00Z', expires_at: null }, now),
     'revoked',
   );
+});
+
+test('isRepeatedSignupResponse deteta conta existente mascarada pelo Supabase', () => {
+  assert.equal(
+    isRepeatedSignupResponse({ session: null, user: { id: 'u-1', identities: [] } }),
+    true,
+  );
+  assert.equal(
+    isRepeatedSignupResponse({ session: null, user: { id: 'u-2', identities: [{ id: 'id-1' }] } }),
+    false,
+  );
+  assert.equal(
+    isRepeatedSignupResponse({ session: { access_token: 'tok' }, user: { id: 'u-3', identities: [] } }),
+    false,
+  );
+  assert.equal(isRepeatedSignupResponse(null), false);
 });

@@ -4,6 +4,7 @@ import { AuthContext } from './authContextDef';
 import { CONSENT_VERSION } from '../legal/config';
 import { PRIVATE_LAUNCH_MODE } from '../config/launchMode';
 import { claimLocalDataOwner, clearUserScopedData, GUEST_USER_ID } from '../utils/userDataReset';
+import { isRepeatedSignupResponse } from '../utils/vipPass.js';
 
 import { publicOrigin } from '../platform/native.js';
 const GUEST_STORAGE_KEY = 'ab_fitness_guest_mode_v1';
@@ -179,6 +180,11 @@ export function AuthProvider({ children }) {
       },
     });
     if (error) throw error;
+    if (isRepeatedSignupResponse(data)) {
+      const repeatedErr = new Error('User already registered');
+      repeatedErr.code = 'user_already_exists';
+      throw repeatedErr;
+    }
     if (data.session) {
       setUser(data.user);
       setSession(data.session);

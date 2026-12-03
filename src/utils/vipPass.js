@@ -39,3 +39,12 @@ export function getVipPassStatus(pass, nowMs = Date.now()) {
   if (uses >= maxUses) return 'exhausted';
   return 'active';
 }
+
+export function isRepeatedSignupResponse(authData) {
+  return Boolean(
+    !authData?.session &&
+      authData?.user &&
+      Array.isArray(authData.user.identities) &&
+      authData.user.identities.length === 0,
+  );
+}

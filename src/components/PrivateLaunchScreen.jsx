@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -32,6 +32,11 @@ import { getAttribution } from '../utils/attribution';
 import { detectWaitlistLocale, waitlistCopy } from '../utils/waitlistLocale';
 import { isValidVipCodeFormat, normalizeVipCode } from '../utils/vipPass';
 import { publicOrigin } from '../platform/native.js';
+import { startFreeTrainer } from '../services/trainerService';
+import { L } from '../utils/hubLocale';
+
+const AuthScreen = lazy(() => import('./AuthScreen'));
+const FREE_TRAINER_FLAG = 'ab_pending_free_trainer_v1';
 
 const GOALS = [
   { id: 'hipertrofia', label: 'Hipertrofia Muscular', icon: Dumbbell },
@@ -50,6 +55,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
     signOut,
     isAdmin,
     isCeo,
+    refreshProfile,
   } = useAuth();
 
   const locale = useMemo(
@@ -98,11 +104,25 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
   const [vipAuthLoading, setVipAuthLoading] = useState(false);
   const [vipConfirmPendingEmail, setVipConfirmPendingEmail] = useState('');
   const [vipResending, setVipResending] = useState(false);
+  const [vipResetting, setVipResetting] = useState(false);
+  const [vipInfo, setVipInfo] = useState('');
 
   // Estado para conta ja autenticada sem passe ativo
   const [signedInCode, setSignedInCode] = useState(() => normalizedInitialCode);
   const [signedInRedeeming, setSignedInRedeeming] = useState(false);
   const [signedInError, setSignedInError] = useState('');
+
+  // Personal Trainer no plano grátis (até 3 alunos) a partir do ecrã privado
+  const [trainerSignup, setTrainerSignup] = useState(false);
+  const [pendingFreeTrainer, setPendingFreeTrainerState] = useState(() => {
+    try {
+      return localStorage.getItem(FREE_TRAINER_FLAG) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [freeTrainerLoading, setFreeTrainerLoading] = useState(false);
+  const [freeTrainerError, setFreeTrainerError] = useState('');
 
   const isUserLoggedInNonAdmin = Boolean(user && !isAdmin && !isCeo);
 
@@ -267,6 +287,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
   const handleVipAuthSubmit = async (e) => {
     e.preventDefault();
     setVipError('');
+    setVipInfo('');
     triggerHaptic(12);
     const cleanCode = normalizeVipCode(vipCode);
 
@@ -316,9 +337,9 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
       const msg = err?.message || '';
       if (msg.includes('Invalid login credentials')) {
         setVipError('E-mail ou palavra-passe incorretos.');
-      } else if (msg.includes('User already registered')) {
+      } else if (err?.code === 'user_already_exists' || msg.includes('User already registered')) {
         setVipAuthMode('login');
-        setVipError('Este e-mail já tem conta. Inicia sessão abaixo para ativar o passe VIP.');
+        setVipError('Este e-mail já tem conta no AB Fitness. Entra com a tua palavra-passe antiga ou toca em "Esqueci a palavra-passe" abaixo para definir uma nova.');
       } else if (msg.toLowerCase().includes('email not confirmed')) {
         setVipConfirmPendingEmail(vipEmail.trim());
       } else {
@@ -326,6 +347,26 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
       }
     } finally {
       setVipAuthLoading(false);
+    }
+  };
+
+  const handleVipForgotPassword = async () => {
+    setVipError('');
+    setVipInfo('');
+    if (!vipEmail.trim()) {
+      setVipError('Escreve o teu e-mail acima para receberes o link de recuperação.');
+      return;
+    }
+    triggerHaptic(8);
+    setVipResetting(true);
+    savePendingVipCode(vipCode);
+    try {
+      await requestPasswordReset(vipEmail.trim());
+      setVipInfo(`Enviámos um link para definir uma nova palavra-passe para ${vipEmail.trim()}. Depois de abrires o link, o passe VIP PRO ativa automaticamente.`);
+    } catch (err) {
+      setVipError(err?.message || 'Não foi possível enviar o e-mail de recuperação.');
+    } finally {
+      setVipResetting(false);
     }
   };
 
@@ -362,6 +403,54 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
   };
 
   const tierLabel = vipPreview?.grants_coach ? 'Personal Trainer PRO' : 'Acesso PRO';
+
+  const setPendingFreeTrainer = (on) => {
+    setPendingFreeTrainerState(on);
+    try {
+      if (on) localStorage.setItem(FREE_TRAINER_FLAG, '1');
+      else localStorage.removeItem(FREE_TRAINER_FLAG);
+    } catch {
+      // Sem storage: o botão continua disponível depois de entrar
+    }
+  };
+
+  const handleStartFreeTrainer = async () => {
+    if (freeTrainerLoading) return;
+    triggerHaptic(12);
+    setFreeTrainerLoading(true);
+    setFreeTrainerError('');
+    const { error } = await startFreeTrainer();
+    setFreeTrainerLoading(false);
+    if (error) {
+      setFreeTrainerError(error);
+      return;
+    }
+    setPendingFreeTrainer(false);
+    triggerHaptic([15, 35, 15]);
+    refreshProfile?.();
+  };
+
+  // Personal sem conta: registo ou login primeiro; depois o painel de sessão mostra "Começar grátis" em destaque.
+  if (trainerSignup && !user) {
+    return (
+      <Suspense fallback={<div className="min-h-dvh bg-app" />}>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(8);
+              setPendingFreeTrainer(false);
+              setTrainerSignup(false);
+            }}
+            className="glass-btn absolute z-10 left-4 top-[max(env(safe-area-inset-top,0px),12px)] min-h-[40px] px-3.5 rounded-full text-[12px] font-semibold text-white cursor-pointer"
+          >
+            Voltar
+          </button>
+          <AuthScreen hideGuest />
+        </div>
+      </Suspense>
+    );
+  }
 
   return (
     <div lang={locale} className="min-h-dvh bg-app text-zinc-100 flex flex-col justify-between selection:bg-white selection:text-black antialiased">
@@ -461,6 +550,27 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                 </button>
               </form>
 
+              <div className="space-y-2.5 pt-2 border-t border-white/[0.08]">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  {L('Sou personal trainer', 'Sou personal trainer')}
+                </p>
+                {freeTrainerError && <p className="text-[12px] text-rose-400">{freeTrainerError}</p>}
+                <button
+                  type="button"
+                  onClick={handleStartFreeTrainer}
+                  disabled={freeTrainerLoading}
+                  className={`w-full min-h-[48px] rounded-full text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 ${
+                    pendingFreeTrainer ? 'glass-btn-primary bg-primary text-app' : 'glass-btn text-white'
+                  }`}
+                >
+                  {freeTrainerLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                  <span>{L('Começar grátis com até 3 alunos', 'Começar grátis com até 3 alunos')}</span>
+                </button>
+                <p className="text-[11px] text-zinc-500 text-center">
+                  {L('Sem cartão. Entras já no Trainer Hub.', 'Sem cartão. Você entra direto no Trainer Hub.')}
+                </p>
+              </div>
+
               <button
                 type="button"
                 onClick={() => signOut()}
@@ -545,6 +655,13 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                         </div>
                       )}
 
+                      {vipInfo && (
+                        <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-[12px] flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>{vipInfo}</span>
+                        </div>
+                      )}
+
                       <input
                         type="text"
                         value={vipCode}
@@ -625,6 +742,13 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                         </div>
                       )}
 
+                      {vipInfo && (
+                        <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-[12px] flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>{vipInfo}</span>
+                        </div>
+                      )}
+
                       {vipAuthMode === 'register' && (
                         <div>
                           <label className="block text-[12px] font-medium text-zinc-400 mb-1">
@@ -661,9 +785,21 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                       </div>
 
                       <div>
-                        <label className="block text-[12px] font-medium text-zinc-400 mb-1">
-                          Palavra-passe
-                        </label>
+                        <div className="flex items-center justify-between mb-1">
+                          <label className="text-[12px] font-medium text-zinc-400">
+                            Palavra-passe
+                          </label>
+                          {vipAuthMode === 'login' && (
+                            <button
+                              type="button"
+                              onClick={handleVipForgotPassword}
+                              disabled={vipResetting}
+                              className="text-[11px] font-medium text-zinc-400 hover:text-white underline underline-offset-2 cursor-pointer"
+                            >
+                              {vipResetting ? 'A enviar...' : 'Esqueci a palavra-passe'}
+                            </button>
+                          )}
+                        </div>
                         <div className="relative">
                           <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                           <input
@@ -934,6 +1070,19 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                   </form>
                 </div>
               )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(8);
+                  setPendingFreeTrainer(true);
+                  setTrainerSignup(true);
+                }}
+                className="w-full min-h-[44px] rounded-full text-[13px] font-semibold text-zinc-300 hover:text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <span>{L('És personal trainer? Começa grátis com até 3 alunos', 'É personal trainer? Comece grátis com até 3 alunos')}</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           )}
         </div>
