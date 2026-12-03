@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ClipboardList, Play, MessageSquareText, ClipboardCheck, Check } from 'lucide-react';
+import { ClipboardList, Play, MessageSquareText, ClipboardCheck, Check, Target } from 'lucide-react';
 import { useAuth } from '../../context';
 import {
   listMyAssignedPrograms,
@@ -10,12 +10,14 @@ import {
   canUseTrainerHub
 } from '../../services/trainerService';
 import { getMyAnamnesisRequest } from '../../services/assessmentService';
+import { getMyHabitTargets } from '../../services/trainerProService';
+import { normalizeHabitTargets } from './trainerBillingAndHabits';
 import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
 import { isBeginnerProfile } from '../onboarding/profileSchema';
 import { triggerHaptic } from '../../utils/audio';
 import AnamnesisFormSheet from './AnamnesisFormSheet';
 
-/** "Prescrito pelo teu PT": treinos avulsos atribuídos pelo trainer, resposta ao check-in e pedido de anamnese. */
+/** "Prescrito pelo teu PT": treinos avulsos, resposta ao check-in, pedido de anamnese e metas de hábitos. */
 export default function AssignedProgramsCard({
   onStartWorkout,
   programs: externalPrograms = null,
@@ -32,6 +34,7 @@ export default function AssignedProgramsCard({
   const [anamnesisRequest, setAnamnesisRequest] = useState(null);
   const [anamnesisOpen, setAnamnesisOpen] = useState(false);
   const [anamnesisDoneNotice, setAnamnesisDoneNotice] = useState(false);
+  const [habitTargets, setHabitTargets] = useState(null);
   const isSimple = isBeginnerProfile(getLocalFitnessProfile());
 
   useEffect(() => {
@@ -55,24 +58,37 @@ export default function AssignedProgramsCard({
   useEffect(() => {
     if (!canUseTrainerHub(userId)) return undefined;
     let alive = true;
-    getMyAnamnesisRequest(userId)
-      .then((res) => {
-        if (alive) setAnamnesisRequest(res?.data || null);
-      })
-      .catch(() => {
-        if (alive) setAnamnesisRequest(null);
-      });
+    Promise.all([
+      getMyAnamnesisRequest(userId).catch(() => ({ data: null })),
+      getMyHabitTargets(userId).catch(() => ({ data: null }))
+    ]).then(([anamRes, habRes]) => {
+      if (!alive) return;
+      setAnamnesisRequest(anamRes?.data || null);
+      setHabitTargets(habRes?.data || null);
+    });
     return () => {
       alive = false;
     };
   }, [userId]);
+
+  const habitSummaryParts = useMemo(() => {
+    const clean = normalizeHabitTargets(habitTargets || {});
+    const parts = [];
+    if (clean.water_ml != null) parts.push(`${(clean.water_ml / 1000).toFixed(1).replace('.', ',')} L água`);
+    if (clean.steps_daily != null) parts.push(`${clean.steps_daily.toLocaleString('pt-PT')} passos/dia`);
+    if (clean.runs_weekly != null) parts.push(`${clean.runs_weekly} corridas/sem`);
+    if (clean.sleep_hours != null) parts.push(`${clean.sleep_hours.toFixed(1).replace('.', ',')}h sono`);
+    return parts;
+  }, [habitTargets]);
 
   const programs = externalData ? (externalPrograms || []) : fetchedPrograms;
   const trainer = externalData ? externalTrainer : fetchedTrainer;
   const latestReply = externalData ? externalReply : fetchedReply;
   const hasReply = Boolean(latestReply?.coach_reply);
 
-  if (!programs.length && !hasReply && !anamnesisRequest && !anamnesisDoneNotice) return null;
+  if (!programs.length && !hasReply && !anamnesisRequest && !anamnesisDoneNotice && habitSummaryParts.length === 0) {
+    return null;
+  }
 
   return (
     <>
@@ -117,6 +133,15 @@ export default function AssignedProgramsCard({
               <strong className="text-white">{trainer?.full_name || 'O teu PT'}</strong>
               {latestReply.workout_title ? ` (${latestReply.workout_title})` : ''}: "{latestReply.coach_reply}"
             </p>
+          </div>
+        )}
+
+        {habitSummaryParts.length > 0 && (
+          <div className="px-4 py-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] flex items-center gap-2.5 text-[12px] text-zinc-300 tabular-nums">
+            <Target className="w-4 h-4 text-zinc-300 shrink-0" strokeWidth={1.75} />
+            <span className="truncate">
+              <strong className="text-white font-semibold">Metas do teu PT:</strong> {habitSummaryParts.join(' · ')}
+            </span>
           </div>
         )}
 

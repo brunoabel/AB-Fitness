@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, RefreshCw, Ticket, Layers, MoreHorizontal } from 'lucide-react';
 import { useAuth } from '../../context';
 import {
@@ -9,6 +9,8 @@ import {
   getAthleteStrengthSnapshot,
   computeRosterAdherence
 } from '../../services/trainerService';
+import { getRosterBillingAndHabits } from '../../services/trainerProService';
+import { computeMonthlyRevenueSummary, formatCurrencyCents } from './trainerBillingAndHabits';
 import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
 import { extractTopPrsAndLatestWeights } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
@@ -39,6 +41,15 @@ export default function TrainerHubView({ onBack }) {
   const [loadError, setLoadError] = useState(null);
   const [actionError, setActionError] = useState(null);
 
+  const mergeBillingIntoRoster = async (rows) => {
+    const list = rows || [];
+    const ids = list.map((r) => r.athlete_id).filter(Boolean);
+    if (ids.length === 0) return list;
+    const { data: billingMap } = await getRosterBillingAndHabits(ids);
+    if (!billingMap) return list;
+    return list.map((r) => ({ ...r, ...(billingMap[r.athlete_id] || {}) }));
+  };
+
   const load = async () => {
     setLoadError(null);
     try {
@@ -46,7 +57,7 @@ export default function TrainerHubView({ onBack }) {
       if (error) {
         setLoadError('Não foi possível carregar os atletas.');
       } else {
-        setRoster(data || []);
+        setRoster(await mergeBillingIntoRoster(data || []));
       }
     } catch {
       setLoadError('Não foi possível carregar os atletas.');
@@ -59,12 +70,13 @@ export default function TrainerHubView({ onBack }) {
   useEffect(() => {
     let alive = true;
     getRosterOverview()
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         if (!alive) return;
         if (error) {
           setLoadError('Não foi possível carregar os atletas.');
         } else {
-          setRoster(data || []);
+          const enriched = await mergeBillingIntoRoster(data || []);
+          if (alive) setRoster(enriched);
         }
       })
       .catch(() => {
@@ -83,6 +95,8 @@ export default function TrainerHubView({ onBack }) {
 
   const activeToday = roster.filter((a) => isSameDay(a.last_session_at)).length;
   const avgAdherence = computeRosterAdherence(roster);
+  const revenue = useMemo(() => computeMonthlyRevenueSummary(roster), [roster]);
+  const revenueLabel = revenue.configuredCount > 0 ? formatCurrencyCents(revenue.totalCents, revenue.currency) : null;
   const alerts = roster.filter(isAlert);
   const selectedAthlete = roster.find((a) => a.athlete_id === selectedAthleteId) || null;
 
@@ -262,7 +276,9 @@ export default function TrainerHubView({ onBack }) {
 
         {/* Ledger Editorial de Comando (sem caixas KPI) */}
         <div
-          className={`${selectedAthleteId ? 'hidden md:grid' : 'grid'} max-w-6xl mx-auto px-4 sm:px-6 py-3 grid-cols-3 divide-x divide-white/[0.08] border-t border-white/[0.06]`}
+          className={`${selectedAthleteId ? 'hidden md:grid' : 'grid'} max-w-6xl mx-auto px-4 sm:px-6 py-3 ${
+            revenueLabel ? 'grid-cols-2 sm:grid-cols-4 gap-y-2 sm:divide-x sm:divide-white/[0.08]' : 'grid-cols-3 divide-x divide-white/[0.08]'
+          } border-t border-white/[0.06]`}
         >
           <div className="pr-3">
             <span className="block text-[11px] text-zinc-400">Atletas ativos</span>
@@ -276,12 +292,22 @@ export default function TrainerHubView({ onBack }) {
               {activeToday}<span className="text-zinc-500 font-normal">/{roster.length}</span>
             </span>
           </div>
-          <div className="pl-3">
+          <div className={revenueLabel ? 'pr-3 sm:px-3' : 'pl-3'}>
             <span className="block text-[11px] text-zinc-400">Aderência 7d</span>
             <span className="font-display text-[22px] font-bold tabular-nums text-white leading-tight mt-0.5 block">
               {avgAdherence}%
             </span>
           </div>
+          {revenueLabel && (
+            <div className="pl-3">
+              <span className="block text-[11px] text-zinc-400">
+                Mensalidades{revenue.overdueCount > 0 ? ` (${revenue.overdueCount} atraso)` : ''}
+              </span>
+              <span className="font-display text-[22px] font-bold tabular-nums text-white leading-tight mt-0.5 block">
+                {revenueLabel}
+              </span>
+            </div>
+          )}
         </div>
 
         {alerts.length > 0 && (

@@ -42,6 +42,7 @@ import { isAthleteVerified } from '../../utils/userVerification';
 import ProgramBuilderSheet from './ProgramBuilderSheet';
 import AthleteFeedback from './AthleteFeedback';
 import AthleteAssessmentsPanel from './AthleteAssessmentsPanel';
+import AthleteBillingHabitsPanel from './AthleteBillingHabitsPanel';
 import {
   computeFourWeekVolumeTrend,
   extractTopPrsAndLatestWeights,
@@ -769,6 +770,16 @@ export default function AthleteWorkspace({
             athleteId={athleteId}
             trainerId={user?.id}
             athleteFitness={context?.fitness}
+          />
+
+          {/* Plano, Mensalidade e Metas 360 */}
+          <AthleteBillingHabitsPanel
+            athleteId={athleteId}
+            athleteName={displayName}
+            initialBilling={athleteSummary}
+            initialHabits={athleteSummary?.habit_targets}
+            biometrics={context?.recovery?.biometrics}
+            onBillingUpdated={onTagsChanged}
           />
 
           {/* Nota Privada do Treinador */}

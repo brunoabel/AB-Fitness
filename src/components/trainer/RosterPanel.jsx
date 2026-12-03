@@ -4,6 +4,7 @@ import { SkeletonList } from '../ui/Skeleton';
 import WeekStrip from './WeekStrip';
 import { isAlert, alertReason } from './RedFlagList';
 import { getProgramExpiryStatus } from './trainerAnalytics';
+import { computeEffectiveBillingStatus } from './trainerBillingAndHabits';
 import { triggerHaptic } from '../../utils/audio';
 
 const FILTERS = [
@@ -39,7 +40,10 @@ const alertWeight = (ath) => {
   if (Number(ath.last_actual_rpe) >= 9.5) return 2;
   const expiry = getProgramExpiryStatus(ath.nearest_program_expires_at);
   if (expiry?.expired) return 1.8;
+  const billing = computeEffectiveBillingStatus(ath);
+  if (billing.status === 'overdue') return 1.6;
   if (expiry?.expiringSoon) return 1.5;
+  if (billing.status === 'due_soon') return 1.2;
   if (isAlert(ath)) return 1;
   return 0;
 };
@@ -105,7 +109,7 @@ export default function RosterPanel({
                 onClick={() => { triggerHaptic(8); onFilterChange(f.id); }}
                 className={`shrink-0 min-h-[34px] px-3.5 rounded-full border text-[12px] font-semibold tabular-nums cursor-pointer transition-colors ${
                   filter === f.id
-                    ? 'bg-accent border-accent-hover text-white'
+                    ? 'bg-white border-white text-black'
                     : 'bg-surface border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20'
                 }`}
               >
@@ -119,7 +123,7 @@ export default function RosterPanel({
                 onClick={() => { triggerHaptic(8); onFilterChange(filter === `tag:${tag}` ? 'all' : `tag:${tag}`); }}
                 className={`shrink-0 min-h-[34px] px-3.5 rounded-full border text-[12px] font-semibold cursor-pointer transition-colors ${
                   filter === `tag:${tag}`
-                    ? 'bg-accent border-accent-hover text-white'
+                    ? 'bg-white border-white text-black'
                     : 'bg-surface border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20'
                 }`}
               >
@@ -180,6 +184,7 @@ export default function RosterPanel({
             const initials = (ath.full_name || 'A').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
             const selected = ath.athlete_id === selectedAthleteId;
             const reason = alertReason(ath);
+            const billing = computeEffectiveBillingStatus(ath);
             return (
               <div
                 key={ath.roster_id}
@@ -217,6 +222,14 @@ export default function RosterPanel({
                         <>
                           <span aria-hidden="true" className="mx-1.5 text-zinc-600">·</span>
                           <span className="text-white font-semibold">{ath.streak}d</span>
+                        </>
+                      )}
+                      {(billing.status === 'overdue' || billing.status === 'due_soon') && (
+                        <>
+                          <span aria-hidden="true" className="mx-1.5 text-zinc-600">·</span>
+                          <span className={`font-semibold ${billing.status === 'overdue' ? 'text-rose-400' : 'text-amber-300'}`}>
+                            {billing.label}
+                          </span>
                         </>
                       )}
                     </p>
