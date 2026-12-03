@@ -755,3 +755,34 @@ export async function flushPostWorkoutCheckinQueue(userId) {
     sendFn: sendPostWorkoutCheckinJob
   });
 }
+
+// ---------- Plano grátis do PT (migration 20261208): até 3 alunos ativos ----------
+
+/** Passa o próprio utilizador a Personal Trainer no plano grátis. */
+export async function startFreeTrainer() {
+  if (!canUseTrainerHub()) return fail('Sem sessão');
+  const { error } = await supabase.rpc('start_free_trainer');
+  if (error) return fail(error);
+  return { data: true, error: null };
+}
+
+/** { freeTier, limit, activeCount } do PT com sessão; `limit` null = sem limite. Null se a migration faltar. */
+export async function getMyTrainerPlan() {
+  if (!canUseTrainerHub()) return { data: null, error: null };
+  try {
+    const { data, error } = await supabase.rpc('get_my_trainer_plan');
+    if (error) return { data: null, error: null };
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row) return { data: null, error: null };
+    return {
+      data: {
+        freeTier: Boolean(row.free_tier),
+        limit: row.athlete_limit == null ? null : Number(row.athlete_limit),
+        activeCount: Number(row.active_count) || 0
+      },
+      error: null
+    };
+  } catch {
+    return { data: null, error: null };
+  }
+}

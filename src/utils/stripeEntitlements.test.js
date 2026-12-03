@@ -48,6 +48,27 @@ describe('Stripe — patch do perfil', () => {
     assert.equal('role' in fromAdmin, false);
   });
 
+  it('com o plano grátis, o fim da subscrição mantém o PT no Hub com limite', () => {
+    const ended = { isPro: false, trainerActive: false, trialing: false };
+    const patch = buildEntitlementPatch(
+      { role: 'coach', trainer_subscription_active: true, trainer_role_from_stripe: true, trainer_free_tier: false },
+      ended,
+      { now: NOW }
+    );
+    assert.equal('role' in patch, false);
+    assert.equal(patch.trainer_free_tier, true);
+    assert.equal(patch.trainer_role_from_stripe, false);
+    assert.equal(patch.trainer_subscription_active, false);
+
+    const freeUpgrades = buildEntitlementPatch(
+      { role: 'coach', trainer_subscription_active: false, trainer_role_from_stripe: false, trainer_free_tier: true },
+      { isPro: true, trainerActive: true, trialing: false },
+      { now: NOW }
+    );
+    assert.equal('role' in freeUpgrades, false);
+    assert.equal(freeUpgrades.trainer_subscription_active, true);
+  });
+
   it('nunca rebaixa admin ou CEO', () => {
     const patch = buildEntitlementPatch({ role: 'ceo', trainer_subscription_active: false, trainer_role_from_stripe: false }, { isPro: true, trainerActive: true, trialing: false }, { now: NOW });
     assert.equal('role' in patch, false);

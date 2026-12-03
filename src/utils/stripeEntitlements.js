@@ -28,6 +28,7 @@ export function computeEntitlements(subscriptions, trainerPriceId) {
  * Patch a aplicar em public.profiles.
  * A role só muda entre 'athlete' e 'coach', e só é revertida quando foi o próprio Stripe a concedê-la
  * (trainer_role_from_stripe): um PT promovido por um admin nunca perde o acesso por causa da faturação.
+ * Com a coluna trainer_free_tier, o fim da assinatura passa o PT ao plano grátis em vez de o tirar do Hub.
  * As colunas do plano Trainer só entram no patch quando já existem no perfil (migration 20261146).
  */
 export function buildEntitlementPatch(profile, entitlements, { customerId = null, now = new Date().toISOString() } = {}) {
@@ -48,7 +49,12 @@ export function buildEntitlementPatch(profile, entitlements, { customerId = null
     patch.role = 'coach';
     patch.trainer_role_from_stripe = true;
   } else if (!entitlements.trainerActive && profile.trainer_role_from_stripe) {
-    if (role === 'coach') patch.role = 'athlete';
+    // Com o plano grátis (migration 20261208) o PT continua no Hub, limitado a 3 alunos; sem ela, volta a atleta.
+    const hasFreeTier = Object.prototype.hasOwnProperty.call(profile, 'trainer_free_tier');
+    if (role === 'coach') {
+      if (hasFreeTier) patch.trainer_free_tier = true;
+      else patch.role = 'athlete';
+    }
     patch.trainer_role_from_stripe = false;
   }
   return patch;

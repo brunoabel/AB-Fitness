@@ -352,7 +352,7 @@ export default function SidebarDrawer({
                       <DrawerRow
                         icon={Users}
                         label="Sou Personal Trainer"
-                        hint="Plano Personal Trainer com Trainer Hub"
+                        hint="Trainer Hub grátis até 3 alunos"
                         onClick={() => {
                           triggerHaptic(10);
                           setTrainerPlanOpen(true);

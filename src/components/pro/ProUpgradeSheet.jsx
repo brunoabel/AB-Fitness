@@ -13,6 +13,8 @@ import {
 } from '../../platform/nativePurchases.js';
 import { useAuth } from '../../context';
 import { triggerHaptic } from '../../utils/audio';
+import { startFreeTrainer } from '../../services/trainerService';
+import { L } from '../../utils/hubLocale';
 
 // Só o que o PRO desbloqueia hoje no app; nada de promessas de funcionalidades por lançar
 const PRO_BENEFITS = [
@@ -27,7 +29,7 @@ const TRAINER_BENEFITS = [
   'Trainer Hub com a tua lista de atletas, código de convite e construtor de programas',
   'Alertas de risco e check-ins pós-treino de cada atleta',
   'Os teus atletas ganham 14 dias de PRO ao entrar com o teu código',
-  'Inclui tudo o que o PRO desbloqueia'
+  'Alunos ilimitados (o plano grátis vai até 3) e tudo o que o PRO desbloqueia'
 ];
 
 const REASON_TITLES = {
@@ -44,8 +46,9 @@ const REASON_TITLES = {
  * `plan`: 'pro' (por omissão) ou 'trainer' (Personal Trainer).
  */
 export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', onClose }) {
-  const { user, refreshProfile } = useAuth();
+  const { user, refreshProfile, isTrainer } = useAuth();
   const [status, setStatus] = useState('idle');
+  const [freeStatus, setFreeStatus] = useState('idle');
   const [restoreStatus, setRestoreStatus] = useState('idle');
   const [error, setError] = useState('');
   const [restoreMessage, setRestoreMessage] = useState('');
@@ -116,6 +119,20 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
       setStatus('idle');
       setError(err);
     }
+  };
+
+  const handleStartFree = async () => {
+    triggerHaptic(12);
+    setFreeStatus('loading');
+    setError('');
+    const { error: err } = await startFreeTrainer();
+    setFreeStatus('idle');
+    if (err) {
+      setError(err);
+      return;
+    }
+    refreshProfile?.();
+    onClose?.();
   };
 
   const handleNativePurchase = async () => {
@@ -297,6 +314,23 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
                 Política de Privacidade
               </a>
             </div>
+          </div>
+        )}
+
+        {isTrainerPlan && !isTrainer && (
+          <div className="pt-1 space-y-1.5">
+            <button
+              type="button"
+              onClick={handleStartFree}
+              disabled={freeStatus === 'loading' || status === 'loading'}
+              className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 glass-btn text-zinc-100 font-semibold text-[13px] rounded-xl px-4 py-3 disabled:opacity-60 cursor-pointer"
+            >
+              {freeStatus === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {L('Começar grátis com até 3 alunos', 'Começar grátis com até 3 alunos')}
+            </button>
+            <p className="text-[11px] text-zinc-500 text-center">
+              {L('Sem cartão. Assinas quando quiseres alunos ilimitados.', 'Sem cartão. Assine quando quiser alunos ilimitados.')}
+            </p>
           </div>
         )}
       </ModalPanel>

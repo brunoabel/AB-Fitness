@@ -17,6 +17,7 @@ import { extractTopPrsAndLatestWeights } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
 import InviteCodeSheet from './InviteCodeSheet';
 import TrainerCredentialCard, { VerifiedTrainerBadge } from './TrainerCredentialCard';
+import TrainerPlanBar from './TrainerPlanBar';
 import RosterPanel from './RosterPanel';
 import RedFlagList, { isAlert } from './RedFlagList';
 import AthleteWorkspace from './AthleteWorkspace';
@@ -338,6 +339,9 @@ export default function TrainerHubView({ onBack }) {
           </div>
         )}
       </header>
+      <div className="shrink-0 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-3 empty:hidden">
+        <TrainerPlanBar refreshKey={roster.length} />
+      </div>
       <div className="shrink-0 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-3 empty:hidden">
         <TrainerCredentialCard trainerId={user?.id} />
       </div>
