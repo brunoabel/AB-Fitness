@@ -34,6 +34,7 @@ import { isValidVipCodeFormat, normalizeVipCode } from '../utils/vipPass';
 import { publicOrigin } from '../platform/native.js';
 import { startFreeTrainer } from '../services/trainerService';
 import { L } from '../utils/hubLocale';
+import SignupCodeForm from './SignupCodeForm';
 
 const AuthScreen = lazy(() => import('./AuthScreen'));
 const FREE_TRAINER_FLAG = 'ab_pending_free_trainer_v1';
@@ -402,6 +403,19 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
     }
   };
 
+  // Conta confirmada pelo código: a sessão já existe, por isso ativa o passe como no login
+  const handleVipCodeVerified = async () => {
+    const cleanCode = normalizeVipCode(vipCode);
+    const { error: redeemErr } = await redeemVipPass(cleanCode);
+    setVipConfirmPendingEmail('');
+    if (redeemErr) {
+      setSignedInCode(cleanCode);
+      setSignedInError(redeemErr);
+      return;
+    }
+    onVipRedeemed?.();
+  };
+
   const tierLabel = vipPreview?.grants_coach ? 'Personal Trainer PRO' : 'Acesso PRO';
 
   const setPendingFreeTrainer = (on) => {
@@ -624,9 +638,10 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                       <div className="space-y-1.5">
                         <h2 className="text-[16px] font-bold text-white">Conta criada</h2>
                         <p className="text-[13px] text-zinc-300 leading-relaxed">
-                          Confirma o e-mail enviado para <strong className="text-white">{vipConfirmPendingEmail}</strong> para entrar automaticamente com acesso PRO liberado.
+                          Escreve o código de 8 dígitos enviado para <strong className="text-white">{vipConfirmPendingEmail}</strong> para entrar com o acesso PRO liberado.
                         </p>
                       </div>
+                      <SignupCodeForm email={vipConfirmPendingEmail} onVerified={handleVipCodeVerified} />
                       <button
                         type="button"
                         onClick={handleResendConfirmation}

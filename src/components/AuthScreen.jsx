@@ -14,6 +14,7 @@ import { useAuth } from '../context';
 import { triggerHaptic } from '../utils/audio';
 import ABLogo from './ABLogo';
 import ConsentCheckboxes from './legal/ConsentCheckboxes';
+import SignupCodeForm from './SignupCodeForm';
 
 // hideGuest: no convite de PT o vínculo exige conta, por isso o modo convidado não aparece
 export default function AuthScreen({ hideGuest = false }) {
@@ -83,7 +84,7 @@ export default function AuthScreen({ hideGuest = false }) {
           setSuccessMessage('Conta criada com sucesso! A ligar ao painel...');
         } else {
           setPendingConfirmationEmail(email.trim());
-          setSuccessMessage('Conta criada! Enviámos um e-mail de confirmação. Toque na ligação recebida para aceder ao AB Fitness.');
+          setSuccessMessage('Conta criada! Enviámos um e-mail com um código de 8 dígitos para aceder ao AB Fitness.');
         }
       }
     } catch (err) {
@@ -220,8 +221,17 @@ export default function AuthScreen({ hideGuest = false }) {
                 <span>Confirmação pendente</span>
               </div>
               <p className="text-[11px] text-zinc-300 leading-relaxed">
-                Enviámos uma ligação para <strong className="text-white">{pendingConfirmationEmail}</strong>. Verifique a caixa de entrada e a pasta de spam.
+                Enviámos um código para <strong className="text-white">{pendingConfirmationEmail}</strong>. Escreva-o abaixo ou toque na ligação do e-mail. Verifique também a pasta de spam.
               </p>
+              <SignupCodeForm
+                email={pendingConfirmationEmail}
+                onVerified={() => {
+                  setPendingConfirmationEmail('');
+                  setErrorMessage('');
+                  setResendSuccess('');
+                  setSuccessMessage('E-mail confirmado. A entrar...');
+                }}
+              />
               <button
                 type="button"
                 onClick={handleResendConfirmation}

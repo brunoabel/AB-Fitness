@@ -241,6 +241,21 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  // Confirmar o registo com o código de 8 dígitos do e-mail (alternativa ao link)
+  const verifySignupCode = async (targetEmail, code) => {
+    if (!configured || !supabase) throw new Error('Supabase não configurado.');
+    const token = String(code || '').replace(/\D/g, '');
+    const { data, error } = await supabase.auth.verifyOtp({ email: (targetEmail || '').trim(), token, type: 'signup' });
+    if (error) throw error;
+    if (data.session) {
+      setUser(data.user);
+      setSession(data.session);
+      setIsGuest(false);
+      localStorage.removeItem(GUEST_STORAGE_KEY);
+    }
+    return data;
+  };
+
   // Dados locais pertencem a uma conta: se entrar outra conta neste aparelho, limpa antes de misturar históricos
   useEffect(() => {
     if (!userId) return undefined;
@@ -349,6 +364,7 @@ export function AuthProvider({ children }) {
     signInWithEmail,
     signUpWithEmail,
     resendConfirmationEmail,
+    verifySignupCode,
     requestPasswordReset,
     updatePassword,
     passwordRecovery,
