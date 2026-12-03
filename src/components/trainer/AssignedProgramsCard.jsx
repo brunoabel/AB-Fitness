@@ -20,6 +20,8 @@ import TrainerChatSheet from './TrainerChatSheet';
 import { formatBlockBadge } from './trainerPeriodization';
 import { L } from '../../utils/hubLocale';
 import { VerifiedTrainerBadge } from './TrainerCredentialCard';
+import PixChargeCard from './PixChargeCard';
+import { getMyOpenCharges } from '../../services/trainerPixService';
 
 /** "Prescrito pelo teu PT": treinos avulsos, resposta ao check-in, pedido de anamnese e metas de hábitos. */
 export default function AssignedProgramsCard({
@@ -41,6 +43,7 @@ export default function AssignedProgramsCard({
   const [habitTargets, setHabitTargets] = useState(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [unreadChat, setUnreadChat] = useState(0);
+  const [openCharges, setOpenCharges] = useState([]);
   const isSimple = isBeginnerProfile(getLocalFitnessProfile());
 
   useEffect(() => {
@@ -66,11 +69,13 @@ export default function AssignedProgramsCard({
     let alive = true;
     Promise.all([
       getMyAnamnesisRequest(userId).catch(() => ({ data: null })),
-      getMyHabitTargets(userId).catch(() => ({ data: null }))
-    ]).then(([anamRes, habRes]) => {
+      getMyHabitTargets(userId).catch(() => ({ data: null })),
+      getMyOpenCharges(userId).catch(() => ({ data: [] }))
+    ]).then(([anamRes, habRes, chargesRes]) => {
       if (!alive) return;
       setAnamnesisRequest(anamRes?.data || null);
       setHabitTargets(habRes?.data || null);
+      setOpenCharges(chargesRes?.data || []);
     });
     return () => {
       alive = false;
@@ -114,7 +119,8 @@ export default function AssignedProgramsCard({
     !anamnesisRequest &&
     !anamnesisDoneNotice &&
     habitSummaryParts.length === 0 &&
-    !resolvedTrainerId
+    !resolvedTrainerId &&
+    openCharges.length === 0
   ) {
     return null;
   }
@@ -128,6 +134,16 @@ export default function AssignedProgramsCard({
             <span>{L('Anamnese enviada ao teu treinador.', 'Anamnese enviada ao seu treinador.')}</span>
           </div>
         )}
+
+        {openCharges.map((charge) => (
+          <PixChargeCard
+            key={charge.id}
+            charge={charge}
+            onReported={(id) =>
+              setOpenCharges((list) => list.map((c) => (c.id === id ? { ...c, status: 'reported' } : c)))
+            }
+          />
+        ))}
 
         {anamnesisRequest && (
           <div className="px-4 py-3.5 rounded-3xl bg-gradient-to-b from-[#0E131D] via-[#080A0F] to-[#050608] border border-white/[0.08] border-t-white/[0.14] flex items-center justify-between gap-3">

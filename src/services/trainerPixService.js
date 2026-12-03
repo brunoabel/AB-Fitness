@@ -1,0 +1,128 @@
+/**
+ * Cobrança por Pix do Trainer Hub (migration 20261207). O dinheiro vai direto do aluno para a chave do PT.
+ * Degrada em silêncio se a migration ainda não tiver sido aplicada.
+ */
+import { supabase } from '../lib/supabase.js';
+import { canUseTrainerHub } from './trainerService.js';
+import { normalizeMerchantText, normalizePixKey } from '../utils/pixBrCode.js';
+
+const fail = (error) => ({ data: null, error: error?.message || String(error) });
+
+export async function getMyPixSettings(trainerId) {
+  if (!canUseTrainerHub(trainerId) || !trainerId) return { data: null, error: null };
+  try {
+    const { data, error } = await supabase
+      .from('trainer_pix_settings')
+      .select('trainer_id, key_type, pix_key, receiver_name, receiver_city, updated_at')
+      .eq('trainer_id', trainerId)
+      .maybeSingle();
+    if (error) return { data: null, error: null };
+    return { data: data || null, error: null };
+  } catch {
+    return { data: null, error: null };
+  }
+}
+
+export async function savePixSettings({ trainerId, keyType, pixKey, receiverName, receiverCity }) {
+  if (!canUseTrainerHub(trainerId) || !trainerId) return fail('Sem sessão');
+  const norm = normalizePixKey(keyType, pixKey);
+  if (norm.error) return fail(norm.error);
+  const name = normalizeMerchantText(receiverName, 25);
+  const city = normalizeMerchantText(receiverCity, 15);
+  if (!name) return fail('Informe o nome de quem recebe.');
+  if (!city) return fail('Informe a cidade.');
+
+  const row = {
+    trainer_id: trainerId,
+    key_type: keyType,
+    pix_key: norm.key,
+    receiver_name: name,
+    receiver_city: city,
+    updated_at: new Date().toISOString()
+  };
+  const { data, error } = await supabase
+    .from('trainer_pix_settings')
+    .upsert(row, { onConflict: 'trainer_id' })
+    .select('trainer_id, key_type, pix_key, receiver_name, receiver_city, updated_at')
+    .single();
+  if (error) return fail(error);
+  return { data, error: null };
+}
+
+/** Últimas cobranças de um aluno (lado do PT). */
+export async function listAthleteCharges(trainerId, athleteId, limit = 6) {
+  if (!canUseTrainerHub(trainerId) || !trainerId || !athleteId) return { data: [], error: null };
+  try {
+    const { data, error } = await supabase
+      .from('trainer_charges')
+      .select('id, athlete_id, amount_cents, reference_month, due_date, txid, status, reported_at, paid_at, created_at')
+      .eq('trainer_id', trainerId)
+      .eq('athlete_id', athleteId)
+      .order('reference_month', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) return { data: [], error: null };
+    return { data: data || [], error: null };
+  } catch {
+    return { data: [], error: null };
+  }
+}
+
+export async function createCharge({ athleteId, amountCents, dueDate }) {
+  if (!canUseTrainerHub() || !athleteId) return fail('Sem sessão');
+  const { data, error } = await supabase.rpc('create_trainer_charge', {
+    p_athlete_id: athleteId,
+    p_amount_cents: Math.round(Number(amountCents)),
+    p_due_date: dueDate
+  });
+  if (error) return fail(error);
+  return { data, error: null };
+}
+
+/** Cria as cobranças do mês que vencem em até 5 dias. Devolve quantas criou (0 se a migration faltar). */
+export async function ensureMonthlyCharges() {
+  if (!canUseTrainerHub()) return { data: 0, error: null };
+  try {
+    const { data, error } = await supabase.rpc('ensure_trainer_monthly_charges');
+    if (error) return { data: 0, error: null };
+    return { data: Number(data) || 0, error: null };
+  } catch {
+    return { data: 0, error: null };
+  }
+}
+
+export async function confirmChargePaid(chargeId, nextDueDate = null) {
+  if (!canUseTrainerHub() || !chargeId) return fail('Sem sessão');
+  const { error } = await supabase.rpc('confirm_trainer_charge_paid', {
+    p_charge_id: chargeId,
+    p_next_due_date: nextDueDate || null
+  });
+  if (error) return fail(error);
+  return { data: true, error: null };
+}
+
+export async function cancelCharge(chargeId) {
+  if (!canUseTrainerHub() || !chargeId) return fail('Sem sessão');
+  const { error } = await supabase.rpc('cancel_trainer_charge', { p_charge_id: chargeId });
+  if (error) return fail(error);
+  return { data: true, error: null };
+}
+
+/** Lado do aluno: cobranças em aberto com a chave do PT para montar o Pix. */
+export async function getMyOpenCharges(userId) {
+  if (!canUseTrainerHub(userId) || !userId) return { data: [], error: null };
+  try {
+    const { data, error } = await supabase.rpc('get_my_trainer_charges');
+    if (error) return { data: [], error: null };
+    return { data: Array.isArray(data) ? data : [], error: null };
+  } catch {
+    return { data: [], error: null };
+  }
+}
+
+export async function reportChargePaid(chargeId) {
+  if (!canUseTrainerHub() || !chargeId) return fail('Sem sessão');
+  const { error } = await supabase.rpc('report_trainer_charge_paid', { p_charge_id: chargeId });
+  if (error) return fail(error);
+  return { data: true, error: null };
+}

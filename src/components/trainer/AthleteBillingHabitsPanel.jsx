@@ -16,6 +16,7 @@ import {
 } from '../../services/trainerProService';
 import { triggerHaptic } from '../../utils/audio';
 import { L } from '../../utils/hubLocale';
+import PixChargeSection from './PixChargeSection';
 
 const INPUT_CLASS =
   'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[13px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 tabular-nums';
@@ -66,6 +67,7 @@ export default function AthleteBillingHabitsPanel({
   const [savingHabits, setSavingHabits] = useState(false);
   const [actionError, setActionError] = useState('');
   const [savedFlash, setSavedFlash] = useState('');
+  const [pixOpen, setPixOpen] = useState(false);
 
   const latestAthleteRef = useRef(athleteId);
   latestAthleteRef.current = athleteId;
@@ -92,6 +94,7 @@ export default function AthleteBillingHabitsPanel({
   const billingInfo = useMemo(() => computeEffectiveBillingStatus(activeBilling), [activeBilling]);
   const feeDisplay = formatCurrencyCents(activeBilling.monthly_fee_cents, activeBilling.currency || 'EUR');
   const dueDisplay = fmtDate(activeBilling.next_due_date);
+  const pixEnabled = activeBilling.currency === 'BRL' && Number(activeBilling.monthly_fee_cents) > 0;
 
   const sleepHoursActual = useMemo(() => {
     const sec = Number(biometrics?.sleep_duration_seconds);
@@ -214,6 +217,19 @@ export default function AthleteBillingHabitsPanel({
     onBillingUpdated?.();
   };
 
+  const handlePixPaid = (nextDate) => {
+    setBillingOverride({
+      athleteId,
+      data: {
+        ...activeBilling,
+        billing_status: 'paid',
+        last_paid_at: new Date().toISOString(),
+        next_due_date: nextDate
+      }
+    });
+    onBillingUpdated?.();
+  };
+
   const handleSaveHabits = async (e) => {
     e.preventDefault();
     if (savingHabits) return;
@@ -278,7 +294,7 @@ export default function AthleteBillingHabitsPanel({
           </div>
 
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            {(billingInfo.status === 'overdue' || billingInfo.status === 'due_soon') && (
+            {(billingInfo.status === 'overdue' || billingInfo.status === 'due_soon') && !(pixEnabled && pixOpen) && (
               <>
                 <button
                   type="button"
@@ -384,6 +400,16 @@ export default function AthleteBillingHabitsPanel({
               {savingBilling ? L('A guardar...', 'Salvando...') : L('Guardar plano', 'Salvar plano')}
             </button>
           </form>
+        )}
+
+        {pixEnabled && (
+          <PixChargeSection
+            athleteId={athleteId}
+            athleteName={athleteName}
+            billing={activeBilling}
+            onOpenChargeChange={setPixOpen}
+            onPaid={handlePixPaid}
+          />
         )}
       </div>
 

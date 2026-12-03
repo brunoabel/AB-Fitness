@@ -10,6 +10,7 @@ import {
   computeRosterAdherence
 } from '../../services/trainerService';
 import { getRosterBillingAndHabits } from '../../services/trainerProService';
+import { ensureMonthlyCharges } from '../../services/trainerPixService';
 import { computeMonthlyRevenueSummary, formatCurrencyCents } from './trainerBillingAndHabits';
 import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
 import { extractTopPrsAndLatestWeights } from './trainerAnalytics';
@@ -71,6 +72,7 @@ export default function TrainerHubView({ onBack }) {
 
   useEffect(() => {
     let alive = true;
+    ensureMonthlyCharges().catch(() => {});
     getRosterOverview()
       .then(async ({ data, error }) => {
         if (!alive) return;

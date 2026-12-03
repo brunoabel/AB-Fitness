@@ -1,0 +1,381 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, ExternalLink, QrCode } from 'lucide-react';
+import { useAuth } from '../../context';
+import {
+  cancelCharge,
+  confirmChargePaid,
+  createCharge,
+  getMyPixSettings,
+  listAthleteCharges,
+  savePixSettings
+} from '../../services/trainerPixService';
+import {
+  PIX_KEY_TYPES,
+  buildPixChargeWhatsAppUrl,
+  buildPixPayload,
+  formatReferenceMonth
+} from '../../utils/pixBrCode';
+import { computeNextMonthlyDueDate, formatCurrencyCents } from './trainerBillingAndHabits';
+import { triggerHaptic } from '../../utils/audio';
+
+// Pix só existe no Brasil: os textos desta secção são sempre PT-BR.
+const KEY_TYPE_LABEL = { cpf: 'CPF', cnpj: 'CNPJ', phone: 'Celular', email: 'E-mail', evp: 'Aleatória' };
+const KEY_PLACEHOLDER = {
+  cpf: '000.000.000-00',
+  cnpj: '00.000.000/0000-00',
+  phone: '(11) 98765-4321',
+  email: 'voce@email.com',
+  evp: '123e4567-e89b-12d3-a456-426614174000'
+};
+
+const INPUT_CLASS =
+  'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[13px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30';
+
+const fmtDay = (iso) => {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}` : '';
+};
+
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const maskKey = (type, key) => {
+  if (!key) return '';
+  if (type === 'cpf') return `***.${key.slice(3, 6)}.${key.slice(6, 9)}-**`;
+  if (type === 'evp') return `${key.slice(0, 8)}...`;
+  return key;
+};
+
+/**
+ * Pix do PT dentro de "Plano e mensalidade" (só mensalidades em BRL).
+ * O aluno paga do próprio banco para a chave do PT; o PT confirma o recebimento aqui.
+ */
+export default function PixChargeSection({ athleteId, athleteName = '', billing = {}, onPaid, onOpenChargeChange }) {
+  const { user } = useAuth();
+  const trainerId = user?.id;
+  const [settings, setSettings] = useState(undefined); // undefined = a carregar
+  const [charges, setCharges] = useState({ athleteId: null, list: [] });
+  const [editingKey, setEditingKey] = useState(false);
+  const [keyType, setKeyType] = useState('cpf');
+  const [pixKey, setPixKey] = useState('');
+  const [receiverName, setReceiverName] = useState('');
+  const [receiverCity, setReceiverCity] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [flash, setFlash] = useState('');
+  const latestAthleteRef = useRef(athleteId);
+  latestAthleteRef.current = athleteId;
+
+  useEffect(() => {
+    let alive = true;
+    getMyPixSettings(trainerId).then(({ data }) => { if (alive) setSettings(data); });
+    return () => { alive = false; };
+  }, [trainerId]);
+
+  useEffect(() => {
+    const requested = athleteId;
+    listAthleteCharges(trainerId, requested).then(({ data }) => {
+      if (latestAthleteRef.current === requested) setCharges({ athleteId: requested, list: data || [] });
+    });
+  }, [trainerId, athleteId]);
+
+  const list = charges.athleteId === athleteId ? charges.list : [];
+  const openCharge = list.find((c) => c.status === 'pending' || c.status === 'reported') || null;
+  const lastPaid = list.find((c) => c.status === 'paid') || null;
+
+  useEffect(() => {
+    onOpenChargeChange?.(Boolean(openCharge));
+  }, [openCharge, onOpenChargeChange]);
+
+  const payload = useMemo(() => {
+    if (!openCharge || !settings) return '';
+    try {
+      return buildPixPayload({
+        pixKey: settings.pix_key,
+        receiverName: settings.receiver_name,
+        receiverCity: settings.receiver_city,
+        amountCents: openCharge.amount_cents,
+        txid: openCharge.txid
+      });
+    } catch {
+      return '';
+    }
+  }, [openCharge, settings]);
+
+  const showFlash = (msg) => {
+    setFlash(msg);
+    setTimeout(() => setFlash(''), 2500);
+  };
+
+  const run = async (fn) => {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await fn();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openKeyEditor = () => {
+    triggerHaptic(8);
+    setError('');
+    setKeyType(settings?.key_type || 'cpf');
+    setPixKey(settings?.pix_key || '');
+    setReceiverName(settings?.receiver_name || user?.user_metadata?.full_name || '');
+    setReceiverCity(settings?.receiver_city || '');
+    setEditingKey(true);
+  };
+
+  const handleSaveKey = (e) => {
+    e.preventDefault();
+    run(async () => {
+      const { data, error: err } = await savePixSettings({ trainerId, keyType, pixKey, receiverName, receiverCity });
+      if (err) {
+        setError(err);
+        return;
+      }
+      triggerHaptic(10);
+      setSettings(data);
+      setEditingKey(false);
+      showFlash('Chave Pix salva');
+    });
+  };
+
+  const handleCreate = () =>
+    run(async () => {
+      triggerHaptic(10);
+      const { data, error: err } = await createCharge({
+        athleteId,
+        amountCents: billing.monthly_fee_cents,
+        dueDate: billing.next_due_date ? String(billing.next_due_date).slice(0, 10) : todayIso()
+      });
+      if (err) {
+        setError(err);
+        return;
+      }
+      setCharges({ athleteId, list: [data, ...list.filter((c) => c.id !== data?.id)] });
+      showFlash('Cobrança criada. O aluno já vê o Pix no app.');
+    });
+
+  const handleConfirm = () =>
+    run(async () => {
+      triggerHaptic(12);
+      const due = String(openCharge.due_date).slice(0, 10);
+      const dueDay = billing.billing_due_day || Number(due.slice(8, 10));
+      const nextDue = computeNextMonthlyDueDate(dueDay, new Date(`${due}T12:00:00Z`));
+      const { error: err } = await confirmChargePaid(openCharge.id, nextDue);
+      if (err) {
+        setError(err);
+        return;
+      }
+      setCharges({
+        athleteId,
+        list: list.map((c) => (c.id === openCharge.id ? { ...c, status: 'paid', paid_at: new Date().toISOString() } : c))
+      });
+      onPaid?.(nextDue);
+      showFlash('Recebimento confirmado');
+    });
+
+  const handleCancel = () =>
+    run(async () => {
+      triggerHaptic(8);
+      const { error: err } = await cancelCharge(openCharge.id);
+      if (err) {
+        setError(err);
+        return;
+      }
+      setCharges({ athleteId, list: list.map((c) => (c.id === openCharge.id ? { ...c, status: 'cancelled' } : c)) });
+    });
+
+  const handleCopy = async () => {
+    if (!payload) return;
+    try {
+      await navigator.clipboard.writeText(payload);
+      triggerHaptic(8);
+      showFlash('Código Pix copiado');
+    } catch {
+      setError('Não foi possível copiar. Use o envio pelo WhatsApp.');
+    }
+  };
+
+  if (settings === undefined || !trainerId) return null;
+
+  const amountLabel = openCharge ? formatCurrencyCents(openCharge.amount_cents, 'BRL') : null;
+  const whatsappUrl = openCharge && payload
+    ? buildPixChargeWhatsAppUrl({
+        athleteName,
+        amountLabel,
+        referenceMonth: String(openCharge.reference_month).slice(0, 10),
+        payload
+      })
+    : null;
+
+  return (
+    <div className="space-y-2.5 pt-3 border-t border-white/[0.06]">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[12px] font-semibold text-zinc-200 inline-flex items-center gap-1.5">
+          <QrCode className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
+          Pix
+        </span>
+        {settings && !editingKey && (
+          <button
+            type="button"
+            onClick={openKeyEditor}
+            className="text-[11px] text-zinc-500 hover:text-zinc-300 cursor-pointer truncate max-w-[60%]"
+          >
+            {KEY_TYPE_LABEL[settings.key_type]} {maskKey(settings.key_type, settings.pix_key)} · Alterar
+          </button>
+        )}
+      </div>
+
+      {error && <p className="text-[12px] text-rose-400" role="alert">{error}</p>}
+      {flash && (
+        <p className="text-[12px] font-semibold text-emerald-400 inline-flex items-center gap-1" role="status">
+          <Check className="w-3.5 h-3.5" strokeWidth={2.25} />
+          <span>{flash}</span>
+        </p>
+      )}
+
+      {editingKey ? (
+        <form onSubmit={handleSaveKey} className="p-4 rounded-2xl bg-[#07090E] border border-white/[0.09] space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <label className="space-y-1">
+              <span className="text-[11px] text-zinc-400 block">Tipo de chave</span>
+              <select value={keyType} onChange={(e) => setKeyType(e.target.value)} className={INPUT_CLASS}>
+                {PIX_KEY_TYPES.map((t) => (
+                  <option key={t} value={t} className="bg-zinc-950 text-white">{KEY_TYPE_LABEL[t]}</option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1 sm:col-span-2">
+              <span className="text-[11px] text-zinc-400 block">Chave Pix</span>
+              <input
+                type="text"
+                value={pixKey}
+                onChange={(e) => setPixKey(e.target.value)}
+                placeholder={KEY_PLACEHOLDER[keyType]}
+                autoCapitalize="none"
+                autoCorrect="off"
+                className={INPUT_CLASS}
+              />
+            </label>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <label className="space-y-1 sm:col-span-2">
+              <span className="text-[11px] text-zinc-400 block">Nome de quem recebe</span>
+              <input
+                type="text"
+                value={receiverName}
+                onChange={(e) => setReceiverName(e.target.value)}
+                maxLength={40}
+                placeholder="Como aparece no seu banco"
+                className={INPUT_CLASS}
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-[11px] text-zinc-400 block">Cidade</span>
+              <input
+                type="text"
+                value={receiverCity}
+                onChange={(e) => setReceiverCity(e.target.value)}
+                maxLength={30}
+                placeholder="São Paulo"
+                className={INPUT_CLASS}
+              />
+            </label>
+          </div>
+          <p className="text-[11px] text-zinc-500 leading-snug">
+            O aluno paga direto para a sua chave. A AB Fitness não recebe nem retém o dinheiro, e não cobra taxa.
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={busy}
+              className="flex-1 min-h-[46px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50"
+            >
+              {busy ? 'Salvando...' : 'Salvar chave Pix'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditingKey(false)}
+              className="min-h-[46px] px-4 rounded-full glass-btn text-zinc-200 text-[13px] font-semibold cursor-pointer"
+            >
+              Fechar
+            </button>
+          </div>
+        </form>
+      ) : !settings ? (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[12px] text-zinc-400 leading-snug">Receba a mensalidade direto na sua chave Pix, sem taxa.</p>
+          <button
+            type="button"
+            onClick={openKeyEditor}
+            className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer shrink-0"
+          >
+            Cadastrar chave
+          </button>
+        </div>
+      ) : openCharge ? (
+        <div className="space-y-2.5">
+          <p className="text-[12px] text-zinc-400 tabular-nums flex flex-wrap items-center gap-x-1.5">
+            <span className={openCharge.status === 'reported' ? 'font-semibold text-white' : 'font-semibold text-zinc-300'}>
+              {openCharge.status === 'reported' ? 'Aluno informou que pagou' : 'Aguardando pagamento'}
+            </span>
+            <span>· {formatReferenceMonth(String(openCharge.reference_month).slice(0, 10))}</span>
+            <span className="text-zinc-200 font-medium">· {amountLabel}</span>
+            <span>· vence {fmtDay(openCharge.due_date)}</span>
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleConfirm}
+              disabled={busy}
+              className="min-h-[38px] px-3.5 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
+            >
+              Confirmar recebimento
+            </button>
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>Enviar Pix</span>
+              </a>
+            )}
+          </div>
+          <div className="flex items-center gap-3 text-[11px] text-zinc-500">
+            {payload && (
+              <button type="button" onClick={handleCopy} className="hover:text-zinc-300 cursor-pointer">
+                Copiar código
+              </button>
+            )}
+            <button type="button" onClick={handleCancel} disabled={busy} className="hover:text-rose-300 cursor-pointer disabled:opacity-50">
+              Cancelar cobrança
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[12px] text-zinc-500 tabular-nums">
+            {lastPaid?.paid_at ? `Último Pix confirmado em ${fmtDay(lastPaid.paid_at)}` : 'Nenhuma cobrança em aberto.'}
+          </p>
+          <button
+            type="button"
+            onClick={handleCreate}
+            disabled={busy}
+            className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer shrink-0 disabled:opacity-50"
+          >
+            Gerar cobrança
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
