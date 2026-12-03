@@ -125,7 +125,7 @@ AS $$
     FROM public.trainer_rosters r
     WHERE r.athlete_id = (SELECT auth.uid())
       AND r.status = 'active'
-    ORDER BY r.linked_at DESC
+    ORDER BY r.created_at DESC
     LIMIT 1;
 $$;
 REVOKE EXECUTE ON FUNCTION public.get_my_habit_targets() FROM PUBLIC;
