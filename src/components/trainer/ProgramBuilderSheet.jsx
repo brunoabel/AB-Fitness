@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   X,
   Search,
   Plus,
   Trash2,
+  Video,
   Copy,
   Layers,
   Check,
@@ -19,6 +20,18 @@ import {
 } from 'lucide-react';
 import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
 import BulkAssignModal from './BulkAssignModal';
+import {
+  listTrainerCustomExercises,
+  createTrainerCustomExercise,
+  deleteTrainerCustomExercise,
+} from '../../services/trainerProService';
+import {
+  BLOCK_PHASES,
+  computeNextBlockStep,
+  customExerciseToCatalogEntry,
+  normalizeBlockInput,
+  sanitizeVideoUrl,
+} from './trainerPeriodization';
 import {
   createAssignedProgram,
   updateAssignedProgram,
@@ -48,9 +61,6 @@ import {
 const CATALOG_LIST = Object.values(EXERCISE_CATALOG).sort(
   (a, b) => (a.legacy_id ?? 9999) - (b.legacy_id ?? 9999) || (a.name || '').localeCompare(b.name || '', 'pt')
 );
-const CATALOG_MUSCLES = Array.from(new Set(CATALOG_LIST.map((e) => e.primary_muscle).filter(Boolean))).sort((a, b) =>
-  displayLabel(a).localeCompare(displayLabel(b), 'pt')
-);
 
 const createRowId = () => `pb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 const PROGRESSION_STEPS = [0, 2.5, 5];
@@ -76,7 +86,8 @@ const mapStructureToRows = (structure = [], factor = 1) =>
       restSeconds: ex.restSeconds || 60,
       targetWeight: progressedWeight,
       coachNote: ex.coachNote || '',
-      supersetGroupId: ex.supersetGroupId || null
+      supersetGroupId: ex.supersetGroupId || null,
+      customVideoUrl: ex.customVideoUrl || null
     };
   });
 
@@ -125,6 +136,42 @@ export default function ProgramBuilderSheet({
   const [expiryWeeks, setExpiryWeeks] = useState(0);
   const [clearExpiry, setClearExpiry] = useState(false);
   const existingExpiresAt = editingProgram?.expires_at || null;
+  const initialBlockMeta = useMemo(() => {
+    if (editingProgram) {
+      const enabled = Boolean(
+        editingProgram.block_name || editingProgram.block_week || editingProgram.block_phase
+      );
+      return {
+        enabled,
+        blockName: editingProgram.block_name || '',
+        blockWeek: editingProgram.block_week ?? 1,
+        blockTotalWeeks: editingProgram.block_total_weeks ?? 4,
+        blockPhase: editingProgram.block_phase || 'base',
+      };
+    }
+    const hasPriorBlock = Boolean(
+      lastProgram?.block_name || lastProgram?.block_week || lastProgram?.block_phase
+    );
+    const next = computeNextBlockStep(lastProgram);
+    return {
+      enabled: hasPriorBlock,
+      ...next,
+    };
+  }, [editingProgram, lastProgram]);
+  const [blockEnabled, setBlockEnabled] = useState(() => initialBlockMeta.enabled);
+  const [blockName, setBlockName] = useState(() => initialBlockMeta.blockName);
+  const [blockWeek, setBlockWeek] = useState(() => initialBlockMeta.blockWeek);
+  const [blockTotalWeeks, setBlockTotalWeeks] = useState(() => initialBlockMeta.blockTotalWeeks);
+  const [blockPhase, setBlockPhase] = useState(() => initialBlockMeta.blockPhase);
+  const [customExercises, setCustomExercises] = useState([]);
+  const [showCustomCreator, setShowCustomCreator] = useState(false);
+  const [customName, setCustomName] = useState('');
+  const [customMuscle, setCustomMuscle] = useState('Peito');
+  const [customEquipment, setCustomEquipment] = useState('other');
+  const [customVideoUrl, setCustomVideoUrl] = useState('');
+  const [customCues, setCustomCues] = useState('');
+  const [savingCustom, setSavingCustom] = useState(false);
+  const [customError, setCustomError] = useState('');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [muscleFilter, setMuscleFilter] = useState(null);
@@ -162,6 +209,19 @@ export default function ProgramBuilderSheet({
   }, [trainerId]);
 
   useEffect(() => {
+    if (!trainerId) return undefined;
+    let alive = true;
+    listTrainerCustomExercises(trainerId).then(({ data }) => {
+      if (alive && Array.isArray(data)) {
+        setCustomExercises(data);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [trainerId]);
+
+  useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') {
         if (pickerOpen) setPickerOpen(false);
@@ -184,6 +244,17 @@ export default function ProgramBuilderSheet({
     setRestSeconds(lastProgram.rest_timer_seconds != null ? String(lastProgram.rest_timer_seconds) : '90');
     setCoachNotes(lastProgram.coach_notes || '');
     setScheduledDays(sanitizeScheduledDays(lastProgram.scheduled_days || []));
+    const hasBlock = Boolean(
+      lastProgram.block_name || lastProgram.block_week || lastProgram.block_phase
+    );
+    if (hasBlock) {
+      const next = computeNextBlockStep(lastProgram);
+      setBlockEnabled(true);
+      setBlockName(next.blockName);
+      setBlockWeek(next.blockWeek);
+      setBlockTotalWeeks(next.blockTotalWeeks);
+      setBlockPhase(next.blockPhase);
+    }
     setRows(mapStructureToRows(lastProgram.structure_json || [], factor));
   };
 
@@ -258,7 +329,67 @@ export default function ProgramBuilderSheet({
     }
   };
 
-  const filteredLibrary = filterExerciseCatalog(CATALOG_LIST, {
+  const mergedCatalog = useMemo(() => {
+    const mappedCustom = (customExercises || [])
+      .map(customExerciseToCatalogEntry)
+      .filter(Boolean);
+    return [...mappedCustom, ...CATALOG_LIST];
+  }, [customExercises]);
+
+  const mergedMuscles = useMemo(
+    () =>
+      Array.from(new Set(mergedCatalog.map((e) => e.primary_muscle).filter(Boolean))).sort((a, b) =>
+        displayLabel(a).localeCompare(displayLabel(b), 'pt')
+      ),
+    [mergedCatalog]
+  );
+
+  const handleCreateCustomExercise = async (e) => {
+    e?.preventDefault();
+    if (savingCustom) return;
+    const rawUrl = customVideoUrl.trim();
+    const safeUrl = rawUrl ? sanitizeVideoUrl(rawUrl) : null;
+    if (rawUrl && !safeUrl) {
+      setCustomError('Link de video invalido. Usa http:// ou https://.');
+      return;
+    }
+    setSavingCustom(true);
+    setCustomError('');
+    const { data, error } = await createTrainerCustomExercise({
+      trainerId,
+      name: customName,
+      muscleGroup: customMuscle,
+      equipment: customEquipment,
+      videoUrl: safeUrl,
+      cues: customCues,
+    });
+    setSavingCustom(false);
+    if (error) {
+      setCustomError(error);
+      return;
+    }
+    if (data) {
+      setCustomExercises((prev) => [data, ...prev]);
+    }
+    setCustomName('');
+    setCustomVideoUrl('');
+    setCustomCues('');
+    setShowCustomCreator(false);
+  };
+
+  const handleDeleteCustomExercise = async (customId) => {
+    if (!customId || !trainerId) return;
+    triggerHaptic(8);
+    const { error } = await deleteTrainerCustomExercise(customId, trainerId);
+    if (!error) {
+      setCustomExercises((prev) => prev.filter((item) => item.id !== customId));
+      if (previewExerciseId === `custom-${customId}`) {
+        setPreviewExerciseId(null);
+      }
+    }
+  };
+
+  const filteredLibrary = filterExerciseCatalog(mergedCatalog, {
     search,
     muscle: muscleFilter,
     equipment: equipmentFilter,
@@ -280,7 +411,8 @@ export default function ProgramBuilderSheet({
         restSeconds: Number(restSeconds) || 90,
         targetWeight: '',
         coachNote: '',
-        supersetGroupId: null
+        supersetGroupId: null,
+        customVideoUrl: ex.is_custom ? sanitizeVideoUrl(ex.video_url) : null
       }
     ]);
     setPickerOpen(false);
@@ -359,10 +491,11 @@ export default function ProgramBuilderSheet({
   const canSave = title.trim().length > 0 && rows.length > 0 && !saving;
 
   const serializeStructure = () =>
-    rows.map(({ rowId: _rowId, targetWeight, supersetGroupId, equipment, ...rest }) => ({
+    rows.map(({ rowId: _rowId, targetWeight, supersetGroupId, equipment, customVideoUrl, ...rest }) => ({
       ...rest,
       ...(equipment ? { equipment } : {}),
       ...(supersetGroupId ? { supersetGroupId } : {}),
+      ...(customVideoUrl ? { customVideoUrl } : {}),
       sets: Math.max(1, Number(rest.sets) || 3),
       restSeconds: Math.max(0, Number(rest.restSeconds) || 60),
       ...(targetWeight !== '' && targetWeight !== null && targetWeight !== undefined && Number.isFinite(Number(targetWeight))
@@ -419,6 +552,12 @@ export default function ProgramBuilderSheet({
       ? computeExpiryIso(expiryWeeks)
       : (clearExpiry ? null : existingExpiresAt);
 
+    const blockFields = normalizeBlockInput(
+      blockEnabled
+        ? { blockName, blockWeek, blockTotalWeeks, blockPhase }
+        : {}
+    );
+
     const payload = {
       templateId: createdTemplateId || null,
       title: title.trim(),
@@ -427,7 +566,11 @@ export default function ProgramBuilderSheet({
       restTimerSeconds: restSeconds ? Number(restSeconds) : null,
       coachNotes: coachNotes.trim() || null,
       scheduledDays,
-      expiresAt: resolvedExpiresAt
+      expiresAt: resolvedExpiresAt,
+      blockName: blockFields.block_name,
+      blockWeek: blockFields.block_week,
+      blockTotalWeeks: blockFields.block_total_weeks,
+      blockPhase: blockFields.block_phase,
     };
     const { error } = editingProgram
       ? await updateAssignedProgram(editingProgram.id, payload)
@@ -1039,7 +1182,7 @@ export default function ProgramBuilderSheet({
                         }}
                         className={`min-h-[34px] rounded-xl text-[12px] font-semibold border tabular-nums cursor-pointer transition-colors ${
                           active
-                            ? 'bg-accent/70 border-accent-hover text-white'
+                            ? 'bg-white border-white text-black'
                             : 'bg-white/[0.03] border-white/[0.08] text-zinc-300 hover:text-white'
                         }`}
                       >
@@ -1048,6 +1191,101 @@ export default function ProgramBuilderSheet({
                     );
                   })}
                 </div>
+              </div>
+
+              <div className="space-y-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(6);
+                    setBlockEnabled((prev) => !prev);
+                  }}
+                  className="w-full py-2.5 px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between cursor-pointer"
+                >
+                  <span className="text-[13px] font-medium text-zinc-200">
+                    Periodização em bloco
+                  </span>
+                  <span
+                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
+                      blockEnabled ? 'bg-white border-white text-black' : 'border-white/[0.2] bg-transparent'
+                    }`}
+                  >
+                    {blockEnabled && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
+                  </span>
+                </button>
+
+                {blockEnabled && (
+                  <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
+                        Nome do bloco
+                      </label>
+                      <input
+                        type="text"
+                        value={blockName}
+                        onChange={(e) => setBlockName(e.target.value)}
+                        maxLength={80}
+                        placeholder="Ex: Hipertrofia Q1"
+                        className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
+                          Semana atual
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={16}
+                          value={blockWeek}
+                          onChange={(e) => setBlockWeek(Math.max(1, Math.min(16, Number(e.target.value) || 1)))}
+                          className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white tabular-nums focus:outline-none focus:border-white/30"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
+                          Total semanas
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={16}
+                          value={blockTotalWeeks}
+                          onChange={(e) => setBlockTotalWeeks(Math.max(1, Math.min(16, Number(e.target.value) || 4)))}
+                          className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white tabular-nums focus:outline-none focus:border-white/30"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
+                        Fase do microciclo
+                      </span>
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {BLOCK_PHASES.map((phase) => {
+                          const active = blockPhase === phase.id;
+                          return (
+                            <button
+                              key={phase.id}
+                              type="button"
+                              onClick={() => {
+                                triggerHaptic(6);
+                                setBlockPhase(phase.id);
+                              }}
+                              className={`min-h-[36px] rounded-xl text-[12px] font-semibold border cursor-pointer transition-colors ${
+                                active
+                                  ? 'bg-white border-white text-black'
+                                  : 'bg-white/[0.03] border-white/[0.08] text-zinc-300 hover:text-white'
+                              }`}
+                            >
+                              {phase.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <button
@@ -1090,21 +1328,111 @@ export default function ProgramBuilderSheet({
       {pickerOpen && (
         <div className="fixed inset-0 z-[95] bg-app flex flex-col">
           <header className="shrink-0 border-b border-white/[0.08] pt-[max(env(safe-area-inset-top,0px),12px)] bg-surface/95 backdrop-blur-md">
-            <div className="max-w-2xl mx-auto px-5 pt-2 pb-3 flex items-center justify-between">
-              <h3 className="font-heading text-section font-semibold text-white tabular-nums">
-                Escolher exercício ({CATALOG_LIST.length})
+            <div className="max-w-2xl mx-auto px-5 pt-2 pb-3 flex items-center justify-between gap-3">
+              <h3 className="font-heading text-section font-semibold text-white tabular-nums truncate">
+                Escolher exercício ({mergedCatalog.length})
               </h3>
-              <button
-                type="button"
-                onClick={() => { setPickerOpen(false); setPreviewExerciseId(null); }}
-                aria-label="Fechar catálogo"
-                className="w-11 h-11 -mr-2 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" strokeWidth={1.75} />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(6);
+                    setCustomError('');
+                    setShowCustomCreator((v) => !v);
+                  }}
+                  className="glass-btn min-h-[38px] px-3 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+                  <span>Exercício próprio</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setPickerOpen(false); setPreviewExerciseId(null); setShowCustomCreator(false); }}
+                  aria-label="Fechar catálogo"
+                  className="w-11 h-11 -mr-2 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-5 h-5" strokeWidth={1.75} />
+                </button>
+              </div>
             </div>
           </header>
           <div className="max-w-2xl mx-auto w-full px-5 pt-3 space-y-2.5">
+            {showCustomCreator && (
+              <form
+                onSubmit={handleCreateCustomExercise}
+                className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.1] space-y-2.5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[12px] font-bold uppercase tracking-wider text-zinc-300">
+                    Novo exercício próprio
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowCustomCreator(false)}
+                    className="text-[12px] text-zinc-400 hover:text-white cursor-pointer"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+                {customError && (
+                  <p className="text-[12px] text-rose-400 font-medium">{customError}</p>
+                )}
+                <input
+                  type="text"
+                  value={customName}
+                  onChange={(e) => setCustomName(e.target.value)}
+                  maxLength={120}
+                  placeholder="Nome do exercício (ex: Agachamento Zercher)"
+                  className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={customMuscle}
+                    onChange={(e) => setCustomMuscle(e.target.value)}
+                    maxLength={60}
+                    placeholder="Grupo muscular"
+                    className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                  />
+                  <select
+                    value={customEquipment}
+                    onChange={(e) => setCustomEquipment(e.target.value)}
+                    className="w-full min-h-[40px] px-3 rounded-xl bg-surface-2 border border-white/[0.1] text-[13px] text-white focus:outline-none focus:border-white/30"
+                  >
+                    <option value="other">Outro / Livre</option>
+                    {EQUIPMENT_FILTERS.map((eq) => (
+                      <option key={eq.id} value={eq.id}>
+                        {eq.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <input
+                  type="url"
+                  value={customVideoUrl}
+                  onChange={(e) => setCustomVideoUrl(e.target.value)}
+                  maxLength={500}
+                  placeholder="Link de video (https://... opcional)"
+                  className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                />
+                <input
+                  type="text"
+                  value={customCues}
+                  onChange={(e) => setCustomCues(e.target.value)}
+                  maxLength={1000}
+                  placeholder="Notas tecnicas ou cues (opcional)"
+                  className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                />
+                <button
+                  type="submit"
+                  disabled={savingCustom || customName.trim().length < 2}
+                  className="glass-btn-primary w-full min-h-[42px] rounded-xl text-[13px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {savingCustom ? 'A guardar...' : 'Guardar na biblioteca'}
+                </button>
+              </form>
+            )}
+
             <div className="relative">
               <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
               <input
@@ -1112,7 +1440,7 @@ export default function ProgramBuilderSheet({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Pesquisar exercício ou músculo..."
-                className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[14px] text-white placeholder-zinc-500 focus:outline-none focus:border-accent-hover"
+                className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[14px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
               />
             </div>
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
@@ -1125,7 +1453,7 @@ export default function ProgramBuilderSheet({
               >
                 Todos
               </button>
-              {CATALOG_MUSCLES.map((g) => (
+              {mergedMuscles.map((g) => (
                 <button
                   key={g}
                   type="button"
@@ -1143,7 +1471,7 @@ export default function ProgramBuilderSheet({
                 type="button"
                 onClick={() => setEquipmentFilter(null)}
                 className={`shrink-0 min-h-[30px] px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
-                  !equipmentFilter ? 'bg-accent/25 border-accent-hover text-white' : 'bg-transparent border-white/[0.08] text-zinc-400'
+                  !equipmentFilter ? 'bg-white border-white text-black' : 'bg-transparent border-white/[0.08] text-zinc-400'
                 }`}
               >
                 Todo o equipamento
@@ -1154,7 +1482,7 @@ export default function ProgramBuilderSheet({
                   type="button"
                   onClick={() => setEquipmentFilter(equipmentFilter === eq.id ? null : eq.id)}
                   className={`shrink-0 min-h-[30px] px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
-                    equipmentFilter === eq.id ? 'bg-accent/25 border-accent-hover text-white' : 'bg-transparent border-white/[0.08] text-zinc-400'
+                    equipmentFilter === eq.id ? 'bg-white border-white text-black' : 'bg-transparent border-white/[0.08] text-zinc-400'
                   }`}
                 >
                   {eq.label}
@@ -1170,6 +1498,7 @@ export default function ProgramBuilderSheet({
             ) : (
               filteredLibrary.map((ex) => {
                 const isPreviewOpen = previewExerciseId === ex.id;
+                const safeCustomVideo = ex.is_custom ? sanitizeVideoUrl(ex.video_url) : null;
                 const hasPreview = Boolean(ex.video_url || (Array.isArray(ex.form_cues) && ex.form_cues.length > 0));
                 return (
                   <div key={ex.id} className="py-2.5">
@@ -1180,13 +1509,33 @@ export default function ProgramBuilderSheet({
                         className="flex-1 min-w-0 py-1 text-left cursor-pointer flex items-center justify-between gap-3 hover:bg-white/[0.02] rounded-lg transition-colors"
                       >
                         <div className="min-w-0">
-                          <h4 className="text-[14px] font-semibold text-white truncate">{ex.name}</h4>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <h4 className="text-[14px] font-semibold text-white truncate">{ex.name}</h4>
+                            {ex.is_custom && (
+                              <span className="px-1.5 py-0.5 rounded bg-white text-black text-[10px] font-bold shrink-0">
+                                Próprio
+                              </span>
+                            )}
+                          </div>
                           <p className="text-[12px] text-zinc-400 tabular-nums truncate">
-                            {[displayLabel(ex.primary_muscle), EQUIPMENT_LABELS[ex.equipment]].filter(Boolean).join(' · ')}
+                            {[displayLabel(ex.primary_muscle), EQUIPMENT_LABELS[ex.equipment] || ex.equipment].filter(Boolean).join(' · ')}
                           </p>
                         </div>
                         <Plus className="w-4 h-4 text-zinc-400 shrink-0" strokeWidth={2} />
                       </button>
+                      {ex.is_custom && ex.custom_id && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteCustomExercise(ex.custom_id);
+                          }}
+                          aria-label={`Remover ${ex.name}`}
+                          className="w-9 h-9 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:text-rose-400 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                        </button>
+                      )}
                       {hasPreview && (
                         <button
                           type="button"
@@ -1198,7 +1547,7 @@ export default function ProgramBuilderSheet({
                           aria-label={`Pré-visualizar ${ex.name}`}
                           className={`w-9 h-9 rounded-lg border flex items-center justify-center cursor-pointer shrink-0 transition-colors ${
                             isPreviewOpen
-                              ? 'bg-accent/25 border-accent-hover text-white'
+                              ? 'bg-white border-white text-black'
                               : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
                           }`}
                         >
@@ -1208,7 +1557,7 @@ export default function ProgramBuilderSheet({
                     </div>
                     {isPreviewOpen && (
                       <div className="mt-2 p-2.5 rounded-xl bg-surface-2 border border-white/[0.08] flex items-start gap-3">
-                        {ex.video_url && (
+                        {ex.video_url && !ex.is_custom && (
                           <video
                             src={ex.video_url}
                             poster={ex.poster_url}
@@ -1219,13 +1568,24 @@ export default function ProgramBuilderSheet({
                             className="w-28 h-20 rounded-lg object-cover bg-black shrink-0"
                           />
                         )}
-                        <div className="min-w-0 flex-1 space-y-1">
+                        <div className="min-w-0 flex-1 space-y-1.5">
+                          {safeCustomVideo && (
+                            <a
+                              href={safeCustomVideo}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.08] text-[11px] font-semibold text-white hover:bg-white/[0.14]"
+                            >
+                              <Video className="w-3.5 h-3.5" />
+                              <span>Abrir video de referencia</span>
+                            </a>
+                          )}
                           {Array.isArray(ex.form_cues) && ex.form_cues.slice(0, 2).map((cue, idx) => (
                             <p key={idx} className="text-[11px] text-zinc-300 leading-snug">
                               · {cue}
                             </p>
                           ))}
-                          {(!ex.form_cues || ex.form_cues.length === 0) && (
+                          {(!ex.form_cues || ex.form_cues.length === 0) && !safeCustomVideo && (
                             <p className="text-[11px] text-zinc-400">Vídeo demonstrativo do catálogo AB Fitness.</p>
                           )}
                         </div>

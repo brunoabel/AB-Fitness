@@ -12,6 +12,7 @@ import {
   formatScheduledDays,
   getProgramExpiryStatus
 } from '../components/trainer/trainerAnalytics.js';
+import { normalizeBlockInput } from '../components/trainer/trainerPeriodization.js';
 
 export const CHECKIN_SYNC_QUEUE_KEY = 'ab_fitness_checkin_sync_queue_v1';
 
@@ -21,11 +22,25 @@ export const canUseTrainerHub = (userId, env = { configured: isSupabaseConfigure
 
 const fail = (error) => ({ data: null, error: error?.message || String(error) });
 
-// Colunas da migration 20261202 (Trainer Hub v2). Enquanto a BD de produção não a tiver, as consultas
-// repetem-se sem elas, para o aluno nunca perder a prescrição por causa da ordem de publicação.
-const PROGRAM_V2_COLUMNS = ['scheduled_days', 'expires_at'];
+// Colunas opcionais das migrations Trainer Hub v2 e v3 (periodizacao em blocos).
+const PROGRAM_V2_COLUMNS = ['scheduled_days', 'expires_at', 'block_name', 'block_week', 'block_total_weeks', 'block_phase'];
 const SESSION_V2_COLUMNS = ['coach_reply', 'coach_replied_at'];
-const PROGRAM_COLUMNS = ['id', 'title', 'structure_json', 'target_rpe', 'rest_timer_seconds', 'coach_notes', 'scheduled_days', 'expires_at', 'status', 'assigned_at'];
+const PROGRAM_COLUMNS = [
+  'id',
+  'title',
+  'structure_json',
+  'target_rpe',
+  'rest_timer_seconds',
+  'coach_notes',
+  'scheduled_days',
+  'expires_at',
+  'block_name',
+  'block_week',
+  'block_total_weeks',
+  'block_phase',
+  'status',
+  'assigned_at',
+];
 
 /** Coluna inexistente na BD (Postgres 42703 ou cache de schema do PostgREST PGRST204). */
 export function isMissingColumnError(error) {
@@ -47,7 +62,16 @@ const columnList = (columns, withV2, v2Columns) =>
 
 const programV2Fields = (program, withV2) =>
   withV2
-    ? { scheduled_days: sanitizeScheduledDays(program.scheduledDays), expires_at: program.expiresAt || null }
+    ? {
+        scheduled_days: sanitizeScheduledDays(program.scheduledDays),
+        expires_at: program.expiresAt || null,
+        ...normalizeBlockInput({
+          blockName: program.blockName ?? program.block_name,
+          blockWeek: program.blockWeek ?? program.block_week,
+          blockTotalWeeks: program.blockTotalWeeks ?? program.block_total_weeks,
+          blockPhase: program.blockPhase ?? program.block_phase,
+        }),
+      }
     : {};
 
 /**
@@ -586,6 +610,7 @@ export function assignedProgramToWorkout(program, trainerName, options = {}) {
       badge: rpeVal ? (isBeginner ? `Esforço ${rpeVal}/10` : `RPE ${rpeVal}`) : undefined,
       notes: ex.coachNote || '',
       supersetGroupId: ex.supersetGroupId || null,
+      videoUrl: ex.customVideoUrl || null,
     };
   });
   return {
@@ -603,6 +628,10 @@ export function assignedProgramToWorkout(program, trainerName, options = {}) {
     isAssignedByTrainer: true,
     scheduledDays: sanitizeScheduledDays(program.scheduled_days),
     expiresAt: program.expires_at || null,
+    blockName: program.block_name || null,
+    blockWeek: program.block_week ?? null,
+    blockTotalWeeks: program.block_total_weeks ?? null,
+    blockPhase: program.block_phase || null,
     trainerName: trainerName || 'o teu PT',
     coachNotes: program.coach_notes || '',
     latestCoachReply: options?.latestCoachReply || null,

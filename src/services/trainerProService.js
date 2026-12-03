@@ -102,3 +102,154 @@ export async function getAthleteWeeklyRunsCount(athleteId) {
     return { data: 0, error: null };
   }
 }
+
+const safeHttpUrl = (raw) => {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 500) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+};
+
+export async function listTrainerMessages(trainerId, athleteId, limit = 80) {
+  if (!canUseTrainerHub() || !trainerId || !athleteId) return { data: [], error: null };
+  try {
+    const { data, error } = await supabase
+      .from('trainer_messages')
+      .select('id, trainer_id, athlete_id, sender_id, body, video_url, read_at, created_at')
+      .eq('trainer_id', trainerId)
+      .eq('athlete_id', athleteId)
+      .order('created_at', { ascending: true })
+      .limit(limit);
+    if (error) return fail(error);
+    return { data: data || [], error: null };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function sendTrainerMessage({ trainerId, athleteId, senderId, body, videoUrl }) {
+  if (!canUseTrainerHub() || !trainerId || !athleteId || !senderId) {
+    return { data: null, error: 'Sessao invalida para enviar mensagem.' };
+  }
+  const cleanBody = typeof body === 'string' ? body.trim().slice(0, 2000) : '';
+  if (!cleanBody) return { data: null, error: 'Escreve uma mensagem antes de enviar.' };
+  const cleanVideoUrl = safeHttpUrl(videoUrl);
+  try {
+    const { data, error } = await supabase
+      .from('trainer_messages')
+      .insert({
+        trainer_id: trainerId,
+        athlete_id: athleteId,
+        sender_id: senderId,
+        body: cleanBody,
+        video_url: cleanVideoUrl,
+      })
+      .select('id, trainer_id, athlete_id, sender_id, body, video_url, read_at, created_at')
+      .single();
+    if (error) return fail(error);
+    return { data, error: null };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function markTrainerMessagesRead({ trainerId, athleteId, readerId }) {
+  if (!canUseTrainerHub() || !trainerId || !athleteId || !readerId) return { error: null };
+  try {
+    const { error } = await supabase
+      .from('trainer_messages')
+      .update({ read_at: new Date().toISOString() })
+      .eq('trainer_id', trainerId)
+      .eq('athlete_id', athleteId)
+      .neq('sender_id', readerId)
+      .is('read_at', null);
+    return { error: error ? error.message || String(error) : null };
+  } catch (err) {
+    return { error: err?.message || String(err) };
+  }
+}
+
+export async function getUnreadTrainerMessagesCount({ trainerId, athleteId, readerId }) {
+  if (!canUseTrainerHub() || !trainerId || !athleteId || !readerId) return { data: 0, error: null };
+  try {
+    const { count, error } = await supabase
+      .from('trainer_messages')
+      .select('id', { count: 'exact', head: true })
+      .eq('trainer_id', trainerId)
+      .eq('athlete_id', athleteId)
+      .neq('sender_id', readerId)
+      .is('read_at', null);
+    if (error) return { data: 0, error: null };
+    return { data: Number(count) || 0, error: null };
+  } catch {
+    return { data: 0, error: null };
+  }
+}
+
+export async function listTrainerCustomExercises(trainerId) {
+  if (!canUseTrainerHub() || !trainerId) return { data: [], error: null };
+  try {
+    const { data, error } = await supabase
+      .from('trainer_custom_exercises')
+      .select('id, trainer_id, name, muscle_group, equipment, video_url, cues, created_at')
+      .eq('trainer_id', trainerId)
+      .order('name', { ascending: true });
+    if (error) return fail(error);
+    return { data: data || [], error: null };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function createTrainerCustomExercise({ trainerId, name, muscleGroup, equipment, videoUrl, cues }) {
+  if (!canUseTrainerHub() || !trainerId) {
+    return { data: null, error: 'Sessao invalida para criar exercicio.' };
+  }
+  const cleanName = typeof name === 'string' ? name.trim().slice(0, 120) : '';
+  if (cleanName.length < 2) {
+    return { data: null, error: 'O nome do exercicio precisa de pelo menos 2 caracteres.' };
+  }
+  const cleanMuscle = typeof muscleGroup === 'string' && muscleGroup.trim() ? muscleGroup.trim().slice(0, 60) : 'Geral';
+  const cleanEquip = typeof equipment === 'string' && equipment.trim() ? equipment.trim().slice(0, 60) : 'other';
+  const cleanVideoUrl = safeHttpUrl(videoUrl);
+  const cleanCues = typeof cues === 'string' && cues.trim() ? cues.trim().slice(0, 1000) : null;
+  try {
+    const { data, error } = await supabase
+      .from('trainer_custom_exercises')
+      .insert({
+        trainer_id: trainerId,
+        name: cleanName,
+        muscle_group: cleanMuscle,
+        equipment: cleanEquip,
+        video_url: cleanVideoUrl,
+        cues: cleanCues,
+      })
+      .select('id, trainer_id, name, muscle_group, equipment, video_url, cues, created_at')
+      .single();
+    if (error) return fail(error);
+    return { data, error: null };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function deleteTrainerCustomExercise(exerciseId, trainerId) {
+  if (!canUseTrainerHub() || !exerciseId || !trainerId) {
+    return { error: 'Parametros invalidos.' };
+  }
+  try {
+    const { error } = await supabase
+      .from('trainer_custom_exercises')
+      .delete()
+      .eq('id', exerciseId)
+      .eq('trainer_id', trainerId);
+    return { error: error ? error.message || String(error) : null };
+  } catch (err) {
+    return { error: err?.message || String(err) };
+  }
+}

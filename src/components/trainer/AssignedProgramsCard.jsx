@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ClipboardList, Play, MessageSquareText, ClipboardCheck, Check, Target } from 'lucide-react';
+import { ClipboardList, Play, MessageSquareText, MessageSquare, ClipboardCheck, Check, Target } from 'lucide-react';
 import { useAuth } from '../../context';
 import {
   listMyAssignedPrograms,
@@ -10,12 +10,14 @@ import {
   canUseTrainerHub
 } from '../../services/trainerService';
 import { getMyAnamnesisRequest } from '../../services/assessmentService';
-import { getMyHabitTargets } from '../../services/trainerProService';
+import { getMyHabitTargets, getUnreadTrainerMessagesCount } from '../../services/trainerProService';
 import { normalizeHabitTargets } from './trainerBillingAndHabits';
 import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
 import { isBeginnerProfile } from '../onboarding/profileSchema';
 import { triggerHaptic } from '../../utils/audio';
 import AnamnesisFormSheet from './AnamnesisFormSheet';
+import TrainerChatSheet from './TrainerChatSheet';
+import { formatBlockBadge } from './trainerPeriodization';
 
 /** "Prescrito pelo teu PT": treinos avulsos, resposta ao check-in, pedido de anamnese e metas de hábitos. */
 export default function AssignedProgramsCard({
@@ -35,6 +37,8 @@ export default function AssignedProgramsCard({
   const [anamnesisOpen, setAnamnesisOpen] = useState(false);
   const [anamnesisDoneNotice, setAnamnesisDoneNotice] = useState(false);
   const [habitTargets, setHabitTargets] = useState(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [unreadChat, setUnreadChat] = useState(0);
   const isSimple = isBeginnerProfile(getLocalFitnessProfile());
 
   useEffect(() => {
@@ -85,8 +89,31 @@ export default function AssignedProgramsCard({
   const trainer = externalData ? externalTrainer : fetchedTrainer;
   const latestReply = externalData ? externalReply : fetchedReply;
   const hasReply = Boolean(latestReply?.coach_reply);
+  const resolvedTrainerId = trainer?.trainer_id || trainer?.id || null;
 
-  if (!programs.length && !hasReply && !anamnesisRequest && !anamnesisDoneNotice && habitSummaryParts.length === 0) {
+  useEffect(() => {
+    if (!canUseTrainerHub(userId) || !resolvedTrainerId || !userId) return undefined;
+    let alive = true;
+    getUnreadTrainerMessagesCount({
+      trainerId: resolvedTrainerId,
+      athleteId: userId,
+      readerId: userId,
+    }).then(({ data }) => {
+      if (alive) setUnreadChat(data || 0);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [resolvedTrainerId, userId]);
+
+  if (
+    !programs.length &&
+    !hasReply &&
+    !anamnesisRequest &&
+    !anamnesisDoneNotice &&
+    habitSummaryParts.length === 0 &&
+    !resolvedTrainerId
+  ) {
     return null;
   }
 
@@ -145,20 +172,47 @@ export default function AssignedProgramsCard({
           </div>
         )}
 
-        {programs.length > 0 && (
+        {programs.length > 0 ? (
           <div className="rounded-3xl bg-gradient-to-b from-[#0E131D] via-[#080A0F] to-[#050608] border border-white/[0.08] border-t-white/[0.14] overflow-hidden">
-            <div className="px-4 pt-3.5 pb-1 flex items-center gap-2">
-              <ClipboardList className="w-4 h-4 text-zinc-300" strokeWidth={1.75} />
-              <span className="text-micro uppercase tracking-wider text-zinc-400">
-                Prescrito por {trainer?.full_name || 'o teu PT'}
-              </span>
+            <div className="px-4 pt-3.5 pb-1.5 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <ClipboardList className="w-4 h-4 text-zinc-300 shrink-0" strokeWidth={1.75} />
+                <span className="text-micro uppercase tracking-wider text-zinc-400 truncate">
+                  Prescrito por {trainer?.full_name || 'o teu PT'}
+                </span>
+              </div>
+              {resolvedTrainerId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(8);
+                    setChatOpen(true);
+                  }}
+                  className="glass-btn min-h-[36px] px-3 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-zinc-200" strokeWidth={1.85} />
+                  <span>Falar com {trainer?.full_name?.split(' ')[0] || 'PT'}</span>
+                  {unreadChat > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-white text-black text-[10px] font-bold tabular-nums">
+                      {unreadChat}
+                    </span>
+                  )}
+                </button>
+              )}
             </div>
             <div className="divide-y divide-white/[0.06]">
-              {programs.map((p) => (
+              {programs.map((p) => {
+                const blockBadge = formatBlockBadge(p);
+                return (
                 <div key={p.id} className="px-4 py-3 flex items-center gap-3">
                   <div className="flex-1 min-w-0">
                     <p className="text-body font-semibold text-white truncate">{p.title}</p>
-                    <p className="text-[12px] text-zinc-400 tabular-nums">
+                    {blockBadge && (
+                      <span className="mt-1 inline-flex items-center px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.1] text-[11px] font-semibold text-zinc-200 tabular-nums">
+                        {blockBadge}
+                      </span>
+                    )}
+                    <p className="text-[12px] text-zinc-400 tabular-nums mt-0.5">
                       {(p.structure_json || []).length} exercícios
                       {p.target_rpe
                         ? isSimple
@@ -190,9 +244,34 @@ export default function AssignedProgramsCard({
                     Começar
                   </motion.button>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
+        ) : (
+          resolvedTrainerId && (
+            <div className="px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-3">
+              <span className="text-[12px] text-zinc-300 truncate">
+                Acompanhamento com <strong className="text-white">{trainer?.full_name || 'o teu PT'}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(8);
+                  setChatOpen(true);
+                }}
+                className="glass-btn min-h-[44px] px-3.5 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <MessageSquare className="w-3.5 h-3.5 text-zinc-200" strokeWidth={1.85} />
+                <span>Falar com {trainer?.full_name?.split(' ')[0] || 'PT'}</span>
+                {unreadChat > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-white text-black text-[10px] font-bold tabular-nums">
+                    {unreadChat}
+                  </span>
+                )}
+              </button>
+            </div>
+          )
         )}
       </div>
 
@@ -207,6 +286,18 @@ export default function AssignedProgramsCard({
             setAnamnesisRequest(null);
             setAnamnesisDoneNotice(true);
           }}
+        />
+      )}
+
+      {chatOpen && resolvedTrainerId && userId && (
+        <TrainerChatSheet
+          trainerId={resolvedTrainerId}
+          athleteId={userId}
+          currentUserId={userId}
+          peerName={trainer?.full_name || 'Personal Trainer'}
+          roleLabel="Personal Trainer"
+          onClose={() => setChatOpen(false)}
+          onRead={() => setUnreadChat(0)}
         />
       )}
     </>
