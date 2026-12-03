@@ -29,6 +29,7 @@ import AdminCredentialsPanel from './AdminCredentialsPanel';
 
 const EngineMetricsPanel = lazy(() => import('./admin/EngineMetricsPanel'));
 const ModerationPanel = lazy(() => import('./admin/ModerationPanel'));
+const AdminVipPassesPanel = lazy(() => import('./admin/AdminVipPassesPanel'));
 
 export default function AdminDashboard({ onBackToWorkout }) {
   const { isCeo } = useAuth();
@@ -317,14 +318,14 @@ export default function AdminDashboard({ onBackToWorkout }) {
             </div>
           </div>
 
-          {/* Abas: Atletas / Histórico Geral / Waitlist VIP Marketing */}
-          <div className="grid grid-cols-3 sm:grid-cols-6 p-1 bg-zinc-900 rounded-xl border border-white/10 text-xs font-bold tabular-nums">
+          {/* Abas: Atletas / Treinos / Waitlist / Convites / Selos / Motor / Moderação */}
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar p-1 bg-zinc-900 rounded-xl border border-white/10 text-xs font-bold tabular-nums">
             <button
               onClick={() => {
                 setActiveTab('athletes');
                 triggerHaptic(10);
               }}
-              className={`min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
+              className={`shrink-0 px-3 min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
                 activeTab === 'athletes'
                   ? 'bg-zinc-800 text-white shadow-xs'
                   : 'text-zinc-400 hover:text-zinc-200'
@@ -337,7 +338,7 @@ export default function AdminDashboard({ onBackToWorkout }) {
                 setActiveTab('sessions');
                 triggerHaptic(10);
               }}
-              className={`min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
+              className={`shrink-0 px-3 min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
                 activeTab === 'sessions'
                   ? 'bg-zinc-800 text-white shadow-xs'
                   : 'text-zinc-400 hover:text-zinc-200'
@@ -350,7 +351,7 @@ export default function AdminDashboard({ onBackToWorkout }) {
                 setActiveTab('waitlist');
                 triggerHaptic(10);
               }}
-              className={`min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
+              className={`shrink-0 px-3 min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
                 activeTab === 'waitlist'
                   ? 'bg-zinc-800 text-white shadow-xs'
                   : 'text-zinc-400 hover:text-zinc-200'
@@ -359,11 +360,25 @@ export default function AdminDashboard({ onBackToWorkout }) {
               Waitlist ({waitlistLeads.length})
             </button>
             <button
+              type="button"
+              onClick={() => {
+                setActiveTab('vip-passes');
+                triggerHaptic(10);
+              }}
+              className={`shrink-0 px-3 min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
+                activeTab === 'vip-passes'
+                  ? 'bg-zinc-800 text-white shadow-xs'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              Convites
+            </button>
+            <button
               onClick={() => {
                 setActiveTab('credentials');
                 triggerHaptic(10);
               }}
-              className={`min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
+              className={`shrink-0 px-3 min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
                 activeTab === 'credentials'
                   ? 'bg-zinc-800 text-white shadow-xs'
                   : 'text-zinc-400 hover:text-zinc-200'
@@ -376,7 +391,7 @@ export default function AdminDashboard({ onBackToWorkout }) {
                 setActiveTab('engine');
                 triggerHaptic(10);
               }}
-              className={`min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
+              className={`shrink-0 px-3 min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
                 activeTab === 'engine'
                   ? 'bg-zinc-800 text-white shadow-xs'
                   : 'text-zinc-400 hover:text-zinc-200'
@@ -390,7 +405,7 @@ export default function AdminDashboard({ onBackToWorkout }) {
                 setActiveTab('moderation');
                 triggerHaptic(10);
               }}
-              className={`min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
+              className={`shrink-0 px-3 min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
                 activeTab === 'moderation'
                   ? 'bg-zinc-800 text-white shadow-xs'
                   : 'text-zinc-400 hover:text-zinc-200'
@@ -400,6 +415,11 @@ export default function AdminDashboard({ onBackToWorkout }) {
             </button>
           </div>
 
+          {activeTab === 'vip-passes' && (
+            <Suspense fallback={<SkeletonList />}>
+              <AdminVipPassesPanel />
+            </Suspense>
+          )}
           {activeTab === 'credentials' && <AdminCredentialsPanel />}
           {activeTab === 'moderation' && (
             <Suspense fallback={<SkeletonList />}>

@@ -49,6 +49,12 @@ const hasReturningSession = () => {
 };
 import { flushWaitlistSyncQueue } from './services/waitlistService';
 import { savePendingInviteUsername, readPendingInviteUsername } from './services/socialService';
+import {
+  savePendingVipCode,
+  readPendingVipCode,
+  clearPendingVipCode,
+  redeemVipPass,
+} from './services/vipPassService';
 import { 
   getCompletedDays, 
   getRunsHistory as getRunsHistoryForShield,
@@ -287,6 +293,46 @@ function AppContent() {
   useEffect(() => {
     if (hasActiveTrainer && trainerCodeFromUrl) queueMicrotask(clearPendingTrainerCode);
   }, [hasActiveTrainer, trainerCodeFromUrl]);
+
+  // Passe VIP (?vip=CODE): persiste no armazenamento local para sobreviver ao registo e confirmação de e-mail.
+  const [vipCodeFromUrl, setVipCodeFromUrl] = useState(() => {
+    try {
+      const url = new URL(window.location.href);
+      const fromUrl = url.searchParams.get('vip') || '';
+      if (fromUrl) {
+        const saved = savePendingVipCode(fromUrl);
+        url.searchParams.delete('vip');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+        return saved;
+      }
+      return readPendingVipCode();
+    } catch {
+      return '';
+    }
+  });
+  const vipRedeemTriedRef = useRef(new Set());
+  useEffect(() => {
+    if (!user?.id || isGuest || !vipCodeFromUrl || isPro || isTrainer || isAdmin || isCeo || hasActiveTrainer) {
+      return undefined;
+    }
+    const redeemKey = `${user.id}:${vipCodeFromUrl}`;
+    if (vipRedeemTriedRef.current.has(redeemKey)) return undefined;
+    vipRedeemTriedRef.current.add(redeemKey);
+    let alive = true;
+    redeemVipPass(vipCodeFromUrl).then(({ data }) => {
+      if (!alive) return;
+      if (data?.ok) {
+        clearPendingVipCode();
+        setVipCodeFromUrl('');
+        refreshProfile();
+      } else {
+        clearPendingVipCode();
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, [user?.id, isGuest, vipCodeFromUrl, isPro, isTrainer, isAdmin, isCeo, hasActiveTrainer, refreshProfile]);
   const [resumableDraft, setResumableDraft] = useState(() => getActiveDraft());
   const [runInProgress, setRunInProgress] = useState(false);
   const [activeWorkout, setActiveWorkout] = useState(() => resolveDraftWorkout(getActiveDraft(), getLocalCustomPlan() || WEEKLY_SCHEDULE));
@@ -676,10 +722,10 @@ function AppContent() {
   }
 
   // 3. Modo Fechado para Marketing / Lançamento Privado
-  // Entram: admin/CEO, personal trainers (role coach) e alunos com vínculo ativo a um PT.
+  // Entram: admin/CEO, personal trainers (role coach), alunos com vínculo ativo a um PT e contas PRO liberadas.
   // Quem chega com convite de PT (?trainer=CODE) só vê o registo e a folha de vínculo até concluir.
-  // Todos os restantes visitantes vêem a landing page VIP de Lançamento Privado.
-  const isGateMember = Boolean(isAdmin || isCeo || isTrainer || hasActiveTrainer);
+  // Todos os restantes visitantes vêem o ecrã de Acesso Privado VIP.
+  const isGateMember = Boolean(isAdmin || isCeo || isTrainer || hasActiveTrainer || isPro);
   // Só em `vite dev`: tools/marketing/capture-ui.mjs liga esta flag para capturar telas internas reais.
   const isMarketingCapture = import.meta.env.DEV && localStorage.getItem('ab_fitness_marketing_capture_v1') === 'true';
 
@@ -699,7 +745,14 @@ function AppContent() {
     }
     return (
       <Suspense fallback={<div className="min-h-dvh bg-app flex items-center justify-center"><ABLogo size={76} showText={true} /></div>}>
-        <PrivateLaunchScreen />
+        <PrivateLaunchScreen
+          initialVipCode={vipCodeFromUrl}
+          onVipRedeemed={() => {
+            clearPendingVipCode();
+            setVipCodeFromUrl('');
+            refreshProfile();
+          }}
+        />
       </Suspense>
     );
   }

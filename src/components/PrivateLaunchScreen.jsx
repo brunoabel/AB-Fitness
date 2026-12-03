@@ -1,29 +1,38 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { 
-  ShieldCheck, 
-  Sparkles, 
-  Lock, 
-  ArrowRight, 
-  CheckCircle2, 
-  AlertCircle, 
-  User, 
-  Mail, 
-  Dumbbell, 
-  Flame, 
-  Activity, 
+import {
+  Activity,
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
   ChevronRight,
-  LogOut,
   Crown,
-  Share2
+  Dumbbell,
+  Flame,
+  Loader2,
+  Lock,
+  LogOut,
+  Mail,
+  Share2,
+  ShieldCheck,
+  Sparkles,
+  Ticket,
+  User,
 } from 'lucide-react';
 import { useAuth } from '../context';
 import { triggerHaptic } from '../utils/audio';
 import ABLogo from './ABLogo';
+import ConsentCheckboxes from './legal/ConsentCheckboxes';
 import { flushWaitlistSyncQueue, joinWaitlist } from '../services/waitlistService';
+import {
+  previewVipPass,
+  redeemVipPass,
+  savePendingVipCode,
+} from '../services/vipPassService';
 import { getAttribution } from '../utils/attribution';
 import { detectWaitlistLocale, waitlistCopy } from '../utils/waitlistLocale';
-
+import { isValidVipCodeFormat, normalizeVipCode } from '../utils/vipPass';
 import { publicOrigin } from '../platform/native.js';
+
 const GOALS = [
   { id: 'hipertrofia', label: 'Hipertrofia Muscular', icon: Dumbbell },
   { id: 'hibrido', label: 'Atleta Híbrido & Desportos', icon: Activity },
@@ -31,18 +40,32 @@ const GOALS = [
   { id: 'corrida', label: 'Corrida & Resistência GPS', icon: Sparkles },
 ];
 
-export default function PrivateLaunchScreen() {
-  const { user, signInWithEmail, signOut, isAdmin, isCeo } = useAuth();
-  // Brasil e Portugal: utm_term do link (br | pt) ou idioma do aparelho escolhem a variante do texto
+export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed }) {
+  const {
+    user,
+    signInWithEmail,
+    signUpWithEmail,
+    resendConfirmationEmail,
+    requestPasswordReset,
+    signOut,
+    isAdmin,
+    isCeo,
+  } = useAuth();
+
   const locale = useMemo(
-    () => detectWaitlistLocale({ attribution: getAttribution(), languages: typeof navigator !== 'undefined' ? navigator.languages || [navigator.language] : [] }),
-    []
+    () =>
+      detectWaitlistLocale({
+        attribution: getAttribution(),
+        languages: typeof navigator !== 'undefined' ? navigator.languages || [navigator.language] : [],
+      }),
+    [],
   );
   const t = waitlistCopy(locale);
 
-  const [activeMode, setActiveMode] = useState('waitlist'); // 'waitlist' | 'admin-login'
-  
-  // Estado do formulário da Waitlist VIP
+  const normalizedInitialCode = useMemo(() => normalizeVipCode(initialVipCode), [initialVipCode]);
+  const [activeTab, setActiveTab] = useState(() => (normalizedInitialCode ? 'vip' : 'waitlist'));
+
+  // Estado da Lista VIP (Waitlist)
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [selectedGoal, setSelectedGoal] = useState('hipertrofia');
@@ -50,15 +73,36 @@ export default function PrivateLaunchScreen() {
   const [waitlistSuccess, setWaitlistSuccess] = useState(false);
   const [waitlistCloudSaved, setWaitlistCloudSaved] = useState(true);
   const [waitlistError, setWaitlistError] = useState('');
-  // Posição na fila e link de indicação (RPC join_waitlist)
   const [queueInfo, setQueueInfo] = useState(null);
   const [shareStatus, setShareStatus] = useState('');
-  
-  // Estado do formulário de Login do Fundador / Admin
-  const [adminEmail, setAdminEmail] = useState('');
-  const [adminPassword, setAdminPassword] = useState('');
-  const [adminLoading, setAdminLoading] = useState(false);
-  const [adminError, setAdminError] = useState('');
+
+  // Estado de Entrar (Membros / Admin)
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [loginResetting, setLoginResetting] = useState(false);
+  const [loginMessage, setLoginMessage] = useState('');
+  const [loginError, setLoginError] = useState('');
+
+  // Estado do Passe VIP
+  const [vipCode, setVipCode] = useState(() => normalizedInitialCode);
+  const [vipPreview, setVipPreview] = useState(null);
+  const [vipChecking, setVipChecking] = useState(() => Boolean(normalizedInitialCode));
+  const [vipError, setVipError] = useState('');
+  const [vipAuthMode, setVipAuthMode] = useState('register'); // 'register' | 'login'
+  const [vipName, setVipName] = useState('');
+  const [vipEmail, setVipEmail] = useState('');
+  const [vipPassword, setVipPassword] = useState('');
+  const [vipConsent, setVipConsent] = useState({ terms: false, health: false });
+  const [vipConsentTried, setVipConsentTried] = useState(false);
+  const [vipAuthLoading, setVipAuthLoading] = useState(false);
+  const [vipConfirmPendingEmail, setVipConfirmPendingEmail] = useState('');
+  const [vipResending, setVipResending] = useState(false);
+
+  // Estado para conta ja autenticada sem passe ativo
+  const [signedInCode, setSignedInCode] = useState(() => normalizedInitialCode);
+  const [signedInRedeeming, setSignedInRedeeming] = useState(false);
+  const [signedInError, setSignedInError] = useState('');
 
   const isUserLoggedInNonAdmin = Boolean(user && !isAdmin && !isCeo);
 
@@ -75,10 +119,31 @@ export default function PrivateLaunchScreen() {
     return () => window.removeEventListener('online', retryWaitlist);
   }, []);
 
+  useEffect(() => {
+    if (!normalizedInitialCode) return undefined;
+    let alive = true;
+    const validateInitial = async () => {
+      const { data } = await previewVipPass(normalizedInitialCode);
+      if (!alive) return;
+      setVipChecking(false);
+      if (data?.valid) {
+        setVipPreview(data);
+        setVipError('');
+      } else {
+        setVipPreview(null);
+        setVipError('Este código VIP expirou, atingiu o limite ou é inválido.');
+      }
+    };
+    validateInitial();
+    return () => {
+      alive = false;
+    };
+  }, [normalizedInitialCode]);
+
   const handleWaitlistSubmit = async (e) => {
     e.preventDefault();
     setWaitlistError('');
-    triggerHaptic(15);
+    triggerHaptic(12);
 
     if (!email || !email.includes('@')) {
       setWaitlistError(t.invalidEmail);
@@ -87,18 +152,18 @@ export default function PrivateLaunchScreen() {
 
     setSubmitting(true);
     try {
-      const res = await joinWaitlist({
-        name,
-        email,
-        goal: selectedGoal
-      });
+      const res = await joinWaitlist({ name, email, goal: selectedGoal });
       if (res.error) {
         setWaitlistError(res.error.includes('e-mail') ? t.invalidEmail : res.error);
       } else {
         triggerHaptic([12, 40, 12]);
         setWaitlistCloudSaved(Boolean(res.cloudSaved));
         if (res.referralCode) {
-          setQueueInfo({ position: res.position, referralCode: res.referralCode, referralCount: res.referralCount || 0 });
+          setQueueInfo({
+            position: res.position,
+            referralCode: res.referralCode,
+            referralCount: res.referralCount || 0,
+          });
         }
         setWaitlistSuccess(true);
       }
@@ -126,84 +191,226 @@ export default function PrivateLaunchScreen() {
     }
   };
 
-  const handleAdminLogin = async (e) => {
+  const handleMemberLogin = async (e) => {
     e.preventDefault();
-    setAdminError('');
-    triggerHaptic(15);
+    setLoginError('');
+    setLoginMessage('');
+    triggerHaptic(12);
 
-    if (!adminEmail || !adminPassword) {
-      setAdminError('Preenche o e-mail e a palavra-passe de administrador.');
+    if (!loginEmail || !loginPassword) {
+      setLoginError('Preenche o teu e-mail e palavra-passe.');
       return;
     }
 
-    setAdminLoading(true);
+    setLoginLoading(true);
     try {
-      await signInWithEmail(adminEmail, adminPassword);
-      triggerHaptic([15, 30, 15]);
-      // O AuthContext atualizará o estado automaticamente e concederá acesso se for admin/CEO
+      await signInWithEmail(loginEmail, loginPassword);
+      triggerHaptic([12, 30, 12]);
     } catch (err) {
-      const msg = err.message || '';
+      const msg = err?.message || '';
       if (msg.includes('Invalid login credentials')) {
-        setAdminError('Credenciais de administrador inválidas.');
+        setLoginError('Credenciais inválidas. Verifica o e-mail e a palavra-passe.');
       } else {
-        setAdminError(msg || 'Erro ao autenticar administrador.');
+        setLoginError(msg || 'Erro ao iniciar sessão.');
       }
     } finally {
-      setAdminLoading(false);
+      setLoginLoading(false);
     }
   };
 
+  const handleForgotPassword = async () => {
+    setLoginError('');
+    setLoginMessage('');
+    if (!loginEmail.trim()) {
+      setLoginError('Indica o teu e-mail acima para receberes o link de recuperação.');
+      return;
+    }
+    triggerHaptic(8);
+    setLoginResetting(true);
+    try {
+      await requestPasswordReset(loginEmail.trim());
+      setLoginMessage(`Enviámos um link para repor a palavra-passe para ${loginEmail.trim()}.`);
+    } catch (err) {
+      setLoginError(err?.message || 'Não foi possível enviar o e-mail de recuperação.');
+    } finally {
+      setLoginResetting(false);
+    }
+  };
+
+  const handleValidateVip = async (e) => {
+    e?.preventDefault();
+    setVipError('');
+    const clean = normalizeVipCode(vipCode);
+    setVipCode(clean);
+    if (!isValidVipCodeFormat(clean)) {
+      setVipError('Introduz um código VIP válido (ex: AB-7K9P-Q2M4).');
+      return;
+    }
+    triggerHaptic(10);
+    setVipChecking(true);
+    const { data, error } = await previewVipPass(clean);
+    setVipChecking(false);
+    if (error) {
+      setVipError(error);
+      return;
+    }
+    if (!data?.valid) {
+      setVipPreview(null);
+      setVipError('Código VIP inválido, expirado ou já esgotado.');
+      return;
+    }
+    triggerHaptic([12, 30, 12]);
+    savePendingVipCode(clean);
+    setVipPreview(data);
+  };
+
+  const handleVipAuthSubmit = async (e) => {
+    e.preventDefault();
+    setVipError('');
+    triggerHaptic(12);
+    const cleanCode = normalizeVipCode(vipCode);
+
+    if (!vipEmail.trim() || !vipPassword) {
+      setVipError('Preenche o teu e-mail e palavra-passe.');
+      return;
+    }
+    if (vipAuthMode === 'register') {
+      if (vipPassword.length < 8) {
+        setVipError('A palavra-passe precisa de pelo menos 8 caracteres.');
+        return;
+      }
+      if (!(vipConsent.terms && vipConsent.health)) {
+        setVipConsentTried(true);
+        setVipError('Aceita os termos e o consentimento para dados de saúde.');
+        return;
+      }
+    }
+
+    setVipAuthLoading(true);
+    savePendingVipCode(cleanCode);
+    try {
+      if (vipAuthMode === 'login') {
+        await signInWithEmail(vipEmail.trim(), vipPassword);
+        const { error: redeemErr } = await redeemVipPass(cleanCode);
+        if (redeemErr) {
+          setVipError(redeemErr);
+          return;
+        }
+        triggerHaptic([15, 35, 15]);
+        onVipRedeemed?.();
+      } else {
+        const res = await signUpWithEmail(vipEmail.trim(), vipPassword, vipName.trim(), vipConsent);
+        if (res?.session) {
+          const { error: redeemErr } = await redeemVipPass(cleanCode);
+          if (redeemErr) {
+            setVipError(redeemErr);
+            return;
+          }
+          triggerHaptic([15, 35, 15]);
+          onVipRedeemed?.();
+        } else {
+          setVipConfirmPendingEmail(vipEmail.trim());
+        }
+      }
+    } catch (err) {
+      const msg = err?.message || '';
+      if (msg.includes('Invalid login credentials')) {
+        setVipError('E-mail ou palavra-passe incorretos.');
+      } else if (msg.includes('User already registered')) {
+        setVipAuthMode('login');
+        setVipError('Este e-mail já tem conta. Inicia sessão abaixo para ativar o passe VIP.');
+      } else if (msg.toLowerCase().includes('email not confirmed')) {
+        setVipConfirmPendingEmail(vipEmail.trim());
+      } else {
+        setVipError(msg || 'Não foi possível concluir o acesso VIP.');
+      }
+    } finally {
+      setVipAuthLoading(false);
+    }
+  };
+
+  const handleSignedInRedeem = async (e) => {
+    e.preventDefault();
+    setSignedInError('');
+    const clean = normalizeVipCode(signedInCode);
+    if (!isValidVipCodeFormat(clean)) {
+      setSignedInError('Introduz um código VIP válido.');
+      return;
+    }
+    triggerHaptic(12);
+    setSignedInRedeeming(true);
+    const { data, error } = await redeemVipPass(clean);
+    setSignedInRedeeming(false);
+    if (error || !data?.ok) {
+      setSignedInError(error || 'Não foi possível ativar este passe VIP.');
+      return;
+    }
+    triggerHaptic([15, 35, 15]);
+    onVipRedeemed?.();
+  };
+
+  const handleResendConfirmation = async () => {
+    if (!vipConfirmPendingEmail || vipResending) return;
+    setVipResending(true);
+    try {
+      await resendConfirmationEmail(vipConfirmPendingEmail);
+    } catch {
+      // Silencioso para evitar enumeracao
+    } finally {
+      setVipResending(false);
+    }
+  };
+
+  const tierLabel = vipPreview?.grants_coach ? 'Personal Trainer PRO' : 'Acesso PRO';
+
   return (
-    <div lang={locale} className="min-h-dvh bg-app text-zinc-100 flex flex-col justify-between selection:bg-zinc-200 selection:text-black antialiased">
-      {/* Barra superior de status do lançamento com suporte a safe area PWA/standalone */}
-      <header className="w-full border-b border-white/[0.06] bg-black/80 backdrop-blur-md sticky top-0 z-40 pt-[max(env(safe-area-inset-top,0px),12px)] pb-3 px-4">
+    <div lang={locale} className="min-h-dvh bg-app text-zinc-100 flex flex-col justify-between selection:bg-white selection:text-black antialiased">
+      <header className="w-full border-b border-white/[0.06] bg-black/80 backdrop-blur-2xl sticky top-0 z-40 pt-[max(env(safe-area-inset-top,0px),12px)] pb-3 px-4">
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-60"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-            </span>
-            <span className="text-[11px] font-semibold tracking-wider text-zinc-300 uppercase truncate">
-              Lançamento Privado · Acesso VIP
+            <span className="h-1.5 w-1.5 rounded-full bg-white shrink-0" />
+            <span className="text-[11px] font-semibold tracking-[0.16em] text-zinc-300 uppercase truncate">
+              AB Fitness · Acesso Privado
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setActiveMode((prev) => (prev === 'admin-login' ? 'waitlist' : 'admin-login'));
-              triggerHaptic(10);
-            }}
-            className="min-h-[44px] text-[13px] font-semibold text-zinc-200 hover:text-white transition-all flex items-center gap-2 py-2 px-3.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] active:scale-[0.96] border border-white/[0.1] shadow-xs cursor-pointer touch-manipulation select-none shrink-0"
-          >
-            {activeMode === 'admin-login' ? (
-              <span>Voltar à Waitlist</span>
-            ) : (
-              <>
-                <Crown className="w-4 h-4 text-white" />
-                <span>Acesso Fundador</span>
-              </>
-            )}
-          </button>
+          {!isUserLoggedInNonAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(8);
+                setActiveTab((prev) => (prev === 'login' ? (normalizedInitialCode ? 'vip' : 'waitlist') : 'login'));
+              }}
+              className="glass-btn min-h-[40px] px-3.5 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              {activeTab === 'login' ? (
+                <span>Voltar</span>
+              ) : (
+                <>
+                  <Lock className="w-3.5 h-3.5 text-zinc-200" />
+                  <span>Entrar</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </header>
 
-      {/* Conteúdo Central */}
-      <main className="flex-1 flex flex-col items-center justify-center px-4 py-12 relative overflow-hidden">
-        {/* Glow de fundo luxuoso */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[340px] bg-gradient-to-b from-white/[0.04] to-transparent rounded-full blur-3xl pointer-events-none" />
-
-        <div className="w-full max-w-md mx-auto relative z-10 space-y-8 animate-fadeIn">
-          
-          {/* Logo & Headline */}
+      <main className="flex-1 flex flex-col items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md mx-auto space-y-7">
           <div className="text-center space-y-4">
             <div className="flex justify-center">
-              <ABLogo size={100} showText={true} />
+              <ABLogo size={76} showText={false} />
+            </div>
+
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.1] text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-300">
+              <Crown className="w-3 h-3 text-white" />
+              <span>Edição Privada</span>
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                O padrão definitivo de treino e biomecânica.
+              <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-[1.08]">
+                Treino, biomecânica e precisão absoluta.
               </h1>
               <p className="text-sm text-zinc-400 leading-relaxed max-w-sm mx-auto">
                 {t.heroText}
@@ -211,293 +418,527 @@ export default function PrivateLaunchScreen() {
             </div>
           </div>
 
-          {/* Se um utilizador não-admin estiver com sessão iniciada */}
-          {isUserLoggedInNonAdmin && (
-            <div className="p-4 rounded-2xl bg-surface-2 border border-accent-hover text-zinc-200 text-xs space-y-3">
-              <div className="flex items-start gap-2.5">
-                <Crown className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-semibold text-white">{t.restrictedTitle}</p>
-                  <p className="text-zinc-400 mt-0.5">
-                    {t.restrictedBefore}<strong className="text-zinc-200">{user.email}</strong>{t.restrictedAfter}
-                  </p>
-                </div>
+          {isUserLoggedInNonAdmin ? (
+            <div className="rounded-3xl bg-surface border border-white/[0.08] p-6 space-y-5">
+              <div className="space-y-1">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+                  Sessão iniciada
+                </p>
+                <p className="text-[14px] font-semibold text-white truncate">{user.email}</p>
+                <p className="text-[12px] text-zinc-400 leading-relaxed">
+                  {t.restrictedBefore}
+                  <strong className="text-zinc-200">{user.email}</strong>
+                  {t.restrictedAfter}
+                </p>
               </div>
+
+              <form onSubmit={handleSignedInRedeem} className="space-y-3 pt-2 border-t border-white/[0.08]">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  Ativar com código VIP
+                </label>
+                {signedInError && (
+                  <p className="text-[12px] text-rose-400">{signedInError}</p>
+                )}
+                <input
+                  type="text"
+                  value={signedInCode}
+                  onChange={(e) => setSignedInCode(normalizeVipCode(e.target.value))}
+                  maxLength={32}
+                  placeholder="AB-XXXX-XXXX"
+                  className="w-full min-h-[46px] px-4 rounded-xl bg-black border border-white/[0.1] text-center font-display text-[15px] tracking-[0.2em] uppercase text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                />
+                <button
+                  type="submit"
+                  disabled={signedInRedeeming}
+                  className="glass-btn-primary bg-primary text-app w-full min-h-[48px] rounded-full text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {signedInRedeeming ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Ticket className="w-4 h-4" />
+                  )}
+                  <span>{signedInRedeeming ? 'A ativar...' : 'Ativar acesso PRO'}</span>
+                </button>
+              </form>
+
               <button
                 type="button"
                 onClick={() => signOut()}
-                className="w-full py-2 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.12] text-zinc-200 font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="glass-btn w-full min-h-[44px] rounded-full text-[13px] font-semibold text-white inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-4 h-4" />
                 <span>{t.signOut}</span>
               </button>
             </div>
-          )}
+          ) : (
+            <div className="space-y-4">
+              <div
+                role="tablist"
+                aria-label="Opções de acesso"
+                className="glass-dock relative grid grid-cols-3 rounded-full p-1"
+              >
+                {[
+                  { id: 'vip', label: 'Convite VIP' },
+                  { id: 'waitlist', label: 'Lista VIP' },
+                  { id: 'login', label: 'Entrar' },
+                ].map((tab) => {
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => {
+                        triggerHaptic(8);
+                        setActiveTab(tab.id);
+                      }}
+                      className={`relative min-h-[42px] rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${
+                        active ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
+                      }`}
+                    >
+                      {active && <span aria-hidden className="glass-lens absolute inset-0 rounded-full" />}
+                      <span className="relative z-10">{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-          {/* VISUALIZAÇÃO: Formulário de Lista VIP (Waitlist) */}
-          {activeMode === 'waitlist' && !isUserLoggedInNonAdmin && (
-            <div className="bg-surface rounded-3xl p-6 sm:p-7 border border-white/[0.08] shadow-2xl shadow-black/80 space-y-6">
-              
-              {waitlistSuccess ? (
-                <div className="text-center py-6 space-y-4 animate-fadeIn">
-                  <div className={`w-14 h-14 rounded-full border flex items-center justify-center mx-auto ${
-                    waitlistCloudSaved
-                      ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                      : 'bg-accent/40 border-accent-hover text-white'
-                  }`}>
-                    <CheckCircle2 className="w-7 h-7" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <h3 className="text-lg font-bold text-white">
-                      {waitlistCloudSaved ? t.successTitle : t.pendingTitle}
-                    </h3>
-                    <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
-                      {waitlistCloudSaved
-                        ? t.successText
-                        : t.pendingText}
-                    </p>
-                  </div>
-                  {waitlistCloudSaved && queueInfo && (
-                    <div className="space-y-3 pt-1">
-                      {queueInfo.position ? (
-                        <p className="font-display text-4xl font-black text-white tabular-nums">#{queueInfo.position}</p>
-                      ) : null}
-                      <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
-                        {t.referralText}
-                        {queueInfo.referralCount > 0 ? t.referralCount(queueInfo.referralCount) : ''}
-                      </p>
+              {activeTab === 'vip' && (
+                <div className="rounded-3xl bg-surface border border-white/[0.08] p-6 space-y-5">
+                  {vipConfirmPendingEmail ? (
+                    <div className="py-4 text-center space-y-4">
+                      <div className="w-12 h-12 rounded-full bg-white/[0.06] border border-white/[0.12] flex items-center justify-center mx-auto">
+                        <CheckCircle2 className="w-6 h-6 text-emerald-400" />
+                      </div>
+                      <div className="space-y-1.5">
+                        <h2 className="text-[16px] font-bold text-white">Conta criada</h2>
+                        <p className="text-[13px] text-zinc-300 leading-relaxed">
+                          Confirma o e-mail enviado para <strong className="text-white">{vipConfirmPendingEmail}</strong> para entrar automaticamente com acesso PRO liberado.
+                        </p>
+                      </div>
                       <button
                         type="button"
-                        onClick={handleShareReferral}
-                        className="inline-flex items-center justify-center gap-2 w-full max-w-xs mx-auto bg-primary text-app font-semibold text-sm rounded-xl px-4 py-3"
+                        onClick={handleResendConfirmation}
+                        disabled={vipResending}
+                        className="glass-btn min-h-[42px] px-4 rounded-full text-[12px] font-semibold text-white cursor-pointer disabled:opacity-50"
                       >
-                        <Share2 className="w-4 h-4" />
-                        {t.shareButton}
+                        {vipResending ? 'A reenviar...' : 'Reenviar e-mail de confirmação'}
                       </button>
-                      <p className="text-[11px] text-zinc-500 break-all">{shareStatus || referralLink}</p>
                     </div>
+                  ) : !vipPreview ? (
+                    <form onSubmit={handleValidateVip} className="space-y-4">
+                      <div className="space-y-1">
+                        <h2 className="text-[15px] font-bold text-white flex items-center gap-2">
+                          <Ticket className="w-4 h-4 text-white" />
+                          <span>Entrar com código de convite</span>
+                        </h2>
+                        <p className="text-[12px] text-zinc-400">
+                          Introduz o código que recebeste para liberar a tua conta PRO gratuita.
+                        </p>
+                      </div>
+
+                      {vipError && (
+                        <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 text-rose-300 text-[12px] flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0" />
+                          <span>{vipError}</span>
+                        </div>
+                      )}
+
+                      <input
+                        type="text"
+                        value={vipCode}
+                        onChange={(e) => setVipCode(normalizeVipCode(e.target.value))}
+                        maxLength={32}
+                        placeholder="AB-XXXX-XXXX"
+                        className="w-full min-h-[50px] px-4 rounded-2xl bg-black border border-white/[0.12] text-center font-display text-[17px] font-bold tracking-[0.2em] uppercase text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/40"
+                      />
+
+                      <button
+                        type="submit"
+                        disabled={vipChecking}
+                        className="glass-btn-primary bg-primary text-app w-full min-h-[48px] rounded-full text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      >
+                        {vipChecking ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <ArrowRight className="w-4 h-4" />
+                        )}
+                        <span>{vipChecking ? 'A validar código...' : 'Validar convite'}</span>
+                      </button>
+                    </form>
+                  ) : (
+                    <form onSubmit={handleVipAuthSubmit} className="space-y-4">
+                      <div className="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.12] flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-[12px] font-bold text-white truncate">
+                            Passe VIP confirmado · {tierLabel}
+                          </p>
+                          <p className="text-[11px] text-zinc-400 truncate tabular-nums">
+                            Código {vipCode}
+                            {vipPreview.label ? ` · ${vipPreview.label}` : ''}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setVipPreview(null);
+                            setVipError('');
+                          }}
+                          className="glass-btn min-h-[34px] px-2.5 rounded-full text-[11px] font-semibold text-white shrink-0 cursor-pointer"
+                        >
+                          Trocar
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        {[
+                          { id: 'register', label: 'Criar conta' },
+                          { id: 'login', label: 'Já tenho conta' },
+                        ].map((modeOpt) => {
+                          const active = vipAuthMode === modeOpt.id;
+                          return (
+                            <button
+                              key={modeOpt.id}
+                              type="button"
+                              onClick={() => {
+                                triggerHaptic(6);
+                                setVipError('');
+                                setVipAuthMode(modeOpt.id);
+                              }}
+                              className={`min-h-[40px] rounded-xl border text-[12px] font-semibold cursor-pointer transition-colors ${
+                                active
+                                  ? 'bg-white border-white text-black'
+                                  : 'bg-white/[0.03] border-white/[0.08] text-zinc-300 hover:text-white'
+                              }`}
+                            >
+                              {modeOpt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {vipError && (
+                        <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 text-rose-300 text-[12px] flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0" />
+                          <span>{vipError}</span>
+                        </div>
+                      )}
+
+                      {vipAuthMode === 'register' && (
+                        <div>
+                          <label className="block text-[12px] font-medium text-zinc-400 mb-1">
+                            Nome completo
+                          </label>
+                          <div className="relative">
+                            <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input
+                              type="text"
+                              value={vipName}
+                              onChange={(e) => setVipName(e.target.value)}
+                              placeholder="O teu nome"
+                              className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="block text-[12px] font-medium text-zinc-400 mb-1">
+                          E-mail
+                        </label>
+                        <div className="relative">
+                          <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="email"
+                            required
+                            value={vipEmail}
+                            onChange={(e) => setVipEmail(e.target.value)}
+                            placeholder="nome@email.com"
+                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[12px] font-medium text-zinc-400 mb-1">
+                          Palavra-passe
+                        </label>
+                        <div className="relative">
+                          <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="password"
+                            required
+                            value={vipPassword}
+                            onChange={(e) => setVipPassword(e.target.value)}
+                            placeholder={vipAuthMode === 'register' ? 'Mínimo 8 caracteres' : '••••••••'}
+                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                          />
+                        </div>
+                      </div>
+
+                      {vipAuthMode === 'register' && (
+                        <ConsentCheckboxes
+                          value={vipConsent}
+                          onChange={setVipConsent}
+                          showErrors={vipConsentTried}
+                        />
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={vipAuthLoading}
+                        className="glass-btn-primary bg-primary text-app w-full min-h-[48px] rounded-full text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      >
+                        {vipAuthLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                        <span>
+                          {vipAuthLoading
+                            ? 'A ativar conta...'
+                            : vipAuthMode === 'register'
+                              ? 'Criar conta e ativar PRO'
+                              : 'Entrar e ativar PRO'}
+                        </span>
+                      </button>
+                    </form>
                   )}
-                  <div className="pt-2">
-                    {waitlistCloudSaved ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] font-medium text-zinc-300">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                        Prioridade Fundador Garantida
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-2 border border-white/[0.08] text-[11px] font-medium text-zinc-300">
-                        <AlertCircle className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                        {t.pendingBadge}
-                      </span>
-                    )}
-                  </div>
                 </div>
-              ) : (
-                <form onSubmit={handleWaitlistSubmit} className="space-y-5">
-                  <div className="space-y-1 text-center sm:text-left">
-                    <h2 className="text-base font-bold text-white flex items-center justify-center sm:justify-start gap-2">
-                      <Sparkles className="w-4 h-4 text-white" />
-                      Garantir Acesso Antecipado VIP
+              )}
+
+              {activeTab === 'waitlist' && (
+                <div className="rounded-3xl bg-surface border border-white/[0.08] p-6 space-y-5">
+                  {waitlistSuccess ? (
+                    <div className="text-center py-4 space-y-4">
+                      <div className="w-12 h-12 rounded-full bg-white/[0.06] border border-white/[0.12] flex items-center justify-center mx-auto">
+                        <CheckCircle2 className="w-6 h-6 text-emerald-400" />
+                      </div>
+                      <div className="space-y-1.5">
+                        <h2 className="text-lg font-bold text-white">
+                          {waitlistCloudSaved ? t.successTitle : t.pendingTitle}
+                        </h2>
+                        <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
+                          {waitlistCloudSaved ? t.successText : t.pendingText}
+                        </p>
+                      </div>
+                      {waitlistCloudSaved && queueInfo && (
+                        <div className="space-y-3 pt-1">
+                          {queueInfo.position ? (
+                            <p className="font-display text-4xl font-black text-white tabular-nums">
+                              #{queueInfo.position}
+                            </p>
+                          ) : null}
+                          <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
+                            {t.referralText}
+                            {queueInfo.referralCount > 0 ? t.referralCount(queueInfo.referralCount) : ''}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleShareReferral}
+                            className="glass-btn-primary bg-primary text-app inline-flex items-center justify-center gap-2 w-full max-w-xs mx-auto font-semibold text-sm rounded-full px-4 py-3 cursor-pointer"
+                          >
+                            <Share2 className="w-4 h-4" />
+                            <span>{t.shareButton}</span>
+                          </button>
+                          <p className="text-[11px] text-zinc-500 break-all">{shareStatus || referralLink}</p>
+                        </div>
+                      )}
+                      <div className="pt-1">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] font-medium text-zinc-300">
+                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                          <span>{waitlistCloudSaved ? 'Prioridade Fundador Garantida' : t.pendingBadge}</span>
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleWaitlistSubmit} className="space-y-4">
+                      <div className="space-y-1">
+                        <h2 className="text-[15px] font-bold text-white">Garantir Acesso Antecipado</h2>
+                        <p className="text-xs text-zinc-400">{t.formSubtitle}</p>
+                      </div>
+
+                      {waitlistError && (
+                        <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0" />
+                          <span>{waitlistError}</span>
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="block text-[12px] font-medium text-zinc-400 mb-1">
+                          {t.nameLabel}
+                        </label>
+                        <div className="relative">
+                          <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="text"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Ex: Carlos Atleta"
+                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[12px] font-medium text-zinc-400 mb-1">
+                          E-mail para convite
+                        </label>
+                        <div className="relative">
+                          <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="email"
+                            required
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder={t.emailPlaceholder}
+                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <span className="block text-[12px] font-medium text-zinc-400 mb-1.5">
+                          {t.goalLabel}
+                        </span>
+                        <div className="grid grid-cols-2 gap-2">
+                          {GOALS.map((g) => {
+                            const Icon = g.icon;
+                            const selected = selectedGoal === g.id;
+                            return (
+                              <button
+                                key={g.id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedGoal(g.id);
+                                  triggerHaptic(8);
+                                }}
+                                className={`min-h-[44px] p-2.5 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
+                                  selected
+                                    ? 'bg-white border-white text-black'
+                                    : 'bg-black/40 border-white/[0.08] text-zinc-400 hover:border-white/25'
+                                }`}
+                              >
+                                <Icon className={`w-3.5 h-3.5 shrink-0 ${selected ? 'text-black' : 'text-zinc-500'}`} />
+                                <span className="text-[11px] font-semibold leading-tight truncate">
+                                  {g.id === 'hibrido' ? t.goalHybrid : g.label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="glass-btn-primary bg-primary text-app w-full min-h-[48px] rounded-full text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      >
+                        <span>{submitting ? t.submitting : 'Garantir vaga na Lista VIP'}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic(8);
+                          setActiveTab('vip');
+                        }}
+                        className="glass-btn w-full min-h-[44px] rounded-full text-[12px] font-semibold text-white inline-flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <Ticket className="w-3.5 h-3.5" />
+                        <span>Tenho um código de convite</span>
+                      </button>
+                    </form>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'login' && (
+                <div className="rounded-3xl bg-surface border border-white/[0.08] p-6 space-y-5">
+                  <div className="space-y-1">
+                    <h2 className="text-[15px] font-bold text-white flex items-center gap-2">
+                      <Crown className="w-4 h-4 text-white" />
+                      <span>Acesso Membros</span>
                     </h2>
                     <p className="text-xs text-zinc-400">
-                      {t.formSubtitle}
+                      Entra com a tua conta de atleta PRO, Personal Trainer ou administrador.
                     </p>
                   </div>
 
-                  {waitlistError && (
-                    <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-900/60 text-rose-300 text-xs flex items-center gap-2 animate-shake">
-                      <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-500" />
-                      <span>{waitlistError}</span>
+                  {loginError && (
+                    <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>{loginError}</span>
                     </div>
                   )}
 
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-[12px] font-medium text-zinc-400 mb-1.5">
-                        {t.nameLabel}
-                      </label>
-                      <div className="relative">
-                        <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="text"
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          placeholder="Ex: Carlos Atleta"
-                          className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black/50 border border-white/[0.08] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-colors"
-                        />
-                      </div>
+                  {loginMessage && (
+                    <div className="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>{loginMessage}</span>
                     </div>
+                  )}
 
+                  <form onSubmit={handleMemberLogin} className="space-y-4">
                     <div>
-                      <label className="block text-[12px] font-medium text-zinc-400 mb-1.5">
-                        E-mail para convite <span className="text-zinc-400">*</span>
+                      <label className="block text-[12px] font-medium text-zinc-400 mb-1">
+                        E-mail
                       </label>
                       <div className="relative">
                         <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           type="email"
                           required
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder={t.emailPlaceholder}
-                          className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black/50 border border-white/[0.08] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-colors"
+                          value={loginEmail}
+                          onChange={(e) => setLoginEmail(e.target.value)}
+                          placeholder="nome@email.com"
+                          className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[12px] font-medium text-zinc-400 mb-1.5">
-                        {t.goalLabel}
-                      </label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {GOALS.map((g) => {
-                          const Icon = g.icon;
-                          const selected = selectedGoal === g.id;
-                          return (
-                            <button
-                              key={g.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedGoal(g.id);
-                                triggerHaptic(8);
-                              }}
-                              className={`p-2.5 rounded-xl border text-left flex items-center gap-2 transition-all cursor-pointer ${
-                                selected
-                                  ? 'bg-white/10 border-white/40 text-white shadow-xs'
-                                  : 'bg-black/30 border-white/[0.06] text-zinc-400 hover:border-white/20'
-                              }`}
-                            >
-                              <Icon className={`w-3.5 h-3.5 flex-shrink-0 ${selected ? 'text-white' : 'text-zinc-500'}`} />
-                              <span className="text-[11px] font-medium leading-tight truncate">{g.id === 'hibrido' ? t.goalHybrid : g.label}</span>
-                            </button>
-                          );
-                        })}
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[12px] font-medium text-zinc-400">
+                          Palavra-passe
+                        </label>
+                        <button
+                          type="button"
+                          onClick={handleForgotPassword}
+                          disabled={loginResetting}
+                          className="text-[11px] font-medium text-zinc-400 hover:text-white underline underline-offset-2 cursor-pointer"
+                        >
+                          {loginResetting ? 'A enviar...' : 'Esqueci a palavra-passe'}
+                        </button>
+                      </div>
+                      <div className="relative">
+                        <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="password"
+                          required
+                          value={loginPassword}
+                          onChange={(e) => setLoginPassword(e.target.value)}
+                          placeholder="••••••••••••"
+                          className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                        />
                       </div>
                     </div>
-                  </div>
 
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-zinc-200 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
-                  >
-                    <span>{submitting ? t.submitting : 'Garantir Vaga na Lista VIP'}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-
-                  <div className="pt-1 text-center">
                     <button
-                      type="button"
-                      onClick={() => {
-                        setActiveMode('admin-login');
-                        triggerHaptic(10);
-                      }}
-                      className="min-h-[44px] text-[12px] font-medium text-zinc-400 hover:text-white transition-colors underline underline-offset-4 cursor-pointer inline-flex items-center justify-center gap-1.5 py-1.5 px-3 touch-manipulation"
+                      type="submit"
+                      disabled={loginLoading}
+                      className="glass-btn-primary bg-primary text-app w-full min-h-[48px] rounded-full text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
-                      <Lock className="w-3.5 h-3.5 text-zinc-400" />
-                      <span>{t.founderLink}</span>
+                      <span>{loginLoading ? 'A validar...' : 'Entrar'}</span>
+                      <ChevronRight className="w-4 h-4" />
                     </button>
-                  </div>
-                </form>
-              )}
-
-              {/* Badges de Destaque da Plataforma */}
-              <div className="pt-2 border-t border-white/[0.06] grid grid-cols-2 gap-2 text-[11px] text-zinc-400">
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0" />
-                  <span>Sobrecarga Progressiva</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Activity className="w-3.5 h-3.5 text-zinc-500 flex-shrink-0" />
-                  <span>Motor Biomecânico</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* VISUALIZAÇÃO: Login de Administrador / Fundador */}
-          {activeMode === 'admin-login' && !isUserLoggedInNonAdmin && (
-            <div className="bg-surface rounded-3xl p-6 sm:p-7 border border-white/[0.08] shadow-2xl shadow-black/80 space-y-6 animate-fadeIn">
-              <div className="space-y-1 text-center sm:text-left">
-                <div className="flex items-center justify-center sm:justify-start gap-2">
-                  <Crown className="w-4 h-4 text-white" />
-                  <h2 className="text-base font-bold text-white">Acesso Fundador & Admin</h2>
-                </div>
-                <p className="text-xs text-zinc-400">
-                  Autenticação restrita à administração para gestão e supervisão do sistema.
-                </p>
-              </div>
-
-              {adminError && (
-                <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-900/60 text-rose-300 text-xs flex items-center gap-2 animate-shake">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-500" />
-                  <span>{adminError}</span>
+                  </form>
                 </div>
               )}
-
-              <form onSubmit={handleAdminLogin} className="space-y-4">
-                <div>
-                  <label className="block text-[12px] font-medium text-zinc-400 mb-1.5">
-                    E-mail do Administrador
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="email"
-                      required
-                      value={adminEmail}
-                      onChange={(e) => setAdminEmail(e.target.value)}
-                      placeholder="admin@abfitness.app"
-                      className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black/50 border border-white/[0.08] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[12px] font-medium text-zinc-400 mb-1.5">
-                    Palavra-passe
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="password"
-                      required
-                      value={adminPassword}
-                      onChange={(e) => setAdminPassword(e.target.value)}
-                      placeholder="••••••••••••"
-                      className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black/50 border border-white/[0.08] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={adminLoading}
-                  className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-white text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-zinc-200 active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50"
-                >
-                  <span>{adminLoading ? 'A validar...' : 'Entrar como Administrador'}</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-
-                <div className="pt-1 text-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveMode('waitlist');
-                      triggerHaptic(10);
-                    }}
-                    className="min-h-[44px] text-[12px] font-medium text-zinc-400 hover:text-white transition-colors underline underline-offset-4 cursor-pointer inline-flex items-center justify-center gap-1.5 py-1.5 px-3 touch-manipulation"
-                  >
-                    <span>← Voltar à lista de espera VIP</span>
-                  </button>
-                </div>
-              </form>
             </div>
           )}
-
         </div>
       </main>
 
-      {/* Rodapé com links legais obrigatórios */}
       <footer className="w-full border-t border-white/[0.06] py-6 pb-[max(env(safe-area-inset-bottom,0px),24px)] text-center text-[11px] text-zinc-500 space-y-2">
         <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <a href="/termos" className="underline underline-offset-2 hover:text-zinc-300">Termos</a>
@@ -510,4 +951,3 @@ export default function PrivateLaunchScreen() {
     </div>
   );
 }
-
