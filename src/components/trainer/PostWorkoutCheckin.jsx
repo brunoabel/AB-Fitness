@@ -5,6 +5,7 @@ import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
 import { isBeginnerProfile } from '../onboarding/profileSchema';
 import { useAuth } from '../../context';
 import { triggerHaptic } from '../../utils/audio';
+import { L } from '../../utils/hubLocale';
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 
@@ -49,7 +50,7 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
       className="fixed inset-0 z-[60] bg-app flex flex-col"
       role="dialog"
       aria-modal="true"
-      aria-label="Check-in para o teu PT"
+      aria-label={L('Check-in para o teu PT', 'Check-in para o seu PT')}
       initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
@@ -63,7 +64,7 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
             </span>
             <h1 className="font-heading text-[28px] font-bold tracking-[-0.03em] text-white mt-1.5">Como foi a sessão?</h1>
             <p className="mt-1.5 text-[14px] text-zinc-400">
-              O teu PT vê isto no painel dele para ajustar o próximo treino.
+              {L('O teu PT vê isto no painel dele para ajustar o próximo treino.', 'Seu PT vê isso no painel dele para ajustar o próximo treino.')}
             </p>
           </div>
 
@@ -126,7 +127,7 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
 
           <section>
             <label htmlFor="pt-checkin-note" className="block font-heading text-section font-semibold text-white mb-3">
-              Queres dizer mais alguma coisa ao teu PT?
+              {L('Queres dizer mais alguma coisa ao teu PT?', 'Quer dizer mais alguma coisa ao seu PT?')}
             </label>
             <textarea
               id="pt-checkin-note"

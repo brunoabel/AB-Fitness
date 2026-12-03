@@ -4,6 +4,7 @@ import { listAthleteSessionLogs, replyToAthleteSession } from '../../services/tr
 import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
 import { groupSessionLogsForReview } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
+import { L } from '../../utils/hubLocale';
 
 const timeAgo = (iso) => {
   if (!iso) return '';
@@ -201,7 +202,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                         type="text"
                         value={replyDraft}
                         onChange={(e) => setReplyDraft(e.target.value.slice(0, 500))}
-                        placeholder="Escreve uma nota rápida para o próximo treino..."
+                        placeholder={L('Escreve uma nota rápida para o próximo treino...', 'Escreva uma nota rápida para o próximo treino...')}
                         className="flex-1 min-w-0 min-h-[36px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[12px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
                       />
                       <button

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { compareAssessments, formatSignedDelta } from './assessmentCompare';
 import { triggerHaptic } from '../../utils/audio';
+import { L } from '../../utils/hubLocale';
 
 const VIEW_LABELS = {
   front: 'Frente',
@@ -93,7 +94,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
             </h2>
             <p className="text-[12px] text-zinc-400 tabular-nums truncate mt-0.5">
               {athleteName ? `${athleteName} · ` : ''}
-              {diff.daysBetween > 0 ? `${diff.daysBetween} dias de intervalo` : 'Seleciona duas datas'}
+              {diff.daysBetween > 0 ? `${diff.daysBetween} dias de intervalo` : L('Seleciona duas datas', 'Selecione duas datas')}
             </p>
           </div>
           <button

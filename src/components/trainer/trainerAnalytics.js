@@ -1,4 +1,5 @@
 import { normalizeSearchText } from './trainerBuilderHelpers.js';
+import { L } from '../../utils/hubLocale.js';
 
 export const WEEKDAY_OPTIONS = [
   { id: 1, short: 'Seg' },
@@ -82,7 +83,10 @@ export function getProgramExpiryStatus(expiresAt, now = new Date()) {
 export function buildTrainerWhatsAppUrl(code, link) {
   const safeCode = String(code || '').trim();
   const safeLink = String(link || '').trim();
-  const message = `Olá! Usa o meu código ${safeCode} na AB Fitness para te vinculares ao meu acompanhamento: ${safeLink}`;
+  const message = L(
+    `Olá! Usa o meu código ${safeCode} na AB Fitness para te vinculares ao meu acompanhamento: ${safeLink}`,
+    `Olá! Use meu código ${safeCode} no AB Fitness para se vincular ao meu acompanhamento: ${safeLink}`
+  );
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 

@@ -15,6 +15,7 @@ import {
   updateRosterBilling
 } from '../../services/trainerProService';
 import { triggerHaptic } from '../../utils/audio';
+import { L } from '../../utils/hubLocale';
 
 const INPUT_CLASS =
   'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[13px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 tabular-nums';
@@ -380,7 +381,7 @@ export default function AthleteBillingHabitsPanel({
               disabled={savingBilling}
               className="w-full min-h-[46px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
             >
-              {savingBilling ? 'A guardar...' : 'Guardar plano'}
+              {savingBilling ? L('A guardar...', 'Salvando...') : L('Guardar plano', 'Salvar plano')}
             </button>
           </form>
         )}
@@ -392,7 +393,7 @@ export default function AthleteBillingHabitsPanel({
           <div>
             <h3 className="font-heading text-section font-semibold text-white flex items-center gap-2">
               <Target className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-              <span>Metas fora do ginásio</span>
+              <span>{L('Metas fora do ginásio', 'Metas fora da academia')}</span>
             </h3>
             <p className="text-[12px] text-zinc-500 mt-0.5">
               Hidratação, passos, corridas semanais e sono
@@ -462,7 +463,7 @@ export default function AthleteBillingHabitsPanel({
               disabled={savingHabits}
               className="w-full min-h-[46px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
             >
-              {savingHabits ? 'A guardar...' : 'Guardar metas'}
+              {savingHabits ? L('A guardar...', 'Salvando...') : L('Guardar metas', 'Salvar metas')}
             </button>
           </form>
         )}

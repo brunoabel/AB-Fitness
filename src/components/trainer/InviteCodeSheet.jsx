@@ -7,6 +7,7 @@ import { buildTrainerWhatsAppUrl } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
 
 import { publicOrigin } from '../../platform/native.js';
+import { L } from '../../utils/hubLocale';
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
 
 /** Folha com o código de convite do trainer, QR Code presencial, WhatsApp direto e partilha nativa. */
@@ -62,7 +63,7 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
       triggerHaptic(10);
       await navigator.share({
         title: 'Convite Personal Trainer · AB Fitness',
-        text: `Usa o meu código ${code} na AB Fitness para te vinculares ao meu acompanhamento:`,
+        text: L(`Usa o meu código ${code} na AB Fitness para te vinculares ao meu acompanhamento:`, `Use meu código ${code} no AB Fitness para se vincular ao meu acompanhamento:`),
         url: link
       });
     } catch {}
@@ -101,7 +102,7 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
 
         <div className="px-5 pb-6 space-y-4">
           <p className="text-[13px] text-zinc-400">
-            Partilha este código com o teu atleta. Ele pode abrir o link direto ou inserir o código em "Vincular Personal Trainer" no menu lateral.
+            {L('Partilha este código com o teu atleta. Ele pode abrir o link direto ou inserir o código em "Vincular Personal Trainer" no menu lateral.', 'Compartilhe este código com seu aluno. Ele pode abrir o link direto ou inserir o código em "Vincular Personal Trainer" no menu lateral.')}
           </p>
 
           <div className="py-5 border-y border-white/[0.08] text-center space-y-4">
@@ -124,7 +125,7 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
                   />
                 </div>
                 <p className="text-[11px] text-zinc-400">
-                  O aluno aponta a câmara no ginásio para vincular em segundos.
+                  {L('O aluno aponta a câmara no ginásio para vincular em segundos.', 'O aluno aponta a câmera na academia para vincular em segundos.')}
                 </p>
               </div>
             )}

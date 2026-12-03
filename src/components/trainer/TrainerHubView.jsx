@@ -15,10 +15,12 @@ import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
 import { extractTopPrsAndLatestWeights } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
 import InviteCodeSheet from './InviteCodeSheet';
+import TrainerCredentialCard, { VerifiedTrainerBadge } from './TrainerCredentialCard';
 import RosterPanel from './RosterPanel';
 import RedFlagList, { isAlert } from './RedFlagList';
 import AthleteWorkspace from './AthleteWorkspace';
 import ProgramBuilderSheet from './ProgramBuilderSheet';
+import { L } from '../../utils/hubLocale';
 
 const isSameDay = (iso) => iso && new Date(iso).toDateString() === new Date().toDateString();
 
@@ -177,8 +179,9 @@ export default function TrainerHubView({ onBack }) {
                 ) : null}
                 <span className={selectedAthleteId ? 'hidden md:inline' : 'inline'}>Trainer Hub</span>
               </h1>
-              <p className="text-[12px] text-zinc-400 tabular-nums mt-0.5 truncate">
-                {roster.length} {roster.length === 1 ? 'atleta vinculado' : 'atletas vinculados'}
+              <p className="text-[12px] text-zinc-400 tabular-nums mt-0.5 truncate flex items-center gap-2">
+                <span className="truncate">{roster.length} {roster.length === 1 ? 'atleta vinculado' : 'atletas vinculados'}</span>
+                <VerifiedTrainerBadge trainerId={user?.id} />
               </p>
             </div>
           </div>
@@ -333,6 +336,9 @@ export default function TrainerHubView({ onBack }) {
           </div>
         )}
       </header>
+      <div className="shrink-0 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-3 empty:hidden">
+        <TrainerCredentialCard trainerId={user?.id} />
+      </div>
 
       <div className="flex-1 min-h-0 max-w-6xl mx-auto w-full md:grid md:grid-cols-[360px_1fr] md:divide-x md:divide-white/[0.08]">
         <div className={`${selectedAthleteId ? 'hidden md:block' : 'block'} h-full min-h-0`}>
@@ -365,7 +371,7 @@ export default function TrainerHubView({ onBack }) {
           ) : (
             <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-1.5">
               <p className="text-[14px] font-medium text-zinc-300">
-                Seleciona um atleta à esquerda
+                {L('Seleciona um atleta à esquerda', 'Selecione um atleta à esquerda')}
               </p>
               <p className="text-[12px] text-zinc-500 max-w-xs">
                 Consulta volume semanal, restrições articulares, feedback pós-treino e prescreve novas rotinas.

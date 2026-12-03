@@ -57,6 +57,7 @@ import {
   computeExpiryIso,
   getProgramExpiryStatus
 } from './trainerAnalytics';
+import { L } from '../../utils/hubLocale';
 
 const CATALOG_LIST = Object.values(EXERCISE_CATALOG).sort(
   (a, b) => (a.legacy_id ?? 9999) - (b.legacy_id ?? 9999) || (a.name || '').localeCompare(b.name || '', 'pt')
@@ -350,7 +351,7 @@ export default function ProgramBuilderSheet({
     const rawUrl = customVideoUrl.trim();
     const safeUrl = rawUrl ? sanitizeVideoUrl(rawUrl) : null;
     if (rawUrl && !safeUrl) {
-      setCustomError('Link de video invalido. Usa http:// ou https://.');
+      setCustomError(L('Link de vídeo inválido. Usa http:// ou https://.', 'Link de vídeo inválido. Use http:// ou https://.'));
       return;
     }
     setSavingCustom(true);
@@ -591,9 +592,9 @@ export default function ProgramBuilderSheet({
       ? 'Editar treino'
       : 'Prescrever treino';
   const primaryActionLabel = templateOnly
-    ? (editingTemplateId ? 'Atualizar modelo' : 'Guardar novo modelo')
+    ? (editingTemplateId ? 'Atualizar modelo' : L('Guardar novo modelo', 'Salvar novo modelo'))
     : editingProgram
-      ? 'Guardar alterações'
+      ? L('Guardar alterações', 'Salvar alterações')
       : 'Atribuir treino ao atleta';
 
   return (
@@ -684,7 +685,7 @@ export default function ProgramBuilderSheet({
 
               {templates.length === 0 ? (
                 <p className="py-3 border-y border-white/[0.06] text-[13px] text-zinc-500">
-                  Ainda não tens modelos guardados. Usa um modelo pronto abaixo ou cria o teu para reutilizar com 1 toque.
+                  {L('Ainda não tens modelos guardados. Usa um modelo pronto abaixo ou cria o teu para reutilizar com 1 toque.', 'Você ainda não tem modelos salvos. Use um modelo pronto abaixo ou crie o seu para reutilizar com 1 toque.')}
                 </p>
               ) : (
                 <div className="divide-y divide-white/[0.06] border-y border-white/[0.08]">
@@ -901,7 +902,7 @@ export default function ProgramBuilderSheet({
                     <button
                       type="button"
                       onClick={() => applyRealWeights(0)}
-                      title="Preencher cargas com o último registo real do atleta"
+                      title={L('Preencher cargas com o último registo real do atleta', 'Preencher cargas com o último registro real do atleta')}
                       className="min-h-[34px] px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-[12px] font-semibold cursor-pointer transition-colors"
                     >
                       Cargas reais
@@ -909,7 +910,7 @@ export default function ProgramBuilderSheet({
                     <button
                       type="button"
                       onClick={() => applyRealWeights(2.5)}
-                      title="Progredir +2,5% sobre o último registo real do atleta"
+                      title={L('Progredir +2,5% sobre o último registo real do atleta', 'Progredir +2,5% sobre o último registro real do atleta')}
                       className="min-h-[34px] px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-emerald-300 text-[12px] font-semibold tabular-nums cursor-pointer transition-colors"
                     >
                       +2,5% reais
@@ -1321,7 +1322,7 @@ export default function ProgramBuilderSheet({
           disabled={!canSave}
           className="w-full min-h-[52px] rounded-2xl bg-primary text-app font-bold text-body cursor-pointer disabled:bg-surface-2 disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
         >
-          {saving ? 'A guardar...' : primaryActionLabel}
+          {saving ? L('A guardar...', 'Salvando...') : primaryActionLabel}
         </button>
       </div>
 
@@ -1428,7 +1429,7 @@ export default function ProgramBuilderSheet({
                   disabled={savingCustom || customName.trim().length < 2}
                   className="glass-btn-primary bg-primary text-app w-full min-h-[42px] rounded-xl text-[13px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  {savingCustom ? 'A guardar...' : 'Guardar na biblioteca'}
+                  {savingCustom ? L('A guardar...', 'Salvando...') : L('Guardar na biblioteca', 'Salvar na biblioteca')}
                 </button>
               </form>
             )}

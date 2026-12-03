@@ -54,6 +54,7 @@ import {
   formatScheduledDays,
   getProgramExpiryStatus
 } from './trainerAnalytics';
+import { L } from '../../utils/hubLocale';
 
 /**
  * Dossiê do atleta em fluxo OLED sem blocos: telemetria de 7 dias, restrições articulares,
@@ -174,13 +175,13 @@ export default function AthleteWorkspace({
       const { error } = await setRosterTags(athleteId, nextTags);
       if (error) {
         setTags(prevTags);
-        setActionError('Não foi possível guardar as etiquetas.');
+        setActionError(L('Não foi possível guardar as etiquetas.', 'Não foi possível salvar as etiquetas.'));
         return;
       }
       onTagsChanged?.();
     } catch {
       setTags(prevTags);
-      setActionError('Não foi possível guardar as etiquetas.');
+      setActionError(L('Não foi possível guardar as etiquetas.', 'Não foi possível salvar as etiquetas.'));
     } finally {
       setSavingTags(false);
     }
@@ -259,7 +260,7 @@ export default function AthleteWorkspace({
     try {
       const { error } = await setRosterNote(athleteId, note);
       if (error) {
-        setActionError('Não foi possível guardar a nota privada.');
+        setActionError(L('Não foi possível guardar a nota privada.', 'Não foi possível salvar a nota privada.'));
         return;
       }
       triggerHaptic(10);
@@ -267,7 +268,7 @@ export default function AthleteWorkspace({
       setTimeout(() => setNoteSavedFlash(false), 2000);
       onTagsChanged?.();
     } catch {
-      setActionError('Não foi possível guardar a nota privada.');
+      setActionError(L('Não foi possível guardar a nota privada.', 'Não foi possível salvar a nota privada.'));
     } finally {
       setSavingNote(false);
     }
@@ -694,7 +695,7 @@ export default function AthleteWorkspace({
                     Ainda sem treino ativo atribuído.
                   </p>
                   <p className="text-[12px] text-zinc-500 mt-0.5">
-                    Cria uma prescrição do zero ou aplica um modelo guardado.
+                    {L('Cria uma prescrição do zero ou aplica um modelo guardado.', 'Crie uma prescrição do zero ou aplique um modelo salvo.')}
                   </p>
                 </div>
                 <button
@@ -874,7 +875,7 @@ export default function AthleteWorkspace({
                 disabled={savingNote}
                 className="min-h-[40px] px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-white text-[13px] font-semibold cursor-pointer disabled:opacity-60 transition-colors"
               >
-                {savingNote ? 'A guardar...' : 'Guardar nota'}
+                {savingNote ? L('A guardar...', 'Salvando...') : L('Guardar nota', 'Salvar nota')}
               </button>
 
               {onArchiveAthlete && (

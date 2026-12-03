@@ -25,6 +25,7 @@ import ABLogo from './ABLogo';
 import { getLocalWaitlist, fetchWaitlistLeads, exportWaitlistCsv } from '../services/waitlistService';
 import { PRIVATE_LAUNCH_MODE } from '../config/launchMode';
 import { localDateKey } from '../utils/dateKey';
+import AdminCredentialsPanel from './AdminCredentialsPanel';
 
 const EngineMetricsPanel = lazy(() => import('./admin/EngineMetricsPanel'));
 const ModerationPanel = lazy(() => import('./admin/ModerationPanel'));
@@ -317,7 +318,7 @@ export default function AdminDashboard({ onBackToWorkout }) {
           </div>
 
           {/* Abas: Atletas / Histórico Geral / Waitlist VIP Marketing */}
-          <div className="grid grid-cols-5 p-1 bg-zinc-900 rounded-xl border border-white/10 text-xs font-bold tabular-nums">
+          <div className="grid grid-cols-3 sm:grid-cols-6 p-1 bg-zinc-900 rounded-xl border border-white/10 text-xs font-bold tabular-nums">
             <button
               onClick={() => {
                 setActiveTab('athletes');
@@ -359,6 +360,19 @@ export default function AdminDashboard({ onBackToWorkout }) {
             </button>
             <button
               onClick={() => {
+                setActiveTab('credentials');
+                triggerHaptic(10);
+              }}
+              className={`min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
+                activeTab === 'credentials'
+                  ? 'bg-zinc-800 text-white shadow-xs'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              Selos
+            </button>
+            <button
+              onClick={() => {
                 setActiveTab('engine');
                 triggerHaptic(10);
               }}
@@ -386,6 +400,7 @@ export default function AdminDashboard({ onBackToWorkout }) {
             </button>
           </div>
 
+          {activeTab === 'credentials' && <AdminCredentialsPanel />}
           {activeTab === 'moderation' && (
             <Suspense fallback={<SkeletonList />}>
               <ModerationPanel />

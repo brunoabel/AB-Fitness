@@ -6,6 +6,7 @@ import { isAlert, alertReason } from './RedFlagList';
 import { getProgramExpiryStatus } from './trainerAnalytics';
 import { computeEffectiveBillingStatus } from './trainerBillingAndHabits';
 import { triggerHaptic } from '../../utils/audio';
+import { L } from '../../utils/hubLocale';
 
 const FILTERS = [
   { id: 'all', label: 'Todos' },
@@ -166,7 +167,7 @@ export default function RosterPanel({
             {roster.length === 0 && onOpenInvite && (
               <>
                 <p className="text-[12px] text-zinc-500 max-w-xs mx-auto">
-                  Partilha o teu código de 6 dígitos para acompanhar cargas, aderência e prescrever treinos.
+                  {L('Partilha o teu código de 6 dígitos para acompanhar cargas, aderência e prescrever treinos.', 'Compartilhe seu código de 6 dígitos para acompanhar cargas, aderência e prescrever treinos.')}
                 </p>
                 <button
                   type="button"

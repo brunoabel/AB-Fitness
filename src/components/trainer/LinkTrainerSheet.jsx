@@ -5,6 +5,7 @@ import { X, Link2, Check, UserMinus } from 'lucide-react';
 import { useAuth } from '../../context';
 import { redeemInviteCode, getMyTrainer, unlinkMyTrainer } from '../../services/trainerService';
 import { triggerHaptic } from '../../utils/audio';
+import { L } from '../../utils/hubLocale';
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
 
@@ -128,7 +129,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                 Vinculado{trainerName ? ` a ${trainerName}` : ''}.
               </p>
               <p className="text-[13px] text-zinc-400">
-                O teu PT já pode acompanhar o teu progresso e prescrever treinos.
+                {L('O teu PT já pode acompanhar o teu progresso e prescrever treinos.', 'Seu PT já pode acompanhar seu progresso e prescrever treinos.')}
               </p>
               {trialAlreadyUsed ? (
                 // O trial B2B2C é concedido uma vez por conta (trial_granted_at)
@@ -139,7 +140,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                   <p className="text-[12px] text-zinc-400 tabular-nums">
                     {trialEndsAt && !Number.isNaN(new Date(trialEndsAt).getTime())
                       ? `Acesso PRO até ${new Date(trialEndsAt).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' })}.`
-                      : 'Oferta do vínculo com o teu PT: mesociclos, coach ilimitado e análise avançada.'}
+                      : L('Oferta do vínculo com o teu PT: mesociclos, coach ilimitado e análise avançada.', 'Bônus do vínculo com seu PT: mesociclos, coach ilimitado e análise avançada.')}
                   </p>
                 </div>
               )}
@@ -155,7 +156,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
             <div className="py-4 text-center space-y-2">
               <p className="text-body text-white font-semibold">Vínculo terminado</p>
               <p className="text-[13px] text-zinc-400">
-                O treinador deixou de ter acesso ao teu histórico e prescrições.
+                {L('O treinador deixou de ter acesso ao teu histórico e prescrições.', 'O treinador perdeu o acesso ao seu histórico e prescrições.')}
               </p>
               <button
                 type="button"
@@ -208,7 +209,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                 <p className="text-[13px] text-zinc-400 mb-3">
                   {currentTrainer
                     ? 'Queres mudar de Personal Trainer? Insere o novo código de 6 dígitos abaixo.'
-                    : 'Pede ao teu PT o código de 6 dígitos e insere-o abaixo.'}
+                    : L('Pede ao teu PT o código de 6 dígitos e insere-o abaixo.', 'Peça ao seu PT o código de 6 dígitos e digite abaixo.')}
                 </p>
                 <div className="flex items-center gap-2.5 px-4 min-h-[52px] rounded-2xl bg-surface-2 border border-white/[0.08] focus-within:border-accent-hover">
                   <Link2 className="w-4 h-4 text-zinc-400 shrink-0" strokeWidth={1.75} />

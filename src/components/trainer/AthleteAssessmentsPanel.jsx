@@ -43,6 +43,7 @@ import {
   uploadAssessmentPhoto
 } from '../../services/assessmentService';
 import { triggerHaptic } from '../../utils/audio';
+import { L } from '../../utils/hubLocale';
 
 const PHOTO_SLOT_LABELS = {
   front: 'Frente',
@@ -312,7 +313,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
       Object.values(pendingPhotos).some(Boolean)
     );
     if (!hasAnyInput) {
-      setPanelError('Preenche pelo menos o peso, uma medida ou foto antes de guardar.');
+      setPanelError(L('Preenche pelo menos o peso, uma medida ou foto antes de guardar.', 'Preencha pelo menos o peso, uma medida ou foto antes de salvar.'));
       return;
     }
 
@@ -332,7 +333,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
 
     if (error || !created) {
       setSavingAssessment(false);
-      setPanelError(error || 'Não foi possível guardar a avaliação.');
+      setPanelError(error || L('Não foi possível guardar a avaliação.', 'Não foi possível salvar a avaliação.'));
       return;
     }
 
@@ -517,7 +518,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
         {showExtraEditor && (
           <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3">
             <p className="text-[12px] text-zinc-400 leading-snug">
-              Adiciona até {MAX_EXTRA_QUESTIONS} perguntas próprias ao pedido de anamnese dos teus atletas.
+              {L(`Adiciona até ${MAX_EXTRA_QUESTIONS} perguntas próprias ao pedido de anamnese dos teus atletas.`, `Adicione até ${MAX_EXTRA_QUESTIONS} perguntas próprias ao pedido de anamnese dos seus atletas.`)}
             </p>
             {extraDrafts.length > 0 && (
               <ul className="space-y-1.5">
@@ -567,7 +568,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 disabled={savingExtras}
                 className="min-h-[38px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
               >
-                {savingExtras ? 'A guardar...' : 'Guardar perguntas'}
+                {savingExtras ? L('A guardar...', 'Salvando...') : L('Guardar perguntas', 'Salvar perguntas')}
               </button>
             </div>
           </div>
@@ -583,7 +584,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
               <span>Avaliação física</span>
             </h3>
             <p className="text-[12px] text-zinc-500 tabular-nums mt-0.5">
-              {assessments.length} {assessments.length === 1 ? 'registo' : 'registos'}
+              {assessments.length} {assessments.length === 1 ? L('registo', 'registro') : L('registos', 'registros')}
             </p>
           </div>
 
@@ -874,7 +875,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
               disabled={savingAssessment}
               className="w-full min-h-[48px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
             >
-              {savingAssessment ? 'A guardar avaliação...' : 'Guardar avaliação'}
+              {savingAssessment ? L('A guardar avaliação...', 'Salvando avaliação...') : L('Guardar avaliação', 'Salvar avaliação')}
             </button>
           </form>
         )}

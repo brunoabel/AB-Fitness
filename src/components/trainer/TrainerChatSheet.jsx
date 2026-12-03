@@ -6,6 +6,7 @@ import {
   markTrainerMessagesRead,
 } from '../../services/trainerProService';
 import { sanitizeVideoUrl } from './trainerPeriodization';
+import { L } from '../../utils/hubLocale';
 
 const formatMsgTime = (iso) => {
   if (!iso) return '';
@@ -102,7 +103,7 @@ export default function TrainerChatSheet({
     const rawVideo = videoUrl.trim();
     const safeVideo = rawVideo ? sanitizeVideoUrl(rawVideo) : null;
     if (rawVideo && !safeVideo) {
-      setErrorMsg('Usa um link de video valido comecado por https:// ou http://.');
+      setErrorMsg(L('Usa um link de vídeo válido começado por https:// ou http://.', 'Use um link de vídeo válido começando por https:// ou http://.'));
       return;
     }
 
@@ -169,7 +170,7 @@ export default function TrainerChatSheet({
             </div>
             <p className="text-[14px] font-semibold text-white">Sem mensagens ainda</p>
             <p className="text-[12px] text-zinc-400 mt-1">
-              Envia feedback tecnico, ajustes de carga ou um link de video para alinhar a semana.
+              {L('Envia feedback técnico, ajustes de carga ou um link de vídeo para alinhar a semana.', 'Envie feedback técnico, ajustes de carga ou um link de vídeo para alinhar a semana.')}
             </p>
           </div>
         ) : (
@@ -269,7 +270,7 @@ export default function TrainerChatSheet({
                 handleSend(e);
               }
             }}
-            placeholder="Escreve uma mensagem..."
+            placeholder={L('Escreve uma mensagem...', 'Escreva uma mensagem...')}
             maxLength={2000}
             className="flex-1 min-h-[44px] max-h-28 py-2.5 px-3.5 rounded-2xl bg-white/[0.05] border border-white/[0.1] text-[14px] text-white placeholder:text-zinc-500 resize-none focus:outline-none focus:border-white/30"
           />

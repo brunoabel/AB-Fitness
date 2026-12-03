@@ -18,6 +18,8 @@ import { triggerHaptic } from '../../utils/audio';
 import AnamnesisFormSheet from './AnamnesisFormSheet';
 import TrainerChatSheet from './TrainerChatSheet';
 import { formatBlockBadge } from './trainerPeriodization';
+import { L } from '../../utils/hubLocale';
+import { VerifiedTrainerBadge } from './TrainerCredentialCard';
 
 /** "Prescrito pelo teu PT": treinos avulsos, resposta ao check-in, pedido de anamnese e metas de hábitos. */
 export default function AssignedProgramsCard({
@@ -123,7 +125,7 @@ export default function AssignedProgramsCard({
         {anamnesisDoneNotice && (
           <div className="px-4 py-2.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-2 text-[12px] text-emerald-400 font-semibold">
             <Check className="w-4 h-4 shrink-0" strokeWidth={2.25} />
-            <span>Anamnese enviada ao teu treinador.</span>
+            <span>{L('Anamnese enviada ao teu treinador.', 'Anamnese enviada ao seu treinador.')}</span>
           </div>
         )}
 
@@ -133,10 +135,10 @@ export default function AssignedProgramsCard({
               <ClipboardCheck className="w-4 h-4 text-zinc-200 shrink-0 mt-0.5" strokeWidth={1.75} />
               <div className="min-w-0">
                 <p className="text-[13px] font-semibold text-white truncate">
-                  Anamnese pedida por {trainer?.full_name || 'o teu PT'}
+                  Anamnese pedida por {trainer?.full_name || L('o teu PT', 'seu PT')}
                 </p>
                 <p className="text-[12px] text-zinc-400 mt-0.5 leading-snug">
-                  Responde em 2 minutos para personalizar o teu plano.
+                  {L('Responde em 2 minutos para personalizar o teu plano.', 'Responda em 2 minutos para personalizar seu plano.')}
                 </p>
               </div>
             </div>
@@ -157,7 +159,7 @@ export default function AssignedProgramsCard({
           <div className="px-4 py-2.5 rounded-2xl bg-surface-2/80 border-l-2 border-white/35 flex items-start gap-2.5">
             <MessageSquareText className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" strokeWidth={1.75} />
             <p className="text-[12px] text-zinc-200 leading-relaxed min-w-0">
-              <strong className="text-white">{trainer?.full_name || 'O teu PT'}</strong>
+              <strong className="text-white">{trainer?.full_name || L('O teu PT', 'Seu PT')}</strong>
               {latestReply.workout_title ? ` (${latestReply.workout_title})` : ''}: "{latestReply.coach_reply}"
             </p>
           </div>
@@ -167,7 +169,7 @@ export default function AssignedProgramsCard({
           <div className="px-4 py-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] flex items-center gap-2.5 text-[12px] text-zinc-300 tabular-nums">
             <Target className="w-4 h-4 text-zinc-300 shrink-0" strokeWidth={1.75} />
             <span className="truncate">
-              <strong className="text-white font-semibold">Metas do teu PT:</strong> {habitSummaryParts.join(' · ')}
+              <strong className="text-white font-semibold">{L('Metas do teu PT:', 'Metas do seu PT:')}</strong> {habitSummaryParts.join(' · ')}
             </span>
           </div>
         )}
@@ -178,7 +180,7 @@ export default function AssignedProgramsCard({
               <div className="flex items-center gap-2 min-w-0">
                 <ClipboardList className="w-4 h-4 text-zinc-300 shrink-0" strokeWidth={1.75} />
                 <span className="text-micro uppercase tracking-wider text-zinc-400 truncate">
-                  Prescrito por {trainer?.full_name || 'o teu PT'}
+                  Prescrito por {trainer?.full_name || L('o teu PT', 'seu PT')}
                 </span>
               </div>
               {resolvedTrainerId && (
@@ -252,7 +254,7 @@ export default function AssignedProgramsCard({
           resolvedTrainerId && (
             <div className="px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-3">
               <span className="text-[12px] text-zinc-300 truncate">
-                Acompanhamento com <strong className="text-white">{trainer?.full_name || 'o teu PT'}</strong>
+                Acompanhamento com <strong className="text-white">{trainer?.full_name || L('o teu PT', 'seu PT')}</strong> <VerifiedTrainerBadge trainerId={resolvedTrainerId} className="ml-1 align-middle" />
               </span>
               <button
                 type="button"
