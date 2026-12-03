@@ -150,7 +150,7 @@ export default function TrainerChatSheet({
           type="button"
           onClick={onClose}
           aria-label="Fechar conversa"
-          className="glass-btn w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-zinc-200 cursor-pointer"
+          className="glass-btn w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-white cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -238,7 +238,7 @@ export default function TrainerChatSheet({
               <button
                 type="button"
                 onClick={() => setVideoUrl('')}
-                className="glass-btn px-3 min-h-[40px] rounded-xl text-[12px] text-zinc-300 cursor-pointer"
+                className="glass-btn px-3 min-h-[40px] rounded-xl text-[12px] text-white cursor-pointer"
               >
                 Limpar
               </button>
@@ -278,7 +278,7 @@ export default function TrainerChatSheet({
             type="submit"
             disabled={sending || !text.trim()}
             aria-label="Enviar mensagem"
-            className="glass-btn-primary min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="glass-btn-primary bg-primary text-app min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {sending ? (
               <Loader2 className="w-4 h-4 animate-spin" />

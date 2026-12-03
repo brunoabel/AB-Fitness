@@ -1426,7 +1426,7 @@ export default function ProgramBuilderSheet({
                 <button
                   type="submit"
                   disabled={savingCustom || customName.trim().length < 2}
-                  className="glass-btn-primary w-full min-h-[42px] rounded-xl text-[13px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="glass-btn-primary bg-primary text-app w-full min-h-[42px] rounded-xl text-[13px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {savingCustom ? 'A guardar...' : 'Guardar na biblioteca'}
                 </button>
