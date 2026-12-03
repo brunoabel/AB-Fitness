@@ -1,0 +1,51 @@
+{
+  "_doc": "Configuração do episódio da série 'Músculo da semana'. Para o episódio seguinte troca-se só este ficheiro e corre-se: node tools/exercise.mjs && node tools/body-map.mjs && node tools/build.mjs (na pasta hf/). Tempos em segundos do filme (grelha 120 BPM, compasso 2,0 s). Coordenadas de vídeo: janela 1080x1064 do 3D tratado; coordenadas de ecrã: 1080x1920.",
+  "episode": 1,
+  "fps": 30,
+  "duration": 14.0,
+  "exercise": {
+    "name": "Supino reto com barra",
+    "slug": "supino-reto-barra",
+    "fichaApp": "src/data/biomechanics/chest.js",
+    "source": "../../../../public/exercise-videos/barbell-bench-press.mp4",
+    "crop": [390, 384, 122, 0],
+    "credit": "Animação 3D: Open Exercises Dataset, CC BY 4.0"
+  },
+  "clip": {
+    "_doc": "Trecho do 3D tratado. phase = segundo do vídeo-fonte (em loop) que cai no início do clip; escolhido para a 1.a descida real começar em 3,0 s do filme.",
+    "start": 1.0,
+    "duration": 7.4,
+    "phase": 1.08,
+    "out": "assets/video/exercicio.mp4",
+    "track": "assets/video/exercicio-track.json",
+    "top": 430
+  },
+  "bar": {
+    "_doc": "Seguimento da barra pelos dois discos (pixels escuros, meia resolução). Para exercícios sem barra: null (sem trajeto nem marcador de fase).",
+    "type": "plates",
+    "radius": 44,
+    "maxY": 330,
+    "searchX": [[0, 200], [340, 540]]
+  },
+  "anchors": {
+    "_doc": "Pontos seguidos frame a frame no realce original do dataset: primary = vermelho (músculo-alvo), secondary = laranja (sinergistas). pick: centroid | near | far (percentil de distância ao âncora ref, só do lado indicado).",
+    "peito": { "hue": "primary", "pick": "centroid" },
+    "deltoide": { "hue": "secondary", "pick": "near", "ref": "peito", "side": "right", "share": 0.2 },
+    "triceps": { "hue": "secondary", "pick": "far", "ref": "peito", "side": "right", "share": 0.3 }
+  },
+  "hook": "Que músculo o supino trabalha?",
+  "labels": [
+    { "_doc": "x = borda do bloco (esquerda se align=left, direita se right), y = topo do selo; joint = ponto de ecrã onde a linha da âncora encontra o bloco. Tudo dentro de x 90-920 / y 250-1500." },
+    { "id": "alvo", "text": "Peitoral maior", "badge": "alvo", "anchor": "peito", "at": 2.0, "x": 130, "y": 1150, "align": "left", "joint": [300, 1138] },
+    { "id": "delt", "text": "Deltoide anterior", "badge": "apoio", "anchor": "deltoide", "at": 4.0, "x": 470, "y": 1290, "align": "left", "joint": [530, 1278] },
+    { "id": "tri", "text": "Tríceps", "badge": "apoio", "anchor": "triceps", "at": 5.0, "x": 885, "y": 1150, "align": "right", "joint": [790, 1138] }
+  ],
+  "tempo": { "text": "Descida", "phase": "down" },
+  "map": {
+    "target": ["front:peito"],
+    "support": ["front:ombros", "back:triceps"],
+    "_tips": "Dicas da ficha do app, empilhadas no topo da cena do mapa (entram uma depois da outra, ficam até à saída). Máx. 2; a 2.a pode ter 2 linhas.",
+    "tips": ["Descida em 2 a 3 s", "Cotovelos a 45°-60° do\u00a0tronco"]
+  },
+  "close": { "title": "Músculo da semana #1", "cta": "Comenta o próximo músculo" }
+}

@@ -1800,8 +1800,8 @@
   },
   "snapshots": {
     "latest": {
-      "revision": "6266a2f0-6c30-42a5-9a46-380b15437328",
-      "id": "30589773-1d89-44de-9900-c70861a99da2-14"
+      "revision": "ea64a5a6-e7ac-4e53-9fa2-31d09dc0edc8",
+      "id": "da90b89b-a129-45dd-9f5d-2540288d76f8-3"
     },
     "revisions": {
       "1c898002-ce94-415a-8c72-86ba26c49e5a": [
@@ -1824,970 +1824,9 @@
           "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
           "inputScope": "local-project-files",
           "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-1",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-01-at-1.5s.png",
-          "time": 1.5,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "6dec2b4063ecf473918cac4cbd7d62a87b76787c000dd6c704dfc8297bc135cb",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-2",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-02-at-3.2s.png",
-          "time": 3.2,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "eb199f0fce0b45fd374343beeca99a040bccb630ab4c9469b2b2a68d22b43e7a",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-3",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-03-at-3.8s.png",
-          "time": 3.8,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "d495fdaf1ff2d89252c4163ba7f53d32ec547bfc98efe1d07b14417374dfb804",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-4",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-04-at-4.3s.png",
-          "time": 4.3,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "d2469314d5f5f3a23b701c7cad0d867ebe8d6577ec340fdf3f038e7b81debcc2",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-5",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-05-at-5s.png",
-          "time": 5,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "8b8e632940d05ad9557dee084f0d9bdcecff39d87899743c2ee71ad624139275",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-6",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-06-at-5.8s.png",
-          "time": 5.8,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "73d899c3a54738fddf4e0ae2dc258da37804263e8ecc7feb9b0cea05ca191fda",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-7",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-07-at-6.6s.png",
-          "time": 6.6,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "59d5bde0a6c1976bfae658a4cf94212996c74e3a5093b5cf5ea79e4922b8c148",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-8",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-08-at-7.3s.png",
-          "time": 7.3,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "eb09f0f00c3894e1e17001ee5d0479be030f8e6dd9dfbf346f190da7d8792414",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-9",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-09-at-8.3s.png",
-          "time": 8.3,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "d4ffb1f0c3b17bf2f99cd15440d883125c1cbb82f9ae99e2f39c9bd2cb961b93",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-10",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-10-at-8.7s.png",
-          "time": 8.7,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "fbe1c86df2cf6d43301c0c5ad3c60d1913f3651054b3148563f77016ed3505d3",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-11",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-11-at-9.6s.png",
-          "time": 9.6,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "f0a946558036657dcc7e41b592589b8760e41af02e954f46fb794bec6c9233c3",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-12",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-12-at-10.4s.png",
-          "time": 10.4,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "e382b14d87357b39a1d2feb4470de7d41a53bc9e790c773610d2f663649b65a6",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-13",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-13-at-12s.png",
-          "time": 12,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536415,
-          "contentHash": "068822b4275968a60ede4060985493ece4a106f3ee6428ee30caf23e6392769a",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-14",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-14-at-15.9s.png",
-          "time": 15.9,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "abaf4b046f8be8ca2c0aa5f006cdc909cba1c48d3dfe596f744b9c7415b9061b",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-15",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-15-at-16.3s.png",
-          "time": 16.3,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "c0c279b3163f16c64488b97458e171ddf70b00624af011f80f06c5e9162a4d2d",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-16",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-16-at-17.2s.png",
-          "time": 17.2,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "ea01b7eae16ca890083d23f1b4c981d26a322d481f9d8e7b4f01fa86e34501d7",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-17",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-17-at-19s.png",
-          "time": 19,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "6c59b3924fe93bc770495f8d9a86c7b0c5ec0274bab1853f3f9755dfe5f04a97",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-18",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-18-at-20.5s.png",
-          "time": 20.5,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "bc1e3bd075ab70af804cab95c3bf83dbc697a54341472b36d3944afdafd78dd7",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-19",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-19-at-21.6s.png",
-          "time": 21.6,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "26bf666ec19eaab9ee473067f939b9b764fdeb108bde18ff5efe5b1ca8825199",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-20",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-20-at-22.3s.png",
-          "time": 22.3,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "84c9625060be84b6849e2b70ce4295cff09ee6c9ac4bc3bea85a31bc40cd9864",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-21",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-21-at-23.2s.png",
-          "time": 23.2,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "f0c2df494778b72189ba3089a192aa937e82738875e6de9638538b7b6d9a9148",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-22",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-22-at-24.5s.png",
-          "time": 24.5,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "3fac624c9b4bb76d8b649c6da9d68d97ed640a9e020bc47ab696acd0f098539c",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-23",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-23-at-26.2s.png",
-          "time": 26.2,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "7b7b51bb5e81ec8469edd5c850d90d30d8aedf90f9046cac0519bdcf54817839",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-24",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-24-at-26.7s.png",
-          "time": 26.7,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "9da53c78711d5f5a08b5ecc093401e8a5730b95c4cd656f8be8916e080ff84c7",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-25",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-25-at-27.8s.png",
-          "time": 27.8,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "f87ec3093d2a6a5ed1997113268306d136a96fd155ef91f67aa97da7b275444a",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-26",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-26-at-28.6s.png",
-          "time": 28.6,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "64e0da0373f5eaafda161e80ce534acdf1b4b0161bd440824f60c2eafbceab03",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-27",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-27-at-30.8s.png",
-          "time": 30.8,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "e18051d67687a89898db6a7da5c08d30c6f4bf70aa839443e1f7802328b46ac0",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-28",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-28-at-32.8s.png",
-          "time": 32.8,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "b1b23d1c73b86dfb6188036504a97345d29bc9e917be3a47e8ba31c9e1f54484",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-29",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-29-at-33.8s.png",
-          "time": 33.8,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536416,
-          "contentHash": "4f028e86ad6b2084c4abe5e6d92b7772d73b9f94759010c3274f34180513ca49",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-30",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-30-at-34.3s.png",
-          "time": 34.3,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536417,
-          "contentHash": "85c4ad2153d1514d6f2bade28c186f6495b00f1681c2fefdc06dff138a714d63",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-31",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-31-at-36s.png",
-          "time": 36,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536417,
-          "contentHash": "0d9065b8d699215a9d33d60470cc3c4d62ba21f406e92dcd671daa3adb813d32",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-32",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-32-at-38.5s.png",
-          "time": 38.5,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536417,
-          "contentHash": "0f5b75d547ba2a8df8445cb521975dae402c7eb73ca1a1dfe7551d9cd41305c3",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "c4b5703e-ab58-464a-a669-dbab2b026793-33",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap1/frame-33-at-39.9s.png",
-          "time": 39.9,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130536417,
-          "contentHash": "9a834a584b94680e8f47207402554500ba58c25d176fc533489bdeae25bb75b5",
-          "revision": "1c898002-ce94-415a-8c72-86ba26c49e5a",
-          "inputFingerprint": "4a42d9a0a5a96622bf640ecc49c18d728c093b095affdb11688471b1f1e5a8ab",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
         }
       ],
-      "4bd55653-d39e-493b-99e5-30f2c1c225e2": [
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-0",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-00-at-0s.png",
-          "time": 0,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638124,
-          "contentHash": "524ad2ba899a37e3775aa046562954066dc776470e59649739ba7ecfc303a6b4",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-1",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-01-at-2.5s.png",
-          "time": 2.5,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638124,
-          "contentHash": "ec4604a26eff971673f3868d9820c6da6f28cd737b5e0c06a9b0dc1d6905c87d",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-2",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-02-at-3.7s.png",
-          "time": 3.7,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638124,
-          "contentHash": "75a7ca6dd9aceb6b7c422446f3cb1eb7879d081b85f4f26cb091406272bf5d66",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-3",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-03-at-4.1s.png",
-          "time": 4.1,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638124,
-          "contentHash": "838813f20f6fd2e863fe40e24bdadc65e8a15c1526c7669c083c1ea16a9f0f4c",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-4",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-04-at-4.8s.png",
-          "time": 4.8,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638124,
-          "contentHash": "51bf479a7601b9b5c8c1f63560b781d45eb13bbbe19e29a7ed4b60c3c70b48f6",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-5",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-05-at-5.3s.png",
-          "time": 5.3,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638124,
-          "contentHash": "58764ec9e289f080bb831515b28f837378e07245393419dc1e727e0936f1b9f3",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-6",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-06-at-5.65s.png",
-          "time": 5.65,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638125,
-          "contentHash": "5ef44012f1cf94298a031f013e235a83477b1f580e182bdfd600282ea55fce53",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-7",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-07-at-8.5s.png",
-          "time": 8.5,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638125,
-          "contentHash": "cc18f8abae4c4c4852fc263bccb758f70f8ab65ba9527daf605ee75b12d0fab0",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-8",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-08-at-21.5s.png",
-          "time": 21.5,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638125,
-          "contentHash": "1a66bdab629ee6d1c86d0c11460544acf26424bf723baffa39dec71284f15cf9",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-9",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-09-at-22.6s.png",
-          "time": 22.6,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638125,
-          "contentHash": "3c9ec91562b933cdedf5e67606672803d84b286b61c718a58fc93d589bf4f8e2",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-10",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-10-at-23.6s.png",
-          "time": 23.6,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638125,
-          "contentHash": "550e256efcb0755f62f38c914c74f9e8e22b8b64422f2d625289588e50a52ba7",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-11",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-11-at-24.1s.png",
-          "time": 24.1,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638125,
-          "contentHash": "6a57687e1042f84c5e7fe1879df130b737d08bbb00be96dfa571a2822ade3c6d",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-12",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-12-at-26.5s.png",
-          "time": 26.5,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638125,
-          "contentHash": "1fc4bdec71044217b87bf10bd2ed1349788282dd78a080d3354315c6b5cd45ae",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-13",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-13-at-27s.png",
-          "time": 27,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638125,
-          "contentHash": "6157ba3ce99fcbefb4b2e4f28232090a804d4e4644f46b44645484e5ca44d842",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        },
-        {
-          "scope": "full",
-          "id": "80c9c3bf-b96b-4db7-9b6e-40a813a649cc-14",
-          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/snap2/frame-14-at-27.8s.png",
-          "time": 27.8,
-          "metadata": {
-            "width": 1080,
-            "height": 1920,
-            "zoomScale": 1,
-            "browserGpuMode": "auto",
-            "warnings": [],
-            "partial": false
-          },
-          "createdAt": 1796130638126,
-          "contentHash": "bafe9351b3dbef80de174f63ea6953fd9d298a20677438f362f62556ece24643",
-          "revision": "4bd55653-d39e-493b-99e5-30f2c1c225e2",
-          "inputFingerprint": "63a7032774edd1240c2620fdc2dd9e8c1ddac9942c9a2c87688fa09e12441ed4",
-          "inputScope": "local-project-files",
-          "attribution": "recorded-revision"
-        }
-      ],
+      "4bd55653-d39e-493b-99e5-30f2c1c225e2": [],
       "31eda984-8e26-4a40-a3b3-3cb04db76c45": [
         {
           "scope": "full",
@@ -4394,6 +3433,148 @@
           "contentHash": "31acf6d94542b4527d738f42e4f10f547580678f582e42b69c2ee9d15315bd67",
           "revision": "6266a2f0-6c30-42a5-9a46-380b15437328",
           "inputFingerprint": "ed69c17a2f32b29759d51eef20cd38f027b412f19d4c30f3357e87b3e930cca8",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "ea64a5a6-e7ac-4e53-9fa2-31d09dc0edc8": [
+        {
+          "scope": "crop",
+          "id": "da90b89b-a129-45dd-9f5d-2540288d76f8-0",
+          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/ui-hd/frame-00-at-7.6s.png",
+          "time": 7.6,
+          "metadata": {
+            "width": 2160,
+            "height": 3840,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 1080,
+              "height": 1920
+            },
+            "zoom": {
+              "kind": "region",
+              "region": {
+                "x": 0,
+                "y": 0,
+                "width": 1080,
+                "height": 1920
+              }
+            },
+            "zoomScale": 2,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796306970824,
+          "contentHash": "1d2e142538c94a59ef1d68166046f391d01e8beff75242a6653d6cd92c1e6098",
+          "revision": "ea64a5a6-e7ac-4e53-9fa2-31d09dc0edc8",
+          "inputFingerprint": "56c06cf9f4e49c2901ed243dd94ee18f57d60144b442dbc154a0127f32039fb2",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "crop",
+          "id": "da90b89b-a129-45dd-9f5d-2540288d76f8-1",
+          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/ui-hd/frame-01-at-15.6s.png",
+          "time": 15.6,
+          "metadata": {
+            "width": 2160,
+            "height": 3840,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 1080,
+              "height": 1920
+            },
+            "zoom": {
+              "kind": "region",
+              "region": {
+                "x": 0,
+                "y": 0,
+                "width": 1080,
+                "height": 1920
+              }
+            },
+            "zoomScale": 2,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796306970825,
+          "contentHash": "09ded6a65cc5eed66aab8f16a072680a38f8093574d0234b9d970efbf7da5dd6",
+          "revision": "ea64a5a6-e7ac-4e53-9fa2-31d09dc0edc8",
+          "inputFingerprint": "56c06cf9f4e49c2901ed243dd94ee18f57d60144b442dbc154a0127f32039fb2",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "crop",
+          "id": "da90b89b-a129-45dd-9f5d-2540288d76f8-2",
+          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/ui-hd/frame-02-at-21.3s.png",
+          "time": 21.3,
+          "metadata": {
+            "width": 2160,
+            "height": 3840,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 1080,
+              "height": 1920
+            },
+            "zoom": {
+              "kind": "region",
+              "region": {
+                "x": 0,
+                "y": 0,
+                "width": 1080,
+                "height": 1920
+              }
+            },
+            "zoomScale": 2,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796306970825,
+          "contentHash": "17872c6b1b793d8c729db84ebc1451957d39f70ac481b4e4b5ba273bdb5ece26",
+          "revision": "ea64a5a6-e7ac-4e53-9fa2-31d09dc0edc8",
+          "inputFingerprint": "56c06cf9f4e49c2901ed243dd94ee18f57d60144b442dbc154a0127f32039fb2",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "crop",
+          "id": "da90b89b-a129-45dd-9f5d-2540288d76f8-3",
+          "image": "/private/tmp/claude-501/-Users-brunoaraujo-Downloads-AB-Fitness-main/b72c933f-e1ba-420c-8d88-d997effb1c98/scratchpad/ui-hd/frame-03-at-22.4s.png",
+          "time": 22.4,
+          "metadata": {
+            "width": 2160,
+            "height": 3840,
+            "crop": {
+              "x": 0,
+              "y": 0,
+              "width": 1080,
+              "height": 1920
+            },
+            "zoom": {
+              "kind": "region",
+              "region": {
+                "x": 0,
+                "y": 0,
+                "width": 1080,
+                "height": 1920
+              }
+            },
+            "zoomScale": 2,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796306970825,
+          "contentHash": "5624e3f153fd1d837fa6fe96e4468f702a132bf0d83d464aea9feba402d7da1d",
+          "revision": "ea64a5a6-e7ac-4e53-9fa2-31d09dc0edc8",
+          "inputFingerprint": "56c06cf9f4e49c2901ed243dd94ee18f57d60144b442dbc154a0127f32039fb2",
           "inputScope": "local-project-files",
           "attribution": "recorded-revision"
         }

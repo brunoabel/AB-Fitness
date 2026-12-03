@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { width: 100%; height: 100%; background: #000; }
+    </style>
+  </head>
+  <body>
+    <!-- Músculo da semana #1 (Supino reto com barra) · gerado por tools/build.mjs a partir de episode.json · grelha 120 BPM. 0-2 gancho, 2-8 exercício 3D, 8-11,5 mapa, 11,3-14 fecho -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-fps="30" data-width="1080" data-height="1920">
+      <div id="exercicio" data-composition-id="exercicio" data-composition-src="compositions/exercicio.html" data-start="0" data-duration="8.4" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:1"></div>
+      <div id="mapa" data-composition-id="mapa" data-composition-src="compositions/mapa.html" data-start="7.7" data-duration="3.8" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:2"></div>
+      <div id="fecho" data-composition-id="fecho" data-composition-src="compositions/fecho.html" data-start="11.2" data-duration="2.8" data-track-index="1" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:3"></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

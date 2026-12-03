@@ -38,7 +38,14 @@
 **Emotional tension:** **[NÃO DEFINIDO]**. Validar com pesquisa ou comentários reais antes de usar.
 
 ## Competitive Landscape
-**[NÃO DEFINIDO]** no repositório. Preencher só com pesquisa datada e com fonte.
+*Pesquisa de 2026-12-02 (comparativos de terceiros, central de ajuda do MFIT e Reclame Aqui). Confirmar preços nos sites oficiais antes de citar.*
+| Concorrente | Para quem | O que tem | Fraquezas documentadas |
+|---|---|---|---|
+| MFIT Personal (BR, também PT) | Gestão do PT | Anamnese personalizável, 11 protocolos de avaliação (Pollock 7, Petroski, Guedes, Siri), fotos posturais, agenda, cobrança no app (Carteira), mais de 1.800 vídeos. R$ 10,90 (3 alunos) a R$ 39,90 (ilimitado) | Quedas do app e perda de treinos, logoff, cobranças indevidas, sem verificação de CREF (Reclame Aqui); app do aluno secundário |
+| Tecnofit Personal (BR) | Gestão do PT | Prescrição, feedback, cobrança, gráficos de peso e % de gordura. Grátis até 5 alunos | Não pesquisado em detalhe |
+| Trainerize (global) | Gestão do PT | Chat, hábitos, nutrição (extra pago), pagamentos via Stripe | Preço sobe muito com o número de clientes; inglês |
+| Hevy, Strong (global) | Atleta | Registo de treino e comunidade grande | Sem PT; sem recuperação ligada ao treino |
+Fontes: mfitpersonal.com.br, ajuda.mfitpersonal.com.br, reclameaqui.com.br/empresa/mfit-personal, welltrainer.com.br, trainerize.com/blog.
 
 ## Differentiation (funcionalidades que existem no código)
 **Key differentiators:**
@@ -52,7 +59,8 @@
 - **Wearables:** Whoop, Garmin, Fitbit e Strava alimentam um índice de prontidão.
 - **Comunidade:** feed do clube, ranking de squad, head-to-head, mensagens diretas, Athlete Pass com 14 temas, 16 badges, marcos de sequência.
 **How we do it differently:** Treino, corrida, recuperação e acompanhamento do PT no mesmo app, com a mesma base de dados do atleta.
-**Why customers choose us:** **[NÃO DEFINIDO]** (sem entrevistas ou reviews). Não afirmar.
+**Positioning (decisão do utilizador, 2026-12-02):** o app onde o treino do aluno e o acompanhamento do PT são a mesma coisa. Contra apps de atleta (Hevy, Strong): ganhamos pelo PT e pela recuperação. Contra apps de gestão de PT (MFIT, Trainerize): ganhamos pela experiência do aluno e pelos alertas automáticos (dor, RPE, inatividade, prescrito vs. realizado). Objetivo: superar o MFIT para PTs e alunos mudarem.
+**Why customers choose us:** **[NÃO DEFINIDO]** (sem entrevistas ou reviews ainda). Usar o posicionamento acima como hipótese, nunca como depoimento.
 
 ## Objections
 | Objection | Response |
@@ -143,5 +151,6 @@ Não há campanhas pagas configuradas. **Agent may not (without approval):** gas
 
 ## Changelog
 *Newest first.*
+- v1.2 (2026-12-02) — Posicionamento contra MFIT/Hevy e tabela de concorrência com fontes.
 - v1.1 (2026-12-01) — App iOS nativo (Capacitor), Live Activity e Dynamic Island do descanso e da sequência; catálogo 508/478 e vídeos do Open Exercises Dataset (CC BY 4.0) em vez do R2.
 - v1 (2026-11-23) — Initial context, auto-draft do código para unificar as skills do `/marketing-man`.

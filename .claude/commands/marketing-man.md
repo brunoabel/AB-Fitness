@@ -97,6 +97,8 @@ Salve a pauta em `tmp/marketing/current/brief.md`.
 
 ## ROTA A — Carrossel (1080x1350)
 
+**Antes de tudo, leia `marketing/PUBLICACOES.md`** (estética de luxo aprovada em 2026-12-03: estrutura desejo → conhecimento → prova, grelha e tipografia, imagens e pedido de fotografia para o Nano Banana). Ele prevalece sobre as regras de layout abaixo. Quando a peça precisar de fotografia, **pare e entregue ao utilizador os pedidos de foto** (modelo no guia) antes de produzir.
+
 ### A1. Estrutura e copy
 Skills: `instagram-skills:ig-carousel-planner`, `copywriting`, `copy-editing`, `marketing-psychology` (e `ad-creative` para variações de hook).
 
