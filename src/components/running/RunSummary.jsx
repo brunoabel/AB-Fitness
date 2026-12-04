@@ -3,6 +3,7 @@ import { Award, Download, RotateCcw, Share2 } from 'lucide-react';
 import { downloadGPX, formatDuration } from '../../utils/runningService';
 import { evaluateRunAchievements, formatRunRelativeDate, getRunTargetById } from '../../utils/runGoals';
 import { triggerHaptic } from '../../utils/audio';
+import { Switch } from '../social/ui';
 
 const RunningMap = lazy(() => import('../RunningMap'));
 
@@ -11,6 +12,8 @@ export default function RunSummary({
   handleResetSession,
   isDark,
   lastCompletedRun,
+  canShareWithClub = false,
+  onToggleShare,
   runsHistory,
   sessionStatus,
   setSelectedRunForShare
@@ -113,6 +116,23 @@ export default function RunSummary({
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Partilha com o Clube: amigos veem km, ritmo e o percurso sem as pontas */}
+      {canShareWithClub && onToggleShare && !lastCompletedRun.isSimulation && (
+        <div className="flex items-center justify-between gap-4 py-1">
+          <div className="min-w-0">
+            <span className="text-sm font-semibold text-white block">Partilhar com o Clube</span>
+            <span className="text-xs text-zinc-400 block mt-0.5">
+              Amigos veem km, ritmo e o percurso sem os primeiros e últimos 200 m.
+            </span>
+          </div>
+          <Switch
+            checked={Boolean(lastCompletedRun.isShared)}
+            onChange={onToggleShare}
+            label="Partilhar esta corrida com o Clube"
+          />
         </div>
       )}
 

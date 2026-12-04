@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Activity, Camera, Crown, HandMetal, MessageCircle, MoreHorizontal, Trash2 } from 'lucide-react';
 import { Avatar, SPRING, exerciseLabel, fmtDuration, fmtKg, timeAgo } from './ui';
@@ -6,6 +6,8 @@ import VerifiedBadge from '../ui/VerifiedBadge';
 import { SkeletonList } from '../ui/Skeleton';
 import { isAthleteCeo, isAthleteVerified } from '../../utils/userVerification';
 import { triggerHaptic } from '../../utils/audio';
+import { formatDuration, formatPace } from '../../utils/runningService';
+import { buildRoutePath } from '../../utils/routePreview';
 
 function RespectActionBar({ count, respected, athleteName, onRespect, reducedMotion }) {
   return (
@@ -156,11 +158,8 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
   );
 }
 
-function FeedWorkoutEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }) {
-  const name = item.full_name || (item.username ? `@${item.username}` : 'Atleta');
-
+function FeedActivityHeader({ item, name, verb, onOpenChat, onModerate }) {
   return (
-    <article className="py-6 first:pt-4">
       <header className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <Avatar url={item.avatar_url} name={name} size={40} />
@@ -168,7 +167,7 @@ function FeedWorkoutEntry({ item, onRespect, onOpenChat, onModerate, reducedMoti
             <p className="text-[14px] text-white truncate flex items-center gap-1.5">
               <span className="font-semibold truncate">{name}</span>
               {isAthleteVerified(item) && <VerifiedBadge size={14} />}
-              <span className="text-zinc-400 shrink-0">concluiu um treino</span>
+              <span className="text-zinc-400 shrink-0">{verb}</span>
             </p>
             <p className="text-[12px] text-zinc-500 mt-0.5">{timeAgo(item.completed_at)}</p>
           </div>
@@ -200,6 +199,83 @@ function FeedWorkoutEntry({ item, onRespect, onOpenChat, onModerate, reducedMoti
           )}
         </div>
       </header>
+  );
+}
+
+/** Percurso do amigo desenhado em linha branca, sem mapa base: só a forma, já sem as pontas (privacidade). */
+function RouteSketch({ route }) {
+  const d = useMemo(() => buildRoutePath(route, 100, 56, 4), [route]);
+  if (!d) return null;
+  return (
+    <div className="mt-4 rounded-2xl bg-surface-2 border border-white/[0.06] overflow-hidden">
+      <svg viewBox="0 0 100 56" className="w-full h-auto block" role="img" aria-label="Forma do percurso">
+        <path d={d} fill="none" stroke="currentColor" className="text-white" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+    </div>
+  );
+}
+
+function FeedRunEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }) {
+  const name = item.full_name || (item.username ? `@${item.username}` : 'Atleta');
+  const km = Number(item.distance_km) || 0;
+
+  return (
+    <article className="py-6 first:pt-4">
+      <FeedActivityHeader item={item} name={name} verb="correu" onOpenChat={onOpenChat} onModerate={onModerate} />
+
+      <div className="mt-3.5 flex items-baseline gap-1.5">
+        <span className="font-display text-[44px] leading-none font-bold tracking-[-0.03em] text-white tabular-nums">
+          {km.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </span>
+        <span className="text-[15px] font-medium text-zinc-400">km</span>
+      </div>
+
+      <dl className="mt-3.5 flex items-center gap-6">
+        <div>
+          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">Ritmo</dt>
+          <dd className="mt-1 font-display text-[19px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
+            {formatPace(Number(item.avg_pace_seconds) || (km > 0 ? item.duration_seconds / km : 0))}
+          </dd>
+        </div>
+        <div className="w-px h-8 bg-white/[0.08]" aria-hidden="true" />
+        <div>
+          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">Tempo</dt>
+          <dd className="mt-1 font-display text-[19px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
+            {formatDuration(item.duration_seconds)}
+          </dd>
+        </div>
+        {Number(item.elevation_gain_m) > 0 && (
+          <>
+            <div className="w-px h-8 bg-white/[0.08]" aria-hidden="true" />
+            <div>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">Subida</dt>
+              <dd className="mt-1 font-display text-[19px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
+                {Math.round(item.elevation_gain_m)} m
+              </dd>
+            </div>
+          </>
+        )}
+      </dl>
+
+      <RouteSketch route={item.route} />
+
+      <RespectActionBar
+        count={item.respect_count || 0}
+        respected={Boolean(item.respected_by_me)}
+        athleteName={name}
+        onRespect={onRespect}
+        reducedMotion={reducedMotion}
+      />
+    </article>
+  );
+}
+
+function FeedWorkoutEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }) {
+  const name = item.full_name || (item.username ? `@${item.username}` : 'Atleta');
+
+  return (
+    <article className="py-6 first:pt-4">
+      <FeedActivityHeader item={item} name={name} verb="concluiu um treino" onOpenChat={onOpenChat} onModerate={onModerate} />
 
       <h3 className="mt-3.5 font-heading text-[21px] font-bold tracking-tight text-white">
         {item.workout_title || 'Sessão de Treino'}
@@ -272,7 +348,7 @@ export default function ClubFeedView({
             O feed do clube está pronto
           </h3>
           <p className="mt-1.5 text-[14px] text-zinc-400 max-w-xs mx-auto">
-            Conclui um treino ou publica uma foto para inspirar o teu grupo.
+            Conclui um treino, partilha uma corrida ou publica uma foto para inspirar o teu grupo.
           </p>
           <button
             type="button"
@@ -311,6 +387,15 @@ export default function ClubFeedView({
                 onOpenChat={openChat}
                 onModerate={canChat && onModerate ? () => onModerate({ item, friendId }) : null}
                 onDelete={item.user_id === currentUserId && onDeletePost ? () => onDeletePost(item) : null}
+                reducedMotion={reducedMotion}
+              />
+            ) : item._type === 'run' ? (
+              <FeedRunEntry
+                key={`run-${item.run_id}`}
+                item={item}
+                onRespect={() => onRespect(item)}
+                onOpenChat={openChat}
+                onModerate={canChat && onModerate ? () => onModerate({ item, friendId }) : null}
                 reducedMotion={reducedMotion}
               />
             ) : (

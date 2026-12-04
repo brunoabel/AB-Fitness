@@ -15,6 +15,7 @@ import { getLocalCustomPlan } from '../services/workoutService';
 import {
   getRunsHistory,
   saveRunRecord,
+  updateRunRecord,
   getActiveRunDraft,
   saveActiveRunDraft,
   saveActiveRunDraftSync,
@@ -72,6 +73,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     setWeeklyGoalKm,
     selectedTarget,
     setSelectedTarget,
+    shareWithClub,
+    setShareWithClub,
     runsHistory,
     reloadHistory,
     handleDeleteRun,
@@ -719,7 +722,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       splits: splitsRef.current,
       coordinates: simplifyRoute(coordinatesRef.current, 600, 2.0),
       targetId,
-      isSimulation
+      isSimulation,
+      isShared: shareWithClub && Boolean(userId && userId !== 'guest-local-user')
     });
 
     const completedDaysForStreak = getCompletedDays();
@@ -771,7 +775,16 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     setLastCompletedRun(runRecord);
     setSelectedRunForShare(runRecord);
     setSessionStatus('completed');
-  }, [calories, computeCurrentElapsedSeconds, isSimulation, livePaceSeconds, reduceMotion, reloadHistory, selectedTarget, stopSensors, userId, voiceEnabledRef]);
+  }, [calories, computeCurrentElapsedSeconds, isSimulation, livePaceSeconds, reduceMotion, reloadHistory, selectedTarget, shareWithClub, stopSensors, userId, voiceEnabledRef]);
+
+  const handleToggleRunShare = useCallback((next) => {
+    if (!lastCompletedRun || lastCompletedRun.isSimulation || !userId || userId === 'guest-local-user') return;
+    const updated = updateRunRecord(lastCompletedRun.id, { isShared: next }) || { ...lastCompletedRun, isShared: next };
+    setLastCompletedRun(updated);
+    setShareWithClub(next);
+    reloadHistory();
+    syncRunToSupabase(updated, userId).catch(() => {});
+  }, [lastCompletedRun, reloadHistory, setShareWithClub, userId]);
 
   const handleResetSession = useCallback(() => {
     clearActiveRunDraft();
@@ -840,6 +853,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
           isDark,
           handleResetSession,
           lastCompletedRun,
+          canShareWithClub: Boolean(userId && userId !== 'guest-local-user'),
+          onToggleShare: handleToggleRunShare,
           runsHistory,
           sessionStatus,
           setSelectedRunForShare

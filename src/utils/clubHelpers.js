@@ -24,6 +24,26 @@ export function sortWeeklySquad(summary = []) {
   });
 }
 
+/** Algum amigo correu (corridas partilhadas) nos últimos 7 dias? Decide se o ranking mostra a vista de km. */
+export function squadHasRunKm(summary = []) {
+  return Array.isArray(summary) && summary.some((s) => Number(s?.run_km_week) > 0);
+}
+
+/** Ranking de corrida: km na semana (desc) -> nº de corridas (desc) -> nome. */
+export function sortWeeklySquadByKm(summary = []) {
+  if (!Array.isArray(summary)) return [];
+  return [...summary].sort((a, b) => {
+    const kmDiff = (Number(b?.run_km_week) || 0) - (Number(a?.run_km_week) || 0);
+    if (kmDiff !== 0) return kmDiff;
+    const rDiff = (Number(b?.runs_week) || 0) - (Number(a?.runs_week) || 0);
+    if (rDiff !== 0) return rDiff;
+    return String(a?.full_name || a?.username || '').localeCompare(
+      String(b?.full_name || b?.username || ''),
+      'pt'
+    );
+  });
+}
+
 /**
  * Deriva a faixa "Ativos nas últimas 24h" a partir de dados reais do resumo semanal e feed.
  * Nunca inventa atividade: apenas atletas cuja última sessão ou publicação ocorreu <= 24h.
@@ -58,7 +78,9 @@ export function deriveActiveToday({
         activeAt: ts,
         activityLabel: item._type === 'photo'
           ? 'Publicou foto'
-          : (item.workout_title || 'Treino concluído')
+          : item._type === 'run'
+            ? `Correu ${(Number(item.distance_km) || 0).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km`
+            : (item.workout_title || 'Treino concluído')
       });
     }
   }

@@ -7,7 +7,8 @@ import { getRunTargetById } from '../utils/runGoals';
 import {
   AUTO_PAUSE_PREF_KEY,
   WEEKLY_GOAL_PREF_KEY,
-  RUN_TARGET_PREF_KEY
+  RUN_TARGET_PREF_KEY,
+  SHARE_RUNS_PREF_KEY
 } from '../components/running/runPrefs';
 
 /** Gere preferências locais da corrida, meta semanal e sincronização do histórico. */
@@ -52,6 +53,21 @@ export default function useRunPreferences(userId) {
       return getRunTargetById('free');
     }
   });
+
+  // Partilha com o Clube ligada por defeito; a última escolha no resumo passa a ser o novo defeito
+  const [shareWithClub, setShareWithClub] = useState(() => {
+    try {
+      return localStorage.getItem(SHARE_RUNS_PREF_KEY) !== 'false';
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SHARE_RUNS_PREF_KEY, String(shareWithClub));
+    } catch {}
+  }, [shareWithClub]);
 
   const [runsHistory, setRunsHistory] = useState(() => getRunsHistory());
 
@@ -112,6 +128,8 @@ export default function useRunPreferences(userId) {
     setWeeklyGoalKm,
     selectedTarget,
     setSelectedTarget,
+    shareWithClub,
+    setShareWithClub,
     runsHistory,
     reloadHistory,
     handleDeleteRun,

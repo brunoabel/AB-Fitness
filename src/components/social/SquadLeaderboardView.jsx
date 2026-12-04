@@ -1,11 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ChevronRight, Flame, MessageCircle, Share2, Users } from 'lucide-react';
 import { Avatar, SPRING, fmtInt, fmtKg } from './ui';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { SkeletonList } from '../ui/Skeleton';
 import { isAthleteVerified } from '../../utils/userVerification';
-import { sortWeeklySquad } from '../../utils/clubHelpers';
+import { sortWeeklySquad, sortWeeklySquadByKm, squadHasRunKm } from '../../utils/clubHelpers';
+
+const fmtKm = (v) => `${(Number(v) || 0).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km`;
 import { triggerHaptic } from '../../utils/audio';
 
 function rankColor(index) {
@@ -25,7 +27,14 @@ export default function SquadLeaderboardView({
   onShareInvite
 }) {
   const reducedMotion = useReducedMotion();
-  const ranked = useMemo(() => sortWeeklySquad(summary), [summary]);
+  const [metric, setMetric] = useState('workouts');
+  // A vista de km só aparece quando há corridas partilhadas na semana (revelação progressiva)
+  const hasRunKm = useMemo(() => squadHasRunKm(summary), [summary]);
+  const byKm = hasRunKm && metric === 'run_km';
+  const ranked = useMemo(
+    () => (byKm ? sortWeeklySquadByKm(summary) : sortWeeklySquad(summary)),
+    [byKm, summary]
+  );
 
   if (!loaded) {
     return (
@@ -66,6 +75,33 @@ export default function SquadLeaderboardView({
 
   return (
     <div className="pt-1">
+      {hasRunKm && (
+        <div role="radiogroup" aria-label="Classificar por" className="flex gap-1 mb-2">
+          {[
+            { id: 'workouts', label: 'Treinos' },
+            { id: 'run_km', label: 'Corrida' }
+          ].map((opt) => {
+            const active = (opt.id === 'run_km') === byKm;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => {
+                  triggerHaptic(6);
+                  setMetric(opt.id);
+                }}
+                className={`min-h-[36px] px-3.5 rounded-full text-[13px] font-semibold cursor-pointer touch-manipulation transition-colors ${
+                  active ? 'bg-primary text-app' : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <ul className="divide-y divide-white/[0.05] border-y border-white/[0.06]">
         {ranked.map((s, index) => {
           const f = friendships.find((x) => x.friend_id === s.friend_id) || {};
@@ -98,7 +134,9 @@ export default function SquadLeaderboardView({
                     {isAthleteVerified(s) && <VerifiedBadge size={14} />}
                   </p>
                   <p className="text-[13px] text-zinc-400 tabular-nums truncate mt-0.5">
-                    {fmtInt(s.workouts_week)} {s.workouts_week === 1 ? 'treino' : 'treinos'} · {fmtKg(s.volume_week_kg)}
+                    {byKm
+                      ? `${fmtKm(s.run_km_week)} · ${fmtInt(s.runs_week || 0)} ${s.runs_week === 1 ? 'corrida' : 'corridas'}`
+                      : `${fmtInt(s.workouts_week)} ${s.workouts_week === 1 ? 'treino' : 'treinos'} · ${fmtKg(s.volume_week_kg)}`}
                   </p>
                 </div>
 
