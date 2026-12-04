@@ -62,6 +62,7 @@ import {
   saveSoundPreference,
   getActiveDraft,
   saveActiveDraft,
+  getActiveRunDraft,
   getSavedUserProfile,
   getCustomWorkouts
 } from './utils/storage';
@@ -261,7 +262,11 @@ function AppContent() {
         savePendingInviteUsername(invited);
         return 'social';
       }
-      return readPendingInviteUsername() ? 'social' : 'dashboard';
+      if (readPendingInviteUsername()) return 'social';
+      // A app nativa reabriu a meio de uma corrida (o iOS matou a webview): volta direto à corrida, que recupera
+      // o percurso gravado pelo GPS nativo entretanto
+      if (isNativeApp() && getActiveRunDraft()?.sessionStatus === 'running') return 'running';
+      return 'dashboard';
     } catch {
       return 'dashboard';
     }

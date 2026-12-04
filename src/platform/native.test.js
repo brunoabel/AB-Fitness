@@ -12,7 +12,13 @@ import {
   syncStreakLiveActivity,
   endStreakLiveActivity
 } from './nativeLiveActivity.js';
-import { isNativeBackgroundLocationAvailable, normalizeNativeLocation, mapNativeLocationError } from './nativeLocation.js';
+import {
+  isNativeBackgroundLocationAvailable,
+  normalizeNativeLocation,
+  mapNativeLocationError,
+  getNativeBufferedLocations,
+  clearNativeLocationBuffer
+} from './nativeLocation.js';
 import { isAppleHealthPlatform, getAppleHealthCoachConsent } from '../services/wearables/appleHealthService.js';
 import { isSpeechSupported } from '../utils/speech.js';
 import { isAllowedOrigin } from '../../api/_cors.js';
@@ -162,5 +168,10 @@ describe('ponte de plataforma', () => {
     for (const o of ['https://evil.example', 'capacitor://evil', 'https://abfitness.app.evil.com', 'https://evil.vercel.app', 'https://bafitness-x-outra-equipa.vercel.app', undefined]) {
       assert.equal(isAllowedOrigin(o), false, String(o));
     }
+  });
+
+  it('buffer de GPS nativo: na web devolve lista vazia e limpar não falha', async () => {
+    assert.deepEqual(await getNativeBufferedLocations(0), []);
+    await clearNativeLocationBuffer();
   });
 });

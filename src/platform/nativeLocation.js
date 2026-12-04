@@ -90,6 +90,31 @@ export async function getNativeCurrentPosition() {
   }
 }
 
+/**
+ * Pontos que o plugin gravou em disco depois de `since` (ms). Recupera o percurso quando o iOS suspendeu ou matou
+ * a webview a meio da corrida. Devolve-os ordenados e já normalizados.
+ */
+export async function getNativeBufferedLocations(since = 0) {
+  if (!isNativeBackgroundLocationAvailable()) return [];
+  try {
+    const res = await getPlugin().getBufferedLocations({ since: Number(since) || 0 });
+    const list = Array.isArray(res?.locations) ? res.locations : [];
+    return list
+      .map(normalizeNativeLocation)
+      .filter(Boolean)
+      .sort((a, b) => a.timestamp - b.timestamp);
+  } catch {
+    return [];
+  }
+}
+
+export async function clearNativeLocationBuffer() {
+  if (!isNativeBackgroundLocationAvailable()) return;
+  try {
+    await getPlugin().clearBuffer();
+  } catch {}
+}
+
 export async function stopNativeRunLocationWatch() {
   if (!isNativeBackgroundLocationAvailable()) return;
   activeWatchToken += 1; // um arranque ainda pendente já não liga o GPS
@@ -102,7 +127,7 @@ export async function stopNativeRunLocationWatch() {
 // quando a contagem acabou) não pode desligar o GPS de uma sessão nova.
 let activeWatchToken = 0;
 
-export async function startNativeRunLocationWatch({ onPosition, onError, onPermission } = {}) {
+export async function startNativeRunLocationWatch({ onPosition, onError, onPermission, resetBuffer = false } = {}) {
   if (!isNativeBackgroundLocationAvailable()) return () => {};
   const plugin = getPlugin();
   const token = ++activeWatchToken;
@@ -126,7 +151,7 @@ export async function startNativeRunLocationWatch({ onPosition, onError, onPermi
     }
     if (!stopped && token === activeWatchToken) {
       onPermission?.(perm);
-      await plugin.startTracking();
+      await plugin.startTracking({ resetBuffer: Boolean(resetBuffer) });
     }
   } catch (err) {
     if (!stopped) onError?.(mapNativeLocationError(err));

@@ -37,6 +37,11 @@ import {
   speakText
 } from '../utils/speech';
 import { syncRunToSupabase } from '../services/runningSyncService';
+import {
+  isNativeBackgroundLocationAvailable,
+  stopNativeRunLocationWatch,
+  clearNativeLocationBuffer
+} from '../platform/nativeLocation.js';
 import { pushWorkoutToConnectedWearables } from '../services/wearables/wearableManager';
 import { evaluateAndUnlockBadges } from '../utils/badgeService';
 import { useAuth } from '../context';
@@ -147,13 +152,34 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
   const currentPaceRef = useRef(0);
   const lastDraftSaveTimeRef = useRef(0);
   const justResumedRef = useRef(false);
+  // App em segundo plano no iOS: os pontos podem chegar em atraso, por isso o temporizador não decide a auto-pausa
+  // até o buffer nativo ser drenado (senão pausava a corrida no regresso por falta de pontos recentes)
+  const gpsCatchUpRef = useRef(false);
+  const timeGuidedRef = useRef(false);
 
   useEffect(() => {
     elapsedSecondsRef.current = elapsedSeconds;
   }, [elapsedSeconds]);
 
-  const processAcceptedPoint = useCallback((rawPoint, gnssSpeedMs = null) => {
+  const processAcceptedPoint = useCallback((rawPoint, gnssSpeedMs = null, meta = null) => {
     const now = rawPoint.timestamp || Date.now();
+    const quiet = Boolean(meta?.quiet);
+
+    // Pontos que chegaram em atraso: o GPS nativo só grava com movimento, por isso um intervalo maior que o atraso
+    // da auto-pausa foi uma paragem. Fecha-a de forma retroativa, como o temporizador teria feito em direto.
+    if (
+      meta?.gapPause &&
+      autoPauseEnabled &&
+      !isSimulation &&
+      !timeGuidedRef.current &&
+      !isAutoPausedRef.current &&
+      distanceKmRef.current >= 0.02 &&
+      lastValidMoveTimestampRef.current > 0 &&
+      now - lastValidMoveTimestampRef.current > DEFAULT_TRACKING_CONFIG.autoPauseDelayMs
+    ) {
+      isAutoPausedRef.current = true;
+      pauseStartedAtRef.current = lastValidMoveTimestampRef.current + DEFAULT_TRACKING_CONFIG.autoPauseDelayMs;
+    }
     let instSpeedMs = gnssSpeedMs !== null && gnssSpeedMs !== undefined && gnssSpeedMs >= 0 ? gnssSpeedMs : null;
     if (instSpeedMs === null && lastCoordRef.current && now > (lastCoordRef.current.timestamp || 0)) {
       const dtSec = (now - lastCoordRef.current.timestamp) / 1000;
@@ -250,9 +276,11 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       splitsRef.current = updatedSplits;
       setSplits(updatedSplits);
 
-      try { sound.playSuccess(); } catch {}
-      try { triggerHaptic(25); } catch {}
-      if (voiceEnabledRef.current && latestSplit) {
+      if (!quiet) {
+        try { sound.playSuccess(); } catch {}
+        try { triggerHaptic(25); } catch {}
+      }
+      if (!quiet && voiceEnabledRef.current && latestSplit) {
         try {
           announceSplit(
             latestSplit.km,
@@ -293,7 +321,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     isGpsWarmedUp,
     handlePrewarmGps,
     stopSensors,
-    resetCounters
+    resetCounters,
+    drainNativeGpsBacklog
   } = useRunGpsWatch({
     sessionStatus,
     isSimulation,
@@ -359,6 +388,50 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     resetCounters(restoredCoords.length);
   }, [resetCounters, setCurrentFix]);
 
+  /**
+   * A webview recarregou a meio da corrida (o iOS matou-a em segundo plano): o GPS nativo continuou a gravar no
+   * buffer. Repõe esses pontos depois do rascunho e conta o tempo até ao último deles; a corrida fica em pausa.
+   */
+  const recoverNativeGpsGap = useCallback(async (draft) => {
+    if (!isNativeBackgroundLocationAvailable() || !draft || draft.isSimulation || draft.sessionStatus !== 'running') return;
+    // Só enquanto a corrida restaurada está parada à espera do atleta (o IndexedDB pode chegar antes do render)
+    const userMovedOn = () => ['running', 'countdown', 'completed'].includes(sessionStatusRef.current);
+    if (userMovedOn()) return;
+    await stopNativeRunLocationWatch();
+    const coords = coordinatesRef.current;
+    const since = coords.length ? Number(coords[coords.length - 1].timestamp) || 0 : 0;
+    const savedAt = Number(draft.timestamp) || Date.now();
+    const restoredElapsed = draft.elapsedSeconds ?? 0;
+
+    const fed = await drainNativeGpsBacklog({
+      since,
+      meta: { quiet: true, gapPause: true },
+      beforeFeed: () => {
+        if (userMovedOn()) return false;
+        startTimestampRef.current = savedAt - restoredElapsed * 1000;
+        accumulatedPausedMsRef.current = 0;
+        pauseStartedAtRef.current = null;
+        lowSpeedSinceRef.current = null;
+        // O tempo até ao rascunho já está em restoredElapsed: as paragens só contam a partir daí
+        lastValidMoveTimestampRef.current = Math.max(since, savedAt);
+        return true;
+      }
+    });
+    if (!fed) return;
+
+    const lastPt = coordinatesRef.current[coordinatesRef.current.length - 1];
+    const pauseAt = isAutoPausedRef.current && pauseStartedAtRef.current
+      ? pauseStartedAtRef.current
+      : Math.max(Number(lastPt?.timestamp) || 0, savedAt);
+    isAutoPausedRef.current = false;
+    setIsAutoPaused(false);
+    pauseStartedAtRef.current = pauseAt;
+    const elapsed = computeCurrentElapsedSeconds();
+    elapsedSecondsRef.current = elapsed;
+    setElapsedSeconds(elapsed);
+    setCoordsVersion((v) => v + 1);
+  }, [drainNativeGpsBacklog, computeCurrentElapsedSeconds]);
+
   useEffect(() => {
     const isLive = (d) => Boolean(d && (d.sessionStatus === 'running' || d.sessionStatus === 'paused'));
     // Cópia síncrona (gravada ao ir para segundo plano) já restaurada de imediato; o IndexedDB pode ter uma mais recente
@@ -366,16 +439,24 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     if (local) queueMicrotask(() => hydrateFromDraft(local));
 
     getRunDraftFromIDB().then((draft) => {
-      if (!isLive(draft)) return;
-      if (local) {
-        if ((draft.timestamp || 0) > (local.timestamp || 0) && sessionStatusRef.current === 'paused') hydrateFromDraft(draft);
-        return;
+      let chosen = local;
+      if (isLive(draft)) {
+        if (local) {
+          if ((draft.timestamp || 0) > (local.timestamp || 0) && sessionStatusRef.current === 'paused') {
+            hydrateFromDraft(draft);
+            chosen = draft;
+          }
+        } else if (sessionStatusRef.current === 'idle') {
+          // A leitura do IndexedDB é assíncrona: se entretanto o atleta já começou uma corrida nova, não a substituir
+          hydrateFromDraft(draft);
+          chosen = draft;
+        }
       }
-      // A leitura do IndexedDB é assíncrona: se entretanto o atleta já começou uma corrida nova, não a substituir
-      if (sessionStatusRef.current !== 'idle') return;
-      hydrateFromDraft(draft);
+      if (chosen) recoverNativeGpsGap(chosen);
+    }).catch(() => {
+      if (local) recoverNativeGpsGap(local);
     });
-  }, [initialDraft, hydrateFromDraft]);
+  }, [initialDraft, hydrateFromDraft, recoverNativeGpsGap]);
 
   useEffect(() => {
     return () => {
@@ -447,6 +528,10 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     }
   }, [sessionStatus, selectedTarget, distanceKm, voiceEnabledRef]);
 
+  useEffect(() => {
+    timeGuidedRef.current = isTimeGuided(selectedTarget);
+  }, [selectedTarget]);
+
   const syncElapsedTime = useCallback(() => {
     if (sessionStatus !== 'running' || isAutoPausedRef.current) return;
     if (!startTimestampRef.current) {
@@ -463,17 +548,24 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       !isSimulation &&
       // Nos tiros o atleta pode parar a recuperar: o relógio da sessão guiada não pode congelar
       !isTimeGuided(selectedTarget) &&
+      !gpsCatchUpRef.current &&
       distanceKmRef.current >= 0.02 &&
       now - lastValidMoveTimestampRef.current > DEFAULT_TRACKING_CONFIG.autoPauseDelayMs
     ) {
       isAutoPausedRef.current = true;
       setIsAutoPaused(true);
-      pauseStartedAtRef.current = now;
+      // A paragem começou no fim do atraso da auto-pausa, não agora (no regresso de segundo plano a diferença conta)
+      pauseStartedAtRef.current = lastValidMoveTimestampRef.current > 0
+        ? Math.min(now, lastValidMoveTimestampRef.current + DEFAULT_TRACKING_CONFIG.autoPauseDelayMs)
+        : now;
+      const pausedElapsed = computeCurrentElapsedSeconds(now);
+      setElapsedSeconds(pausedElapsed);
+      elapsedSecondsRef.current = pausedElapsed;
       setSpeedKmh(0);
       setCurrentPaceSeconds(0);
       currentPaceRef.current = 0;
     }
-  }, [sessionStatus, autoPauseEnabled, isSimulation, selectedTarget]);
+  }, [sessionStatus, autoPauseEnabled, isSimulation, selectedTarget, computeCurrentElapsedSeconds]);
 
   useEffect(() => {
     if (sessionStatus === 'running') {
@@ -501,10 +593,25 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
   }, [sessionStatus, syncElapsedTime]);
 
   useEffect(() => {
+    const nativeGps = isNativeBackgroundLocationAvailable() && !isSimulation;
+    gpsCatchUpRef.current = nativeGps && sessionStatus === 'running' && document.visibilityState === 'hidden';
     const handleVisibilityOrFocus = () => {
-      if (document.visibilityState === 'visible' && sessionStatus === 'running') {
-        syncElapsedTime();
+      if (document.visibilityState === 'hidden') {
+        if (nativeGps && sessionStatus === 'running') gpsCatchUpRef.current = true;
+        return;
       }
+      if (sessionStatus !== 'running') return;
+      if (!nativeGps || !gpsCatchUpRef.current) {
+        syncElapsedTime();
+        return;
+      }
+      // Primeiro os pontos que o iOS guardou com a webview parada, depois o relógio e a auto-pausa
+      drainNativeGpsBacklog()
+        .catch(() => 0)
+        .finally(() => {
+          gpsCatchUpRef.current = false;
+          syncElapsedTime();
+        });
     };
     document.addEventListener('visibilitychange', handleVisibilityOrFocus);
     window.addEventListener('focus', handleVisibilityOrFocus);
@@ -512,7 +619,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
       window.removeEventListener('focus', handleVisibilityOrFocus);
     };
-  }, [sessionStatus, syncElapsedTime]);
+  }, [sessionStatus, syncElapsedTime, isSimulation, drainNativeGpsBacklog]);
 
   const livePaceSeconds = distanceKm > 0.03 && elapsedSeconds > 0 ? Math.round(elapsedSeconds / distanceKm) : avgPaceSeconds;
 
@@ -780,8 +887,10 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     // O rascunho só sai depois de a corrida ficar gravada: sem espaço no aparelho, continua recuperável
     const savedRun = saveRunRecord(runRecord).length > 0;
     latestDraftPayloadRef.current = null;
-    if (savedRun) clearActiveRunDraft();
-    else console.warn('Sem espaço para gravar a corrida; o rascunho foi mantido.');
+    if (savedRun) {
+      clearActiveRunDraft();
+      clearNativeLocationBuffer();
+    } else console.warn('Sem espaço para gravar a corrida; o rascunho foi mantido.');
     reloadHistory();
     cancelStreakReminders();
     endStreakLiveActivity({ immediate: true });
@@ -835,6 +944,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
 
   const handleResetSession = useCallback(() => {
     clearActiveRunDraft();
+    clearNativeLocationBuffer();
     setSessionStatus('idle');
     setLastCompletedRun(null);
     resetMetricsState();

@@ -9,6 +9,18 @@ private final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
     private var pendingPositionCall: CAPPluginCall?
     private var awaitingAuthForPosition = false
 
+    // Buffer da corrida em disco: se o iOS suspender ou matar a webview com o ecrã bloqueado, os pontos ficam aqui
+    // e o JS recupera-os ao voltar (getBufferedLocations). Sobrevive também à morte do processo da app.
+    private var buffer: [[String: Any]] = []
+    private let bufferLimit = 40_000
+    private var bufferGeneration = 0
+    private let bufferQueue = DispatchQueue(label: "app.abfitness.gps-buffer")
+    private lazy var bufferURL: URL = {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return base.appendingPathComponent("run-gps-buffer.jsonl")
+    }()
+
     var onLocation: (([String: Any]) -> Void)?
     var onError: ((Int, String) -> Void)?
 
@@ -23,6 +35,81 @@ private final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
         created.showsBackgroundLocationIndicator = true
         self.manager = created
         return created
+    }
+
+    func loadBuffer() {
+        let url = bufferURL
+        let generation = bufferGeneration
+        bufferQueue.async { [weak self] in
+            guard let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) else { return }
+            let restored: [[String: Any]] = text.split(separator: "\n").compactMap { line in
+                guard let lineData = line.data(using: .utf8) else { return nil }
+                return (try? JSONSerialization.jsonObject(with: lineData)) as? [String: Any]
+            }
+            DispatchQueue.main.async {
+                // Uma corrida nova (clearBuffer) entretanto já começou: não repor os pontos da anterior
+                guard let self, self.bufferGeneration == generation, self.buffer.isEmpty else { return }
+                self.buffer = Array(restored.suffix(self.bufferLimit))
+            }
+        }
+    }
+
+    private func appendToBuffer(_ payload: [String: Any]) {
+        buffer.append(payload)
+        let url = bufferURL
+        if buffer.count > bufferLimit {
+            buffer.removeFirst(buffer.count - bufferLimit)
+            let snapshot = buffer
+            bufferQueue.async { Self.writeBuffer(snapshot, to: url) }
+            return
+        }
+        guard let lineData = try? JSONSerialization.data(withJSONObject: payload) else { return }
+        bufferQueue.async {
+            var chunk = lineData
+            chunk.append(0x0A)
+            if let handle = try? FileHandle(forWritingTo: url) {
+                defer { try? handle.close() }
+                _ = try? handle.seekToEnd()
+                try? handle.write(contentsOf: chunk)
+            } else {
+                try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? chunk.write(to: url, options: .atomic)
+            }
+        }
+    }
+
+    private static func writeBuffer(_ points: [[String: Any]], to url: URL) {
+        var out = Data()
+        for point in points {
+            guard let lineData = try? JSONSerialization.data(withJSONObject: point) else { continue }
+            out.append(lineData)
+            out.append(0x0A)
+        }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? out.write(to: url, options: .atomic)
+    }
+
+    func clearBuffer() {
+        bufferGeneration += 1
+        buffer.removeAll()
+        let url = bufferURL
+        bufferQueue.async { try? FileManager.default.removeItem(at: url) }
+    }
+
+    func getBufferedLocations(_ call: CAPPluginCall) {
+        let since = call.getDouble("since") ?? 0
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            let points = self.buffer.filter { (($0["timestamp"] as? NSNumber)?.doubleValue ?? 0) > since }
+            call.resolve(["locations": points, "tracking": self.isTracking])
+        }
+    }
+
+    func clearBuffer(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            self?.clearBuffer()
+            call.resolve()
+        }
     }
 
     func checkPermissions(_ call: CAPPluginCall) {
@@ -116,6 +203,9 @@ private final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
                 mgr.requestTemporaryFullAccuracyAuthorization(withPurposeKey: "RunTracking")
             }
 
+            if call.getBool("resetBuffer") == true {
+                self.clearBuffer()
+            }
             self.isTracking = true
             mgr.allowsBackgroundLocationUpdates = true
             mgr.startUpdatingLocation()
@@ -202,7 +292,9 @@ private final class LocationCoordinator: NSObject, CLLocationManagerDelegate {
 
         if isTracking {
             for loc in fresh {
-                onLocation?(Self.locationPayload(for: loc))
+                let point = Self.locationPayload(for: loc)
+                appendToBuffer(point)
+                onLocation?(point)
             }
         }
     }
@@ -293,20 +385,32 @@ public final class BackgroundLocationPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getCurrentPosition", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startTracking", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "stopTracking", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "stopTracking", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getBufferedLocations", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearBuffer", returnType: CAPPluginReturnPromise)
     ]
 
     private let coordinator = LocationCoordinator()
+    private var orphanSince: Date?
+    // Sem ouvinte JS (a webview recarregou ou o processo web morreu) a corrida continua a gravar no buffer;
+    // passado este tempo sem ninguém voltar à app, o GPS para para não gastar a bateria
+    private let orphanLimit: TimeInterval = 4 * 60 * 60
 
     public override func load() {
         super.load()
+        coordinator.loadBuffer()
         coordinator.onLocation = { [weak self] data in
             guard let self else { return }
-            // Sem ouvinte JS (a webview recarregou ou o processo web morreu): para o GPS em vez de gastar bateria em segundo plano
             if !self.hasListeners("location") {
-                self.coordinator.haltTracking()
+                let since = self.orphanSince ?? Date()
+                self.orphanSince = since
+                if Date().timeIntervalSince(since) > self.orphanLimit {
+                    self.orphanSince = nil
+                    self.coordinator.haltTracking()
+                }
                 return
             }
+            self.orphanSince = nil
             self.notifyListeners("location", data: data)
         }
         coordinator.onError = { [weak self] code, message in
@@ -332,6 +436,15 @@ public final class BackgroundLocationPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc public func stopTracking(_ call: CAPPluginCall) {
+        orphanSince = nil
         coordinator.stopTracking(call)
+    }
+
+    @objc public func getBufferedLocations(_ call: CAPPluginCall) {
+        coordinator.getBufferedLocations(call)
+    }
+
+    @objc public func clearBuffer(_ call: CAPPluginCall) {
+        coordinator.clearBuffer(call)
     }
 }

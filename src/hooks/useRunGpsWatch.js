@@ -11,7 +11,8 @@ import {
   getNativeLocationPermission,
   getNativeCurrentPosition,
   startNativeRunLocationWatch,
-  stopNativeRunLocationWatch
+  stopNativeRunLocationWatch,
+  getNativeBufferedLocations
 } from '../platform/nativeLocation.js';
 
 /** Gere permissões GPS, watcher de geolocalização e modo simulação de passadeira. */
@@ -45,6 +46,8 @@ export default function useRunGpsWatch({
   const consecutiveRejectionsRef = useRef(0);
   const lastEmittedFixRef = useRef(null);
   const currentFixRef = useRef(null);
+  // Último ponto nativo entregue (ms): os pontos recuperados do buffer e os que chegam em atraso não se repetem
+  const lastNativeTsRef = useRef(0);
 
   useEffect(() => {
     currentFixRef.current = currentFix;
@@ -71,6 +74,7 @@ export default function useRunGpsWatch({
     consecutiveRejectionsRef.current = 0;
     simStepRef.current = step;
     lastEmittedFixRef.current = null;
+    lastNativeTsRef.current = 0;
   }, []);
 
   // Consultar estado da permissão (CoreLocation nativo no iOS ou Permissions API na web)
@@ -133,8 +137,11 @@ export default function useRunGpsWatch({
   const onAcceptedPointRef = useRef(onAcceptedPoint);
   onAcceptedPointRef.current = onAcceptedPoint;
 
+  // meta.quiet: ponto recuperado em atraso (sem voz nem vibração); meta.gapPause: uma falha de pontos parado conta
+  // como auto-pausa (com o ecrã bloqueado o temporizador do JS não corre e não a deteta)
   const handleIncomingPosition = useCallback(
-    (position) => {
+    (position, meta = null) => {
+      const late = Boolean(meta?.quiet);
       const { latitude, longitude, accuracy, altitude, speed } = position.coords;
       const roundedAcc = Math.round(accuracy || 0);
       setGpsAccuracy(roundedAcc);
@@ -160,6 +167,7 @@ export default function useRunGpsWatch({
       }
 
       if (accuracy >= DEFAULT_TRACKING_CONFIG.coarseLocationThresholdMeters) {
+        if (late) return;
         setIsGpsWarmedUp(false);
         setGpsErrorCode('COARSE');
         setGpsError(
@@ -168,11 +176,12 @@ export default function useRunGpsWatch({
         return;
       }
 
-      setGpsError(null);
-      setGpsErrorCode(null);
-
-      if (accuracy <= DEFAULT_TRACKING_CONFIG.warmupAccuracyMeters) {
-        setIsGpsWarmedUp(true);
+      if (!late) {
+        setGpsError(null);
+        setGpsErrorCode(null);
+        if (accuracy <= DEFAULT_TRACKING_CONFIG.warmupAccuracyMeters) {
+          setIsGpsWarmedUp(true);
+        }
       }
 
       if (sessionStatusRef.current === 'countdown') {
@@ -190,7 +199,7 @@ export default function useRunGpsWatch({
 
       if (validation.accepted) {
         consecutiveRejectionsRef.current = 0;
-        onAcceptedPointRef.current(incomingPoint, speed);
+        onAcceptedPointRef.current(incomingPoint, speed, meta);
       } else {
         if (validation.reason === 'jitter_stationary' && (speed === null || speed < 0.5)) {
           setSpeedKmh(0);
@@ -207,6 +216,47 @@ export default function useRunGpsWatch({
       }
     },
     [lastCoordRef, kalmanFilterRef, setSpeedKmh]
+  );
+
+  const feedNativePosition = useCallback(
+    (position, meta = null) => {
+      const ts = Number(position?.timestamp) || 0;
+      if (ts && ts <= lastNativeTsRef.current) return;
+      if (ts) lastNativeTsRef.current = ts;
+      handleIncomingPosition(position, meta);
+    },
+    [handleIncomingPosition]
+  );
+
+  const handleLiveNativePosition = useCallback(
+    (position) => {
+      const hidden = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+      feedNativePosition(position, hidden ? { gapPause: true } : null);
+    },
+    [feedNativePosition]
+  );
+
+  /**
+   * Entrega, por ordem, os pontos que o plugin nativo gravou e que o JS ainda não recebeu (webview suspensa ou
+   * recarregada). `beforeFeed(points)` corre antes do primeiro ponto e pode devolver false para cancelar.
+   * Devolve quantos pontos foram entregues.
+   */
+  const drainNativeGpsBacklog = useCallback(
+    async ({ since = 0, meta = { quiet: true, gapPause: true }, beforeFeed } = {}) => {
+      if (!nativeBgGps) return 0;
+      const floor = Math.max(Number(since) || 0, lastNativeTsRef.current, lastCoordRef.current?.timestamp || 0);
+      const points = await getNativeBufferedLocations(floor);
+      if (!points.length) return 0;
+      if (beforeFeed && beforeFeed(points) === false) return 0;
+      let fed = 0;
+      for (const point of points) {
+        if (point.timestamp <= lastNativeTsRef.current) continue;
+        feedNativePosition(point, meta);
+        fed += 1;
+      }
+      return fed;
+    },
+    [nativeBgGps, feedNativePosition, lastCoordRef]
   );
 
   const handlePositionError = useCallback((err) => {
@@ -253,7 +303,9 @@ export default function useRunGpsWatch({
         nativeStopRef.current = null;
       }
       startNativeRunLocationWatch({
-        onPosition: handleIncomingPosition,
+        // Corrida nova: o buffer em disco recomeça; ao retomar uma pausa continua o mesmo
+        resetBuffer: sessionStatusRef.current === 'countdown',
+        onPosition: handleLiveNativePosition,
         onError: handlePositionError,
         onPermission: (perm) => {
           if (!alive || !perm) return;
@@ -307,7 +359,7 @@ export default function useRunGpsWatch({
         watchIdRef.current = null;
       }
     };
-  }, [shouldWatchGps, nativeBgGps, handleIncomingPosition, handlePositionError]);
+  }, [shouldWatchGps, nativeBgGps, handleIncomingPosition, handleLiveNativePosition, handlePositionError]);
 
   // Simulação realista (testes em casa ou corrida em passadeira)
   useEffect(() => {
@@ -414,6 +466,7 @@ export default function useRunGpsWatch({
     isGpsWarmedUp,
     handlePrewarmGps,
     stopSensors,
-    resetCounters
+    resetCounters,
+    drainNativeGpsBacklog
   };
 }
