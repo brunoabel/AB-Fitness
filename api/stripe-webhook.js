@@ -13,7 +13,10 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const STRIPE_WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET;
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
-const TRAINER_PRICE_ID = (process.env.STRIPE_TRAINER_PRICE_ID || '').trim();
+const TRAINER_PRICE_IDS = [
+  process.env.STRIPE_TRAINER_PRICE_ID,
+  process.env.STRIPE_TRAINER_BRL_PRICE_ID
+].filter((v) => typeof v === 'string' && v.trim() !== '').map((v) => v.trim());
 
 export const config = {
   api: {
@@ -169,7 +172,7 @@ export default async function handler(req, res) {
         const subscriptions = await listCustomerSubscriptions(customerId);
         // Sem lista (sem chave Stripe), o checkout concluído vale como PRO ativo; o plano Trainer chega no evento de subscrição
         const entitlements = subscriptions
-          ? computeEntitlements(subscriptions, TRAINER_PRICE_ID)
+          ? computeEntitlements(subscriptions, TRAINER_PRICE_IDS)
           : { isPro: true, trainerActive: false, trialing: false };
         await applyEntitlements(supabase, { userId, customerId }, entitlements);
         break;
@@ -183,7 +186,7 @@ export default async function handler(req, res) {
         if (!userId && !customerId) break;
         // Estado atual de todas as subscrições do cliente: resolve eventos fora de ordem e subscrições em duplicado
         const subscriptions = (await listCustomerSubscriptions(customerId)) || [dataObject];
-        await applyEntitlements(supabase, { userId, customerId }, computeEntitlements(subscriptions, TRAINER_PRICE_ID));
+        await applyEntitlements(supabase, { userId, customerId }, computeEntitlements(subscriptions, TRAINER_PRICE_IDS));
         break;
       }
 

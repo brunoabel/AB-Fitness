@@ -78,6 +78,7 @@ Política de Privacidade: https://www.abfitness.app/privacidade
 | **Conteúdo do Utilizador** | Fotos de perfil/treino e publicações no clube, mensagens no AB Coach | Funcionalidade da app | Sim | Não |
 | **Identificadores** | ID de utilizador (Supabase UUID) | Funcionalidade da app, validação de compras | Sim | Não |
 | **Compras** | Histórico de subscrições App Store (via RevenueCat) | Funcionalidade da app, gestão de conta | Sim | Não |
+| **Diagnóstico (Outros dados de diagnóstico)** | Registos de erros de runtime da aplicação (`client_errors`) | Funcionalidade da app (estabilidade e correção de falhas) | Sim | Não |
 
 ---
 
@@ -96,22 +97,27 @@ Política de Privacidade: https://www.abfitness.app/privacidade
 ```text
 Thank you for reviewing AB Fitness.
 
-Demo Account (pre-populated with workouts, runs, and active PRO status for testing):
-- Email: [PREENCHER EMAIL DA CONTA DEMO ANTES DE SUBMETER]
+Demo Account (pre-populated with workouts, runs, and active PRO status for testing — email already confirmed):
+- Email: demo.ines@abfitness.test (ou outro e-mail demo confirmado — confirmar credenciais abaixo antes de submeter)
 - Password: [PREENCHER PALAVRA-PASSE DA CONTA DEMO]
 
-Native iOS Capabilities Implemented:
+Native iOS Capabilities & Policy Compliance Notes:
 1. Live Activities & Dynamic Island (ActivityKit / WidgetKit):
    Open any workout -> mark a set complete (or tap the rest timer) to start a live rest countdown on the Lock Screen and Dynamic Island, supporting +15s, pause/resume, and skip.
 2. Apple Health (HealthKit) & Guideline 5.1.3 Consent:
    Open Profile -> Devices & Wearables -> "Conectar Apple Health". The app reads sleep, HRV, resting heart rate, weight, and daily steps to compute physiological readiness, and writes completed workouts/runs via HKWorkoutBuilder.
    By default, Apple Health metrics stay on-device and are NOT sent to our AI assistant (AB Coach / Google Gemini) unless the user explicitly enables the opt-in toggle "Partilhar com o AB Coach (IA)" inside the Apple Health card.
-3. Background Location (CoreLocation):
+3. Third-Party AI Assistant & Server-Side Consent (Guideline 5.1.2(i)):
+   AB Coach uses Google Gemini (paid Google Cloud API tier, no training on user prompts) to answer training questions and adjust workouts. Before any message is sent to Google Gemini, the app presents an explicit opt-in AI disclosure and consent modal recording consent server-side (`profiles.ai_consent_at` via `set_ai_consent`). The server (`ab-coach` Edge Function) strictly enforces `has_ai_consent()` and rejects requests without prior user consent. Users can also opt out of sharing Apple Health data with AI independently.
+4. Pix for Independent Personal Trainers (Guidelines 3.1.1, 3.1.3(e) & 3.1.5):
+   All digital subscriptions for AB Fitness (PRO Monthly, PRO Annual, and Personal Trainer software plan) inside the iOS app are sold exclusively via Apple In-App Purchase (StoreKit 2 / RevenueCat), with a "Restaurar compras" button and no external checkout links or VIP promo-code input on iOS.
+   Separately, the Trainer Hub allows independent Brazilian personal trainers to record offline/real-world 1-on-1 coaching fees with their existing clients using a static Pix BR Code (QR / copy-paste) paid directly between client and trainer outside the app. AB Fitness does not process Pix payments, charges no fee, and marking a coaching fee as paid NEVER unlocks any digital feature or subscription inside the app.
+5. Background Location (CoreLocation):
    Open the Run tab -> Start Run. Background GPS updates (`allowsBackgroundLocationUpdates = true`) are activated strictly while a run session is active and stopped immediately when paused or ended.
-4. Audio Ducking & Local Notifications:
+6. Audio Ducking & Local Notifications:
    Voice cues during runs/rest use AVAudioSession (.playback, .duckOthers) so background music lowers briefly instead of pausing. Rest completion and hydration reminders schedule local notifications.
-5. UGC Moderation (Guideline 1.2) & Account Deletion (Guideline 5.1.1(v)):
-   The social feed includes Report ("Denunciar") and Block ("Bloquear") actions on posts and friend profiles. Full in-app account deletion is available under Profile -> Settings -> Delete Account ("Eliminar conta").
+7. UGC Moderation (Guideline 1.2) & Account Deletion (Guideline 5.1.1(v)):
+   The social feed includes Report ("Denunciar") and Block ("Bloquear") actions on posts and friend profiles, backed by automated text filtering and a dedicated moderation queue reviewed within 24 hours. Full in-app account deletion is available under Profile -> Settings -> Delete Account ("Eliminar conta") and on the access gate screen.
 ```
 
 ---
