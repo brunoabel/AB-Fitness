@@ -173,11 +173,11 @@ export default function CelebrationModal({
   const hasCallouts = hasPRs || Boolean(coachNarrative) || hasHighlights;
 
   return (
-    <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 backdrop-blur-md p-4">
+    <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
       <ModalPanel
         onClose={onClose}
         ariaLabel="Treino Concluído"
-        className="relative w-full max-w-sm bg-gradient-to-b from-[#0E131D] via-[#07090E] to-[#050608] rounded-t-3xl sm:rounded-3xl overflow-y-auto max-h-[92dvh] border border-white/[0.10] border-t-white/[0.18] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95)] flex flex-col"
+        className="relative w-full max-w-sm bg-gradient-to-b from-[#0E131D] via-[#07090E] to-[#050608] rounded-t-3xl sm:rounded-3xl overflow-y-auto max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-32px)] border border-white/[0.10] border-t-white/[0.18] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95)] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Brilho especular arquitetónico subtil */}
@@ -284,19 +284,19 @@ export default function CelebrationModal({
             <span className="font-display text-[20px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
               {durationMinutes}
             </span>
-            <span className="text-[11px] text-zinc-500 mt-1 block">min</span>
+            <span className="text-[11px] text-zinc-400 mt-1 block">min</span>
           </div>
           <div className="px-2">
             <span className="font-display text-[20px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
               {totalSetsCompleted}
             </span>
-            <span className="text-[11px] text-zinc-500 mt-1 block">séries</span>
+            <span className="text-[11px] text-zinc-400 mt-1 block">séries</span>
           </div>
           <div className="px-2">
             <span className="font-display text-[20px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
               {Number(totalVolumeKg || 0).toLocaleString('pt-PT')}
             </span>
-            <span className="text-[11px] text-zinc-500 mt-1 block">kg</span>
+            <span className="text-[11px] text-zinc-400 mt-1 block">kg</span>
           </div>
         </motion.div>
 
@@ -311,7 +311,7 @@ export default function CelebrationModal({
             {hasPRs && (
               <div className="border-l-2 border-white/40 pl-3.5 text-left space-y-0.5">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300">
-                  <Trophy className="w-3 h-3 text-white" strokeWidth={2} />
+                  <Trophy className="w-3 h-3 text-white" strokeWidth={2} aria-hidden="true" />
                   {newPRs.length === 1
                     ? (isSimpleMode ? 'Novo recorde' : 'Novo recorde pessoal')
                     : `${newPRs.length} ${isSimpleMode ? 'novos recordes' : 'novos recordes pessoais'}`}
@@ -386,7 +386,7 @@ export default function CelebrationModal({
                   }}
                   className="w-full min-h-[48px] rounded-full glass-btn text-white font-semibold text-[14px] flex items-center justify-center gap-2 cursor-pointer select-none"
                 >
-                  <Share2 className="w-4 h-4" strokeWidth={1.9} />
+                  <Share2 className="w-4 h-4" strokeWidth={1.9} aria-hidden="true" />
                   <span>Partilhar resultado</span>
                 </button>
               </motion.div>
@@ -409,7 +409,7 @@ export default function CelebrationModal({
                       triggerHaptic(8);
                       setShareStudioOpen(false);
                     }}
-                    className="min-h-[36px] px-2 -mr-2 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer"
+                    className="min-h-[44px] px-2 -mr-2 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer"
                   >
                     Fechar
                   </button>
@@ -447,12 +447,13 @@ export default function CelebrationModal({
                           <button
                             key={v.id}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => {
                               triggerHaptic(8);
                               blobRef.current = null;
                               setCardVariant(v.id);
                             }}
-                            className={`text-left px-3 min-h-[36px] py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer ${
+                            className={`text-left px-3 min-h-[44px] py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer ${
                               active
                                 ? 'bg-white text-black'
                                 : 'bg-white/[0.05] text-zinc-400 hover:text-white hover:bg-white/[0.09]'
@@ -481,7 +482,7 @@ export default function CelebrationModal({
                               blobRef.current = null;
                               setAspectRatio(f.id);
                             }}
-                            className={`min-h-[36px] rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                            className={`min-h-[44px] rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                               active
                                 ? 'bg-white text-black'
                                 : 'text-zinc-400 hover:text-white'
@@ -502,13 +503,13 @@ export default function CelebrationModal({
                     disabled={isSharing}
                     className="w-full min-h-[50px] rounded-full bg-primary text-app hover:bg-primary-hover font-semibold text-[14px] transition-[background-color,transform] duration-150 flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60 select-none"
                   >
-                    <Share2 className="w-4 h-4" strokeWidth={1.9} />
+                    <Share2 className="w-4 h-4" strokeWidth={1.9} aria-hidden="true" />
                     <span>{isSharing ? 'A preparar...' : 'Partilhar agora'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={onClose}
-                    className="w-full min-h-[40px] text-center text-[13px] font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer select-none"
+                    className="w-full min-h-[44px] text-center text-[13px] font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer select-none"
                   >
                     Concluir
                   </button>

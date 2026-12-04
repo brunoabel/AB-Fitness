@@ -178,7 +178,7 @@ export default function AthleteCard({
           </div>
           <p className="text-xs font-medium text-zinc-400 truncate mt-0.5">
             {cleanUsername ? `@${cleanUsername}` : isCeo ? 'CEO & Fundador' : 'Atleta AB Fitness'}
-            {!isCeo && <span className="text-zinc-500"> · {rank.label}</span>}
+            {!isCeo && <span className="text-zinc-400"> · {rank.label}</span>}
           </p>
         </div>
       </div>
@@ -204,7 +204,7 @@ export default function AthleteCard({
       {!compact && (
         <div className="mt-5 pt-3 border-t flex items-center justify-between gap-2 relative z-10" style={{ borderColor: theme.line }}>
           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400 truncate">
-            AB Fitness <span className="font-medium normal-case tracking-normal text-zinc-500">· abfitness.app</span>
+            AB Fitness <span className="font-medium normal-case tracking-normal text-zinc-400">· abfitness.app</span>
           </span>
 
           <div className="flex items-center gap-1 shrink-0">
@@ -216,7 +216,7 @@ export default function AthleteCard({
                 title="Personalizar cartão"
                 className="tap-44 w-8 h-8 rounded-full text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer"
               >
-                <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             )}
             {flipEnabled && (
@@ -227,7 +227,7 @@ export default function AthleteCard({
                 title="Ver verso do cartão"
                 className="tap-44 w-8 h-8 rounded-full text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer"
               >
-                <RotateCw className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <RotateCw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             )}
             {onOpenPrintMode && !showcase && (
@@ -238,7 +238,7 @@ export default function AthleteCard({
                 title="Partilhar cartão"
                 className="tap-44 w-8 h-8 rounded-full text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer"
               >
-                <Share className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <Share className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -249,7 +249,7 @@ export default function AthleteCard({
       <div className="min-h-[200px] flex flex-col relative z-10">
         <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
           <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[12px] font-bold ${RANK_TONES[rank.tone] || RANK_TONES.neutral}`}>
-            <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2} />
+            <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
             {rank.label}
           </span>
 
@@ -270,7 +270,7 @@ export default function AthleteCard({
               onClick={(e) => { e.stopPropagation(); handleCopyLink(); }}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.08] border border-white/[0.12] text-[12px] font-semibold text-white cursor-pointer"
             >
-              {justCopied ? <Check className="w-3.5 h-3.5" strokeWidth={2.5} /> : <Link2 className="w-3.5 h-3.5" strokeWidth={1.75} />}
+              {justCopied ? <Check className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" /> : <Link2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />}
               {justCopied ? 'Link copiado' : `abfitness.app/?u=${cleanUsername}`}
             </button>
           )}
@@ -281,7 +281,7 @@ export default function AthleteCard({
           onClick={(e) => { e.stopPropagation(); toggleFlip(); }}
           className="self-center pt-2 text-[11px] font-semibold text-zinc-400 hover:text-white inline-flex items-center gap-1 cursor-pointer"
         >
-          <RotateCw className="w-3 h-3" strokeWidth={2} />
+          <RotateCw className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
           Voltar à frente
         </button>
       </div>

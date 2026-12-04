@@ -336,17 +336,19 @@ export default function SetRow({
         : `${prev.weight}×${prev.reps}`)
     : '—';
 
-  toolbarActionsRef.current = {
-    adjustWeight,
-    adjustReps,
-    adjustDuration,
-    getStep: () => weightStep,
-    switchToReps: () => {
-      const target = isTimed ? durationInputRef.current : repsInputRef.current;
-      target?.focus();
-    },
-    completeSet: () => toggleDone({ currentTarget: doneButtonRef.current })
-  };
+  useEffect(() => {
+    toolbarActionsRef.current = {
+      adjustWeight,
+      adjustReps,
+      adjustDuration,
+      getStep: () => weightStep,
+      switchToReps: () => {
+        const target = isTimed ? durationInputRef.current : repsInputRef.current;
+        target?.focus();
+      },
+      completeSet: () => toggleDone({ currentTarget: doneButtonRef.current })
+    };
+  });
 
   const notifyFieldFocus = (field, e) => {
     const el = e?.target;
@@ -390,7 +392,8 @@ export default function SetRow({
               type="button"
               onClick={cycleType}
               disabled={isDone}
-              className={`w-9 h-9 rounded-lg flex items-center justify-center font-display font-semibold text-xs tabular-nums transition-transform active:scale-90 border cursor-pointer ${
+              aria-label={`Tipo de série: ${typeConfig.title}. Tocar para alternar`}
+              className={`tap-44 w-9 h-9 rounded-lg flex items-center justify-center font-display font-semibold text-xs tabular-nums transition-transform active:scale-90 border cursor-pointer ${
                 currentType === 'N'
                   ? 'bg-transparent text-zinc-400 border-white/[0.08]'
                   : currentType === 'W'
@@ -405,7 +408,7 @@ export default function SetRow({
             </button>
           )}
 
-          <span className="text-[11px] font-semibold text-zinc-500 mt-0.5 uppercase tracking-tighter truncate max-w-full">
+          <span className="text-[11px] font-semibold text-zinc-400 mt-0.5 uppercase tracking-tighter truncate max-w-full">
             {isSimpleMode ? 'Série' : (currentType === 'N' ? 'Série' : currentType === 'W' ? 'Aquec.' : currentType === 'D' ? 'Drop' : 'Falha')}
           </span>
         </div>
@@ -426,7 +429,7 @@ export default function SetRow({
               : 'Sem registo anterior'
           }
         >
-          <span className="text-[11px] font-semibold uppercase tracking-wider block text-zinc-500">
+          <span className="text-[11px] font-semibold uppercase tracking-wider block text-zinc-400">
             Anterior
           </span>
           <span className="text-xs font-semibold tabular-nums text-zinc-300">
@@ -447,7 +450,8 @@ export default function SetRow({
                   type="button"
                   onClick={() => adjustWeight(-weightStep)}
                   disabled={isDone}
-                  className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-500 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
+                  aria-label={`Diminuir ${stepLabel} kg`}
+                  className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-400 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
                   title={`-${stepLabel} kg`}
                 >
                   −
@@ -469,7 +473,7 @@ export default function SetRow({
                     invalid={invalidShake}
                     ariaLabel={`Carga: ${set.weight || 'por preencher'} kg. Mantém premido para editar.`}
                   />
-                  <span className="absolute right-1.5 top-4 text-[11px] font-semibold text-zinc-500 pointer-events-none">
+                  <span className="absolute right-1.5 top-4 text-[11px] font-semibold text-zinc-400 pointer-events-none">
                     {isTimed ? '+kg' : 'kg'}
                   </span>
                 </div>
@@ -477,7 +481,8 @@ export default function SetRow({
                   type="button"
                   onClick={() => adjustWeight(weightStep)}
                   disabled={isDone}
-                  className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-500 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
+                  aria-label={`Aumentar ${stepLabel} kg`}
+                  className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-400 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
                   title={`+${stepLabel} kg`}
                 >
                   +
@@ -642,7 +647,7 @@ export default function SetRow({
                 : 'bg-transparent text-zinc-400 border-white/25 hover:border-white hover:text-white'
             }`}
           >
-            <Check className={`w-5 h-5 ${isDone ? 'stroke-[2.75]' : 'stroke-[1.75]'}`} />
+            <Check className={`w-5 h-5 ${isDone ? 'stroke-[2.75]' : 'stroke-[1.75]'}`} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -716,10 +721,10 @@ export default function SetRow({
           <button
             type="button"
             onClick={onRemove}
-            className="text-zinc-500 hover:text-red-400 p-1 flex items-center gap-1 transition-colors cursor-pointer"
+            className="tap-44 text-zinc-400 hover:text-red-400 p-1 flex items-center gap-1 transition-colors cursor-pointer"
             title="Eliminar série"
           >
-            <Trash2 className="w-3 h-3 stroke-[1.8]" />
+            <Trash2 className="w-3 h-3 stroke-[1.8]" aria-hidden="true" />
             <span>Eliminar</span>
           </button>
         )}

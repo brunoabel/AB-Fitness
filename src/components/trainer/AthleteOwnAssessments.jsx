@@ -218,7 +218,7 @@ export default function AthleteOwnAssessments() {
           aria-modal="true"
           aria-label="Foto da avaliação física"
           onClick={() => setLightboxPhoto(null)}
-          className="fixed inset-0 z-[110] bg-black/92 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-[110] bg-black/92 backdrop-blur-md flex items-center justify-center px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)] overflow-y-auto"
         >
           <div onClick={(e) => e.stopPropagation()} className="relative w-full max-w-md space-y-2">
             <div className="flex items-center justify-between text-xs text-zinc-300">
@@ -227,9 +227,9 @@ export default function AthleteOwnAssessments() {
                 type="button"
                 onClick={() => setLightboxPhoto(null)}
                 aria-label="Fechar foto"
-                className="w-10 h-10 rounded-full hover:bg-white/[0.1] text-white flex items-center justify-center cursor-pointer"
+                className="min-w-[44px] min-h-[44px] rounded-full hover:bg-white/[0.1] text-white flex items-center justify-center cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
             <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-950">

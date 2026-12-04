@@ -9,6 +9,7 @@ import { listDirectMessages, sendDirectMessage } from '../../services/socialServ
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { triggerHaptic } from '../../utils/audio';
 import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
+import { friendlyError } from '../ui/friendlyError';
 
 const QUICK_REACTIONS = ['Bom treino!', 'Bora treinar?', 'Novo PR!', 'Foco total'];
 
@@ -27,8 +28,10 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
+  const [reloadTick, setReloadTick] = useState(0);
   const messagesEndRef = useRef(null);
 
   const friendId = friend?.friend_id || friend?.id;
@@ -56,15 +59,27 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
     if (!friendId || !currentUserId) return;
     let alive = true;
     queueMicrotask(() => {
-      if (alive) setLoading(true);
-    });
-    listDirectMessages(currentUserId, friendId).then(({ data }) => {
       if (alive) {
-        setMessages(data || []);
-        setLoading(false);
-        setTimeout(() => scrollToBottom(false), 50);
+        setLoading(true);
+        setLoadError('');
       }
     });
+    listDirectMessages(currentUserId, friendId)
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (error) {
+          setLoadError(friendlyError(error, 'Não foi possível carregar as mensagens.'));
+        } else {
+          setMessages(data || []);
+          setTimeout(() => scrollToBottom(false), 50);
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!alive) return;
+        setLoadError(friendlyError(err, 'Não foi possível carregar as mensagens.'));
+        setLoading(false);
+      });
 
     const syncMessages = () => {
       listDirectMessages(currentUserId, friendId).then(({ data }) => {
@@ -119,7 +134,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
         try { supabase.removeChannel(realtimeChannel); } catch {}
       }
     };
-  }, [friendId, currentUserId]);
+  }, [friendId, currentUserId, reloadTick]);
 
   const handleSend = async (textToSend) => {
     const text = (textToSend || inputText).trim();
@@ -140,10 +155,14 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
       if (error || !data) {
         setMessages((prev) => prev.filter((m) => m.id !== optimisticMsg.id));
         if (!textToSend) setInputText(text);
-        setSendError(error || 'Não foi possível enviar a mensagem.');
+        setSendError(friendlyError(error, 'Não foi possível enviar a mensagem. Tenta de novo.'));
         return;
       }
       setMessages((prev) => prev.map((m) => (m.id === optimisticMsg.id ? data : m)));
+    } catch (err) {
+      setMessages((prev) => prev.filter((m) => m.id !== optimisticMsg.id));
+      if (!textToSend) setInputText(text);
+      setSendError(friendlyError(err, 'Não foi possível enviar a mensagem. Tenta de novo.'));
     } finally {
       setSending(false);
     }
@@ -176,7 +195,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
       />
 
       <motion.div
-        className="relative w-full max-w-lg h-[85dvh] rounded-t-[28px] bg-app border border-white/[0.08] border-b-0 flex flex-col overflow-hidden"
+        className="relative w-full max-w-lg h-[min(85dvh,calc(100dvh-env(safe-area-inset-top,0px)-16px))] rounded-t-[28px] bg-app border border-white/[0.08] border-b-0 flex flex-col overflow-hidden"
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
@@ -195,7 +214,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
                 {isVerified && <VerifiedBadge size={14} />}
                 {isCeo && (
                   <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover text-[9px] font-bold uppercase">
-                    <Crown className="w-2.5 h-2.5 text-white" />
+                    <Crown className="w-2.5 h-2.5 text-white" aria-hidden="true" />
                     CEO
                   </span>
                 )}
@@ -213,7 +232,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
                 className="w-11 h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer active:scale-95"
                 aria-label="Denunciar ou bloquear"
               >
-                <Flag className="w-[18px] h-[18px]" />
+                <Flag className="w-[18px] h-[18px]" aria-hidden="true" />
               </button>
             )}
             <button
@@ -222,7 +241,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
               className="w-11 h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer active:scale-95"
               aria-label="Fechar conversa"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -233,10 +252,21 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
             <div className="p-2">
               <SkeletonList rows={4} label="A carregar mensagens" />
             </div>
+          ) : loadError && messages.length === 0 ? (
+            <div role="alert" className="flex flex-col items-center justify-center h-full text-center p-6 space-y-3">
+              <p className="text-sm text-zinc-300">{loadError}</p>
+              <button
+                type="button"
+                onClick={() => setReloadTick((n) => n + 1)}
+                className="min-h-[44px] px-5 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer"
+              >
+                Tentar de novo
+              </button>
+            </div>
           ) : messages.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center p-6 space-y-2 text-zinc-400">
               <span className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-300 mb-1">
-                <MessageCircle className="w-6 h-6" strokeWidth={1.5} />
+                <MessageCircle className="w-6 h-6" strokeWidth={1.5} aria-hidden="true" />
               </span>
               <p className="text-body font-bold text-white">Inicia a conversa com {friendName}</p>
               <p className="text-[12px] text-zinc-400 max-w-xs">
@@ -257,7 +287,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
                   >
                     {m.content}
                   </div>
-                  <span className="text-[10px] text-zinc-500 mt-1 px-1 tabular-nums">
+                  <span className="text-[10px] text-zinc-400 mt-1 px-1 tabular-nums">
                     {formatMsgTime(m.created_at)}
                   </span>
                 </div>
@@ -296,7 +326,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
             onChange={(e) => setInputText(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={`Mensagem para ${friendName}...`}
-            className="flex-1 min-h-[46px] px-4 rounded-2xl bg-surface border border-white/[0.08] text-body text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover text-[14px]"
+            className="flex-1 min-h-[46px] px-4 rounded-2xl bg-surface border border-white/[0.08] text-base sm:text-[14px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
           />
           <motion.button
             type="button"
@@ -306,7 +336,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
             className="w-12 h-[46px] rounded-2xl bg-primary text-app flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 font-bold"
             aria-label="Enviar mensagem"
           >
-            <Send className="w-4 h-4" />
+            <Send className="w-4 h-4" aria-hidden="true" />
           </motion.button>
         </div>
       </motion.div>

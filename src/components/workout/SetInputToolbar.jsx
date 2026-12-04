@@ -37,7 +37,10 @@ export default function SetInputToolbar({
       animate={{ opacity: 1, y: 0 }}
       exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
       transition={{ duration: reducedMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}
-      style={{ bottom: `${Math.max(0, Number(bottomOffset) || 0)}px` }}
+      style={{
+        bottom: `${Math.max(0, Number(bottomOffset) || 0)}px`,
+        paddingBottom: Number(bottomOffset) > 0 ? undefined : 'max(8px, env(safe-area-inset-bottom, 0px))'
+      }}
       className="fixed left-0 right-0 z-50 bg-surface-2 border-t border-white/[0.08] px-3 py-2"
     >
       <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
@@ -120,7 +123,7 @@ export default function SetInputToolbar({
                 }}
                 className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app text-xs font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer select-none truncate"
               >
-                <Check className="w-3.5 h-3.5 stroke-[2.25] shrink-0" />
+                <Check className="w-3.5 h-3.5 stroke-[2.25] shrink-0" aria-hidden="true" />
                 <span>Concluir série</span>
               </button>
             </>

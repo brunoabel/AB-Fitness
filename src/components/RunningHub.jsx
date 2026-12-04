@@ -106,7 +106,9 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       : 'idle'
   ));
   const sessionStatusRef = useRef(sessionStatus);
-  sessionStatusRef.current = sessionStatus;
+  useEffect(() => {
+    sessionStatusRef.current = sessionStatus;
+  }, [sessionStatus]);
 
   useWakeLock(sessionStatus === 'running' || sessionStatus === 'countdown');
 

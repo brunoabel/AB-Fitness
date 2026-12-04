@@ -18,7 +18,7 @@ export default function RirPicker({ value = null, target = null, label = 'Quanta
     <div className={compact ? 'flex items-center gap-2 flex-wrap' : 'space-y-2'}>
       <div className="flex items-baseline justify-between gap-2">
         <span className={`${compact ? 'text-[11px]' : 'text-xs'} font-semibold text-zinc-400`}>{label}</span>
-        {!compact && Number.isFinite(target) && <span className="text-[11px] text-zinc-500 tabular-nums">Alvo: {target}</span>}
+        {!compact && Number.isFinite(target) && <span className="text-[11px] text-zinc-400 tabular-nums">Alvo: {target}</span>}
       </div>
       <div role="radiogroup" aria-label={label} className="flex gap-1.5">
         {OPTIONS.map((rir) => {
@@ -35,7 +35,7 @@ export default function RirPicker({ value = null, target = null, label = 'Quanta
                 triggerHaptic(10);
                 onChange?.(rir);
               }}
-              className={`${compact ? 'h-8 min-w-[36px] text-xs' : 'h-10 min-w-[44px] text-sm'} px-2 rounded-lg border font-display font-semibold tabular-nums transition-colors active:scale-95 cursor-pointer ${
+              className={`${compact ? 'tap-44 h-8 min-w-[36px] text-xs' : 'min-h-[44px] min-w-[44px] text-sm'} px-2 rounded-lg border font-display font-semibold tabular-nums transition-colors active:scale-95 cursor-pointer ${
                 selected
                   ? 'bg-accent/70 text-white border-accent-hover'
                   : isTarget

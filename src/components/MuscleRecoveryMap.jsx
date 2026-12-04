@@ -226,7 +226,7 @@ export default function MuscleRecoveryMap() {
               onSelect={open}
               reduce={reduce}
             />
-            <figcaption className="mt-1 text-center text-[12px] text-zinc-500">
+            <figcaption className="mt-1 text-center text-[12px] text-zinc-400">
               {view === 'front' ? 'Frente' : 'Costas'}
             </figcaption>
           </figure>
@@ -283,7 +283,7 @@ export default function MuscleRecoveryMap() {
                 <span className="w-10 text-right text-body font-semibold text-white tabular-nums">
                   {m.fatigue}%
                 </span>
-                <ChevronRight className="w-4 h-4 text-zinc-600 shrink-0" strokeWidth={1.75} />
+                <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </li>
           ))}

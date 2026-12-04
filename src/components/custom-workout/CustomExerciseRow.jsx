@@ -39,7 +39,7 @@ export default function CustomExerciseRow({
             title="Mover para cima"
             aria-label="Mover para cima"
           >
-            <ArrowUp className="w-4 h-4" />
+            <ArrowUp className="w-4 h-4" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -49,7 +49,7 @@ export default function CustomExerciseRow({
             title="Mover para baixo"
             aria-label="Mover para baixo"
           >
-            <ArrowDown className="w-4 h-4" />
+            <ArrowDown className="w-4 h-4" aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -58,7 +58,7 @@ export default function CustomExerciseRow({
             title="Eliminar"
             aria-label="Eliminar"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -66,10 +66,11 @@ export default function CustomExerciseRow({
       {/* Matriz Inline: Séries, Reps, Carga e Descanso */}
       <div className="grid grid-cols-4 divide-x divide-white/[0.06] border-y border-white/[0.06] py-2 text-center">
         <div className="px-1.5">
-          <span className="text-[11px] font-medium text-zinc-500 block mb-1">Séries</span>
+          <span className="text-[11px] font-medium text-zinc-400 block mb-1">Séries</span>
           <div className="flex items-center justify-center gap-1">
             <button
               type="button"
+              aria-label="Diminuir séries"
               onClick={() => onUpdate(index, 'defaultSets', Math.max(1, (exercise.defaultSets || 3) - 1))}
               className="tap-44 w-6 h-6 rounded-md bg-white/[0.04] text-xs font-bold text-zinc-300 flex items-center justify-center cursor-pointer active:scale-95 border border-white/[0.08]"
             >
@@ -80,6 +81,7 @@ export default function CustomExerciseRow({
             </span>
             <button
               type="button"
+              aria-label="Aumentar séries"
               onClick={() => onUpdate(index, 'defaultSets', Math.min(8, (exercise.defaultSets || 3) + 1))}
               className="tap-44 w-6 h-6 rounded-md bg-white/[0.04] text-xs font-bold text-zinc-300 flex items-center justify-center cursor-pointer active:scale-95 border border-white/[0.08]"
             >
@@ -89,31 +91,34 @@ export default function CustomExerciseRow({
         </div>
 
         <div className="px-1.5">
-          <span className="text-[11px] font-medium text-zinc-500 block mb-1">Reps</span>
+          <span className="text-[11px] font-medium text-zinc-400 block mb-1">Reps</span>
           <input
             type="text"
+            aria-label="Repetições sugeridas"
             value={exercise.suggestedReps || '10'}
             onChange={(e) => onUpdate(index, 'suggestedReps', e.target.value)}
-            className="w-full text-center text-xs font-display tabular-nums font-bold text-white bg-transparent focus:outline-none border-b border-transparent focus:border-white/30 py-0.5"
+            className="w-full text-center text-base sm:text-xs font-display tabular-nums font-bold text-white bg-transparent focus:outline-none border-b border-transparent focus:border-white/30 py-0.5"
           />
         </div>
 
         <div className="px-1.5">
-          <span className="text-[11px] font-medium text-zinc-500 block mb-1">Carga (kg)</span>
+          <span className="text-[11px] font-medium text-zinc-400 block mb-1">Carga (kg)</span>
           <input
             type="number"
+            aria-label="Carga sugerida em quilogramas"
             value={exercise.suggestedWeight ?? 0}
             onChange={(e) => onUpdate(index, 'suggestedWeight', Math.max(0, parseFloat(e.target.value) || 0))}
-            className="w-full text-center text-xs font-display tabular-nums font-bold text-white bg-transparent focus:outline-none border-b border-transparent focus:border-white/30 py-0.5"
+            className="w-full text-center text-base sm:text-xs font-display tabular-nums font-bold text-white bg-transparent focus:outline-none border-b border-transparent focus:border-white/30 py-0.5"
           />
         </div>
 
         <div className="px-1.5">
-          <span className="text-[11px] font-medium text-zinc-500 block mb-1">Descanso</span>
+          <span className="text-[11px] font-medium text-zinc-400 block mb-1">Descanso</span>
           <select
+            aria-label="Tempo de descanso"
             value={exercise.restTime || 60}
             onChange={(e) => onUpdate(index, 'restTime', Number(e.target.value))}
-            className="w-full text-center text-xs font-display tabular-nums font-bold text-white bg-transparent focus:outline-none cursor-pointer py-0.5"
+            className="w-full text-center text-base sm:text-xs font-display tabular-nums font-bold text-white bg-transparent focus:outline-none cursor-pointer py-0.5"
           >
             {REST_OPTIONS.map((sec) => (
               <option key={sec} value={sec} className="bg-surface">
@@ -127,10 +132,11 @@ export default function CustomExerciseRow({
       {/* Dica / Observação individual opcional */}
       <input
         type="text"
+        aria-label="Indicação técnica"
         value={exercise.notes || ''}
         onChange={(e) => onUpdate(index, 'notes', e.target.value)}
         placeholder="Indicação técnica (Ex: pausa 2s na base, controle excêntrico)"
-        className="w-full px-1 py-1.5 bg-transparent border-b border-white/[0.08] text-[11px] text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
+        className="w-full px-1 py-1.5 bg-transparent border-b border-white/[0.08] text-base sm:text-[11px] text-zinc-200 placeholder:text-zinc-400 focus:outline-none focus:border-white/30"
       />
     </div>
   );

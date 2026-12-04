@@ -196,7 +196,7 @@ export default function DailyBriefing({ todayWorkout }) {
             className="inline-flex items-center gap-1 min-h-[44px] -my-2 text-[13px] font-semibold text-white hover:text-zinc-300 cursor-pointer touch-manipulation"
           >
             {easeButtonLabel}
-            <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
+            <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
           </button>
         )
       )}
@@ -211,7 +211,7 @@ export default function DailyBriefing({ todayWorkout }) {
           className="inline-flex items-center gap-1 min-h-[44px] -my-2 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer touch-manipulation"
         >
           Como acordaste hoje?
-          <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+          <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
         </button>
       )}
 
@@ -227,11 +227,12 @@ export default function DailyBriefing({ todayWorkout }) {
                     <button
                       key={value}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => {
                         triggerHaptic(6);
                         setDraftCheckin((prev) => ({ ...prev, [key]: value }));
                       }}
-                      className={`min-h-[38px] px-2 rounded-full text-[12px] font-semibold border cursor-pointer touch-manipulation transition-colors ${
+                      className={`min-h-[44px] px-2 rounded-full text-[12px] font-semibold border cursor-pointer touch-manipulation transition-colors ${
                         selected
                           ? OPTION_ACTIVE_STYLE[tone]
                           : 'bg-white/[0.04] text-zinc-400 border-white/[0.08] hover:text-white'

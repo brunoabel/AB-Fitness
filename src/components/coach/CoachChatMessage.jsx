@@ -57,9 +57,9 @@ export default function CoachChatMessage({
                   if (onOpenAuth) onOpenAuth();
                   onClose();
                 }}
-                className="w-full py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-colors cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-colors cursor-pointer"
               >
-                <LogIn className="w-4 h-4 stroke-[2]" />
+                <LogIn className="w-4 h-4 stroke-[2]" aria-hidden="true" />
                 <span>Iniciar Sessão no AB Fitness</span>
               </button>
             </div>
@@ -70,7 +70,7 @@ export default function CoachChatMessage({
               <button
                 type="button"
                 onClick={onUpgrade}
-                className="w-full py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-colors cursor-pointer"
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-colors cursor-pointer"
               >
                 Ver o AB Fitness PRO
               </button>
@@ -83,10 +83,10 @@ export default function CoachChatMessage({
                 type="button"
                 onClick={onRetry}
                 disabled={isLoading}
-                className="w-full py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-colors cursor-pointer disabled:opacity-50"
               >
-                <RotateCcw className="w-3.5 h-3.5 stroke-[2]" />
-                <span>Tentar Novamente</span>
+                <RotateCcw className="w-3.5 h-3.5 stroke-[2]" aria-hidden="true" />
+                <span>Tentar de novo</span>
               </button>
             </div>
           )}

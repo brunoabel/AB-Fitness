@@ -47,7 +47,7 @@ export default function RunSummary({
       <div className="space-y-2">
         {achievement.badgeLabel && (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/60 border border-accent-hover text-white text-xs font-semibold">
-            <Award className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <Award className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             {achievement.badgeLabel}
           </span>
         )}
@@ -95,14 +95,14 @@ export default function RunSummary({
         <div>
           <span className="text-xs text-zinc-400 block">Calorias</span>
           <span className="font-display text-xl font-semibold tracking-[-0.02em] text-white tabular-nums mt-0.5 block">
-            {lastCompletedRun.calories} <span className="text-xs font-medium text-zinc-500">kcal</span>
+            {lastCompletedRun.calories} <span className="text-xs font-medium text-zinc-400">kcal</span>
           </span>
         </div>
 
         <div>
           <span className="text-xs text-zinc-400 block">Velocidade</span>
           <span className="font-display text-xl font-semibold tracking-[-0.02em] text-white tabular-nums mt-0.5 block">
-            {lastCompletedRun.avgSpeedKmh} <span className="text-xs font-medium text-zinc-500">km/h</span>
+            {lastCompletedRun.avgSpeedKmh} <span className="text-xs font-medium text-zinc-400">km/h</span>
           </span>
         </div>
 
@@ -110,7 +110,7 @@ export default function RunSummary({
           <div className="col-span-2 sm:col-span-4 pt-3 border-t border-white/[0.06] flex items-baseline justify-between">
             <span className="text-xs text-zinc-400">Capacidade aeróbica estimada (VO2 Max)</span>
             <span className="font-display text-base font-semibold text-white tabular-nums">
-              {lastCompletedRun.vo2Max} <span className="text-xs font-medium text-zinc-500">ml/kg/min</span>
+              {lastCompletedRun.vo2Max} <span className="text-xs font-medium text-zinc-400">ml/kg/min</span>
             </span>
           </div>
         )}
@@ -130,7 +130,7 @@ export default function RunSummary({
               >
                 <span className="font-bold text-white">KM {s.km}</span>
                 <span className="text-zinc-200">{s.pace || s.paceStr}</span>
-                <span className="text-zinc-500">{formatDuration(s.durationSeconds)}</span>
+                <span className="text-zinc-400">{formatDuration(s.durationSeconds)}</span>
               </div>
             ))}
           </div>
@@ -164,7 +164,7 @@ export default function RunSummary({
           }}
           className="w-full min-h-[54px] px-5 rounded-full bg-primary text-app hover:bg-zinc-200 font-semibold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
         >
-          <Share2 className="w-4 h-4" strokeWidth={1.75} />
+          <Share2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           <span>Partilhar Corrida</span>
         </button>
 
@@ -174,7 +174,7 @@ export default function RunSummary({
             onClick={handleResetSession}
             className="min-h-[48px] px-4 rounded-full bg-transparent border border-white/[0.1] hover:border-white/[0.2] text-white font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-[border-color,transform] duration-150 ease-out cursor-pointer"
           >
-            <RotateCcw className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
+            <RotateCcw className="w-4 h-4 text-zinc-400" strokeWidth={1.75} aria-hidden="true" />
             <span>Nova Corrida</span>
           </button>
 
@@ -187,7 +187,7 @@ export default function RunSummary({
               }}
               className="min-h-[48px] px-4 rounded-full bg-transparent border border-white/[0.1] hover:border-white/[0.2] text-zinc-200 hover:text-white font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-[border-color,color,transform] duration-150 ease-out cursor-pointer"
             >
-              <Download className="w-4 h-4" strokeWidth={1.75} />
+              <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Exportar GPX</span>
             </button>
           ) : (

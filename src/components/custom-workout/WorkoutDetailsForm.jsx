@@ -18,7 +18,7 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ex: Treino A - Peitoral e Tríceps"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 text-sm font-semibold text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 text-base sm:text-sm font-semibold text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all"
           />
         </div>
 
@@ -28,7 +28,7 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
             <label className="text-xs font-bold text-zinc-300">
               Nível de Experiência
             </label>
-            <span className="text-[11px] text-zinc-500 uppercase font-semibold tracking-wider">
+            <span className="text-[11px] text-zinc-400 uppercase font-semibold tracking-wider">
               Disponível para todos
             </span>
           </div>
@@ -44,6 +44,7 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => {
                     setLevel(item.id);
                     triggerHaptic(10);
@@ -55,7 +56,7 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
                   }`}
                 >
                   <span className="text-xs font-bold">{item.label}</span>
-                  <span className={`text-[11px] mt-0.5 ${isSelected ? 'text-white/75' : 'text-zinc-500'}`}>{item.desc}</span>
+                  <span className={`text-[11px] mt-0.5 ${isSelected ? 'text-white/80' : 'text-zinc-400'}`}>{item.desc}</span>
                 </button>
               );
             })}
@@ -72,7 +73,7 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
             value={focus}
             onChange={(e) => setFocus(e.target.value)}
             placeholder="Ex: Peito, Ombros e Tríceps"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 text-sm font-semibold text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all mb-2"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 text-base sm:text-sm font-semibold text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all mb-2"
           />
 
           {/* Sugestões Rápidas de Foco */}
@@ -81,6 +82,7 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
               <button
                 key={opt}
                 type="button"
+                aria-pressed={focus === opt}
                 onClick={() => {
                   setFocus(opt);
                   triggerHaptic(10);
@@ -107,6 +109,7 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
               <button
                 key={dur}
                 type="button"
+                aria-pressed={duration === dur}
                 onClick={() => {
                   setDuration(dur);
                   triggerHaptic(10);
@@ -133,7 +136,7 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Ex: Treino focado em força bruta e sobrecarga progressiva"
-            className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 text-base sm:text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all"
           />
         </div>
 
@@ -147,7 +150,7 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
             onChange={(e) => setTrainerNotes(e.target.value)}
             placeholder="Ex: Descanso de 60s entre séries. Cadência 3s excêntrica. Focar em não usar impulsão."
             rows={2}
-            className="w-full px-3.5 py-2 rounded-xl bg-surface border border-white/10 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all resize-none"
+            className="w-full px-3.5 py-2 rounded-xl bg-surface border border-white/10 text-base sm:text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all resize-none"
           />
         </div>
       </div>

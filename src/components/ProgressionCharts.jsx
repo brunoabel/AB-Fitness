@@ -196,7 +196,7 @@ export default function ProgressionCharts() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
             <div className="flex items-center gap-1.5 text-zinc-400 text-xs font-medium">
-              <Dumbbell className="w-3.5 h-3.5 text-zinc-300" />
+              <Dumbbell className="w-3.5 h-3.5 text-zinc-300" aria-hidden="true" />
               <span>{currentEx?.splitGroup || 'Sobrecarga Real'}</span>
             </div>
             <h3 className="text-base font-bold text-white mt-0.5">
@@ -206,13 +206,14 @@ export default function ProgressionCharts() {
 
           {exerciseKeys.length > 0 && (
             <select
+              aria-label="Selecionar exercício"
               value={activeExKey}
               onChange={(e) => {
                 setSelectedExKey(e.target.value);
                 setHoveredPoint(null);
                 triggerHaptic(10);
               }}
-              className="min-h-[44px] px-4 rounded-full bg-surface text-zinc-100 text-xs font-semibold border border-white/[0.1] focus:border-accent-hover outline-none cursor-pointer max-w-xs truncate transition-colors"
+              className="min-h-[44px] px-4 rounded-full bg-surface text-zinc-100 text-base sm:text-xs font-semibold border border-white/[0.1] focus:border-accent-hover outline-none cursor-pointer max-w-xs truncate transition-colors"
             >
               {exerciseKeys.map((key) => (
                 <option key={key} value={key} className="bg-zinc-950 text-white">
@@ -245,7 +246,7 @@ export default function ProgressionCharts() {
               <div className="pl-3">
                 <span className="text-[11px] text-emerald-400 block">Ganho Total</span>
                 <span className="text-sm font-bold font-display tabular-nums text-emerald-400 flex items-center gap-0.5 mt-0.5">
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   {currentEx.gainPercent}
                 </span>
               </div>
@@ -346,7 +347,7 @@ export default function ProgressionCharts() {
           /* Estado Vazio Elegante (<2 sessões) */
           <div className="py-10 text-center space-y-3 border-t border-white/[0.06]">
             <div className="w-10 h-10 rounded-full bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mx-auto text-zinc-400">
-              <Dumbbell className="w-5 h-5 stroke-[1.75]" />
+              <Dumbbell className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
             </div>
             <div className="space-y-1">
               <h4 className="text-sm font-semibold text-white">
@@ -369,7 +370,7 @@ export default function ProgressionCharts() {
       <div className="pt-6 border-t border-white/[0.06] space-y-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-zinc-400" />
+            <Activity className="w-4 h-4 text-zinc-400" aria-hidden="true" />
             <h4 className="text-sm font-semibold text-white">Volume Semanal Real</h4>
           </div>
           <span className="text-[11px] text-zinc-400">Últimos 7 dias</span>
@@ -385,7 +386,7 @@ export default function ProgressionCharts() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-zinc-300 font-medium">{reg.label}</span>
                     <span className="tabular-nums font-semibold text-white">
-                      {reg.sets} <span className="text-[11px] text-zinc-500 font-normal">séries</span>
+                      {reg.sets} <span className="text-[11px] text-zinc-400 font-normal">séries</span>
                     </span>
                   </div>
                   <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
@@ -401,7 +402,7 @@ export default function ProgressionCharts() {
             })}
           </div>
         ) : (
-          <div className="py-4 text-center text-xs text-zinc-500">
+          <div className="py-4 text-center text-xs text-zinc-400">
             Nenhuma série efetiva registada nos últimos 7 dias.
           </div>
         )}
@@ -430,7 +431,7 @@ export default function ProgressionCharts() {
               {acwr.ratio.toFixed(2).replace('.', ',')}× · {acwr.label}
             </span>
           ) : (
-            <span className="text-[11px] text-zinc-500">A calibrar</span>
+            <span className="text-[11px] text-zinc-400">A calibrar</span>
           )}
         </div>
 
@@ -461,7 +462,7 @@ export default function ProgressionCharts() {
             <p className="text-xs text-zinc-400 leading-relaxed">{acwr.detail}</p>
           </div>
         ) : (
-          <p className="text-xs text-zinc-500">{acwr.detail}</p>
+          <p className="text-xs text-zinc-400">{acwr.detail}</p>
         )}
       </div>
     </div>

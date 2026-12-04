@@ -100,11 +100,11 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
         aria-modal="true"
         aria-label="Blocos de treino"
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-lg bg-app sm:bg-surface border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col overflow-hidden"
+        className="w-full sm:max-w-lg bg-app sm:bg-surface border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] sm:max-h-[90dvh] flex flex-col overflow-hidden"
       >
         <header className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Layers className="w-4 h-4 text-sky-400 shrink-0" strokeWidth={1.9} />
+            <Layers className="w-4 h-4 text-white shrink-0" strokeWidth={1.9} aria-hidden="true" />
             <h2 className="font-heading text-base font-bold text-white truncate">
               {pickingNew ? 'Blocos de treino (4–8 sem.)' : activeBlock?.title || 'Relatório do bloco'}
             </h2>
@@ -113,13 +113,13 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="w-10 h-10 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto overscroll-contain p-5 space-y-5">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] space-y-5">
           {pickingNew || !report ? (
             <div className="space-y-3">
               <p className="text-xs text-zinc-400 leading-relaxed">
@@ -139,7 +139,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                           </span>
                         </div>
                         <p className="text-xs text-zinc-400 mt-0.5">{b.subtitle}</p>
-                        <p className="text-[11px] text-zinc-500 mt-1 tabular-nums">
+                        <p className="text-[11px] text-zinc-400 mt-1 tabular-nums">
                           {b.targetWorkoutsPerWeek} treinos/sem
                           {b.targetRunsPerWeek > 0 ? ` · ${b.targetRunsPerWeek} corridas/sem` : ''}
                         </p>
@@ -147,7 +147,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                       <button
                         type="button"
                         onClick={() => handleStart(b.id)}
-                        className={`min-h-[40px] px-4 rounded-full text-xs font-semibold shrink-0 cursor-pointer active:scale-[0.97] transition-transform ${
+                        className={`min-h-[44px] px-4 rounded-full text-xs font-semibold shrink-0 cursor-pointer active:scale-[0.97] transition-transform ${
                           isCurrent
                             ? 'bg-accent text-white border border-accent-hover'
                             : 'bg-primary text-app hover:bg-zinc-200'
@@ -172,7 +172,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
 
               {completedBlocks.length > 0 && (
                 <div className="pt-2 space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                     Blocos concluídos ({completedBlocks.length})
                   </p>
                   <div className="space-y-1.5">
@@ -202,7 +202,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
                   <div
-                    className={`h-full rounded-full ${report.isFinished ? 'bg-emerald-400' : 'bg-sky-400'}`}
+                    className={`h-full rounded-full ${report.isFinished ? 'bg-emerald-400' : 'bg-accent-hover'}`}
                     style={{ width: `${Math.min(100, Math.round((report.daysElapsed / report.totalDays) * 100))}%` }}
                   />
                 </div>
@@ -211,19 +211,19 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
               {/* Métricas em grelha minimalista sem caixas */}
               <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] py-3 text-center">
                 <div>
-                  <span className="text-[11px] text-zinc-500 uppercase block">Treinos</span>
+                  <span className="text-[11px] text-zinc-400 uppercase block">Treinos</span>
                   <strong className="font-display text-lg font-bold text-white tabular-nums">
                     {report.workoutsCompleted}/{report.targetWorkouts}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[11px] text-zinc-500 uppercase block">Consistência</span>
+                  <span className="text-[11px] text-zinc-400 uppercase block">Consistência</span>
                   <strong className="font-display text-lg font-bold text-white tabular-nums">
                     {report.consistencyPct}%
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[11px] text-zinc-500 uppercase block">
+                  <span className="text-[11px] text-zinc-400 uppercase block">
                     {report.totalRunKm > 0 ? 'Corrida' : 'Tonelagem'}
                   </span>
                   <strong className="font-display text-lg font-bold text-white tabular-nums">
@@ -239,8 +239,8 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
               {/* Top evoluções */}
               {report.topProgressions.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
                     <span>Evolução de força no bloco</span>
                   </p>
                   <div className="divide-y divide-white/[0.06]">
@@ -263,6 +263,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                     <button
                       key={v.id}
                       type="button"
+                      aria-pressed={variant === v.id}
                       onClick={() => {
                         triggerHaptic(6);
                         setVariant(v.id);
@@ -289,7 +290,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                   onClick={handleShare}
                   className="w-full min-h-[48px] rounded-full bg-primary hover:bg-zinc-200 text-app text-sm font-bold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform cursor-pointer"
                 >
-                  <Share2 className="w-4 h-4" strokeWidth={2} />
+                  <Share2 className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
                   <span>Partilhar</span>
                 </button>
               </div>
@@ -299,23 +300,23 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                 <button
                   type="button"
                   onClick={() => setPickingNew(true)}
-                  className="min-h-[40px] px-3 rounded-full text-zinc-400 hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-3 rounded-full text-zinc-400 hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Trocar bloco</span>
                 </button>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={handleClear}
-                    className="min-h-[40px] px-3 rounded-full text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                    className="min-h-[44px] px-3 rounded-full text-zinc-400 hover:text-zinc-200 cursor-pointer"
                   >
                     Encerrar
                   </button>
                   <button
                     type="button"
                     onClick={handleComplete}
-                    className="min-h-[40px] px-3.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-semibold cursor-pointer hover:bg-emerald-500/25"
+                    className="min-h-[44px] px-3.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-semibold cursor-pointer hover:bg-emerald-500/25"
                   >
                     Concluir bloco
                   </button>

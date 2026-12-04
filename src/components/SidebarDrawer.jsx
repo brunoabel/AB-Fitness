@@ -31,6 +31,7 @@ import { useAuth } from '../context';
 import { openBillingPortal } from '../services/billingService';
 import { canSellOnWeb } from '../platform/native.js';
 import { getWeeklyRecapOptIn, setWeeklyRecapOptIn } from '../services/recapService';
+import { friendlyError } from './ui/friendlyError';
 
 const DeleteAccountSheet = lazy(() => import('./legal/DeleteAccountSheet'));
 const LinkTrainerSheet = lazy(() => import('./trainer/LinkTrainerSheet'));
@@ -49,10 +50,12 @@ function SectionLabel({ children }) {
   );
 }
 
-function DrawerRow({ icon: Icon, label, hint, onClick, trailing, danger = false, isLast = false }) {
+function DrawerRow({ icon: Icon, label, hint, onClick, trailing, danger = false, isLast = false, role, ariaChecked }) {
   return (
     <button
       type="button"
+      role={role}
+      aria-checked={ariaChecked}
       onClick={onClick}
       className={`group w-full min-h-[52px] px-5 py-3 flex items-center gap-3.5 text-left cursor-pointer touch-manipulation hover:bg-white/[0.03] active:bg-white/[0.05] transition-colors ${
         isLast ? '' : 'border-b border-white/[0.04]'
@@ -63,6 +66,7 @@ function DrawerRow({ icon: Icon, label, hint, onClick, trailing, danger = false,
           danger ? 'text-rose-400/90 group-hover:text-rose-300' : 'text-zinc-400 group-hover:text-white'
         }`}
         strokeWidth={1.75}
+        aria-hidden="true"
       />
       <span className="flex-1 min-w-0">
         <span className={`block text-[15px] font-medium leading-snug ${danger ? 'text-rose-400' : 'text-white'}`}>
@@ -78,8 +82,9 @@ function DrawerRow({ icon: Icon, label, hint, onClick, trailing, danger = false,
         trailing
       ) : (
         <ChevronRight
-          className="w-4 h-4 text-zinc-600 group-hover:text-zinc-300 transition-colors shrink-0"
+          className="w-4 h-4 text-zinc-400 group-hover:text-zinc-200 transition-colors shrink-0"
           strokeWidth={1.75}
+          aria-hidden="true"
         />
       )}
     </button>
@@ -135,7 +140,7 @@ export default function SidebarDrawer({
     const { error } = await setWeeklyRecapOptIn(user?.id, next);
     if (error) {
       setRecapOptIn(!next);
-      setRecapError(error);
+      setRecapError(friendlyError(error, 'Não foi possível atualizar esta preferência.'));
     }
   };
 
@@ -237,7 +242,7 @@ export default function SidebarDrawer({
                   )}
                   {ceo && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover text-[10px] font-bold uppercase tracking-wider">
-                      <Crown className="w-2.5 h-2.5 text-white" />
+                      <Crown className="w-2.5 h-2.5 text-white" aria-hidden="true" />
                       CEO
                     </span>
                   )}
@@ -248,7 +253,7 @@ export default function SidebarDrawer({
                   )}
                   {streak > 0 && (
                     <span className="inline-flex items-center gap-1 font-display tabular-nums text-[12px] font-bold text-white">
-                      <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-500" strokeWidth={1.75} />
+                      <Flame className="w-3.5 h-3.5 text-white fill-white" strokeWidth={1.75} aria-hidden="true" />
                       {streak}d
                     </span>
                   )}
@@ -265,7 +270,7 @@ export default function SidebarDrawer({
                 aria-label="Fechar menu"
                 className="min-w-[44px] min-h-[44px] -mr-2 -mt-1.5 shrink-0 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer touch-manipulation transition-colors"
               >
-                <X className="w-5 h-5" strokeWidth={1.75} />
+                <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
@@ -288,7 +293,7 @@ export default function SidebarDrawer({
                     Treinos, técnica e estratégia à medida
                   </span>
                 </span>
-                <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-white shrink-0 transition-colors" strokeWidth={1.75} />
+                <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-white shrink-0 transition-colors" strokeWidth={1.75} aria-hidden="true" />
               </motion.button>
             </div>
 
@@ -370,6 +375,8 @@ export default function SidebarDrawer({
                   icon={soundEnabled ? Volume2 : VolumeX}
                   label="Sons do treino"
                   hint={soundEnabled ? 'Efeitos e alertas de descanso ligados' : 'Efeitos e alertas de descanso desligados'}
+                  role="switch"
+                  ariaChecked={Boolean(soundEnabled)}
                   onClick={() => {
                     triggerHaptic(8);
                     onToggleSound?.(!soundEnabled);
@@ -395,6 +402,8 @@ export default function SidebarDrawer({
                     icon={Mail}
                     label="Resumo semanal por e-mail"
                     hint={recapError || 'À segunda-feira: treinos, recordes e o próximo treino'}
+                    role="switch"
+                    ariaChecked={Boolean(recapOptIn)}
                     onClick={toggleRecap}
                     isLast
                     trailing={
@@ -439,7 +448,7 @@ export default function SidebarDrawer({
                       triggerHaptic(10);
                       setBillingError('');
                       const { error } = await openBillingPortal();
-                      if (error) setBillingError(error);
+                      if (error) setBillingError(friendlyError(error, 'Não foi possível abrir a gestão da subscrição.'));
                     }}
                   />
                 )}
@@ -510,7 +519,7 @@ export default function SidebarDrawer({
                 )}
               </div>
 
-              <div className="px-5 pt-5 pb-2 border-t border-white/[0.06] space-y-2 text-[11px] text-zinc-500">
+              <div className="px-5 pt-5 pb-2 border-t border-white/[0.06] space-y-2 text-[11px] text-zinc-400">
                 <nav aria-label="Documentos legais e apoio ao consumidor" className="flex flex-wrap gap-x-3 gap-y-1">
                   <a href="/termos" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">Termos</a>
                   <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">Privacidade</a>
@@ -518,7 +527,7 @@ export default function SidebarDrawer({
                   <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">Livro de Reclamações</a>
                   <a href="https://www.cicap.pt" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">Litígios (CICAP)</a>
                 </nav>
-                <p className="text-[11px] text-zinc-600">AB Fitness · Bruno Abel Studio</p>
+                <p className="text-[11px] text-zinc-400">AB Fitness · Bruno Abel Studio</p>
               </div>
             </div>
           </motion.aside>

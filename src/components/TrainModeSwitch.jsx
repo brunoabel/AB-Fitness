@@ -31,7 +31,7 @@ export default function TrainModeSwitch({ mode, onChange }) {
                 window.scrollTo({ top: 0 });
               }}
               className={`relative w-full min-h-[44px] pb-3 pt-2 text-[13px] font-semibold tracking-tight inline-flex items-center justify-center cursor-pointer touch-manipulation transition-colors ${
-                on ? 'text-white' : 'text-zinc-500 hover:text-zinc-200'
+                on ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               <span>{label}</span>

@@ -10,14 +10,15 @@ import {
 } from '../../services/socialService';
 import { validateCleanText } from '../../utils/contentFilter';
 import { triggerHaptic } from '../../utils/audio';
+import { friendlyError } from '../ui/friendlyError';
 
 const Label = ({ children, aside, htmlFor }) => (
   <div className="flex items-baseline justify-between mb-2">
-    <label htmlFor={htmlFor} className="text-[12px] font-medium uppercase tracking-[0.1em] text-zinc-500">{children}</label>
+    <label htmlFor={htmlFor} className="text-[12px] font-medium uppercase tracking-[0.1em] text-zinc-400">{children}</label>
     {aside}
   </div>
 );
-const inputCls = 'w-full min-h-[48px] px-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-body text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 focus:bg-white/[0.06] transition-colors';
+const inputCls = 'w-full min-h-[48px] px-4 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-base text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 focus:bg-white/[0.06] transition-colors';
 
 function Chip({ selected, onClick, children }) {
   return (
@@ -90,7 +91,7 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
       triggerHaptic([10, 30, 10]);
     } catch (err) {
       setAvatarPreview(null);
-      setError(`A foto não foi enviada: ${err.message}`);
+      setError(friendlyError(err, 'A foto não foi enviada. Tenta de novo.'));
     } finally {
       setUploading(false);
     }
@@ -118,7 +119,7 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
       home_gym: (draft.home_gym || '').trim() || null
     });
     setSaving(false);
-    if (saveErr) return setError(saveErr);
+    if (saveErr) return setError(friendlyError(saveErr, 'Não foi possível guardar o perfil. Tenta de novo.'));
     triggerHaptic([12, 40, 12]);
     onSaved(data);
   };
@@ -159,17 +160,17 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
             className="absolute left-[64px] top-[82px] w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
           >
             <span className="w-9 h-9 rounded-full bg-primary text-app flex items-center justify-center border-2 border-app">
-              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" strokeWidth={2} />}
+              {uploading ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Camera className="w-4 h-4" strokeWidth={2} aria-hidden="true" />}
             </span>
           </button>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickAvatar} />
-          <p className="mt-2 text-center text-[12px] text-zinc-500">Arrasta o dedo no cartão para o inclinar · toca no ↻ para ver o verso</p>
+          <p className="mt-2 text-center text-[12px] text-zinc-400">Arrasta o dedo no cartão para o inclinar · toca no ↻ para ver o verso</p>
         </div>
 
         <div>
           <Label htmlFor="ep-username" aside={statusText && <span className={`text-[12px] ${status === 'ok' ? 'text-emerald-400' : 'text-red-400'}`}>{statusText}</span>}>@username</Label>
           <div className="relative">
-            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-body">@</span>
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-base">@</span>
             <input
               id="ep-username"
               value={draft.username || ''}
@@ -191,7 +192,7 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
         </div>
 
         <div>
-          <Label htmlFor="ep-bio" aside={<span className={`text-[12px] tabular-nums ${BIO_MAX - (draft.bio || '').length <= 20 ? 'text-white' : 'text-zinc-500'}`}>{BIO_MAX - (draft.bio || '').length}</span>}>Bio</Label>
+          <Label htmlFor="ep-bio" aside={<span className={`text-[12px] tabular-nums ${BIO_MAX - (draft.bio || '').length <= 20 ? 'text-white' : 'text-zinc-400'}`}>{BIO_MAX - (draft.bio || '').length}</span>}>Bio</Label>
           <textarea
             id="ep-bio"
             value={draft.bio || ''}

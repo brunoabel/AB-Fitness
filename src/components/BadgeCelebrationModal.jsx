@@ -62,11 +62,11 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
   if (!badge) return null;
 
   return (
-    <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 backdrop-blur-md p-4">
+    <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
       <ModalPanel
         onClose={onClose}
         ariaLabel={badge.title || 'Conquista Desbloqueada'}
-        className="relative w-full max-w-sm bg-gradient-to-b from-[#0E131D] via-[#07090E] to-[#050608] rounded-t-3xl sm:rounded-3xl overflow-hidden border border-white/[0.10] border-t-white/[0.18] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95)] flex flex-col"
+        className="relative w-full max-w-sm bg-gradient-to-b from-[#0E131D] via-[#07090E] to-[#050608] rounded-t-3xl sm:rounded-3xl overflow-y-auto max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-32px)] border border-white/[0.10] border-t-white/[0.18] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95)] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Brilho especular monocromático no topo */}
@@ -112,7 +112,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
               transition={reduce ? { duration: 0.16 } : { type: 'spring', duration: 0.5, bounce: 0.12 }}
               className="relative w-20 h-20 rounded-full bg-white/[0.04] border border-white/[0.14] flex items-center justify-center"
             >
-              <IconComponent className="w-10 h-10 text-white" strokeWidth={1.6} />
+              <IconComponent className="w-10 h-10 text-white" strokeWidth={1.6} aria-hidden="true" />
             </motion.div>
           </div>
 
@@ -171,12 +171,12 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
           >
             {copied ? (
               <>
-                <Check className="w-4 h-4 text-emerald-400 stroke-[2.25]" />
+                <Check className="w-4 h-4 text-emerald-400 stroke-[2.25]" aria-hidden="true" />
                 <span className="text-emerald-400">Resumo copiado</span>
               </>
             ) : (
               <>
-                <Share2 className="w-4 h-4" strokeWidth={1.9} />
+                <Share2 className="w-4 h-4" strokeWidth={1.9} aria-hidden="true" />
                 <span>{isSharing ? 'A gerar cartão...' : 'Partilhar'}</span>
               </>
             )}

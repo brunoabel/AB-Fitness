@@ -145,7 +145,7 @@ export default function RunningShareModal({ runData, isOpen, onClose }) {
       <ModalPanel
         onClose={onClose}
         ariaLabel="Partilhar corrida"
-        className="w-full sm:max-w-md bg-app border border-white/[0.08] rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[94dvh] overflow-hidden"
+        className="w-full sm:max-w-md bg-app border border-white/[0.08] rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] overflow-hidden"
       >
         <div className="shrink-0 flex items-center justify-between pl-5 pr-2 pt-3 pb-2">
           <h2 className="font-heading text-[17px] font-bold text-white">Partilhar corrida</h2>
@@ -155,7 +155,7 @@ export default function RunningShareModal({ runData, isOpen, onClose }) {
             aria-label="Fechar"
             className="w-11 h-11 rounded-full flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -177,7 +177,7 @@ export default function RunningShareModal({ runData, isOpen, onClose }) {
             {previewUrl && <img src={previewUrl} alt="Pré-visualização do cartão" className="absolute inset-0 w-full h-full object-cover" />}
             {rendering && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                <Loader2 className="w-5 h-5 text-white animate-spin" />
+                <Loader2 className="w-5 h-5 text-white animate-spin" aria-hidden="true" />
               </div>
             )}
             {style === 'photo' && !photoUrl && (
@@ -186,23 +186,23 @@ export default function RunningShareModal({ runData, isOpen, onClose }) {
                 onClick={pickPhoto}
                 className="absolute inset-x-6 bottom-6 min-h-[44px] rounded-full bg-primary text-app text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <ImagePlus className="w-4 h-4" /> Escolher foto
+                <ImagePlus className="w-4 h-4" aria-hidden="true" /> Escolher foto
               </button>
             )}
           </div>
           {transparentPreview && (
-            <p className="text-center text-[12px] text-zinc-500">Fundo transparente: cola-o por cima de uma foto no Story.</p>
+            <p className="text-center text-[12px] text-zinc-400">Fundo transparente: cola-o por cima de uma foto no Story.</p>
           )}
 
           <label className="flex items-center gap-2 min-h-[48px] px-4 rounded-2xl bg-surface border border-white/[0.08] focus-within:border-white/25">
-            <Pencil className="w-4 h-4 text-zinc-500 shrink-0" />
+            <Pencil className="w-4 h-4 text-zinc-400 shrink-0" aria-hidden="true" />
             <input
               type="text"
               value={title}
               maxLength={40}
               onChange={(e) => setTitle(e.target.value)}
               aria-label="Título da corrida"
-              className="flex-1 min-w-0 bg-transparent text-white font-semibold outline-none placeholder:text-zinc-600"
+              className="flex-1 min-w-0 bg-transparent text-base text-white font-semibold outline-none placeholder:text-zinc-500"
               placeholder={autoRunTitle(runDate)}
             />
           </label>
@@ -226,7 +226,7 @@ export default function RunningShareModal({ runData, isOpen, onClose }) {
             disabled={rendering || !blobRef.current || sharing}
             className="w-full min-h-[52px] rounded-full bg-primary text-app font-bold text-[15px] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
-            <Share2 className="w-[18px] h-[18px]" />
+            <Share2 className="w-[18px] h-[18px]" aria-hidden="true" />
             Partilhar
           </button>
         </div>

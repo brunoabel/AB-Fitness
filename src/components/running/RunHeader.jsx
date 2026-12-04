@@ -50,16 +50,17 @@ export default function RunHeader({
                 handlePrewarmGps();
               }
             }}
-            className="min-h-[40px] inline-flex items-center gap-2 px-3 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-zinc-300 transition-colors cursor-pointer"
+            className="min-h-[44px] inline-flex items-center gap-2 px-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-zinc-300 transition-colors cursor-pointer"
             title={isSimulation ? 'Modo passadeira ativo' : 'Verificar sinal de localização'}
           >
-            <span className={`w-2 h-2 rounded-full ${statusDot}`} />
+            <span className={`w-2 h-2 rounded-full ${statusDot}`} aria-hidden="true" />
             <span>{statusText}</span>
           </button>
         )}
 
         <button
           type="button"
+          aria-pressed={voiceEnabled}
           onClick={() => {
             const next = !voiceEnabled;
             setVoiceEnabled(next);
@@ -74,7 +75,7 @@ export default function RunHeader({
           aria-label={voiceEnabled ? 'Desativar voz do treinador' : 'Ativar voz do treinador'}
           title={voiceEnabled ? 'Voz nos fones ligada' : 'Voz nos fones desligada'}
         >
-          {voiceEnabled ? <Volume2 className="w-4 h-4 stroke-[2]" /> : <VolumeX className="w-4 h-4 stroke-[1.75]" />}
+          {voiceEnabled ? <Volume2 className="w-4 h-4 stroke-[2]" aria-hidden="true" /> : <VolumeX className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />}
         </button>
       </div>
     </header>

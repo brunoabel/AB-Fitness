@@ -15,10 +15,11 @@ import { useAuth } from '../../context';
 import { triggerHaptic } from '../../utils/audio';
 import { startFreeTrainer } from '../../services/trainerService';
 import { L } from '../../utils/hubLocale';
+import { friendlyError } from '../ui/friendlyError';
 
 // Só o que o PRO desbloqueia hoje no app; nada de promessas de funcionalidades por lançar
 const PRO_BENEFITS = [
-  'Selo Respect no teu perfil — destaca-te como membro respeitado no teu grupo',
+  'Selo Respect no teu perfil: destaca-te como membro respeitado no teu grupo',
   'Mesociclo de 5 semanas com RIR alvo por semana e deload planeado',
   'AB Coach com até 50 mensagens por dia (5 no plano gratuito)',
   'Escudo de sequência: um treino falhado por semana não quebra a tua chama'
@@ -55,6 +56,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
   const [alreadySubscribed, setAlreadySubscribed] = useState(false);
   const [prices, setPrices] = useState(null);
   const [nativeOfferings, setNativeOfferings] = useState(null);
+  const [nativeLoadError, setNativeLoadError] = useState('');
   const [billing, setBilling] = useState('annual'); // 'annual' | 'monthly' (só no PRO, quando há preço anual)
   const isTrainerPlan = plan === 'trainer';
   // Dentro da app iOS a subscrição é vendida pela Apple (Guideline 3.1.1): sem checkout Stripe nem preços web
@@ -72,10 +74,27 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
     };
   }, [webCheckout]);
 
+  const loadNativeOfferings = async () => {
+    if (!nativePurchasesReady) return;
+    setNativeLoadError('');
+    try {
+      const o = await fetchNativeOfferings(user?.id);
+      setNativeOfferings(o);
+    } catch (err) {
+      setNativeLoadError(friendlyError(err, 'Não foi possível carregar os planos da App Store.'));
+    }
+  };
+
   useEffect(() => {
     if (!nativePurchasesReady) return undefined;
     let alive = true;
-    fetchNativeOfferings(user?.id).then((o) => alive && setNativeOfferings(o));
+    fetchNativeOfferings(user?.id)
+      .then((o) => {
+        if (alive) setNativeOfferings(o);
+      })
+      .catch((err) => {
+        if (alive) setNativeLoadError(friendlyError(err, 'Não foi possível carregar os planos da App Store.'));
+      });
     return () => {
       alive = false;
     };
@@ -106,7 +125,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
     const { error: err, code } = await startProCheckout(chosen);
     if (err) {
       setStatus('idle');
-      setError(err);
+      setError(friendlyError(err, 'Não foi possível iniciar a subscrição. Tenta de novo.'));
       setAlreadySubscribed(code === 'already_subscribed');
     }
   };
@@ -117,7 +136,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
     const { error: err } = await openBillingPortal();
     if (err) {
       setStatus('idle');
-      setError(err);
+      setError(friendlyError(err, 'Não foi possível abrir a gestão da subscrição. Tenta de novo.'));
     }
   };
 
@@ -128,7 +147,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
     const { error: err } = await startFreeTrainer();
     setFreeStatus('idle');
     if (err) {
-      setError(err);
+      setError(friendlyError(err, 'Não foi possível ativar a conta de treinador. Tenta de novo.'));
       return;
     }
     refreshProfile?.();
@@ -148,7 +167,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
       onClose?.();
       return;
     }
-    if (res.error) setError(res.error);
+    if (res.error) setError(friendlyError(res.error, 'Não foi possível concluir a compra. Tenta de novo.'));
   };
 
   const handleRestorePurchases = async () => {
@@ -163,7 +182,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
       setRestoreMessage('Compras restauradas com sucesso.');
       return;
     }
-    if (res.error) setError(res.error);
+    if (res.error) setError(friendlyError(res.error, 'Não foi possível restaurar compras. Tenta de novo.'));
   };
 
   return (
@@ -172,16 +191,18 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
       onClick={onClose}
     >
       <ModalPanel
-        className="w-full sm:max-w-md bg-surface border border-white/[0.08] rounded-t-3xl sm:rounded-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5"
+        onClose={onClose}
+        ariaLabel={title}
+        className="w-full sm:max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] overflow-y-auto overscroll-contain bg-surface border border-white/[0.08] rounded-t-3xl sm:rounded-3xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">{isTrainerPlan ? 'AB Fitness Personal Trainer' : 'AB Fitness PRO'}</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">{isTrainerPlan ? 'AB Fitness Personal Trainer' : 'AB Fitness PRO'}</p>
             <h2 className="font-display text-xl font-black text-white tracking-tight">{title}</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="p-2 -m-2 text-zinc-400 hover:text-white">
-            <X className="w-5 h-5" />
+          <button type="button" onClick={onClose} aria-label="Fechar" className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 inline-flex items-center justify-center rounded-full text-zinc-400 hover:text-white cursor-pointer">
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -191,7 +212,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
               {!isTrainerPlan && idx === 0 ? (
                 <VerifiedBadge size={16} className="mt-0.5" />
               ) : (
-                <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />
+                <Check className="w-4 h-4 text-white shrink-0 mt-0.5" aria-hidden="true" />
               )}
               {b}
             </li>
@@ -264,6 +285,14 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
           </p>
         )}
 
+        {nativeLoadError && (
+          <div role="alert" className="flex items-center justify-between gap-3 text-[12px] text-zinc-200 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2">
+            <span>{nativeLoadError}</span>
+            <button type="button" onClick={loadNativeOfferings} className="shrink-0 min-h-[44px] px-2 font-semibold text-white underline underline-offset-2 cursor-pointer">
+              Tentar de novo
+            </button>
+          </div>
+        )}
         {error && <p role="alert" className="text-[12px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2">{error}</p>}
         {restoreMessage && <p role="status" className="text-[12px] text-emerald-300 bg-emerald-500/10 border-l-2 border-emerald-400 rounded-r-lg px-3 py-2">{restoreMessage}</p>}
 
@@ -274,7 +303,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
             disabled={status === 'loading'}
             className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-app font-semibold text-sm rounded-xl px-4 py-3.5 disabled:opacity-60"
           >
-            {status === 'loading' && <Loader2 className="w-4 h-4 animate-spin" />}
+            {status === 'loading' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
             {alreadySubscribed ? 'Gerir subscrição' : isTrainerPlan ? 'Assinar Personal Trainer' : 'Assinar PRO'}
           </button>
         ) : (
@@ -286,12 +315,12 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
                 disabled={status === 'loading' || restoreStatus === 'loading'}
                 className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-app font-semibold text-sm rounded-xl px-4 py-3.5 disabled:opacity-60 cursor-pointer"
               >
-                {status === 'loading' && <Loader2 className="w-4 h-4 animate-spin" />}
+                {status === 'loading' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
                 {isTrainerPlan ? 'Assinar Personal Trainer' : 'Assinar PRO'}
               </button>
             ) : (
               <p className="text-[13px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2.5">
-                As subscrições App Store ficam disponíveis assim que os planos forem ativados na loja. Se já assinaste na web, inicia sessão com a mesma conta.
+                Os planos da App Store não estão disponíveis neste momento. Tenta novamente dentro de instantes ou usa Restaurar compras.
               </p>
             )}
 
@@ -299,18 +328,18 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
               type="button"
               onClick={handleRestorePurchases}
               disabled={restoreStatus === 'loading' || status === 'loading'}
-              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 font-medium text-[13px] rounded-xl px-4 py-2.5 disabled:opacity-60 cursor-pointer transition-colors"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 font-medium text-[13px] rounded-xl px-4 py-2.5 disabled:opacity-60 cursor-pointer transition-colors"
             >
-              {restoreStatus === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {restoreStatus === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
               Restaurar compras
             </button>
 
-            <div className="flex items-center justify-center gap-4 pt-1 text-[11px] text-zinc-500">
-              <a href="/termos" className="hover:text-zinc-300 underline underline-offset-2">
+            <div className="flex items-center justify-center gap-4 pt-1 text-[11px] text-zinc-400">
+              <a href="/termos" className="hover:text-zinc-200 underline underline-offset-2">
                 Termos de Utilização
               </a>
               <span aria-hidden="true">·</span>
-              <a href="/privacidade" className="hover:text-zinc-300 underline underline-offset-2">
+              <a href="/privacidade" className="hover:text-zinc-200 underline underline-offset-2">
                 Política de Privacidade
               </a>
             </div>
@@ -325,10 +354,10 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
               disabled={freeStatus === 'loading' || status === 'loading'}
               className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 glass-btn text-zinc-100 font-semibold text-[13px] rounded-xl px-4 py-3 disabled:opacity-60 cursor-pointer"
             >
-              {freeStatus === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {freeStatus === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
               {L('Começar grátis com até 3 alunos', 'Começar grátis com até 3 alunos')}
             </button>
-            <p className="text-[11px] text-zinc-500 text-center">
+            <p className="text-[11px] text-zinc-400 text-center">
               {L('Sem cartão. Assinas quando quiseres alunos ilimitados.', 'Sem cartão. Assine quando quiser alunos ilimitados.')}
             </p>
           </div>

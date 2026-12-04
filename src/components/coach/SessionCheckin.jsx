@@ -34,7 +34,7 @@ function Chip({ selected, onClick, reducedMotion, children }) {
           : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.07]'
       }`}
     >
-      {selected && <Check className="w-3.5 h-3.5" strokeWidth={2.5} />}
+      {selected && <Check className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" />}
       {children}
     </motion.button>
   );
@@ -207,7 +207,7 @@ export default function SessionCheckin({ workout, onDone }) {
                     onChange={(e) => setNote(e.target.value.slice(0, 280))}
                     rows={3}
                     placeholder="Opcional"
-                    className="w-full px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-body text-white placeholder:text-zinc-600 resize-none focus:outline-none focus:border-white/35 transition-colors"
+                    className="w-full px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-base text-white placeholder:text-zinc-400 resize-none focus:outline-none focus:border-white/35 transition-colors"
                   />
                 </motion.section>
               </motion.div>

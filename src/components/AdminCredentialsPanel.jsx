@@ -89,7 +89,7 @@ export default function AdminCredentialsPanel() {
                     onChange={(e) => setNotes((prev) => ({ ...prev, [c.trainer_id]: e.target.value }))}
                     placeholder="Nota (obrigatória ao rejeitar, o PT vê)"
                     maxLength={300}
-                    className="flex-1 min-h-[40px] px-3 rounded-xl bg-black/40 border border-white/[0.08] text-[12px] text-white placeholder:text-zinc-600"
+                    className="flex-1 min-h-[44px] px-3 rounded-xl bg-black/40 border border-white/[0.08] text-base sm:text-[12px] text-white placeholder:text-zinc-500"
                   />
                   <button
                     type="button"

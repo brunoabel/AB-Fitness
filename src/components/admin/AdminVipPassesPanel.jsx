@@ -299,7 +299,7 @@ export default function AdminVipPassesPanel() {
               onChange={(e) => setLabel(e.target.value)}
               maxLength={80}
               placeholder="Ex: Testadores Dezembro"
-              className="w-full min-h-[42px] px-3 rounded-xl bg-black/50 border border-white/[0.08] text-[13px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30"
+              className="w-full min-h-[42px] px-3 rounded-xl bg-black/50 border border-white/[0.08] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
             />
           </div>
           <div>
@@ -312,7 +312,7 @@ export default function AdminVipPassesPanel() {
               onChange={(e) => setCustomCode(normalizeVipCode(e.target.value))}
               maxLength={32}
               placeholder="Automático (ex: AB-7K9P-Q2M4)"
-              className="w-full min-h-[42px] px-3 rounded-xl bg-black/50 border border-white/[0.08] text-[13px] font-display tracking-wider uppercase text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30"
+              className="w-full min-h-[42px] px-3 rounded-xl bg-black/50 border border-white/[0.08] text-base sm:text-[13px] font-display tracking-wider uppercase text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
             />
           </div>
         </div>

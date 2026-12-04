@@ -55,7 +55,7 @@ export function Switch({ checked, onChange, label }) {
         triggerHaptic(8);
         onChange(!checked);
       }}
-      className={`relative w-[50px] h-[30px] shrink-0 rounded-full border transition-colors duration-150 cursor-pointer ${checked ? 'bg-accent border-accent-hover' : 'bg-surface-3 border-white/[0.08]'}`}
+      className={`tap-44 relative w-[50px] h-[30px] shrink-0 rounded-full border transition-colors duration-150 cursor-pointer ${checked ? 'bg-accent border-accent-hover' : 'bg-surface-3 border-white/[0.08]'}`}
     >
       <motion.span
         className="absolute top-[3px] left-[3px] w-[22px] h-[22px] rounded-full bg-white"
@@ -82,7 +82,7 @@ export function Sheet({ onClose, title, children, footer, label }) {
     <div className="fixed inset-0 z-[80] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={label || title}>
       <motion.div className="absolute inset-0 bg-black/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} onClick={onClose} />
       <motion.div
-        className="relative w-full max-w-md max-h-[92dvh] flex flex-col rounded-t-[28px] bg-surface border border-white/[0.08] border-b-0 will-change-transform"
+        className="relative w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] flex flex-col rounded-t-[28px] bg-surface border border-white/[0.08] border-b-0 will-change-transform"
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
@@ -92,7 +92,7 @@ export function Sheet({ onClose, title, children, footer, label }) {
           <span className="absolute left-1/2 top-2 -translate-x-1/2 w-9 h-1 rounded-full bg-white/15" aria-hidden />
           <h2 className="font-heading text-section font-semibold text-white mt-2">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Fechar" className="w-11 h-11 -mr-2.5 mt-1 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer">
-            <X className="w-5 h-5" strokeWidth={1.75} />
+            <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
         <div className={`flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 ${footer ? 'pb-6' : 'pb-[calc(env(safe-area-inset-bottom,0px)+24px)]'}`}>{children}</div>

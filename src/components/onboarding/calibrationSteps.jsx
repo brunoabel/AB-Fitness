@@ -162,7 +162,7 @@ function FrequencyControl({ profile, set }) {
             );
           })}
         </div>
-        <p className="text-micro text-zinc-500 text-center">
+        <p className="text-micro text-zinc-400 text-center">
           {formattedSelected ? `Treino: ${formattedSelected}` : 'Toca nos dias para ativar ou desativar o treino.'}
         </p>
       </div>
@@ -271,7 +271,7 @@ function RestrictionsControl({ profile, set }) {
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between">
           <MicroLabel>Músculos prioritários</MicroLabel>
-          <span className="text-micro tabular-nums text-zinc-500">{priorityMuscles.length} / {MAX_PRIORITY}</span>
+          <span className="text-micro tabular-nums text-zinc-400">{priorityMuscles.length} / {MAX_PRIORITY}</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {PRIORITY_MUSCLES.map((o) => (
@@ -329,7 +329,7 @@ function SportScreeningControl({ profile, set }) {
                         value={profile.otherSport || ''}
                         onChange={(e) => set('otherSport', e.target.value)}
                         placeholder="Qual modalidade?"
-                        className="w-full min-h-[48px] mt-2 px-4 rounded-2xl bg-surface-2 border border-white/[0.07] text-body text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
+                        className="w-full min-h-[48px] mt-2 px-4 rounded-2xl bg-surface-2 border border-white/[0.07] text-base text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-accent-hover"
                       />
                     </motion.div>
                   )}
@@ -398,7 +398,7 @@ function SportScreeningControl({ profile, set }) {
                             );
                           })}
                         </div>
-                        <p className="text-[12px] text-zinc-500">Os outros dias marcados contam como treinos de equipa.</p>
+                        <p className="text-[12px] text-zinc-400">Os outros dias marcados contam como treinos de equipa.</p>
                       </div>
                       <Segmented label="Posição" value={profile.footballPosition} onChange={(v) => set('footballPosition', v)} options={FOOTBALL_POSITIONS} />
                     </div>
@@ -445,7 +445,7 @@ function ReviewControl({ profile, goTo }) {
   const age = profile.age ?? 25;
   const heightCm = profile.heightCm ?? 175;
   const sportSummary = profile.hasSport
-    ? `${listOf(profile.sports, SPORTS, '—')} · ${formatTrainingDays(profile.sportDays) || '—'} · ${labelOf(SPORT_INTENSITIES, profile.sportIntensity)}`
+    ? `${listOf(profile.sports, SPORTS, '-')} · ${formatTrainingDays(profile.sportDays) || '-'} · ${labelOf(SPORT_INTENSITIES, profile.sportIntensity)}`
     : 'Foco exclusivo em musculação';
   const rows = [
     ['Objetivo', labelOf(GOALS, profile.primaryGoal), 'goal'],
@@ -468,8 +468,8 @@ function ReviewControl({ profile, goTo }) {
             <MicroLabel>{label}</MicroLabel>
             <span className="block text-body text-zinc-100 mt-0.5 tabular-nums">{value}</span>
           </div>
-          <button type="button" onClick={() => goTo(id)} aria-label={`Editar ${label}`} className="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-zinc-500 hover:text-zinc-100 cursor-pointer">
-            <Pencil className="w-4 h-4" strokeWidth={1.75} />
+          <button type="button" onClick={() => goTo(id)} aria-label={`Editar ${label}`} className="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-zinc-400 hover:text-zinc-100 cursor-pointer">
+            <Pencil className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </li>
       ))}

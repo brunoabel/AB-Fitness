@@ -31,7 +31,7 @@ function RespectActionBar({ count, respected, athleteName, onRespect, reducedMot
             : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white border-white/[0.08]'
         }`}
       >
-        <HandMetal className="w-4 h-4" strokeWidth={respected ? 2.1 : 1.75} />
+        <HandMetal className="w-4 h-4" strokeWidth={respected ? 2.1 : 1.75} aria-hidden="true" />
         <span>Respect</span>
         {count > 0 && <span className="font-display text-[15px] leading-none">{count}</span>}
       </motion.button>
@@ -55,12 +55,12 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
               {isAthleteVerified(item) && <VerifiedBadge size={14} />}
               {ceo && (
                 <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover text-[9px] font-bold uppercase tracking-wider">
-                  <Crown className="w-2.5 h-2.5 text-white" />
+                  <Crown className="w-2.5 h-2.5 text-white" aria-hidden="true" />
                   CEO
                 </span>
               )}
             </p>
-            <p className="text-[12px] text-zinc-500 mt-0.5">{timeAgo(item.created_at)}</p>
+            <p className="text-[12px] text-zinc-400 mt-0.5">{timeAgo(item.created_at)}</p>
           </div>
         </div>
 
@@ -72,7 +72,7 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
               aria-label={`Conversar com ${name}`}
               className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
             >
-              <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
           {onModerate && (
@@ -85,7 +85,7 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
               aria-label={`Denunciar ou bloquear ${name}`}
               className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-500 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
             >
-              <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
           {onDelete && (
@@ -121,7 +121,7 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
                 title="Apagar publicação"
                 className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-rose-500/15 flex items-center justify-center text-zinc-500 hover:text-rose-300 cursor-pointer touch-manipulation transition-colors shrink-0"
               >
-                <Trash2 className="w-[17px] h-[17px]" strokeWidth={1.75} />
+                <Trash2 className="w-[17px] h-[17px]" strokeWidth={1.75} aria-hidden="true" />
               </button>
             )
           )}
@@ -169,7 +169,7 @@ function FeedActivityHeader({ item, name, verb, onOpenChat, onModerate }) {
               {isAthleteVerified(item) && <VerifiedBadge size={14} />}
               <span className="text-zinc-400 shrink-0">{verb}</span>
             </p>
-            <p className="text-[12px] text-zinc-500 mt-0.5">{timeAgo(item.completed_at)}</p>
+            <p className="text-[12px] text-zinc-400 mt-0.5">{timeAgo(item.completed_at)}</p>
           </div>
         </div>
 
@@ -181,7 +181,7 @@ function FeedActivityHeader({ item, name, verb, onOpenChat, onModerate }) {
               aria-label={`Conversar com ${name}`}
               className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
             >
-              <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
           {onModerate && (
@@ -194,7 +194,7 @@ function FeedActivityHeader({ item, name, verb, onOpenChat, onModerate }) {
               aria-label={`Denunciar ou bloquear ${name}`}
               className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-500 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
             >
-              <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} />
+              <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -232,14 +232,14 @@ function FeedRunEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }
 
       <dl className="mt-3.5 flex items-center gap-6">
         <div>
-          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">Ritmo</dt>
+          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Ritmo</dt>
           <dd className="mt-1 font-display text-[19px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
             {formatPace(Number(item.avg_pace_seconds) || (km > 0 ? item.duration_seconds / km : 0))}
           </dd>
         </div>
         <div className="w-px h-8 bg-white/[0.08]" aria-hidden="true" />
         <div>
-          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">Tempo</dt>
+          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Tempo</dt>
           <dd className="mt-1 font-display text-[19px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
             {formatDuration(item.duration_seconds)}
           </dd>
@@ -248,7 +248,7 @@ function FeedRunEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }
           <>
             <div className="w-px h-8 bg-white/[0.08]" aria-hidden="true" />
             <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">Subida</dt>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Subida</dt>
               <dd className="mt-1 font-display text-[19px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
                 {Math.round(item.elevation_gain_m)} m
               </dd>
@@ -283,7 +283,7 @@ function FeedWorkoutEntry({ item, onRespect, onOpenChat, onModerate, reducedMoti
 
       <dl className="mt-3.5 flex items-center gap-6">
         <div>
-          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
             Duração
           </dt>
           <dd className="mt-1 font-display text-[23px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
@@ -294,7 +294,7 @@ function FeedWorkoutEntry({ item, onRespect, onOpenChat, onModerate, reducedMoti
         <div className="w-px h-8 bg-white/[0.08]" aria-hidden="true" />
 
         <div>
-          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
             Volume
           </dt>
           <dd className="mt-1 font-display text-[23px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
@@ -342,7 +342,7 @@ export default function ClubFeedView({
       ) : feed.length === 0 ? (
         <div className="py-14 px-4 text-center">
           <span className="mx-auto w-12 h-12 rounded-full bg-white/[0.05] flex items-center justify-center text-zinc-400">
-            <Activity className="w-5 h-5" strokeWidth={1.75} />
+            <Activity className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <h3 className="mt-4 font-heading text-[18px] font-bold text-white">
             O feed do clube está pronto
@@ -358,7 +358,7 @@ export default function ClubFeedView({
             }}
             className="mt-5 min-h-[44px] px-5 rounded-full bg-white text-black text-[13px] font-bold inline-flex items-center gap-2 hover:bg-zinc-200 transition-colors cursor-pointer touch-manipulation"
           >
-            <Camera className="w-4 h-4" strokeWidth={2} />
+            <Camera className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
             Publicar primeira foto
           </button>
         </div>

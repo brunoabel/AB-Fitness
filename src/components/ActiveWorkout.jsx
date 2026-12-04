@@ -341,7 +341,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
       const nextSubSets = Array.from({ length: setsCount }, (_, idx) => {
         const histSet = subHistory[idx] || subHistory[0] || null;
         return {
-          ...(existing[idx] || {}),
+          ...existing[idx],
           set: idx + 1,
           weight: histSet?.weight ?? fallbackWeight,
           reps: histSet?.reps ?? existing[idx]?.reps ?? 10,
@@ -820,11 +820,11 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
               disabled={currentFocusedIndex <= 0}
               className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs font-medium text-zinc-400 hover:text-white disabled:opacity-25 disabled:pointer-events-none cursor-pointer transition-colors"
             >
-              <ChevronLeft className="w-4 h-4 stroke-[1.75]" />
+              <ChevronLeft className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
               <span>Anterior</span>
             </button>
 
-            <span className="text-[11px] font-medium text-zinc-500 tabular-nums">
+            <span className="text-[11px] font-medium text-zinc-400 tabular-nums">
               {currentFocusedIndex + 1} de {currentExercisesList.length}
             </span>
 
@@ -841,7 +841,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
               className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs font-semibold text-zinc-200 hover:text-white cursor-pointer transition-colors"
             >
               <span>{currentFocusedIndex >= currentExercisesList.length - 1 ? 'Concluir' : 'Próximo'}</span>
-              <ChevronRight className="w-4 h-4 stroke-[1.75]" />
+              <ChevronRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -883,12 +883,14 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
       </AnimatePresence>
 
       {isAddExerciseOpen && (
-        <div className="fixed inset-0 z-50">
-          <ExercisePickerOverlay
-            createTempId={() => `ex_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`}
-            onAddExercise={handleAddLiveExercise}
-            onClose={() => setIsAddExerciseOpen(false)}
-          />
+        <div className="fixed inset-0 z-50 bg-app pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+          <div className="relative h-full w-full">
+            <ExercisePickerOverlay
+              createTempId={() => `ex_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`}
+              onAddExercise={handleAddLiveExercise}
+              onClose={() => setIsAddExerciseOpen(false)}
+            />
+          </div>
         </div>
       )}
 
@@ -901,7 +903,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
             role="dialog"
             aria-modal="true"
             aria-label="Opções da sessão"
-            className="bg-surface border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] space-y-3"
+            className="bg-surface border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] overflow-y-auto overscroll-contain p-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -917,7 +919,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
                 aria-label="Fechar opções da sessão"
                 className="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
-                <X className="w-4 h-4 stroke-[1.75]" />
+                <X className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
               </button>
             </div>
 
@@ -929,7 +931,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
                 <button
                   type="button"
                   onClick={() => setFatigueDismissed(true)}
-                  className="text-[11px] font-semibold text-white bg-accent border border-accent-hover px-3 py-1.5 rounded-full shrink-0 cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] text-[11px] font-semibold text-white bg-accent border border-accent-hover px-3.5 py-1.5 rounded-full shrink-0 cursor-pointer"
                 >
                   OK
                 </button>

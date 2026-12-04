@@ -109,7 +109,11 @@ export default function HydrationStrip() {
     const { supported } = getNotificationSupport();
     if (!supported) {
       setPrefs(saveHydrationPrefs({ enabled: true }));
-      setPermMessage('Lembretes ativos na app. Para alertas fora da app, instala no ecrã inicial.');
+      setPermMessage(
+        isNativeApp()
+          ? 'Lembretes ativos na app.'
+          : 'Lembretes ativos na app. Para alertas fora da app, instala no ecrã inicial.'
+      );
       return;
     }
     const result = await requestHydrationNotificationPermission();
@@ -170,6 +174,7 @@ export default function HydrationStrip() {
           <Droplets
             className={`w-4 h-4 shrink-0 ${goalReached ? 'text-emerald-400' : 'text-sky-400'}`}
             strokeWidth={1.9}
+            aria-hidden="true"
           />
           <div className="min-w-0">
             <div className="flex items-baseline gap-2 flex-wrap">
@@ -180,10 +185,10 @@ export default function HydrationStrip() {
                 {formatLiters(targetMl)}
               </span>
             </div>
-            <p className="text-[11px] text-zinc-500 mt-0.5 tabular-nums">
+            <p className="text-[11px] text-zinc-400 mt-0.5 tabular-nums">
               {goalReached ? (
                 <span className="text-emerald-400 inline-flex items-center gap-1 font-medium">
-                  <Check className="w-3 h-3" strokeWidth={2.5} />
+                  <Check className="w-3 h-3" strokeWidth={2.5} aria-hidden="true" />
                   Meta diária cumprida
                 </span>
               ) : (
@@ -204,16 +209,16 @@ export default function HydrationStrip() {
           }}
           aria-expanded={showSettings}
           aria-label="Configurar lembretes de água"
-          className={`min-h-[36px] px-3 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer touch-manipulation transition-colors shrink-0 ${
+          className={`tap-44 min-h-[36px] px-3 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer touch-manipulation transition-colors shrink-0 ${
             prefs.enabled
               ? 'bg-sky-500/15 border-sky-400/35 text-sky-300'
               : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
           }`}
         >
           {prefs.enabled ? (
-            <Bell className="w-3.5 h-3.5" strokeWidth={1.9} />
+            <Bell className="w-3.5 h-3.5" strokeWidth={1.9} aria-hidden="true" />
           ) : (
-            <BellOff className="w-3.5 h-3.5" strokeWidth={1.8} />
+            <BellOff className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
           )}
           <span>{prefs.enabled ? `A cada ${INTERVAL_OPTIONS.find((o) => o.minutes === prefs.intervalMinutes)?.label || '2h'}` : 'Lembretes'}</span>
         </button>
@@ -236,7 +241,7 @@ export default function HydrationStrip() {
             key={ml}
             type="button"
             onClick={() => handleAdd(ml)}
-            className="flex-1 min-h-[40px] rounded-full bg-white/[0.04] hover:bg-white/[0.09] active:scale-[0.97] border border-white/[0.08] text-[12px] font-semibold text-white tabular-nums transition-[background-color,transform] duration-150 cursor-pointer touch-manipulation"
+            className="flex-1 min-h-[44px] rounded-full bg-white/[0.04] hover:bg-white/[0.09] active:scale-[0.97] border border-white/[0.08] text-[12px] font-semibold text-white tabular-nums transition-[background-color,transform] duration-150 cursor-pointer touch-manipulation"
           >
             +{ml} ml
           </button>
@@ -248,9 +253,9 @@ export default function HydrationStrip() {
             onClick={handleUndo}
             aria-label="Desfazer último registo de água"
             title="Desfazer último registo"
-            className="min-h-[40px] min-w-[40px] rounded-full bg-transparent hover:bg-white/[0.06] border border-white/[0.08] text-zinc-400 hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer touch-manipulation shrink-0"
+            className="min-h-[44px] min-w-[44px] rounded-full bg-transparent hover:bg-white/[0.06] border border-white/[0.08] text-zinc-400 hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer touch-manipulation shrink-0"
           >
-            <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.9} />
+            <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.9} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -269,24 +274,29 @@ export default function HydrationStrip() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-[12px] font-semibold text-white">Lembretes de água</p>
-                  <p className="text-[11px] text-zinc-500">
+                  <p className="text-[11px] text-zinc-400">
                     Entre as {String(prefs.startHour).padStart(2, '0')}h e as {String(prefs.endHour).padStart(2, '0')}h, até cumprires a meta.
                   </p>
                 </div>
                 <button
                   type="button"
                   role="switch"
+                  aria-label="Lembretes de água"
                   aria-checked={prefs.enabled}
                   onClick={handleToggleReminders}
-                  className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
-                    prefs.enabled ? 'bg-sky-500' : 'bg-white/[0.12]'
-                  }`}
+                  className="min-w-[44px] min-h-[44px] -mr-1.5 flex items-center justify-end cursor-pointer shrink-0"
                 >
                   <span
-                    className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
-                      prefs.enabled ? 'translate-x-5' : 'translate-x-0'
+                    className={`relative w-11 h-6 rounded-full transition-colors block ${
+                      prefs.enabled ? 'bg-sky-500' : 'bg-white/[0.12]'
                     }`}
-                  />
+                  >
+                    <span
+                      className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
+                        prefs.enabled ? 'translate-x-5' : 'translate-x-0'
+                      }`}
+                    />
+                  </span>
                 </button>
               </div>
 
@@ -297,8 +307,9 @@ export default function HydrationStrip() {
                     <button
                       key={opt.minutes}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => handleSelectInterval(opt.minutes)}
-                      className={`flex-1 min-h-[34px] rounded-full text-[11px] font-semibold border transition-colors cursor-pointer touch-manipulation ${
+                      className={`flex-1 min-h-[44px] rounded-full text-[11px] font-semibold border transition-colors cursor-pointer touch-manipulation ${
                         active
                           ? 'bg-sky-500/20 border-sky-400/40 text-sky-200'
                           : 'bg-white/[0.03] border-white/[0.08] text-zinc-400 hover:text-white'
@@ -317,7 +328,7 @@ export default function HydrationStrip() {
               <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-3">
                 <div>
                   <p className="text-[12px] font-semibold text-white">Lembretes de sequência</p>
-                  <p className="text-[11px] text-zinc-500">
+                  <p className="text-[11px] text-zinc-400">
                     Avisa às 19h00 e 21h30 em dias de treino sem registo, e mostra a contagem na Dynamic Island depois das 18h00.
                   </p>
                 </div>

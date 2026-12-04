@@ -91,6 +91,7 @@ function RunLiveHudComponent({
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
+              aria-pressed={showMobileMap}
               onClick={() => {
                 triggerHaptic(8);
                 setShowMobileMap((v) => !v);
@@ -101,12 +102,13 @@ function RunLiveHudComponent({
                   : 'bg-transparent text-zinc-300 border-white/[0.1]'
               }`}
             >
-              <MapIcon className="w-3.5 h-3.5" />
+              <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Mapa</span>
             </button>
 
             <button
               type="button"
+              aria-pressed={voiceEnabled}
               onClick={() => {
                 const next = !voiceEnabled;
                 setVoiceEnabled(next);
@@ -119,15 +121,16 @@ function RunLiveHudComponent({
                   : 'bg-transparent text-zinc-400 border-white/[0.1]'
               }`}
               title="Voz nos fones"
-              aria-label="Alternar voz nos fones"
+              aria-label={voiceEnabled ? 'Desativar voz nos fones' : 'Ativar voz nos fones'}
             >
-              {voiceEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+              {voiceEnabled ? <Volume2 className="w-3.5 h-3.5" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />}
             </button>
 
             {/* Sessões guiadas por tempo não auto-pausam (o atleta pode parar na recuperação) */}
             {!guidedStep && (
             <button
               type="button"
+              aria-pressed={autoPauseEnabled}
               onClick={() => {
                 const next = !autoPauseEnabled;
                 setAutoPauseEnabled(next);
@@ -140,7 +143,7 @@ function RunLiveHudComponent({
               className={`min-h-[44px] px-3.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                 autoPauseEnabled
                   ? 'bg-accent/60 text-white border-accent-hover'
-                  : 'bg-transparent text-zinc-500 border-white/[0.08]'
+                  : 'bg-transparent text-zinc-400 border-white/[0.08]'
               }`}
               title="Pausar automaticamente ao parar"
             >
@@ -153,7 +156,7 @@ function RunLiveHudComponent({
         {/* Alerta humano em caso de bloqueio GPS */}
         {gpsError && !isSimulation && (
           <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
               <p className="font-semibold">{gpsError}</p>
               {(gpsErrorCode === 'DENIED' || gpsErrorCode === 'COARSE') && (
@@ -248,7 +251,7 @@ function RunLiveHudComponent({
         <div className="grid grid-cols-2 border-y border-white/[0.08] divide-y divide-white/[0.06]">
           <div className="py-4 pr-4 border-r border-white/[0.06]">
             <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-1">
-              <Zap className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} />
+              <Zap className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} aria-hidden="true" />
               <span>Ritmo</span>
             </div>
             <span className="font-display text-3xl font-semibold tracking-[-0.02em] text-white tabular-nums block">
@@ -263,20 +266,20 @@ function RunLiveHudComponent({
 
           <div className="py-4 pl-4">
             <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-1">
-              <Timer className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} />
+              <Timer className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} aria-hidden="true" />
               <span>Tempo</span>
             </div>
             <span className="font-display text-3xl font-semibold tracking-[-0.02em] text-white tabular-nums block">
               {formatDuration(elapsedSeconds)}
             </span>
             <span className="text-[11px] text-zinc-400 block mt-0.5 font-display tabular-nums">
-              {speedKmh} <span className="text-zinc-500">km/h</span>
+              {speedKmh} <span className="text-zinc-400">km/h</span>
             </span>
           </div>
 
           <div className="py-4 pr-4 border-r border-white/[0.06]">
             <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-1">
-              <Flame className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} />
+              <Flame className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} aria-hidden="true" />
               <span>Calorias</span>
             </div>
             <span className="font-display text-3xl font-semibold tracking-[-0.02em] text-white tabular-nums">
@@ -286,7 +289,7 @@ function RunLiveHudComponent({
 
           <div className="py-4 pl-4">
             <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-1">
-              <Navigation2 className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.75} />
+              <Navigation2 className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.75} aria-hidden="true" />
               <span>Subida</span>
             </div>
             <span className="font-display text-3xl font-semibold tracking-[-0.02em] text-white tabular-nums">
@@ -301,7 +304,7 @@ function RunLiveHudComponent({
           const maxSec = Math.max(...splits.map((s) => Number(s.durationSeconds) || 1));
           return (
             <div className="pt-2 space-y-2">
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500 block">
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400 block">
                 Parciais por km
               </span>
               <div className="divide-y divide-white/[0.06] border-t border-white/[0.06] max-h-36 overflow-y-auto pr-1">
@@ -326,7 +329,7 @@ function RunLiveHudComponent({
                         </div>
                         <div className="flex items-center gap-3">
                           <span className="font-semibold text-white">{s.paceStr || s.pace}</span>
-                          <span className="text-zinc-500">{formatDuration(s.durationSeconds)}</span>
+                          <span className="text-zinc-400">{formatDuration(s.durationSeconds)}</span>
                         </div>
                       </div>
                     </div>
@@ -349,7 +352,7 @@ function RunLiveHudComponent({
                 }}
                 className="flex-1 min-h-[56px] px-5 rounded-full bg-accent/60 hover:bg-accent text-white border border-accent-hover font-semibold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
               >
-                <Pause className="w-5 h-5 fill-current" />
+                <Pause className="w-5 h-5 fill-current" aria-hidden="true" />
                 <span>Pausar</span>
               </button>
             ) : (
@@ -362,7 +365,7 @@ function RunLiveHudComponent({
                   }}
                   className="flex-1 min-h-[56px] px-5 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
                 >
-                  <Play className="w-5 h-5 fill-current" />
+                  <Play className="w-5 h-5 fill-current" aria-hidden="true" />
                   <span>Retomar</span>
                 </button>
 
@@ -383,7 +386,7 @@ function RunLiveHudComponent({
                       : 'bg-transparent hover:bg-red-500/20 border-white/[0.14] hover:border-red-400/50 text-white'
                   }`}
                 >
-                  <Square className="w-4 h-4 fill-current" />
+                  <Square className="w-4 h-4 fill-current" aria-hidden="true" />
                   <span>{confirmFinish ? 'Confirmar fim' : 'Terminar'}</span>
                 </button>
               </>
@@ -403,8 +406,8 @@ function RunLiveHudComponent({
                 setConfirmFinish(false);
                 handleResetSession();
               }}
-              className={`w-full py-2 text-center text-xs font-medium transition-colors cursor-pointer ${
-                confirmDiscard ? 'text-rose-400 font-bold' : 'text-zinc-500 hover:text-rose-400'
+              className={`w-full min-h-[44px] py-2 text-center text-xs font-medium transition-colors cursor-pointer ${
+                confirmDiscard ? 'text-rose-400 font-bold' : 'text-zinc-400 hover:text-rose-400'
               }`}
             >
               {confirmDiscard ? 'Toca novamente para descartar a corrida' : 'Descartar treino'}

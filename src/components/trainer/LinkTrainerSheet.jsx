@@ -99,7 +99,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
         onClick={onClose}
       />
       <motion.div
-        className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-[28px] bg-surface border border-white/[0.08] border-b-0 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]"
+        className="relative w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] overflow-y-auto overscroll-contain rounded-t-[28px] bg-surface border border-white/[0.08] border-b-0 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]"
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
@@ -220,7 +220,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                     placeholder="AB12CD"
                     autoCapitalize="characters"
                     autoCorrect="off"
-                    className="flex-1 bg-transparent text-white tracking-[0.22em] font-display font-bold tabular-nums text-body placeholder:text-zinc-600 focus:outline-none"
+                    className="flex-1 bg-transparent text-white tracking-[0.22em] font-display font-bold tabular-nums text-base placeholder:text-zinc-500 focus:outline-none"
                   />
                 </div>
                 {status === 'error' && <p className="mt-2 text-[13px] text-rose-400">{error}</p>}

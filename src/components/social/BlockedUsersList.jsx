@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Avatar } from './ui';
 import { listMyBlocks, unblockUser } from '../../services/moderationService';
 import { triggerHaptic } from '../../utils/audio';
+import { friendlyError } from '../ui/friendlyError';
 
 /** "Pessoas bloqueadas" com Desbloquear (a folha de moderação promete "Podes desbloquear mais tarde"). */
 export default function BlockedUsersList({ userId }) {
@@ -11,11 +12,17 @@ export default function BlockedUsersList({ userId }) {
 
   useEffect(() => {
     let alive = true;
-    listMyBlocks().then(({ data, error: err }) => {
-      if (!alive) return;
-      setItems(data);
-      setError(err || '');
-    });
+    listMyBlocks()
+      .then(({ data, error: err }) => {
+        if (!alive) return;
+        setItems(data || []);
+        setError(err ? friendlyError(err, 'Não foi possível carregar a lista de bloqueios.') : '');
+      })
+      .catch((err) => {
+        if (!alive) return;
+        setItems([]);
+        setError(friendlyError(err, 'Não foi possível carregar a lista de bloqueios.'));
+      });
     return () => {
       alive = false;
     };
@@ -28,7 +35,7 @@ export default function BlockedUsersList({ userId }) {
     const { error: err } = await unblockUser(userId, blockedId);
     setBusyId(null);
     if (err) {
-      setError(err);
+      setError(friendlyError(err, 'Não foi possível desbloquear agora. Tenta de novo.'));
       return;
     }
     setItems((list) => (list || []).filter((b) => b.blocked_id !== blockedId));
@@ -38,9 +45,9 @@ export default function BlockedUsersList({ userId }) {
 
   return (
     <div>
-      <span className="block mb-2 text-[12px] font-medium uppercase tracking-[0.1em] text-zinc-500">Pessoas bloqueadas</span>
+      <span className="block mb-2 text-[12px] font-medium uppercase tracking-[0.1em] text-zinc-400">Pessoas bloqueadas</span>
       {items.length === 0 ? (
-        <p className="text-[13px] text-zinc-500">Não bloqueaste ninguém.</p>
+        <p className="text-[13px] text-zinc-400">Não bloqueaste ninguém.</p>
       ) : (
         <ul className="border-y border-white/[0.06] divide-y divide-white/[0.06]">
           {items.map((b) => {

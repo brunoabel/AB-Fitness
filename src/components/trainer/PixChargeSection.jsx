@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Check, ExternalLink, QrCode } from 'lucide-react';
 import { useAuth } from '../../context';
 import {
@@ -29,7 +29,7 @@ const KEY_PLACEHOLDER = {
 };
 
 const INPUT_CLASS =
-  'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[13px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30';
+  'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30';
 
 const fmtDay = (iso) => {
   const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -65,9 +65,6 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [flash, setFlash] = useState('');
-  const latestAthleteRef = useRef(athleteId);
-  latestAthleteRef.current = athleteId;
-
   useEffect(() => {
     let alive = true;
     getMyPixSettings(trainerId).then(({ data }) => { if (alive) setSettings(data); });
@@ -75,10 +72,12 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
   }, [trainerId]);
 
   useEffect(() => {
+    let alive = true;
     const requested = athleteId;
     listAthleteCharges(trainerId, requested).then(({ data }) => {
-      if (latestAthleteRef.current === requested) setCharges({ athleteId: requested, list: data || [] });
+      if (alive) setCharges({ athleteId: requested, list: data || [] });
     });
+    return () => { alive = false; };
   }, [trainerId, athleteId]);
 
   const list = charges.athleteId === athleteId ? charges.list : [];

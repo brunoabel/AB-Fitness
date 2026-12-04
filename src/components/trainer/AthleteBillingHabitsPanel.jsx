@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Check, CreditCard, ExternalLink, Target, X } from 'lucide-react';
 import {
   buildBillingReminderWhatsAppUrl,
@@ -19,7 +19,7 @@ import { L } from '../../utils/hubLocale';
 import PixChargeSection from './PixChargeSection';
 
 const INPUT_CLASS =
-  'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[13px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 tabular-nums';
+  'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 tabular-nums';
 
 const STATUS_STYLE = {
   paid: 'text-emerald-400',
@@ -69,26 +69,29 @@ export default function AthleteBillingHabitsPanel({
   const [savedFlash, setSavedFlash] = useState('');
   const [pixOpen, setPixOpen] = useState(false);
 
-  const latestAthleteRef = useRef(athleteId);
-  latestAthleteRef.current = athleteId;
-
   useEffect(() => {
+    let alive = true;
     const requestedId = athleteId;
     getAthleteWeeklyRunsCount(requestedId)
       .then((res) => {
-        if (latestAthleteRef.current === requestedId) {
+        if (alive) {
           setRunsData({ athleteId: requestedId, count: res?.data ?? 0 });
         }
       })
       .catch(() => {});
+    return () => {
+      alive = false;
+    };
   }, [athleteId]);
 
-  const activeBilling = billingOverride?.athleteId === athleteId
-    ? billingOverride.data
-    : (initialBilling || {});
-  const activeHabits = habitsOverride?.athleteId === athleteId
-    ? habitsOverride.data
-    : (initialHabits || {});
+  const activeBilling = useMemo(
+    () => (billingOverride?.athleteId === athleteId ? billingOverride.data : (initialBilling || {})),
+    [billingOverride, athleteId, initialBilling]
+  );
+  const activeHabits = useMemo(
+    () => (habitsOverride?.athleteId === athleteId ? habitsOverride.data : (initialHabits || {})),
+    [habitsOverride, athleteId, initialHabits]
+  );
   const weeklyRuns = runsData.athleteId === athleteId ? runsData.count : 0;
 
   const billingInfo = useMemo(() => computeEffectiveBillingStatus(activeBilling), [activeBilling]);
@@ -108,7 +111,7 @@ export default function AthleteBillingHabitsPanel({
         actuals: {
           steps: biometrics?.steps ?? null,
           sleepHours: sleepHoursActual,
-          runsWeekly
+          runsWeekly: weeklyRuns
         }
       }),
     [activeHabits, biometrics, sleepHoursActual, weeklyRuns]

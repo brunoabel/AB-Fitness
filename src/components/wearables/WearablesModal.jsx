@@ -36,6 +36,7 @@ import { buildGarminAuthUrl, getGarminClientId } from '../../services/wearables/
 import { WhoopMark, FitbitMark, StravaMark, GarminMark, AppleHealthMark } from './WearableLogos';
 
 import { publicOrigin, isNativeApp } from '../../platform/native.js';
+import { friendlyError } from '../ui/friendlyError';
 const SPRING = { type: 'spring', stiffness: 400, damping: 36 };
 
 function formatProviderName(providerUsed) {
@@ -52,14 +53,14 @@ function MetricBadge({ icon: Icon, label, value, sub }) {
   return (
     <div className="flex flex-col justify-between min-w-0">
       <div className="flex items-center gap-1.5 text-zinc-400">
-        <Icon className="w-3.5 h-3.5 text-zinc-400 shrink-0" strokeWidth={1.75} />
+        <Icon className="w-3.5 h-3.5 text-zinc-400 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="text-[11px] font-medium truncate">{label}</span>
       </div>
       <div className="mt-1">
         <span className="font-display text-[18px] font-semibold text-white tracking-[-0.02em] tabular-nums">
           {value}
         </span>
-        {sub && <span className="ml-1 text-[11px] font-normal text-zinc-500">{sub}</span>}
+        {sub && <span className="ml-1 text-[11px] font-normal text-zinc-400">{sub}</span>}
       </div>
     </div>
   );
@@ -75,8 +76,10 @@ export default function WearablesModal({ isOpen, onClose }) {
   const [syncingProvider, setSyncingProvider] = useState(null);
   const [appleHealthAiConsent, setAppleHealthAiConsent] = useState(() => getAppleHealthCoachConsent().granted);
   const [appleHealthError, setAppleHealthError] = useState('');
+  const [syncError, setSyncError] = useState('');
   const [nativeOauthNotice, setNativeOauthNotice] = useState('');
   const [appleHealthOnIos, setAppleHealthOnIos] = useState(false);
+  const nativeApp = isNativeApp();
 
   const hasAnyAppleHealthReading = (bio) =>
     Boolean(
@@ -152,18 +155,30 @@ export default function WearablesModal({ isOpen, onClose }) {
 
   const handleDisconnect = async (provider) => {
     triggerHaptic(10);
+    setSyncError('');
     setSyncingProvider(provider);
-    await disconnectWearable(userId, provider);
-    await loadData();
-    setSyncingProvider(null);
+    try {
+      await disconnectWearable(userId, provider);
+      await loadData();
+    } catch (err) {
+      setSyncError(friendlyError(err, 'Não foi possível desconectar este dispositivo. Tenta de novo.'));
+    } finally {
+      setSyncingProvider(null);
+    }
   };
 
   const handleSync = async (provider) => {
     triggerHaptic(8);
+    setSyncError('');
     setSyncingProvider(provider);
-    await syncWearableData(userId, provider);
-    await loadData();
-    setSyncingProvider(null);
+    try {
+      await syncWearableData(userId, provider);
+      await loadData();
+    } catch (err) {
+      setSyncError(friendlyError(err, 'Não foi possível sincronizar este dispositivo. Tenta de novo.'));
+    } finally {
+      setSyncingProvider(null);
+    }
   };
 
   const handleConnectAppleHealth = async () => {
@@ -234,7 +249,7 @@ export default function WearablesModal({ isOpen, onClose }) {
 
           {/* Modal Container */}
           <motion.div
-            className="relative w-full max-w-lg max-h-[92dvh] overflow-y-auto overscroll-contain bg-app border border-white/[0.08] rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] will-change-transform text-white"
+            className="relative w-full max-w-lg max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] overflow-y-auto overscroll-contain bg-app border border-white/[0.08] rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] will-change-transform text-white"
             initial={{ y: '100%', opacity: 0.5 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0 }}
@@ -267,9 +282,9 @@ export default function WearablesModal({ isOpen, onClose }) {
                   onClose();
                 }}
                 aria-label="Fechar modal"
-                className="w-10 h-10 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer hover:bg-white/[0.06] transition-colors"
+                className="min-w-[44px] min-h-[44px] -mr-2 -mt-1 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer hover:bg-white/[0.06] transition-colors"
               >
-                <X className="w-5 h-5" strokeWidth={1.75} />
+                <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
@@ -331,11 +346,11 @@ export default function WearablesModal({ isOpen, onClose }) {
                           <h3 className="font-heading text-[15px] font-semibold text-white tracking-tight">Apple Health</h3>
                           {appleConn ? (
                             <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1">
-                              <CheckCircle2 className="w-3 h-3" />
+                              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                               Conectado
                             </span>
                           ) : (
-                            <span className="text-[11px] text-zinc-500 font-medium">Desconectado</span>
+                            <span className="text-[11px] text-zinc-400 font-medium">Desconectado</span>
                           )}
                         </div>
                         <p className="text-[12px] text-zinc-400">
@@ -349,11 +364,13 @@ export default function WearablesModal({ isOpen, onClose }) {
                         type="button"
                         onClick={() => handleSync('apple_health')}
                         disabled={syncingProvider === 'apple_health'}
-                        className="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
+                        aria-label="Sincronizar Apple Health"
+                        className="min-w-[44px] min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
                         title="Sincronizar agora"
                       >
                         <RefreshCw
                           className={`w-4 h-4 ${syncingProvider === 'apple_health' ? 'animate-spin text-white' : ''}`}
+                          aria-hidden="true"
                         />
                       </button>
                     )}
@@ -410,7 +427,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                         aria-checked={appleHealthAiConsent}
                         aria-label="Autorizar partilha do Apple Health com o AB Coach"
                         onClick={handleToggleAppleHealthConsent}
-                        className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 mt-0.5 ${
+                        className={`tap-44 relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 mt-0.5 ${
                           appleHealthAiConsent ? 'bg-accent' : 'bg-white/[0.12]'
                         }`}
                       >
@@ -435,20 +452,26 @@ export default function WearablesModal({ isOpen, onClose }) {
                         disabled={syncingProvider === 'apple_health'}
                         className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                       >
-                        <Link2 className="w-4 h-4" />
+                        <Link2 className="w-4 h-4" aria-hidden="true" />
                         {syncingProvider === 'apple_health' ? 'A ligar Apple Health...' : 'Conectar Apple Health'}
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleDisconnect('apple_health')}
-                        className="w-full min-h-[40px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
+                        className="w-full min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
                       >
                         Desconectar Apple Health
                       </button>
                     )}
                   </div>
                 </div>
+              )}
+
+              {syncError && (
+                <p role="alert" className="text-[12px] text-rose-300 bg-rose-500/10 border-l-2 border-rose-400 rounded-r-lg px-3 py-2.5 leading-relaxed">
+                  {syncError}
+                </p>
               )}
 
               {nativeOauthNotice && (
@@ -458,6 +481,7 @@ export default function WearablesModal({ isOpen, onClose }) {
               )}
 
               {/* Card WHOOP */}
+              {(!nativeApp || Boolean(whoopConn || getWhoopClientId())) && (
               <div className="rounded-2xl bg-white/[0.025] border border-white/[0.08] p-4 transition-all">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -467,11 +491,11 @@ export default function WearablesModal({ isOpen, onClose }) {
                         <h3 className="font-heading text-[15px] font-semibold text-white tracking-tight">WHOOP 4.0</h3>
                         {whoopConn ? (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" />
+                            <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                             {whoopConn.status === 'simulated' ? 'Simulado' : 'Conectado'}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-zinc-500 font-medium">Desconectado</span>
+                          <span className="text-[11px] text-zinc-400 font-medium">Desconectado</span>
                         )}
                       </div>
                       <p className="text-[12px] text-zinc-400">
@@ -485,11 +509,13 @@ export default function WearablesModal({ isOpen, onClose }) {
                       type="button"
                       onClick={() => handleSync('whoop')}
                       disabled={syncingProvider === 'whoop'}
-                      className="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
+                      aria-label="Sincronizar WHOOP"
+                      className="min-w-[44px] min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
                       title="Sincronizar agora"
                     >
                       <RefreshCw
                         className={`w-4 h-4 ${syncingProvider === 'whoop' ? 'animate-spin text-white' : ''}`}
+                        aria-hidden="true"
                       />
                     </button>
                   )}
@@ -499,7 +525,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                 {whoopConn && whoopBio && (
                   whoopBio.is_stale || whoopBio.recovery_score == null ? (
                     <p className="mt-4 pt-3.5 border-t border-white/[0.06] text-[12px] text-zinc-400">
-                      Sem dados recentes da WHOOP — toca em sincronizar para tentar novamente.
+                      Sem dados recentes da WHOOP. Toca em sincronizar para tentar de novo.
                     </p>
                   ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 mt-4 pt-3.5 border-t border-white/[0.06]">
@@ -543,13 +569,13 @@ export default function WearablesModal({ isOpen, onClose }) {
                         className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-default"
                         title={getWhoopClientId() ? undefined : 'Requer Client ID WHOOP'}
                       >
-                        <Link2 className="w-4 h-4" />
+                        <Link2 className="w-4 h-4" aria-hidden="true" />
                         Conectar com WHOOP
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       {!getWhoopClientId() && (
-                        <p className="text-[11px] text-zinc-500">
-                          Credenciais OAuth deste fornecedor ainda não configuradas neste ambiente.
+                        <p className="text-[11px] text-zinc-400">
+                          Ligação indisponível neste momento.
                         </p>
                       )}
                     </>
@@ -557,15 +583,17 @@ export default function WearablesModal({ isOpen, onClose }) {
                     <button
                       type="button"
                       onClick={() => handleDisconnect('whoop')}
-                      className="w-full min-h-[40px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
                     >
                       Desconectar WHOOP
                     </button>
                   )}
                 </div>
               </div>
+              )}
 
               {/* Card FITBIT */}
+              {(!nativeApp || Boolean(fitbitConn || getFitbitClientId())) && (
               <div className="rounded-2xl bg-white/[0.025] border border-white/[0.08] p-4 transition-all">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -578,11 +606,11 @@ export default function WearablesModal({ isOpen, onClose }) {
                         </h3>
                         {fitbitConn ? (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" />
+                            <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                             {fitbitConn.status === 'simulated' ? 'Simulado' : 'Conectado'}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-zinc-500 font-medium">Desconectado</span>
+                          <span className="text-[11px] text-zinc-400 font-medium">Desconectado</span>
                         )}
                       </div>
                       <p className="text-[12px] text-zinc-400">
@@ -596,11 +624,13 @@ export default function WearablesModal({ isOpen, onClose }) {
                       type="button"
                       onClick={() => handleSync('fitbit')}
                       disabled={syncingProvider === 'fitbit'}
-                      className="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
+                      aria-label="Sincronizar Fitbit"
+                      className="min-w-[44px] min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
                       title="Sincronizar agora"
                     >
                       <RefreshCw
                         className={`w-4 h-4 ${syncingProvider === 'fitbit' ? 'animate-spin text-white' : ''}`}
+                        aria-hidden="true"
                       />
                     </button>
                   )}
@@ -610,7 +640,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                 {fitbitConn && fitbitBio && (
                   fitbitBio.is_stale || (fitbitBio.resting_hr_bpm == null && fitbitBio.sleep_score == null) ? (
                     <p className="mt-4 pt-3.5 border-t border-white/[0.06] text-[12px] text-zinc-400">
-                      Sem dados recentes da Fitbit — toca em sincronizar para tentar novamente.
+                      Sem dados recentes da Fitbit. Toca em sincronizar para tentar de novo.
                     </p>
                   ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 mt-4 pt-3.5 border-t border-white/[0.06]">
@@ -651,13 +681,13 @@ export default function WearablesModal({ isOpen, onClose }) {
                         className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-default"
                         title={getFitbitClientId() ? undefined : 'Requer Client ID Fitbit'}
                       >
-                        <Link2 className="w-4 h-4" />
+                        <Link2 className="w-4 h-4" aria-hidden="true" />
                         Conectar com Fitbit
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       {!getFitbitClientId() && (
-                        <p className="text-[11px] text-zinc-500">
-                          Credenciais OAuth deste fornecedor ainda não configuradas neste ambiente.
+                        <p className="text-[11px] text-zinc-400">
+                          Ligação indisponível neste momento.
                         </p>
                       )}
                     </>
@@ -665,15 +695,17 @@ export default function WearablesModal({ isOpen, onClose }) {
                     <button
                       type="button"
                       onClick={() => handleDisconnect('fitbit')}
-                      className="w-full min-h-[40px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
                     >
                       Desconectar Fitbit
                     </button>
                   )}
                 </div>
               </div>
+              )}
 
               {/* Card GARMIN CONNECT */}
+              {(!nativeApp || Boolean(garminConn || getGarminClientId())) && (
               <div className="rounded-2xl bg-white/[0.025] border border-white/[0.08] p-4 transition-all">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -685,11 +717,11 @@ export default function WearablesModal({ isOpen, onClose }) {
                         </h3>
                         {garminConn ? (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" />
+                            <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                             {garminConn.status === 'simulated' ? 'Simulado' : 'Conectado'}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-zinc-500 font-medium">Desconectado</span>
+                          <span className="text-[11px] text-zinc-400 font-medium">Desconectado</span>
                         )}
                       </div>
                       <p className="text-[12px] text-zinc-400">
@@ -703,11 +735,13 @@ export default function WearablesModal({ isOpen, onClose }) {
                       type="button"
                       onClick={() => handleSync('garmin')}
                       disabled={syncingProvider === 'garmin'}
-                      className="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
+                      aria-label="Sincronizar Garmin"
+                      className="min-w-[44px] min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
                       title="Sincronizar agora"
                     >
                       <RefreshCw
                         className={`w-4 h-4 ${syncingProvider === 'garmin' ? 'animate-spin text-white' : ''}`}
+                        aria-hidden="true"
                       />
                     </button>
                   )}
@@ -716,7 +750,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                 {garminConn && garminBio && (
                   garminBio.is_stale || (garminBio.recovery_score == null && garminBio.sleep_score == null) ? (
                     <p className="mt-4 pt-3.5 border-t border-white/[0.06] text-[12px] text-zinc-400">
-                      Sem dados recentes da Garmin — toca em sincronizar para tentar novamente.
+                      Sem dados recentes da Garmin. Toca em sincronizar para tentar de novo.
                     </p>
                   ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 mt-4 pt-3.5 border-t border-white/[0.06]">
@@ -756,13 +790,13 @@ export default function WearablesModal({ isOpen, onClose }) {
                         className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-default"
                         title={getGarminClientId() ? undefined : 'Requer Client ID Garmin'}
                       >
-                        <Link2 className="w-4 h-4" />
+                        <Link2 className="w-4 h-4" aria-hidden="true" />
                         Conectar com Garmin
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       {!getGarminClientId() && (
-                        <p className="text-[11px] text-zinc-500">
-                          Credenciais OAuth deste fornecedor ainda não configuradas neste ambiente.
+                        <p className="text-[11px] text-zinc-400">
+                          Ligação indisponível neste momento.
                         </p>
                       )}
                     </>
@@ -770,15 +804,17 @@ export default function WearablesModal({ isOpen, onClose }) {
                     <button
                       type="button"
                       onClick={() => handleDisconnect('garmin')}
-                      className="w-full min-h-[40px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
                     >
                       Desconectar Garmin
                     </button>
                   )}
                 </div>
               </div>
+              )}
 
               {/* Card STRAVA */}
+              {(!nativeApp || Boolean(stravaConn || getStravaClientId())) && (
               <div className="rounded-2xl bg-white/[0.025] border border-white/[0.08] p-4 transition-all">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -790,11 +826,11 @@ export default function WearablesModal({ isOpen, onClose }) {
                         </h3>
                         {stravaConn ? (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" />
+                            <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                             {stravaConn.status === 'simulated' ? 'Simulado' : 'Conectado'}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-zinc-500 font-medium">Desconectado</span>
+                          <span className="text-[11px] text-zinc-400 font-medium">Desconectado</span>
                         )}
                       </div>
                       <p className="text-[12px] text-zinc-400">
@@ -808,11 +844,13 @@ export default function WearablesModal({ isOpen, onClose }) {
                       type="button"
                       onClick={() => handleSync('strava')}
                       disabled={syncingProvider === 'strava'}
-                      className="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
+                      aria-label="Sincronizar Strava"
+                      className="min-w-[44px] min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
                       title="Sincronizar agora"
                     >
                       <RefreshCw
                         className={`w-4 h-4 ${syncingProvider === 'strava' ? 'animate-spin text-white' : ''}`}
+                        aria-hidden="true"
                       />
                     </button>
                   )}
@@ -821,7 +859,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                 {stravaConn && stravaBio && (
                   stravaBio.is_stale || stravaBio.recovery_score == null ? (
                     <p className="mt-4 pt-3.5 border-t border-white/[0.06] text-[12px] text-zinc-400">
-                      Sem dados recentes da Strava — toca em sincronizar para tentar novamente.
+                      Sem dados recentes da Strava. Toca em sincronizar para tentar de novo.
                     </p>
                   ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 mt-4 pt-3.5 border-t border-white/[0.06]">
@@ -855,13 +893,13 @@ export default function WearablesModal({ isOpen, onClose }) {
                         className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-default"
                         title={getStravaClientId() ? undefined : 'Requer Client ID Strava'}
                       >
-                        <Link2 className="w-4 h-4" />
+                        <Link2 className="w-4 h-4" aria-hidden="true" />
                         Conectar com Strava
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       {!getStravaClientId() && (
-                        <p className="text-[11px] text-zinc-500">
-                          Credenciais OAuth deste fornecedor ainda não configuradas neste ambiente.
+                        <p className="text-[11px] text-zinc-400">
+                          Ligação indisponível neste momento.
                         </p>
                       )}
                     </>
@@ -869,21 +907,22 @@ export default function WearablesModal({ isOpen, onClose }) {
                     <button
                       type="button"
                       onClick={() => handleDisconnect('strava')}
-                      className="w-full min-h-[40px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
+                      className="w-full min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
                     >
                       Desconectar Strava
                     </button>
                   )}
                 </div>
               </div>
+              )}
             </div>
 
             {/* Nota de Privacidade & Atribuição de Marcas */}
             <div className="mt-5 space-y-1.5 text-center">
-              <p className="text-[11px] text-zinc-500 leading-relaxed">
+              <p className="text-[11px] text-zinc-400 leading-relaxed">
                 O AB Fitness lê apenas dados fisiológicos necessários para calibrar a recuperação muscular. Nenhuma informação médica pessoal é partilhada com terceiros.
               </p>
-              <p className="text-[10px] text-zinc-600 leading-relaxed">
+              <p className="text-[11px] text-zinc-400 leading-relaxed">
                 Conexão direta via APIs oficiais OAuth 2.0. WHOOP®, Fitbit®, Garmin® e Strava® são marcas registadas dos respetivos proprietários.
               </p>
             </div>

@@ -393,20 +393,22 @@ export default function FocusExerciseCard({
     activeSet?.seconds !== undefined ? activeSet.seconds : activeSet?.reps ?? '';
   const showCompletedSummaryHero = isAllDone && selectedSetIdx === null;
 
-  toolbarActionsRef.current = {
-    adjustWeight,
-    adjustReps,
-    adjustDuration,
-    getStep: () => weightStep,
-    switchToReps: () => {
-      const target = isTimed ? durationInputRef.current : repsInputRef.current;
-      target?.focus();
-    },
-    completeSet: () => handleToggleSetDone(activeIdx)
-  };
+  useEffect(() => {
+    toolbarActionsRef.current = {
+      adjustWeight,
+      adjustReps,
+      adjustDuration,
+      getStep: () => weightStep,
+      switchToReps: () => {
+        const target = isTimed ? durationInputRef.current : repsInputRef.current;
+        target?.focus();
+      },
+      completeSet: () => handleToggleSetDone(activeIdx)
+    };
+  });
 
   const scrollInputIntoView = (el) => {
-    if (!el || typeof el.scrollIntoView === 'function') return;
+    if (!el || typeof el.scrollIntoView !== 'function') return;
     setTimeout(() => {
       el.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
     }, 80);
@@ -469,7 +471,7 @@ export default function FocusExerciseCard({
                 : 'glass-btn text-zinc-200 hover:text-white'
             }`}
           >
-            <Play className="w-4 h-4 fill-current stroke-[1.75]" />
+            <Play className="w-4 h-4 fill-current stroke-[1.75]" aria-hidden="true" />
           </button>
 
           <button
@@ -482,7 +484,7 @@ export default function FocusExerciseCard({
             title="Ferramentas e opções"
             className="w-11 h-11 rounded-full glass-btn text-zinc-200 hover:text-white cursor-pointer flex items-center justify-center"
           >
-            <MoreHorizontal className="w-4 h-4 stroke-[1.75]" />
+            <MoreHorizontal className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -519,7 +521,7 @@ export default function FocusExerciseCard({
       {showCompletedSummaryHero ? (
         <div className="rounded-[28px] bg-surface-2/65 border border-white/[0.08] border-t-white/[0.14] p-6 text-center space-y-3.5">
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-white">
-            <Check className="w-4 h-4 stroke-[2.25]" />
+            <Check className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
             Séries concluídas
           </p>
           <p className="text-xs text-zinc-400">Toca numa série abaixo para ajustar.</p>
@@ -593,7 +595,7 @@ export default function FocusExerciseCard({
                       }}
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-[11px] font-medium text-zinc-200 tabular-nums cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150"
                     >
-                      <ArrowUpRight className="w-3 h-3 text-white" strokeWidth={2.2} />
+                      <ArrowUpRight className="w-3 h-3 text-white" strokeWidth={2.2} aria-hidden="true" />
                       <span>{hintMicroLabel}</span>
                     </button>
                   </div>
@@ -603,7 +605,7 @@ export default function FocusExerciseCard({
                 <div className="grid grid-cols-2 divide-x divide-white/[0.06] py-2 items-end">
                   {/* Coluna Carga */}
                   <div className="flex flex-col items-center space-y-2 pr-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                       {isTimed && !allowsWeight ? 'Modalidade' : `Carga · ${isTimed ? '+kg' : 'kg'}`}
                     </span>
                     {isTimed && !allowsWeight ? (
@@ -617,9 +619,9 @@ export default function FocusExerciseCard({
                           onClick={() => adjustWeight(-weightStep)}
                           disabled={activeIsDone}
                           aria-label={`Diminuir ${String(weightStep).replace('.', ',')} kg`}
-                          className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                          className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                         >
-                          <Minus className="w-4 h-4 stroke-[2]" />
+                          <Minus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
                         </button>
                         <input
                           ref={weightInputRef}
@@ -649,9 +651,9 @@ export default function FocusExerciseCard({
                           onClick={() => adjustWeight(weightStep)}
                           disabled={activeIsDone}
                           aria-label={`Aumentar ${String(weightStep).replace('.', ',')} kg`}
-                          className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                          className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                         >
-                          <Plus className="w-4 h-4 stroke-[2]" />
+                          <Plus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
                         </button>
                       </div>
                     )}
@@ -659,7 +661,7 @@ export default function FocusExerciseCard({
 
                   {/* Coluna Reps ou Tempo */}
                   <div className="flex flex-col items-center space-y-2 pl-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
                       {isTimed ? 'Tempo · seg' : 'Repetições'}
                     </span>
                     {isTimed ? (
@@ -670,9 +672,9 @@ export default function FocusExerciseCard({
                             onClick={() => adjustDuration(-5)}
                             disabled={activeIsDone}
                             aria-label="Diminuir 5 segundos"
-                            className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                            className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                           >
-                            <Minus className="w-4 h-4 stroke-[2]" />
+                            <Minus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
                           </button>
                           <input
                             ref={durationInputRef}
@@ -706,16 +708,17 @@ export default function FocusExerciseCard({
                             onClick={() => adjustDuration(5)}
                             disabled={activeIsDone}
                             aria-label="Aumentar 5 segundos"
-                            className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                            className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                           >
-                            <Plus className="w-4 h-4 stroke-[2]" />
+                            <Plus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
                           </button>
                         </div>
                         {!activeIsDone && (
                           <button
                             type="button"
                             onClick={toggleHoldTimer}
-                            className={`inline-flex items-center gap-1.5 min-h-[34px] px-3.5 rounded-full text-xs font-semibold border cursor-pointer transition-[background-color,border-color] duration-150 ease-out ${
+                            aria-pressed={isHoldingTimer}
+                            className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full text-xs font-semibold border cursor-pointer transition-[background-color,border-color] duration-150 ease-out ${
                               isHoldingTimer
                                 ? 'bg-accent border-accent-hover text-white'
                                 : 'bg-transparent border-white/[0.1] text-zinc-400 hover:text-white'
@@ -723,12 +726,12 @@ export default function FocusExerciseCard({
                           >
                             {isHoldingTimer ? (
                               <>
-                                <Square className="w-2.5 h-2.5 fill-white" />
+                                <Square className="w-2.5 h-2.5 fill-white" aria-hidden="true" />
                                 <span className="tabular-nums">{holdTimerSeconds}s · Parar</span>
                               </>
                             ) : (
                               <>
-                                <Play className="w-2.5 h-2.5 fill-current" />
+                                <Play className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
                                 <span>Cronometrar</span>
                               </>
                             )}
@@ -742,9 +745,9 @@ export default function FocusExerciseCard({
                           onClick={() => adjustReps(-1)}
                           disabled={activeIsDone}
                           aria-label="Diminuir 1 repetição"
-                          className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                          className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                         >
-                          <Minus className="w-4 h-4 stroke-[2]" />
+                          <Minus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
                         </button>
                         <input
                           ref={repsInputRef}
@@ -766,9 +769,9 @@ export default function FocusExerciseCard({
                           onClick={() => adjustReps(1)}
                           disabled={activeIsDone}
                           aria-label="Aumentar 1 repetição"
-                          className="w-10 h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
+                          className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                         >
-                          <Plus className="w-4 h-4 stroke-[2]" />
+                          <Plus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
                         </button>
                       </div>
                     )}
@@ -785,7 +788,7 @@ export default function FocusExerciseCard({
                       : 'bg-primary text-app hover:bg-zinc-200 glass-btn-primary'
                   }`}
                 >
-                  <Check className="w-4 h-4 stroke-[2.25]" />
+                  <Check className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
                   <span>
                     {activeIsDone
                       ? `Desmarcar série ${labels[activeIdx]}`
@@ -811,7 +814,7 @@ export default function FocusExerciseCard({
                   triggerHaptic(6);
                   setRirExpandedForIdx(rirSetIdx);
                 }}
-                className="text-zinc-400 hover:text-white font-medium cursor-pointer py-1 px-2"
+                className="min-h-[44px] inline-flex items-center text-zinc-400 hover:text-white font-medium cursor-pointer py-1 px-2"
               >
                 Alterar
               </button>
@@ -833,10 +836,10 @@ export default function FocusExerciseCard({
       {/* 5. LISTA EDITORIAL ABERTA NO PRETO PURO (SEM CAIXA ENCAIXOTADA) */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
             Séries
           </span>
-          <span className="text-[11px] text-zinc-500 tabular-nums">
+          <span className="text-[11px] text-zinc-400 tabular-nums">
             Descanso {exercise.restTime || 60}s
           </span>
         </div>
@@ -897,7 +900,7 @@ export default function FocusExerciseCard({
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     className={`w-6 text-xs font-display font-semibold tabular-nums ${
-                      isRowDone ? 'text-white' : isSelected ? 'text-zinc-200' : 'text-zinc-500'
+                      isRowDone ? 'text-white' : isSelected ? 'text-zinc-200' : 'text-zinc-400'
                     }`}
                   >
                     {labels[idx]}
@@ -909,7 +912,7 @@ export default function FocusExerciseCard({
                   )}
                   {isRowPR && (
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-accent/60 border border-accent-hover text-[10px] font-semibold text-white">
-                      <Trophy className="w-2.5 h-2.5" />
+                      <Trophy className="w-2.5 h-2.5" aria-hidden="true" />
                       <span>PR</span>
                     </span>
                   )}
@@ -917,7 +920,7 @@ export default function FocusExerciseCard({
 
                 <span
                   className={`text-sm font-display tabular-nums ${
-                    isRowDone || hasWeight || hasRepsOrDur ? 'text-white font-semibold' : 'text-zinc-500'
+                    isRowDone || hasWeight || hasRepsOrDur ? 'text-white font-semibold' : 'text-zinc-400'
                   }`}
                 >
                   {metricText}
@@ -939,7 +942,7 @@ export default function FocusExerciseCard({
                         : 'bg-transparent border-white/25 text-transparent hover:border-white/60'
                     }`}
                   >
-                    <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                   </span>
                 </button>
               </div>
@@ -955,7 +958,7 @@ export default function FocusExerciseCard({
             }}
             className="w-full min-h-[48px] px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.03] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <Plus className="w-3.5 h-3.5 stroke-[2]" />
+            <Plus className="w-3.5 h-3.5 stroke-[2]" aria-hidden="true" />
             <span>Adicionar série</span>
           </button>
         </div>
@@ -980,7 +983,7 @@ export default function FocusExerciseCard({
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: reducedMotion ? 0 : 20, opacity: 0 }}
               transition={{ duration: reducedMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="bg-surface border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] space-y-2.5"
+              className="bg-surface border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] overflow-y-auto overscroll-contain p-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] space-y-2.5"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between pb-1">
@@ -996,7 +999,7 @@ export default function FocusExerciseCard({
                   aria-label="Fechar ferramentas"
                   className="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                 >
-                  <X className="w-4 h-4 stroke-[1.75]" />
+                  <X className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
                 </button>
               </div>
 
@@ -1010,7 +1013,7 @@ export default function FocusExerciseCard({
                   }}
                   className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-surface-3 border border-white/[0.06] text-left flex items-center gap-3 text-sm font-medium text-white cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
                 >
-                  <BookOpen className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
+                  <BookOpen className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" aria-hidden="true" />
                   <span>Ver guia técnico completo</span>
                 </button>
 
@@ -1024,7 +1027,7 @@ export default function FocusExerciseCard({
                     }}
                     className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-surface-3 border border-white/[0.06] text-left flex items-center gap-3 text-sm font-medium text-white cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
                   >
-                    <Dumbbell className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
+                    <Dumbbell className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" aria-hidden="true" />
                     <span>Calculadora de anilhas ({latestWeight} kg)</span>
                   </button>
                 )}
@@ -1039,7 +1042,7 @@ export default function FocusExerciseCard({
                     }}
                     className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-surface-3 border border-white/[0.06] text-left flex items-center gap-3 text-sm font-medium text-white cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
                   >
-                    <Shuffle className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
+                    <Shuffle className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" aria-hidden="true" />
                     <span>Aparelho ocupado? Trocar exercício</span>
                   </button>
                 )}

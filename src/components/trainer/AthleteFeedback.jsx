@@ -203,7 +203,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                         value={replyDraft}
                         onChange={(e) => setReplyDraft(e.target.value.slice(0, 500))}
                         placeholder={L('Escreve uma nota rápida para o próximo treino...', 'Escreva uma nota rápida para o próximo treino...')}
-                        className="flex-1 min-w-0 min-h-[36px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[12px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
+                        className="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[12px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
                       />
                       <button
                         type="submit"

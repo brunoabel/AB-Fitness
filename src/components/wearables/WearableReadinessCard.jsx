@@ -87,7 +87,7 @@ export default function WearableReadinessCard({ onOpenWearables, compact = false
           >
             {scoreText}
           </span>
-          <span className="block text-[11px] text-zinc-500 group-hover:text-zinc-300 truncate transition-colors">
+          <span className="block text-[11px] text-zinc-400 group-hover:text-zinc-200 truncate transition-colors">
             {subText}
           </span>
         </button>
@@ -124,7 +124,7 @@ export default function WearableReadinessCard({ onOpenWearables, compact = false
               </p>
             </div>
           </div>
-          <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-zinc-300 transition-colors shrink-0" />
+          <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-200 transition-colors shrink-0" aria-hidden="true" />
         </button>
         {modalOpen && (
           <Suspense fallback={null}>
@@ -193,14 +193,14 @@ export default function WearableReadinessCard({ onOpenWearables, compact = false
           <div className="flex items-center gap-2 shrink-0">
             {readiness.hrv && (
               <div className="hidden sm:flex flex-col items-end text-right pr-2 border-r border-white/[0.06]">
-                <span className="text-[10px] text-zinc-500 uppercase tracking-wider">HRV</span>
+                <span className="text-[10px] text-zinc-400 uppercase tracking-wider">HRV</span>
                 <span className="font-display text-[13px] font-semibold text-white tabular-nums">
                   {readiness.hrv}
-                  <span className="text-[10px] font-normal text-zinc-500 ml-0.5">ms</span>
+                  <span className="text-[10px] font-normal text-zinc-400 ml-0.5">ms</span>
                 </span>
               </div>
             )}
-            <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors" />
+            <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors" aria-hidden="true" />
           </div>
         </div>
       </button>

@@ -36,6 +36,7 @@ import { isNativeApp, publicOrigin } from '../platform/native.js';
 import { startFreeTrainer } from '../services/trainerService';
 import { L } from '../utils/hubLocale';
 import SignupCodeForm from './SignupCodeForm';
+import { friendlyError } from './ui/friendlyError';
 
 const AuthScreen = lazy(() => import('./AuthScreen'));
 const DeleteAccountSheet = lazy(() => import('./legal/DeleteAccountSheet'));
@@ -240,7 +241,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
       if (msg.includes('Invalid login credentials')) {
         setLoginError('Credenciais inválidas. Verifica o e-mail e a palavra-passe.');
       } else {
-        setLoginError(msg || 'Erro ao iniciar sessão.');
+        setLoginError(friendlyError(err, 'Não foi possível iniciar sessão. Tenta de novo.'));
       }
     } finally {
       setLoginLoading(false);
@@ -260,7 +261,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
       await requestPasswordReset(loginEmail.trim());
       setLoginMessage(`Enviámos um link para repor a palavra-passe para ${loginEmail.trim()}.`);
     } catch (err) {
-      setLoginError(err?.message || 'Não foi possível enviar o e-mail de recuperação.');
+      setLoginError(friendlyError(err, 'Não foi possível enviar o e-mail de recuperação.'));
     } finally {
       setLoginResetting(false);
     }
@@ -352,7 +353,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
       } else if (msg.toLowerCase().includes('email not confirmed')) {
         setVipConfirmPendingEmail(vipEmail.trim());
       } else {
-        setVipError(msg || 'Não foi possível concluir o acesso VIP.');
+        setVipError(friendlyError(err, 'Não foi possível concluir o acesso VIP.'));
       }
     } finally {
       setVipAuthLoading(false);
@@ -373,7 +374,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
       await requestPasswordReset(vipEmail.trim());
       setVipInfo(`Enviámos um link para definir uma nova palavra-passe para ${vipEmail.trim()}. Depois de abrires o link, o passe VIP PRO ativa automaticamente.`);
     } catch (err) {
-      setVipError(err?.message || 'Não foi possível enviar o e-mail de recuperação.');
+      setVipError(friendlyError(err, 'Não foi possível enviar o e-mail de recuperação.'));
     } finally {
       setVipResetting(false);
     }
@@ -464,7 +465,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
               setPendingFreeTrainer(false);
               setTrainerSignup(false);
             }}
-            className="glass-btn absolute z-10 left-4 top-[max(env(safe-area-inset-top,0px),12px)] min-h-[40px] px-3.5 rounded-full text-[12px] font-semibold text-white cursor-pointer"
+            className="glass-btn absolute z-10 left-4 top-[max(env(safe-area-inset-top,0px),12px)] min-h-[44px] px-3.5 rounded-full text-[12px] font-semibold text-white cursor-pointer"
           >
             Voltar
           </button>
@@ -492,7 +493,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                 triggerHaptic(8);
                 setActiveTab((prev) => (prev === 'login' ? (normalizedInitialCode ? 'vip' : 'waitlist') : 'login'));
               }}
-              className="glass-btn min-h-[40px] px-3.5 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="glass-btn min-h-[44px] px-3.5 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               {activeTab === 'login' ? (
                 <span>Voltar</span>
@@ -557,7 +558,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                   onChange={(e) => setSignedInCode(normalizeVipCode(e.target.value))}
                   maxLength={32}
                   placeholder="AB-XXXX-XXXX"
-                  className="w-full min-h-[46px] px-4 rounded-xl bg-black border border-white/[0.1] text-center font-display text-[15px] tracking-[0.2em] uppercase text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                  className="w-full min-h-[46px] px-4 rounded-xl bg-black border border-white/[0.1] text-center font-display text-base tracking-[0.2em] uppercase text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
                 />
                 <button
                   type="submit"
@@ -590,7 +591,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                   {freeTrainerLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>{L('Começar grátis com até 3 alunos', 'Começar grátis com até 3 alunos')}</span>
                 </button>
-                <p className="text-[11px] text-zinc-500 text-center">
+                <p className="text-[11px] text-zinc-400 text-center">
                   {L('Sem cartão. Entras já no Trainer Hub.', 'Sem cartão. Você entra direto no Trainer Hub.')}
                 </p>
               </div>
@@ -600,7 +601,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                 onClick={() => signOut()}
                 className="glass-btn w-full min-h-[44px] rounded-full text-[13px] font-semibold text-white inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-4 h-4" aria-hidden="true" />
                 <span>{t.signOut}</span>
               </button>
 
@@ -610,9 +611,9 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                   triggerHaptic(8);
                   setDeletingAccount(true);
                 }}
-                className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 text-[12px] font-semibold text-zinc-500 hover:text-red-300 cursor-pointer transition-colors"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 text-[12px] font-semibold text-zinc-400 hover:text-red-300 cursor-pointer transition-colors"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Eliminar conta</span>
               </button>
             </div>
@@ -639,7 +640,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                         triggerHaptic(8);
                         setActiveTab(tab.id);
                       }}
-                      className={`relative min-h-[42px] rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${
+                      className={`relative min-h-[44px] rounded-full text-[12px] font-semibold transition-colors cursor-pointer ${
                         active ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
                       }`}
                     >
@@ -739,7 +740,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                             setVipPreview(null);
                             setVipError('');
                           }}
-                          className="glass-btn min-h-[34px] px-2.5 rounded-full text-[11px] font-semibold text-white shrink-0 cursor-pointer"
+                          className="glass-btn min-h-[44px] px-3 rounded-full text-[11px] font-semibold text-white shrink-0 cursor-pointer"
                         >
                           Trocar
                         </button>
@@ -760,7 +761,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                                 setVipError('');
                                 setVipAuthMode(modeOpt.id);
                               }}
-                              className={`min-h-[40px] rounded-xl border text-[12px] font-semibold cursor-pointer transition-colors ${
+                              className={`min-h-[44px] rounded-xl border text-[12px] font-semibold cursor-pointer transition-colors ${
                                 active
                                   ? 'bg-white border-white text-black'
                                   : 'bg-white/[0.03] border-white/[0.08] text-zinc-300 hover:text-white'
@@ -798,7 +799,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                               value={vipName}
                               onChange={(e) => setVipName(e.target.value)}
                               placeholder="O teu nome"
-                              className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                              className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
                             />
                           </div>
                         </div>
@@ -809,14 +810,14 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                           E-mail
                         </label>
                         <div className="relative">
-                          <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                           <input
                             type="email"
                             required
                             value={vipEmail}
                             onChange={(e) => setVipEmail(e.target.value)}
                             placeholder="nome@email.com"
-                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
                           />
                         </div>
                       </div>
@@ -838,14 +839,14 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                           )}
                         </div>
                         <div className="relative">
-                          <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                           <input
                             type="password"
                             required
                             value={vipPassword}
                             onChange={(e) => setVipPassword(e.target.value)}
                             placeholder={vipAuthMode === 'register' ? 'Mínimo 8 caracteres' : '••••••••'}
-                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
                           />
                         </div>
                       </div>
@@ -940,13 +941,13 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                           {t.nameLabel}
                         </label>
                         <div className="relative">
-                          <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                           <input
                             type="text"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder="Ex: Carlos Atleta"
-                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
                           />
                         </div>
                       </div>
@@ -956,14 +957,14 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                           E-mail para convite
                         </label>
                         <div className="relative">
-                          <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                           <input
                             type="email"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder={t.emailPlaceholder}
-                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                            className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
                           />
                         </div>
                       </div>
@@ -1059,14 +1060,14 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                         E-mail
                       </label>
                       <div className="relative">
-                        <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                         <input
                           type="email"
                           required
                           value={loginEmail}
                           onChange={(e) => setLoginEmail(e.target.value)}
                           placeholder="nome@email.com"
-                          className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                          className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
                         />
                       </div>
                     </div>
@@ -1086,14 +1087,14 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                         </button>
                       </div>
                       <div className="relative">
-                        <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
                         <input
                           type="password"
                           required
                           value={loginPassword}
                           onChange={(e) => setLoginPassword(e.target.value)}
                           placeholder="••••••••••••"
-                          className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35"
+                          className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-black border border-white/[0.1] text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/35"
                         />
                       </div>
                     </div>
@@ -1127,7 +1128,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
         </div>
       </main>
 
-      <footer className="w-full border-t border-white/[0.06] py-6 pb-[max(env(safe-area-inset-bottom,0px),24px)] text-center text-[11px] text-zinc-500 space-y-2">
+      <footer className="w-full border-t border-white/[0.06] py-6 pb-[max(env(safe-area-inset-bottom,0px),24px)] text-center text-[11px] text-zinc-400 space-y-2">
         <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
           <a href="/termos" className="underline underline-offset-2 hover:text-zinc-300">Termos</a>
           <a href="/privacidade" className="underline underline-offset-2 hover:text-zinc-300">Privacidade</a>

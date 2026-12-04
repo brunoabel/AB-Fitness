@@ -125,7 +125,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
                   triggerHaptic(6);
                   setBeforeId(e.target.value);
                 }}
-                className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.09] text-[13px] font-medium text-white focus:outline-none focus:border-white/30 tabular-nums"
+                className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.09] text-base sm:text-[13px] font-medium text-white focus:outline-none focus:border-white/30 tabular-nums"
               >
                 {ordered.map((row) => (
                   <option key={row.id} value={row.id} className="bg-zinc-950 text-white">
@@ -145,7 +145,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
                   triggerHaptic(6);
                   setAfterId(e.target.value);
                 }}
-                className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.09] text-[13px] font-medium text-white focus:outline-none focus:border-white/30 tabular-nums"
+                className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.09] text-base sm:text-[13px] font-medium text-white focus:outline-none focus:border-white/30 tabular-nums"
               >
                 {ordered.map((row) => (
                   <option key={row.id} value={row.id} className="bg-zinc-950 text-white">
@@ -283,7 +283,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
           aria-modal="true"
           aria-label="Foto ampliada"
           onClick={() => setZoomPhoto(null)}
-          className="fixed inset-0 z-[120] bg-black/92 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-[120] bg-black/92 backdrop-blur-md flex items-center justify-center px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)] overflow-y-auto"
         >
           <div onClick={(e) => e.stopPropagation()} className="relative w-full max-w-md space-y-2">
             <div className="flex items-center justify-between text-xs text-zinc-300">
@@ -292,9 +292,9 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
                 type="button"
                 onClick={() => setZoomPhoto(null)}
                 aria-label="Fechar foto"
-                className="w-10 h-10 rounded-full hover:bg-white/[0.1] text-white flex items-center justify-center cursor-pointer"
+                className="min-w-[44px] min-h-[44px] rounded-full hover:bg-white/[0.1] text-white flex items-center justify-center cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
             <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-950">

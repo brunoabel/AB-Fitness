@@ -80,7 +80,7 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
         onClick={onClose}
       />
       <motion.div
-        className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-[28px] bg-surface border border-white/[0.08] border-b-0 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]"
+        className="relative w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] overflow-y-auto rounded-t-[28px] bg-surface border border-white/[0.08] border-b-0 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]"
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}

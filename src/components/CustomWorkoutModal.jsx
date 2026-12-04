@@ -115,12 +115,12 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
           <ModalPanel
             onClose={onClose}
             ariaLabel={workoutToEdit ? 'Editar Treino Personalizado' : 'Criar Treino Personalizado'}
-            className="w-full max-w-xl bg-app rounded-t-3xl sm:rounded-2xl border border-white/[0.08] flex flex-col max-h-[92vh] sm:max-h-[88vh] overflow-hidden"
+            className="w-full max-w-xl bg-app rounded-t-3xl sm:rounded-2xl border border-white/[0.08] flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] sm:max-h-[88dvh] overflow-hidden"
           >
             <div className="p-4 sm:p-5 border-b border-white/[0.06] flex items-center justify-between shrink-0 bg-app">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-full bg-accent/60 border border-accent-hover text-white flex items-center justify-center font-bold">
-                  <Dumbbell className="w-4 h-4 text-white" />
+                  <Dumbbell className="w-4 h-4 text-white" aria-hidden="true" />
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-white leading-tight">
@@ -138,7 +138,7 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
                 className="tap-44 w-11 h-11 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Fechar"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -240,7 +240,7 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
                 onClick={handleSaveWorkout}
                 className="flex-2 min-h-[48px] py-3 rounded-full bg-primary text-app hover:bg-primary-hover font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-95"
               >
-                <Check className="w-4 h-4 stroke-[2.5]" />
+                <Check className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
                 <span>Guardar Treino</span>
               </button>
             </div>

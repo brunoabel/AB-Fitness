@@ -442,7 +442,7 @@ export default function AdminDashboard({ onBackToWorkout }) {
                 placeholder="Pesquisar por nome ou e-mail..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-xs font-medium text-white placeholder-zinc-400 focus:outline-none focus:border-zinc-400 transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-base sm:text-xs font-medium text-white placeholder-zinc-400 focus:outline-none focus:border-zinc-400 transition-colors"
               />
             </div>
           )}
@@ -678,9 +678,18 @@ export default function AdminDashboard({ onBackToWorkout }) {
 
         {/* Modal de Detalhes do Atleta Selecionado */}
         {selectedAthlete && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4 animate-fadeIn">
-            <div 
-              className="w-full sm:max-w-lg bg-app rounded-t-3xl sm:rounded-2xl overflow-hidden border border-white/[0.08] flex flex-col max-h-[85vh] animate-slideUp"
+          <div
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4 animate-fadeIn"
+            onClick={() => {
+              setSelectedAthlete(null);
+              setAthleteDetails(null);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Detalhes de ${selectedAthlete.full_name || 'Atleta'}`}
+              className="w-full sm:max-w-lg bg-app rounded-t-3xl sm:rounded-2xl overflow-hidden border border-white/[0.08] flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] sm:max-h-[85dvh] pb-[env(safe-area-inset-bottom,0px)] animate-slideUp"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header do Modal */}

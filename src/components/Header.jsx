@@ -79,7 +79,7 @@ export default function Header({
   // Sequência consolidada: musculação (completedDays) + corrida — um corredor também mantém o streak
   const streak = useMemo(() => computeStreak(completedDays, schedule, getRunsHistory()), [completedDays, schedule]);
   const week = useMemo(() => weekProgress(completedDays, schedule), [completedDays, schedule]);
-  const shield = useMemo(() => shieldStatus({ shieldedDays: getShieldedDays(), canShield: Boolean(isPro) }), [isPro, completedDays]);
+  const shield = shieldStatus({ shieldedDays: getShieldedDays(), canShield: Boolean(isPro) });
 
   const tabKey = currentView === 'admin' ? 'admin' : activeTab;
   const isHome = tabKey === 'dashboard';
@@ -140,7 +140,7 @@ export default function Header({
             aria-label="Abrir menu do atleta"
             className="flex items-center gap-2.5 min-h-[44px] min-w-[44px] pl-1 pr-2.5 -ml-1 rounded-full cursor-pointer touch-manipulation shrink-0"
           >
-            <Menu className="w-[22px] h-[22px] text-white" strokeWidth={1.9} />
+            <Menu className="w-[22px] h-[22px] text-white" strokeWidth={1.9} aria-hidden="true" />
             <Avatar url={identity.avatar} name={identity.fullName || user?.email} size={28} />
           </motion.button>
 
@@ -176,9 +176,10 @@ export default function Header({
                 className={`w-3.5 h-3.5 transition-transform ${
                   streak > 0
                     ? 'text-white fill-white'
-                    : 'text-zinc-500'
+                    : 'text-zinc-400'
                 }`}
                 strokeWidth={1.8}
+                aria-hidden="true"
               />
               {streak}
             </motion.button>
@@ -195,6 +196,7 @@ export default function Header({
           >
             <motion.div
               role="dialog"
+              aria-modal="true"
               aria-label="Sequência de dias"
               initial={{ opacity: 0, y: -8, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -215,9 +217,10 @@ export default function Header({
                     className={`w-4 h-4 ${
                       streak > 0
                         ? 'text-white fill-white'
-                        : 'text-zinc-500'
+                        : 'text-zinc-400'
                     }`}
                     strokeWidth={1.8}
+                    aria-hidden="true"
                   />
                 </span>
                 <div className="min-w-0">
@@ -239,7 +242,7 @@ export default function Header({
               </p>
 
               <p className="flex items-start gap-2 text-[12px] text-zinc-400 leading-relaxed">
-                <ShieldCheck className="w-3.5 h-3.5 text-white shrink-0 mt-0.5" strokeWidth={1.9} />
+                <ShieldCheck className="w-3.5 h-3.5 text-white shrink-0 mt-0.5" strokeWidth={1.9} aria-hidden="true" />
                 <span>
                   {!shield.canShield
                     ? 'Com PRO, um dia de treino falhado por semana não quebra a sequência.'
@@ -256,10 +259,10 @@ export default function Header({
                   setShowStreakPopover(false);
                   onNavigateTab?.('profile');
                 }}
-                className="w-full pt-2 border-t border-white/[0.08] flex items-center justify-between text-[12px] font-semibold text-white hover:text-zinc-300 cursor-pointer"
+                className="w-full min-h-[44px] pt-2 border-t border-white/[0.08] flex items-center justify-between text-[12px] font-semibold text-white hover:text-zinc-300 cursor-pointer"
               >
                 <span>Ver calendário e histórico</span>
-                <ChevronRight className="w-3.5 h-3.5 text-zinc-400" strokeWidth={2} />
+                <ChevronRight className="w-3.5 h-3.5 text-zinc-400" strokeWidth={2} aria-hidden="true" />
               </button>
             </motion.div>
           </div>

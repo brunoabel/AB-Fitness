@@ -4,6 +4,7 @@ import { MessageCircle } from 'lucide-react';
 import { Avatar, Sheet, SPRING, fmtInt, fmtKg } from './ui';
 import { Skeleton } from '../ui/Skeleton';
 import { getHeadToHead, removeFriendship } from '../../services/socialService';
+import { friendlyError } from '../ui/friendlyError';
 
 const METRICS = [
   { id: 'workouts', label: 'Treinos', fmt: fmtInt },
@@ -28,19 +29,38 @@ const Bar = ({ ratio, tone }) => (
 
 export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat, onModerate }) {
   const [days, setDays] = useState(7);
-  const [result, setResult] = useState({ days: null, data: null, error: '' });
+  const [reloadTick, setReloadTick] = useState(0);
+  const [result, setResult] = useState({ days: null, tick: -1, data: null, error: '' });
 
   useEffect(() => {
     let alive = true;
-    getHeadToHead(friend.friend_id, days).then(({ data, error }) => {
-      if (alive) setResult({ days, data, error: error || '' });
-    });
+    getHeadToHead(friend.friend_id, days)
+      .then(({ data, error }) => {
+        if (alive) {
+          setResult({
+            days,
+            tick: reloadTick,
+            data,
+            error: error ? friendlyError(error, 'Não foi possível carregar o comparativo.') : ''
+          });
+        }
+      })
+      .catch((err) => {
+        if (alive) {
+          setResult({
+            days,
+            tick: reloadTick,
+            data: null,
+            error: friendlyError(err, 'Não foi possível carregar o comparativo.')
+          });
+        }
+      });
     return () => {
       alive = false;
     };
-  }, [friend.friend_id, days]);
+  }, [friend.friend_id, days, reloadTick]);
 
-  const loading = result.days !== days;
+  const loading = result.days !== days || result.tick !== reloadTick;
   const { data, error } = result;
   const name = friend.full_name || (friend.username ? `@${friend.username}` : 'Atleta');
   const subLabel = [friend.username ? `@${friend.username}` : null, friend.athlete_tag || null].filter(Boolean).join(' · ');
@@ -65,7 +85,7 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
               }}
               className="min-h-[44px] px-3.5 rounded-xl bg-accent border border-accent-hover text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shadow-sm"
             >
-              <MessageCircle className="w-4 h-4" />
+              <MessageCircle className="w-4 h-4" aria-hidden="true" />
               Conversar
             </button>
           )}
@@ -93,7 +113,16 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
         </div>
 
         {error ? (
-          <p className="text-[14px] text-red-400">{error}</p>
+          <div role="alert" className="rounded-2xl bg-surface-2 border border-white/[0.08] p-4 flex items-center justify-between gap-3">
+            <p className="text-[13px] text-rose-300">{error}</p>
+            <button
+              type="button"
+              onClick={() => setReloadTick((n) => n + 1)}
+              className="min-h-[44px] px-3.5 rounded-full bg-primary text-app text-xs font-semibold shrink-0 cursor-pointer"
+            >
+              Tentar de novo
+            </button>
+          </div>
         ) : (
           <ul className="space-y-4">
             {METRICS.map((m) => {
@@ -108,7 +137,7 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
                       <Skeleton className="h-4 w-24 rounded-md" />
                     ) : (
                       <span className="text-body font-semibold text-white tabular-nums">
-                        {m.fmt(mine)} <span className="text-zinc-500 font-normal">vs</span> {m.fmt(theirs)}
+                        {m.fmt(mine)} <span className="text-zinc-400 font-normal">vs</span> {m.fmt(theirs)}
                       </span>
                     )}
                   </div>

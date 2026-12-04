@@ -62,7 +62,7 @@ async function buildPreventionWorkout() {
  * Modo Futebol no painel: semana à volta do jogo (MD), registo rápido de treinos de equipa e jogos (minutos x RPE)
  * e o treino de prevenção. `matchDayId` = dia do jogo como dia da semana JavaScript (0 = domingo).
  */
-export default function FootballWeekCard({ matchDayId, onStartWorkout }) {
+export default function FootballWeekCard({ matchDayId, onStartWorkout, now: nowProp }) {
   const { user } = useAuth();
   const [sessions, setSessions] = useState(() => getFootballSessions());
   const [logKind, setLogKind] = useState(null);
@@ -70,14 +70,15 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout }) {
   const [rpe, setRpe] = useState(6);
   const [when, setWhen] = useState('today');
   const [startingPrevention, setStartingPrevention] = useState(false);
+  const [defaultNow] = useState(() => new Date());
 
-  const today = new Date();
+  const today = nowProp || defaultNow;
   const todayId = today.getDay();
   const daysToMatch = (matchDayId - todayId + 7) % 7;
 
   // Datas desta semana (segunda a domingo) para marcar os dias com sessão registada
   const weekDates = useMemo(() => {
-    const monday = new Date();
+    const monday = new Date(today.getTime());
     monday.setHours(12, 0, 0, 0);
     monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
     return Object.fromEntries(ORDER.map((dayId, i) => {
@@ -85,7 +86,7 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout }) {
       d.setDate(monday.getDate() + i);
       return [dayId, localDateKey(d)];
     }));
-  }, []);
+  }, [today]);
   const loggedDates = new Set(sessions.map((s) => s.date));
 
   const openLog = (kind) => {
@@ -172,7 +173,7 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout }) {
             onClick={() => openLog(k.id)}
             className="min-h-[44px] rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-transform"
           >
-            <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+            <Plus className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
             {k.label}
           </button>
         ))}
@@ -184,7 +185,7 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout }) {
         disabled={startingPrevention}
         className="w-full min-h-[52px] rounded-2xl border border-white/[0.08] px-3.5 flex items-center gap-3 text-left cursor-pointer hover:border-white/[0.16] disabled:opacity-60"
       >
-        <ShieldPlus className="w-5 h-5 text-white shrink-0" strokeWidth={1.75} />
+        <ShieldPlus className="w-5 h-5 text-white shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="flex-1 min-w-0">
           <span className="block text-[13px] font-semibold text-white">Prevenção (15 min)</span>
           <span className="block text-[12px] text-zinc-400">Nordic, Copenhagen e gémeos. Ideal em MD+2 ou MD-3, 1 a 2 vezes por semana.</span>
@@ -197,15 +198,15 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout }) {
             <li key={s.id} className="flex items-center justify-between gap-3 py-2">
               <span className="text-[12px] text-zinc-300 tabular-nums">
                 {kindLabel(s.kind)} · {s.minutes} min · RPE {s.rpe}
-                <span className="text-zinc-500"> · {new Date(`${s.date}T12:00:00`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '')}</span>
+                <span className="text-zinc-400"> · {new Date(`${s.date}T12:00:00`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '')}</span>
               </span>
               <button
                 type="button"
                 onClick={() => remove(s.id)}
                 aria-label={`Apagar ${kindLabel(s.kind)} de ${s.date}`}
-                className="w-11 h-11 -mr-2 flex items-center justify-center text-zinc-500 hover:text-white cursor-pointer"
+                className="w-11 h-11 -mr-2 flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
               >
-                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
               </button>
             </li>
           ))}
@@ -247,21 +248,21 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout }) {
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Minutos</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Minutos</p>
                   <div className="flex items-center justify-between gap-3">
                     <button type="button" aria-label="Menos 5 minutos" onClick={() => setMinutes((m) => Math.max(5, m - 5))} className="w-12 h-12 rounded-full bg-white/[0.06] text-white flex items-center justify-center cursor-pointer">
-                      <Minus className="w-4 h-4" />
+                      <Minus className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <span className="font-display text-4xl font-bold text-white tabular-nums">{minutes}</span>
                     <button type="button" aria-label="Mais 5 minutos" onClick={() => setMinutes((m) => Math.min(180, m + 5))} className="w-12 h-12 rounded-full bg-white/[0.06] text-white flex items-center justify-center cursor-pointer">
-                      <Plus className="w-4 h-4" />
+                      <Plus className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-baseline justify-between">
-                    <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Esforço (RPE)</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Esforço (RPE)</p>
                     <span className="text-[12px] text-zinc-400">1 muito leve · 10 máximo</span>
                   </div>
                   <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Esforço de 1 a 10">

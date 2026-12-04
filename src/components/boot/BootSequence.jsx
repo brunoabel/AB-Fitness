@@ -102,7 +102,7 @@ export default function BootSequence({ onFinish }) {
       ref={scope}
       role="presentation"
       onClick={finish}
-      className="fixed inset-0 z-[100] bg-app text-white flex flex-col items-center justify-center select-none cursor-pointer overflow-hidden"
+      className="fixed inset-0 z-[100] bg-app text-white flex flex-col items-center justify-center select-none cursor-pointer overflow-hidden safe-top safe-bottom"
     >
       <div className="relative w-[320px] h-[270px]">
         {/* A barra carregada */}

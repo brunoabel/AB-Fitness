@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { X, Check, AlertCircle } from 'lucide-react';
 import { getBiomechanicalSubstitutes } from '../../services/abCoach/catalog';
@@ -47,16 +47,32 @@ export default function SwapExerciseModal({
     });
   }, [exercise, excludeIds, prevIndex, pastWeights]);
 
+  useEffect(() => {
+    if (!exercise) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [exercise, onClose]);
+
   if (!exercise) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn"
+      onClick={onClose}
+    >
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Trocar exercício"
+        onClick={(e) => e.stopPropagation()}
         initial={{ y: '100%', opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: '100%', opacity: 0 }}
         transition={reducedMotion ? { duration: 0 } : SPRING}
-        className="w-full max-w-lg bg-app border border-white/[0.08] rounded-t-3xl sm:rounded-2xl max-h-[85dvh] flex flex-col overflow-hidden"
+        className="w-full max-w-lg bg-app border border-white/[0.08] rounded-t-3xl sm:rounded-2xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] flex flex-col overflow-hidden"
       >
         {/* Pega da folha nativa */}
         <div className="pt-3 pb-1 sm:hidden" aria-hidden>
@@ -77,7 +93,7 @@ export default function SwapExerciseModal({
             aria-label="Fechar"
             className="min-w-[44px] min-h-[44px] -mr-2 -mt-1 rounded-full text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -85,7 +101,7 @@ export default function SwapExerciseModal({
         <div className="px-5 pt-4 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] overflow-y-auto space-y-2 overscroll-contain">
           {substitutes.length === 0 ? (
             <div className="p-6 text-center text-zinc-400 text-sm">
-              <AlertCircle className="w-8 h-8 mx-auto mb-2 text-zinc-500" />
+              <AlertCircle className="w-8 h-8 mx-auto mb-2 text-zinc-400" aria-hidden="true" />
               Sem substitutos diretos para este movimento.
             </div>
           ) : (
@@ -115,14 +131,15 @@ export default function SwapExerciseModal({
                       {sub.name}
                     </h3>
                     {sub.lastWorkingSet && (
-                      <p className="text-[11px] text-zinc-500 tabular-nums">
+                      <p className="text-[11px] text-zinc-400 tabular-nums">
                         Última: {sub.lastWorkingSet.weight} kg × {sub.lastWorkingSet.reps}
                       </p>
                     )}
                   </div>
 
                   <Check
-                    className={`shrink-0 w-4 h-4 stroke-[1.75] transition-colors ${recommended ? 'text-white' : 'text-zinc-600 group-hover:text-white'}`}
+                    className={`shrink-0 w-4 h-4 stroke-[1.75] transition-colors ${recommended ? 'text-white' : 'text-zinc-500 group-hover:text-white'}`}
+                    aria-hidden="true"
                   />
                 </motion.button>
               );

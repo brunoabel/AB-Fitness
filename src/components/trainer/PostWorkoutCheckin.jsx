@@ -135,7 +135,7 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
               onChange={(e) => setFeedback(e.target.value.slice(0, 280))}
               rows={3}
               placeholder="Opcional"
-              className="w-full px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-body text-white placeholder:text-zinc-600 resize-none focus:outline-none focus:border-white/35 transition-colors"
+              className="w-full px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-base text-white placeholder:text-zinc-400 resize-none focus:outline-none focus:border-white/35 transition-colors"
             />
           </section>
         </div>

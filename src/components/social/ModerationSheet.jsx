@@ -3,6 +3,7 @@ import { Check, Flag, ShieldOff } from 'lucide-react';
 import { Sheet } from './ui';
 import { REPORT_REASONS, blockUser, reportContent } from '../../services/moderationService';
 import { triggerHaptic } from '../../utils/audio';
+import { friendlyError } from '../ui/friendlyError';
 
 /**
  * Denunciar conteúdo ou bloquear uma pessoa (App Store Review Guideline 1.2). Usar dentro de <AnimatePresence>.
@@ -23,10 +24,15 @@ export default function ModerationSheet({ currentUserId, target, onClose, onBloc
     triggerHaptic(12);
     setBusy(true);
     setError('');
-    const { error: err } = await reportContent(currentUserId, target, reason, details);
-    setBusy(false);
-    if (err) setError(err);
-    else setMode('reported');
+    try {
+      const { error: err } = await reportContent(currentUserId, target, reason, details);
+      if (err) setError(friendlyError(err, 'Não foi possível enviar a denúncia. Tenta de novo.'));
+      else setMode('reported');
+    } catch (err) {
+      setError(friendlyError(err, 'Não foi possível enviar a denúncia. Tenta de novo.'));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const confirmBlock = async () => {
@@ -34,14 +40,19 @@ export default function ModerationSheet({ currentUserId, target, onClose, onBloc
     triggerHaptic([12, 40, 12]);
     setBusy(true);
     setError('');
-    const { error: err } = await blockUser(currentUserId, target.userId, { friendshipId: target.friendshipId || null });
-    setBusy(false);
-    if (err) {
-      setError(err);
-      return;
+    try {
+      const { error: err } = await blockUser(currentUserId, target.userId, { friendshipId: target.friendshipId || null });
+      if (err) {
+        setError(friendlyError(err, 'Não foi possível bloquear esta pessoa. Tenta de novo.'));
+        return;
+      }
+      onBlocked?.(target.userId);
+      onClose();
+    } catch (err) {
+      setError(friendlyError(err, 'Não foi possível bloquear esta pessoa. Tenta de novo.'));
+    } finally {
+      setBusy(false);
     }
-    onBlocked?.(target.userId);
-    onClose();
   };
 
   const title = mode === 'report' ? `Denunciar ${what}` : mode === 'block' ? `Bloquear ${name}` : mode === 'reported' ? 'Denúncia enviada' : name;
@@ -53,13 +64,13 @@ export default function ModerationSheet({ currentUserId, target, onClose, onBloc
           <ul className="rounded-2xl bg-surface-2 border border-white/[0.08] overflow-hidden divide-y divide-white/[0.06]">
             <li>
               <button type="button" onClick={() => setMode('report')} className="w-full min-h-[52px] px-4 flex items-center gap-3 text-left cursor-pointer active:bg-white/[0.05]">
-                <Flag className="w-[18px] h-[18px] text-zinc-300" strokeWidth={1.75} />
+                <Flag className="w-[18px] h-[18px] text-zinc-300" strokeWidth={1.75} aria-hidden="true" />
                 <span className="text-[15px] text-white">Denunciar {what}</span>
               </button>
             </li>
             <li>
               <button type="button" onClick={() => setMode('block')} className="w-full min-h-[52px] px-4 flex items-center gap-3 text-left cursor-pointer active:bg-white/[0.05]">
-                <ShieldOff className="w-[18px] h-[18px] text-rose-400" strokeWidth={1.75} />
+                <ShieldOff className="w-[18px] h-[18px] text-rose-400" strokeWidth={1.75} aria-hidden="true" />
                 <span className="text-[15px] text-rose-400">Bloquear {name}</span>
               </button>
             </li>
@@ -80,7 +91,7 @@ export default function ModerationSheet({ currentUserId, target, onClose, onBloc
                   className="w-full min-h-[48px] px-4 flex items-center justify-between gap-3 text-left cursor-pointer active:bg-white/[0.05]"
                 >
                   <span className="text-[15px] text-white">{r.label}</span>
-                  {reason === r.id && <Check className="w-4 h-4 text-white" strokeWidth={2.2} />}
+                  {reason === r.id && <Check className="w-4 h-4 text-white" strokeWidth={2.2} aria-hidden="true" />}
                 </button>
               ))}
             </div>
@@ -89,7 +100,7 @@ export default function ModerationSheet({ currentUserId, target, onClose, onBloc
               onChange={(e) => setDetails(e.target.value.slice(0, 500))}
               rows={3}
               placeholder="Detalhes (opcional)"
-              className="w-full rounded-2xl bg-surface-2 border border-white/[0.08] px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
+              className="w-full rounded-2xl bg-surface-2 border border-white/[0.08] px-4 py-3 text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
             />
             <button
               type="button"

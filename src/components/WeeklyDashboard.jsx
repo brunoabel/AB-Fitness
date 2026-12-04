@@ -266,7 +266,7 @@ export default function WeeklyDashboard({
               >
                 <span
                   className={`text-[11px] font-semibold uppercase tracking-tight transition-colors ${
-                    isDaySelected ? 'text-white' : isDayToday ? 'text-zinc-200' : 'text-zinc-500 group-hover:text-zinc-300'
+                    isDaySelected ? 'text-white' : isDayToday ? 'text-zinc-200' : 'text-zinc-400 group-hover:text-zinc-200'
                   }`}
                 >
                   {day.shortName}
@@ -282,7 +282,7 @@ export default function WeeklyDashboard({
                   }`}
                 >
                   {isDone ? (
-                    <Check className={`w-4 h-4 stroke-[2.5] ${isDaySelected ? 'text-black' : 'text-emerald-400'}`} />
+                    <Check className={`w-4 h-4 stroke-[2.5] ${isDaySelected ? 'text-black' : 'text-emerald-400'}`} aria-hidden="true" />
                   ) : day.isRestDay ? (
                     <span
                       className={`w-2.5 h-[2px] rounded-full ${
@@ -343,14 +343,14 @@ export default function WeeklyDashboard({
               </span>
               {isSelectedDayCompleted && (
                 <span className="inline-flex items-center gap-1 text-emerald-400 text-[11px] font-semibold shrink-0">
-                  <Check className="w-3 h-3 stroke-[2.25]" /> Concluído
+                  <Check className="w-3 h-3 stroke-[2.25]" aria-hidden="true" /> Concluído
                 </span>
               )}
             </span>
 
             {!selectedWorkout.isRestDay && selectedWorkout.duration && (
               <span className="flex items-center gap-1.5 tabular-nums shrink-0 text-zinc-300 font-medium">
-                <Clock className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
+                <Clock className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} aria-hidden="true" />
                 {selectedWorkout.duration}
               </span>
             )}
@@ -392,12 +392,13 @@ export default function WeeklyDashboard({
                       setShowExercisesList((v) => !v);
                     }}
                     aria-expanded={showExercisesList}
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer select-none py-1"
+                    className="tap-44 inline-flex items-center gap-1 text-[12px] font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer select-none py-1"
                   >
                     <span>{showExercisesList ? 'Ocultar' : 'Ver lista'}</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 transition-transform duration-200 ${showExercisesList ? 'rotate-180' : ''}`}
                       strokeWidth={2}
+                      aria-hidden="true"
                     />
                   </button>
                 )}
@@ -411,7 +412,7 @@ export default function WeeklyDashboard({
                 }}
                 className="w-full min-h-[54px] py-3.5 px-6 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-[15px] flex items-center justify-center gap-2.5 cursor-pointer select-none"
               >
-                <Play className="w-4 h-4 fill-current ml-0.5" />
+                <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
                 <span>{isSelectedDayCompleted ? 'Rever treino' : 'Iniciar treino'}</span>
               </button>
 
@@ -421,7 +422,7 @@ export default function WeeklyDashboard({
                   triggerHaptic(12);
                   onStartWorkout(createFreeWorkout());
                 }}
-                className="w-full pt-0.5 pb-1 text-center text-[12px] font-medium text-zinc-500 hover:text-zinc-200 transition-colors cursor-pointer select-none"
+                className="w-full min-h-[44px] py-2 text-center text-[12px] font-medium text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer select-none"
               >
                 Iniciar treino livre
               </button>
@@ -450,7 +451,7 @@ export default function WeeklyDashboard({
                             className="w-full min-h-[52px] py-2.5 px-0.5 hover:bg-white/[0.02] active:bg-white/[0.04] transition-colors cursor-pointer flex items-center justify-between text-left group select-none"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="font-display text-xs font-semibold text-zinc-500 group-hover:text-zinc-300 tabular-nums shrink-0 transition-colors">
+                              <span className="font-display text-xs font-semibold text-zinc-400 group-hover:text-zinc-200 tabular-nums shrink-0 transition-colors">
                                 {formattedIndex}
                               </span>
                               <div className="min-w-0">
@@ -459,10 +460,10 @@ export default function WeeklyDashboard({
                                     {ex.name}
                                   </h3>
                                   {hasVideo && (
-                                    <Play className="w-2.5 h-2.5 fill-current text-zinc-400 shrink-0" />
+                                    <Play className="w-2.5 h-2.5 fill-current text-zinc-400 shrink-0" aria-hidden="true" />
                                   )}
                                 </div>
-                                <p className="text-[11px] text-zinc-500 mt-0.5 truncate">
+                                <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
                                   {ex.badge || ex.target || 'Geral'} · {ex.equipment || 'Livre'}
                                 </p>
                               </div>
@@ -471,7 +472,7 @@ export default function WeeklyDashboard({
                               <span className="font-display font-semibold text-xs text-zinc-300 tabular-nums">
                                 {ex.defaultSets} × {ex.suggestedReps}
                               </span>
-                              <ChevronRight className="w-3.5 h-3.5 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
+                              <ChevronRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-200 transition-colors" aria-hidden="true" />
                             </div>
                           </button>
                         );
@@ -484,7 +485,7 @@ export default function WeeklyDashboard({
           ) : (
             <div className="mt-6 pt-5 border-t border-white/[0.08] space-y-4">
               <div className="flex items-center gap-3">
-                <Coffee className="w-5 h-5 text-zinc-300 stroke-[1.75] shrink-0" />
+                <Coffee className="w-5 h-5 text-zinc-300 stroke-[1.75] shrink-0" aria-hidden="true" />
                 <div>
                   <h4 className="text-xs font-semibold text-white">Dia de descanso</h4>
                   <p className="text-[12px] text-zinc-400 mt-0.5">Hidrata-te e dorme bem.</p>
@@ -501,7 +502,7 @@ export default function WeeklyDashboard({
                     }}
                     className="flex-1 min-h-[48px] px-4 rounded-full bg-primary text-app font-semibold text-xs hover:bg-zinc-200 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                     <span className="truncate">Antecipar {nextWorkoutDay.name}</span>
                   </button>
                 )}
@@ -513,7 +514,7 @@ export default function WeeklyDashboard({
                   }}
                   className="min-h-[48px] px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-100 font-semibold text-xs active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <ListPlus className="w-3.5 h-3.5 stroke-[1.75]" />
+                  <ListPlus className="w-3.5 h-3.5 stroke-[1.75]" aria-hidden="true" />
                   <span>Treino livre</span>
                 </button>
               </div>
@@ -713,12 +714,13 @@ export default function WeeklyDashboard({
                 <Layers
                   className={`w-4 h-4 shrink-0 ${blockReport?.isFinished ? 'text-emerald-400' : 'text-zinc-400 group-hover:text-white'}`}
                   strokeWidth={1.85}
+                  aria-hidden="true"
                 />
                 <div className="min-w-0">
                   <p className="text-[14px] font-semibold text-white truncate">
                     {activeBlock ? activeBlock.title : 'Blocos de treino'}
                   </p>
-                  <p className="text-[11px] text-zinc-500 mt-0.5 tabular-nums truncate">
+                  <p className="text-[11px] text-zinc-400 mt-0.5 tabular-nums truncate">
                     {blockReport
                       ? blockReport.isFinished
                         ? `Bloco concluído · ${blockReport.workoutsCompleted} treinos · ver relatório`
@@ -729,7 +731,7 @@ export default function WeeklyDashboard({
               </div>
               <span className="inline-flex items-center gap-1 text-[12px] font-medium text-zinc-400 group-hover:text-white shrink-0">
                 <span>{activeBlock ? 'Relatório' : 'Escolher'}</span>
-                <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
+                <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
               </span>
             </button>
           </section>

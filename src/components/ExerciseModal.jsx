@@ -88,17 +88,17 @@ export default function ExerciseModal({ exercise, onClose }) {
       <ModalPanel 
         onClose={onClose}
         ariaLabel={`Guia técnico: ${bio?.nome || official100?.nome || exercise.name}`}
-        className="w-full sm:max-w-lg bg-app rounded-t-3xl sm:rounded-2xl overflow-hidden border border-white/[0.08] flex flex-col max-h-[92vh]"
+        className="w-full sm:max-w-lg bg-app rounded-t-3xl sm:rounded-2xl overflow-hidden border border-white/[0.08] flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] sm:max-h-[90dvh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cabeçalho do Modal */}
         <div className="p-4 sm:p-5 border-b border-white/[0.06] flex items-center justify-between bg-app">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-accent/50 text-white flex items-center justify-center font-bold border border-accent-hover shrink-0">
-              <Dumbbell className="w-5 h-5" />
+              <Dumbbell className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-400">
                 Guia técnico · {displayLabel(bio?.grupo || official100?.grupo || exercise.target || visual?.targetGroup)}
               </p>
               <h2 className="text-base sm:text-lg font-bold text-white leading-tight">
@@ -108,11 +108,13 @@ export default function ExerciseModal({ exercise, onClose }) {
           </div>
 
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Fechar guia técnico"
             className="min-h-[44px] min-w-[44px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
             title="Fechar"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -137,7 +139,7 @@ export default function ExerciseModal({ exercise, onClose }) {
               <span className="font-bold">{official100?.reps || '8-12'} reps</span>
               <span>•</span>
               <span className="font-bold text-white flex items-center gap-1">
-                <Clock className="w-3 h-3 text-zinc-400" />
+                <Clock className="w-3 h-3 text-zinc-400" aria-hidden="true" />
                 {official100?.descanso_seg || exercise.restTime || 60}s
               </span>
             </div>
@@ -145,7 +147,7 @@ export default function ExerciseModal({ exercise, onClose }) {
         )}
 
         {/* Abas Superiores de Navegação — indicador desliza entre abas (fluidez nativa) */}
-        <div className="flex border-b border-white/[0.06] px-4 text-xs font-semibold">
+        <div role="tablist" aria-label="Secções do guia técnico" className="flex border-b border-white/[0.06] px-4 text-xs font-semibold">
           {[
             { id: 'biomechanics', label: 'Biomecânica' },
             { id: 'steps', label: 'Passo a Passo' },
@@ -153,9 +155,12 @@ export default function ExerciseModal({ exercise, onClose }) {
           ].map((tab) => (
             <button
               key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`relative flex-1 min-h-[44px] py-3 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                activeTab === tab.id ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
+                activeTab === tab.id ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
               }`}
             >
               {tab.label}
@@ -184,7 +189,7 @@ export default function ExerciseModal({ exercise, onClose }) {
               {/* Foco Anatómico Técnico — bloco editorial aberto */}
               <div className="pb-4 border-b border-white/[0.06]">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-bold tracking-widest uppercase text-zinc-500">
+                  <span className="text-[11px] font-bold tracking-widest uppercase text-zinc-400">
                     Músculo alvo principal
                   </span>
                   <span className="text-[11px] font-bold uppercase text-zinc-400">
@@ -201,11 +206,11 @@ export default function ExerciseModal({ exercise, onClose }) {
 
                 <div className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/[0.06] text-xs">
                   <div>
-                    <span className="text-[11px] uppercase font-bold text-zinc-500 block">Equipamento</span>
+                    <span className="text-[11px] uppercase font-bold text-zinc-400 block">Equipamento</span>
                     <span className="font-bold text-zinc-200 text-xs">{bio?.equipamento || visual?.equipment || 'Livre / Máquina'}</span>
                   </div>
                   <div>
-                    <span className="text-[11px] uppercase font-bold text-zinc-500 block">Sinergistas</span>
+                    <span className="text-[11px] uppercase font-bold text-zinc-400 block">Sinergistas</span>
                     <span className="font-bold text-zinc-200 text-xs">{bio?.sinergistas || visual?.secondary || 'Cadeia de Estabilização'}</span>
                   </div>
                 </div>
@@ -214,7 +219,7 @@ export default function ExerciseModal({ exercise, onClose }) {
               {/* Fases Anatómicas de Execução — lista tipográfica, sem caixas aninhadas */}
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider pb-2">
-                  <Layers className="w-4 h-4 text-zinc-500" />
+                  <Layers className="w-4 h-4 text-zinc-400" aria-hidden="true" />
                   <span>Fases Biomecânicas do Exercício</span>
                 </div>
 
@@ -237,7 +242,7 @@ export default function ExerciseModal({ exercise, onClose }) {
 
               {/* Dica Científica Baseada em Evidências & Para Que Serve */}
               <div className="pt-1 text-xs text-zinc-300 flex items-start gap-2.5">
-                <Award className="w-4 h-4 text-accent-hover shrink-0 mt-0.5" />
+                <Award className="w-4 h-4 text-accent-hover shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <strong className="block text-white font-bold mb-0.5 text-[11px]">
                     Finalidade & Propósito do Exercício (Para que serve):
@@ -251,7 +256,7 @@ export default function ExerciseModal({ exercise, onClose }) {
           {/* ABA 2: PASSO A PASSO TÉCNICO */}
           {activeTab === 'steps' && (
             <div className="space-y-3 animate-fadeIn">
-              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
                 Execução Técnica Padrão Ouro
               </h3>
               <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
@@ -275,7 +280,7 @@ export default function ExerciseModal({ exercise, onClose }) {
               {/* Checkpoints de Alinhamento */}
               <div className="pb-4 space-y-2">
                 <div className="flex items-center gap-2 text-zinc-100 font-bold text-xs uppercase tracking-wide">
-                  <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                  <ShieldCheck className="w-4 h-4 text-emerald-500" aria-hidden="true" />
                   <span>Checkpoints de Alinhamento e Postura</span>
                 </div>
                 <ul className="space-y-1.5 text-xs text-zinc-300">
@@ -291,7 +296,7 @@ export default function ExerciseModal({ exercise, onClose }) {
               {/* Padrão de Respiração */}
               <div className="py-4 space-y-1">
                 <div className="flex items-center gap-2 text-zinc-100 font-bold text-xs uppercase tracking-wide">
-                  <Wind className="w-4 h-4 text-accent-hover" />
+                  <Wind className="w-4 h-4 text-accent-hover" aria-hidden="true" />
                   <span>Padrão de Respiração</span>
                 </div>
                 <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-medium">
@@ -303,7 +308,7 @@ export default function ExerciseModal({ exercise, onClose }) {
               <div className="py-4">
                 <div className="border-l-2 border-rose-500/70 pl-3.5 space-y-1">
                   <div className="flex items-center gap-2 text-rose-400 font-bold text-xs uppercase tracking-wide">
-                    <AlertCircle className="w-4 h-4 text-rose-500" />
+                    <AlertCircle className="w-4 h-4 text-rose-500" aria-hidden="true" />
                     <span>Erro Crítico a Evitar</span>
                   </div>
                   <p className="text-xs sm:text-sm text-rose-200/90 leading-relaxed font-medium">
@@ -314,7 +319,7 @@ export default function ExerciseModal({ exercise, onClose }) {
 
               {/* Intervalo de Descanso */}
               <div className="pt-4 text-xs text-zinc-300 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
                 <span>Intervalo ideal entre séries: <strong className="text-white font-bold font-mono tabular-nums">{exercise.restTime || 60} segundos</strong>.</span>
               </div>
             </div>
@@ -337,22 +342,23 @@ export default function ExerciseModal({ exercise, onClose }) {
                   preference === value ? 'bg-accent/70 text-white border-accent-hover' : 'border-white/[0.08] text-zinc-300 hover:text-white'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4" aria-hidden="true" />
                 {label}
               </button>
             ))}
           </div>
           {preference && (
-            <p className="text-[11px] text-zinc-500 text-center">
+            <p className="text-[11px] text-zinc-400 text-center">
               {preference === 'favorite' ? 'O plano passa a preferir este exercício.' : 'O plano troca este exercício por um equivalente.'} Vale na próxima atualização do plano.
             </p>
           )}
           <button
+            type="button"
             onClick={onClose}
             className="w-full min-h-[48px] py-3.5 rounded-full bg-primary text-app hover:bg-primary-hover font-bold text-sm transition-colors active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>Executar com Técnica Perfeita</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </ModalPanel>

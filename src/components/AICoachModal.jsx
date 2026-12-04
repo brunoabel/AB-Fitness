@@ -5,6 +5,7 @@ import CoachAvatar from './coach/CoachAvatar';
 import CoachChatMessage from './coach/CoachChatMessage';
 import CoachIntro from './coach/CoachIntro';
 import { ModalBackdrop, ModalPanel } from './ui/Modal';
+import { friendlyError } from './ui/friendlyError';
 import { useAuth } from '../context';
 import { sendMessageToCoach } from '../services/abCoach/coachService';
 import { toAppWorkout } from '../services/abCoach/adapter';
@@ -141,9 +142,12 @@ export default function AICoachModal({
       triggerHaptic(20);
     } catch (err) {
       console.error('Erro na conversa com AB Coach:', err);
-      const errorText = err.message || 'Falha ao ligar ao assistente AB Coach.';
-      const isQuotaError = err.code === 'COACH_QUOTA';
-      const isAuthError = !isQuotaError && (errorText.includes('conectado') || errorText.includes('login') || errorText.includes('sessão'));
+      const rawError = err?.message || '';
+      const isQuotaError = err?.code === 'COACH_QUOTA';
+      const isAuthError = !isQuotaError && (rawError.includes('conectado') || rawError.includes('login') || rawError.includes('sessão'));
+      const errorText = isQuotaError
+        ? rawError || 'Atingiste o limite de mensagens do AB Coach.'
+        : friendlyError(err, 'Não foi possível ligar ao AB Coach. Tenta de novo.');
 
       setMessages((prev) => [
         ...prev,
@@ -275,7 +279,7 @@ export default function AICoachModal({
           <ModalPanel
             onClose={onClose}
             ariaLabel="AB Coach IA"
-            className="w-full sm:max-w-2xl bg-app rounded-t-3xl sm:rounded-2xl overflow-hidden border border-white/[0.08] flex flex-col h-[94vh] sm:h-[86vh]"
+            className="w-full sm:max-w-2xl bg-app rounded-t-3xl sm:rounded-2xl overflow-hidden border border-white/[0.08] flex flex-col h-[min(94dvh,calc(100dvh-env(safe-area-inset-top,0px)-12px))] sm:h-[86dvh]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 bg-app border-b border-white/[0.06] flex items-center justify-between">
@@ -300,13 +304,14 @@ export default function AICoachModal({
                     type="button"
                     onClick={handleClearHistory}
                     title="Limpar conversa"
+                    aria-label={confirmClearChat ? 'Confirmar limpar conversa' : 'Limpar conversa'}
                     className={`tap-44 p-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                       confirmClearChat
                         ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300'
                         : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06]'
                     }`}
                   >
-                    {confirmClearChat ? 'Confirmar limpar?' : <RotateCcw className="w-4 h-4 stroke-[1.8]" />}
+                    {confirmClearChat ? 'Confirmar limpar?' : <RotateCcw className="w-4 h-4 stroke-[1.8]" aria-hidden="true" />}
                   </button>
                 )}
 
@@ -320,7 +325,7 @@ export default function AICoachModal({
                   aria-label="Fechar"
                   className="tap-44 p-2 rounded-full text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors cursor-pointer"
                 >
-                  <X className="w-5 h-5 stroke-[1.8]" />
+                  <X className="w-5 h-5 stroke-[1.8]" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -426,7 +431,7 @@ export default function AICoachModal({
                       if (onOpenAuth) onOpenAuth();
                       onClose();
                     }}
-                    className="px-3.5 py-1.5 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[11px] shrink-0 transition-colors cursor-pointer"
+                    className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-xs shrink-0 transition-colors cursor-pointer"
                   >
                     Entrar
                   </button>
@@ -446,7 +451,7 @@ export default function AICoachModal({
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder="Pede um treino específico (ex.: peitoral inferior, 35 min, dor no ombro)..."
                   disabled={isLoading}
-                  className="flex-1 bg-surface border border-white/[0.08] focus:border-accent-hover rounded-full px-4 py-2.5 text-xs sm:text-sm text-zinc-100 placeholder-zinc-400 outline-none transition-colors min-h-[44px]"
+                  className="flex-1 bg-surface border border-white/[0.08] focus:border-accent-hover rounded-full px-4 py-2.5 text-base sm:text-sm text-zinc-100 placeholder-zinc-400 outline-none transition-colors min-h-[44px]"
                 />
 
                 <button
@@ -459,7 +464,7 @@ export default function AICoachModal({
                       : 'bg-white/[0.04] text-zinc-500 cursor-not-allowed border-white/[0.06]'
                   }`}
                 >
-                  <Send className="w-4 h-4 stroke-[2]" />
+                  <Send className="w-4 h-4 stroke-[2]" aria-hidden="true" />
                 </button>
               </form>
             </div>

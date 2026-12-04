@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../context';
 import { triggerHaptic } from '../utils/audio';
+import { friendlyError } from './ui/friendlyError';
 
 const CODE_LENGTH = 8;
 
@@ -12,7 +13,7 @@ function codeErrorMessage(err) {
   if (err?.code === 'otp_expired' || msg.includes('expired') || msg.includes('invalid')) {
     return 'Código inválido ou expirado. Usa os 8 dígitos do e-mail mais recente ou pede um novo.';
   }
-  return err?.message || 'Não foi possível confirmar o código.';
+  return friendlyError(err, 'Não foi possível confirmar o código.');
 }
 
 // Confirmação do registo pelo código de 8 dígitos do e-mail: não depende do link, que no iPhone abre no Safari e não na app

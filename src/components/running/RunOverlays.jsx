@@ -25,20 +25,21 @@ export default function RunOverlays({
       <RunPermissionModal {...{ handleStartCountdown, setShowPermissionModal, showPermissionModal }} />
 
       {sessionStatus === 'countdown' && (
-        <div
+        <button
+          type="button"
           onClick={handleSkipCountdown}
-          className="py-20 text-center flex flex-col items-center justify-center animate-scaleUp cursor-pointer select-none"
+          className="w-full py-20 text-center flex flex-col items-center justify-center animate-scaleUp cursor-pointer select-none"
         >
           <span className="font-display text-8xl sm:text-9xl font-semibold text-white tracking-[-0.04em] tabular-nums">
             {countdown}
           </span>
           <p className="text-sm font-medium text-zinc-300 mt-4">
-            Prepara-te — a corrida vai começar
+            Prepara-te, a corrida vai começar
           </p>
-          <span className="text-xs font-semibold text-zinc-500 hover:text-white mt-3 transition-colors">
+          <span className="text-xs font-semibold text-zinc-400 hover:text-white mt-3 transition-colors">
             Tocar para arrancar já
           </span>
-        </div>
+        </button>
       )}
 
       {selectedRunForShare && (

@@ -25,9 +25,8 @@ function sessionDate(w) {
 const fmtKg = (n) => (Math.round(n * 10) / 10).toLocaleString('pt-PT');
 
 /** Resumos de cada linha, calculados a partir dos dados locais. */
-function useSummaries(history, postsCount) {
+function useSummaries(history, postsCount, now) {
   return useMemo(() => {
-    const now = new Date();
     const thisMonth = history.filter((w) => {
       const d = sessionDate(w);
       return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
@@ -52,7 +51,7 @@ function useSummaries(history, postsCount) {
       body: lastWeight !== null ? `${fmtKg(lastWeight)} kg` : 'Registar',
       posts: String(postsCount)
     };
-  }, [history, postsCount]);
+  }, [history, postsCount, now]);
 }
 
 const ROWS = [
@@ -118,7 +117,7 @@ function PushedScreen({ title, onBack, children }) {
             }}
             className="min-h-[44px] pl-1 pr-3 inline-flex items-center gap-0.5 text-[15px] text-white cursor-pointer"
           >
-            <ChevronLeft className="w-6 h-6 -ml-0.5" strokeWidth={2} />
+            <ChevronLeft className="w-6 h-6 -ml-0.5" strokeWidth={2} aria-hidden="true" />
             Perfil
           </button>
         </div>
@@ -141,7 +140,8 @@ function PushedScreen({ title, onBack, children }) {
  */
 export default function ProfileDashboard({ history = [], postsCount = 0, renderPosts }) {
   const [open, setOpen] = useState(null);
-  const summaries = useSummaries(history, postsCount);
+  const [now] = useState(() => new Date());
+  const summaries = useSummaries(history, postsCount, now);
   const current = ROWS.find((r) => r.id === open);
 
   return (
@@ -162,7 +162,7 @@ export default function ProfileDashboard({ history = [], postsCount = 0, renderP
                 className="group w-full min-h-[52px] pl-3.5 flex items-center gap-3 text-left cursor-pointer touch-manipulation active:bg-white/[0.05] transition-colors"
               >
                 <span className="shrink-0 w-[30px] h-[30px] rounded-[9px] bg-surface-3 flex items-center justify-center">
-                  <Icon className="w-[17px] h-[17px] text-white" strokeWidth={1.9} />
+                  <Icon className="w-[17px] h-[17px] text-white" strokeWidth={1.9} aria-hidden="true" />
                 </span>
                 <span
                   className={`flex-1 min-w-0 min-h-[52px] pr-3 flex items-center gap-2 ${
@@ -170,8 +170,8 @@ export default function ProfileDashboard({ history = [], postsCount = 0, renderP
                   }`}
                 >
                   <span className="flex-1 text-[15px] text-white">{row.label}</span>
-                  <span className="text-[15px] text-zinc-500 tabular-nums truncate">{summaries[row.id]}</span>
-                  <ChevronRight className="w-4 h-4 text-zinc-600 group-hover:text-zinc-400 shrink-0" strokeWidth={2} />
+                  <span className="text-[15px] text-zinc-400 tabular-nums truncate">{summaries[row.id]}</span>
+                  <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-zinc-200 shrink-0" strokeWidth={2} aria-hidden="true" />
                 </span>
               </button>
             </li>

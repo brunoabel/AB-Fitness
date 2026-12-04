@@ -43,6 +43,7 @@ export default function RunHome({
   const [openMenuRunId, setOpenMenuRunId] = useState(null);
   const [confirmDeleteRunId, setConfirmDeleteRunId] = useState(null);
   const [showGuided, setShowGuided] = useState(false);
+  const [todayDayId] = useState(() => new Date().getDay());
   const records = useMemo(() => computePersonalRecords(runsHistory), [runsHistory]);
   const guidedOptions = useMemo(
     () => GUIDED_SESSION_ORDER.map((id) => buildGuidedTarget(id, { weeklyGoalKm })),
@@ -57,7 +58,7 @@ export default function RunHome({
       0
     );
     const schedule = getLocalCustomPlan() || WEEKLY_SCHEDULE;
-    const todayPlan = schedule.find((d) => d.dayId === new Date().getDay());
+    const todayPlan = schedule.find((d) => d.dayId === todayDayId);
     const exercises = Array.isArray(todayPlan?.exercises) ? todayPlan.exercises : [];
     const isLegDayToday = !todayPlan?.isRestDay && exercises.some((ex) =>
       legIds.some((id) => exerciseTargetsRegion(ex, id))
@@ -67,7 +68,7 @@ export default function RunHome({
       legFatiguePct: Math.round(legFatiguePct),
       isLegDayToday
     };
-  }, [recovery.muscles]);
+  }, [recovery.muscles, todayDayId]);
 
   if (sessionStatus !== 'idle') return null;
 
@@ -122,7 +123,7 @@ export default function RunHome({
             {weekly.motivationLine}
           </p>
           {totalKmsAccumulated > 0 && (
-            <span className="text-zinc-500 tabular-nums">
+            <span className="text-zinc-400 tabular-nums">
               Total: {totalKmsAccumulated.toFixed(0)} km · {runsHistory.length} {runsHistory.length === 1 ? 'corrida' : 'corridas'}
             </span>
           )}
@@ -211,7 +212,7 @@ export default function RunHome({
               setShowGuided((v) => !v);
             }}
             aria-expanded={showGuided || Boolean(selectedTarget?.guided)}
-            className="text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer py-1"
+            className="min-h-[44px] inline-flex items-center text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer py-1"
           >
             Sessões guiadas por voz
           </button>
@@ -249,7 +250,7 @@ export default function RunHome({
         {(gpsError || permissionState === 'denied') && !isSimulation && (
           <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-200 text-xs space-y-1.5">
             <div className="flex items-center gap-2 font-bold text-red-300">
-              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{gpsError || (isNativeApp() ? 'Localização desativada para a app.' : 'Localização bloqueada no navegador.')}</span>
             </div>
             <p className="text-zinc-300 leading-relaxed">
@@ -271,7 +272,7 @@ export default function RunHome({
           onClick={handleRequestStartRun}
           className="w-full min-h-[58px] py-4 px-6 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-base flex items-center justify-center gap-2.5 cursor-pointer"
         >
-          <Play className="w-5 h-5 fill-current" />
+          <Play className="w-5 h-5 fill-current" aria-hidden="true" />
           <span>
             {selectedTarget && selectedTarget.type !== 'free'
               ? `Começar · ${selectedTarget.label}`
@@ -304,7 +305,7 @@ export default function RunHome({
             Últimas corridas
           </h2>
           {runsHistory.length > 0 && (
-            <span className="text-xs text-zinc-500 tabular-nums">
+            <span className="text-xs text-zinc-400 tabular-nums">
               {runsHistory.length}
             </span>
           )}
@@ -330,7 +331,7 @@ export default function RunHome({
                         {Number(run.distanceKm).toFixed(2)}
                         <span className="text-xs font-medium text-zinc-400 ml-1">km</span>
                       </span>
-                      <span className="text-xs text-zinc-500">
+                      <span className="text-xs text-zinc-400">
                         · {formatRunRelativeDate(run.date || run.timestamp)}
                       </span>
                       {run.isSimulation && (
@@ -358,9 +359,10 @@ export default function RunHome({
                       }}
                       className="min-h-[44px] min-w-[44px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
                       aria-label="Mais opções"
+                      aria-expanded={menuOpen}
                       title="Mais opções"
                     >
-                      <MoreHorizontal className="w-4 h-4" />
+                      <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
 
@@ -378,7 +380,7 @@ export default function RunHome({
                         }}
                         className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
                       >
-                        <Share2 className="w-3.5 h-3.5" />
+                        <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Partilhar cartão</span>
                       </button>
                       {run.coordinates && run.coordinates.length > 0 && (
@@ -391,7 +393,7 @@ export default function RunHome({
                           }}
                           className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
                         >
-                          <Download className="w-3.5 h-3.5" />
+                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Exportar GPX</span>
                         </button>
                       )}
@@ -409,7 +411,7 @@ export default function RunHome({
                         }}
                         className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{confirmDeleteRunId === run.id ? 'Confirmar eliminação' : 'Eliminar registo'}</span>
                       </button>
                     </div>
@@ -422,14 +424,14 @@ export default function RunHome({
       </div>
 
       {/* 4. Opção discreta de Passadeira / Simulação (fora do foco principal) */}
-      <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500">
+      <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
         <button
           type="button"
           onClick={() => {
             setIsSimulation(!isSimulation);
             triggerHaptic(10);
           }}
-          className="hover:text-zinc-300 transition-colors cursor-pointer py-1"
+          className="min-h-[44px] inline-flex items-center hover:text-zinc-200 transition-colors cursor-pointer py-1"
         >
           {isSimulation ? 'Sair do modo passadeira (voltar ao GPS)' : 'Correr sem GPS (modo passadeira)'}
         </button>
@@ -441,7 +443,7 @@ export default function RunHome({
               setSimulationMode((prev) => (prev === 'normal' ? 'noisy' : 'normal'));
               triggerHaptic(8);
             }}
-            className="text-zinc-500 hover:text-zinc-300 transition-colors cursor-pointer py-1"
+            className="min-h-[44px] inline-flex items-center text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer py-1"
           >
             Perfil: {simulationMode === 'noisy' ? 'Variação alta' : 'Estável'}
           </button>

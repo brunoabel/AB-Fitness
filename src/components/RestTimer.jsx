@@ -590,7 +590,7 @@ export default function RestTimer({
           <div className="mb-2 animate-fadeIn">
             <div className="glass-dock text-white p-3.5 rounded-3xl flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <Bell className="w-4 h-4 text-white shrink-0" strokeWidth={1.75} />
+                <Bell className="w-4 h-4 text-white shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <div className="min-w-0">
                   <strong className="block text-xs font-semibold leading-tight text-white">
                     Descanso concluído
@@ -628,9 +628,9 @@ export default function RestTimer({
                   aria-label={isActive ? 'Pausar descanso' : 'Retomar descanso'}
                 >
                   {isActive ? (
-                    <Pause className="w-4 h-4 fill-current" />
+                    <Pause className="w-4 h-4 fill-current" aria-hidden="true" />
                   ) : (
-                    <Play className="w-4 h-4 fill-current ml-0.5" />
+                    <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
                   )}
                 </button>
 
@@ -660,7 +660,7 @@ export default function RestTimer({
                     <span className="font-display text-2xl font-bold tracking-[-0.02em] text-white tabular-nums">
                       {formatTime(timeLeft > 0 ? timeLeft : totalSeconds)}
                     </span>
-                    <span className="text-[11px] text-zinc-500 tabular-nums font-display">
+                    <span className="text-[11px] text-zinc-400 tabular-nums font-display">
                       / {totalSeconds}s
                     </span>
                   </div>
@@ -687,19 +687,20 @@ export default function RestTimer({
                   title="Parar e ocultar temporizador"
                   aria-label="Ocultar temporizador"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setIsExpanded(!isExpanded)}
+                  aria-expanded={isExpanded}
                   className="tap-44 p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] active:scale-[0.95] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer"
                   aria-label={isExpanded ? 'Fechar tempos de descanso' : 'Tempos de descanso'}
                 >
                   {isExpanded ? (
-                    <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                   ) : (
-                    <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                   )}
                 </button>
               </div>
@@ -723,16 +724,16 @@ export default function RestTimer({
                         triggerHaptic(8);
                       }}
                       aria-pressed={restVoiceEnabled}
-                      className={`min-h-[36px] px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer ${
+                      className={`min-h-[44px] px-3 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1.5 border transition-colors cursor-pointer ${
                         restVoiceEnabled
                           ? 'bg-accent/70 text-white border-accent-hover'
                           : 'bg-transparent text-zinc-400 border-white/[0.08] hover:text-zinc-200'
                       }`}
                     >
                       {restVoiceEnabled ? (
-                        <Volume2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        <Volume2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       ) : (
-                        <VolumeX className="w-3.5 h-3.5" strokeWidth={1.75} />
+                        <VolumeX className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       )}
                       <span>Voz {restVoiceEnabled ? 'ativa' : 'desligada'}</span>
                     </button>
@@ -743,6 +744,7 @@ export default function RestTimer({
                     <button
                       key={sec}
                       type="button"
+                      aria-pressed={totalSeconds === sec}
                       onClick={() => selectPreset(sec)}
                       className={`min-h-[44px] px-1 rounded-full text-xs font-semibold tabular-nums touch-manipulation transition-colors cursor-pointer border ${
                         totalSeconds === sec
@@ -768,7 +770,7 @@ export default function RestTimer({
               className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full glass-btn text-zinc-100 hover:text-white text-xs font-semibold cursor-pointer select-none"
               title="Iniciar descanso"
             >
-              <Play className="w-3 h-3 text-white fill-current" />
+              <Play className="w-3 h-3 text-white fill-current" aria-hidden="true" />
               <span>Descanso</span>
               <span className="font-display tabular-nums text-zinc-400 font-normal">{totalSeconds}s</span>
             </button>

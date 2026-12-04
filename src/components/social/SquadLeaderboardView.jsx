@@ -14,7 +14,7 @@ function rankColor(index) {
   if (index === 0) return 'text-white font-black';
   if (index === 1) return 'text-zinc-300 font-bold';
   if (index === 2) return 'text-zinc-400 font-bold';
-  return 'text-zinc-600';
+  return 'text-zinc-400';
 }
 
 /** Classificação semanal do Squad: linhas abertas com divisores finos, H2H e chat direto. */
@@ -48,7 +48,7 @@ export default function SquadLeaderboardView({
     return (
       <div className="py-14 px-4 text-center">
         <span className="mx-auto w-12 h-12 rounded-full bg-white/[0.05] flex items-center justify-center text-zinc-400">
-          <Users className="w-5 h-5" strokeWidth={1.75} />
+          <Users className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
         </span>
         <h3 className="mt-4 font-heading text-[18px] font-bold text-white">
           Constrói o teu círculo de treino
@@ -65,7 +65,7 @@ export default function SquadLeaderboardView({
             }}
             className="mt-5 min-h-[44px] px-5 rounded-full bg-white text-black text-[13px] font-bold inline-flex items-center gap-2 hover:bg-zinc-200 transition-colors cursor-pointer touch-manipulation"
           >
-            <Share2 className="w-4 h-4" strokeWidth={2} />
+            <Share2 className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
             Convidar amigos
           </button>
         )}
@@ -92,7 +92,7 @@ export default function SquadLeaderboardView({
                   triggerHaptic(6);
                   setMetric(opt.id);
                 }}
-                className={`min-h-[36px] px-3.5 rounded-full text-[13px] font-semibold cursor-pointer touch-manipulation transition-colors ${
+                className={`min-h-[44px] px-4 rounded-full text-[13px] font-semibold cursor-pointer touch-manipulation transition-colors ${
                   active ? 'bg-primary text-app' : 'text-zinc-400 hover:text-white'
                 }`}
               >
@@ -142,7 +142,7 @@ export default function SquadLeaderboardView({
 
                 {s.streak != null && s.streak > 0 && (
                   <span className="inline-flex items-center gap-1 font-display text-[14px] font-semibold text-white tabular-nums shrink-0 pr-1">
-                    <Flame className="w-3.5 h-3.5 text-zinc-300" strokeWidth={2} />
+                    <Flame className="w-3.5 h-3.5 text-zinc-300" strokeWidth={2} aria-hidden="true" />
                     {s.streak}d
                   </span>
                 )}
@@ -159,7 +159,7 @@ export default function SquadLeaderboardView({
                   title={`Conversar com ${displayName}`}
                   className="min-w-[44px] min-h-[44px] rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation transition-colors"
                 >
-                  <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} />
+                  <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -168,9 +168,9 @@ export default function SquadLeaderboardView({
                     onOpenH2H(friendPayload);
                   }}
                   aria-label={`Comparar com ${displayName}`}
-                  className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-600 group-hover:text-zinc-300 cursor-pointer touch-manipulation transition-colors"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-400 group-hover:text-zinc-200 cursor-pointer touch-manipulation transition-colors"
                 >
-                  <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
+                  <ChevronRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
             </li>

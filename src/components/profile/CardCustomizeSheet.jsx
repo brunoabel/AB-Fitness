@@ -57,14 +57,14 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
             }}
             className="w-full min-h-[52px] flex items-center gap-3 border-y border-white/[0.06] text-left cursor-pointer"
           >
-            <UserRound className="w-[18px] h-[18px] text-zinc-400 shrink-0" strokeWidth={1.75} />
+            <UserRound className="w-[18px] h-[18px] text-zinc-400 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span className="flex-1 text-sm text-white">Foto, nome e bio</span>
-            <ChevronRight className="w-4 h-4 text-zinc-600 shrink-0" strokeWidth={2} />
+            <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" strokeWidth={2} aria-hidden="true" />
           </button>
         )}
 
         <div className="space-y-3">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Tema</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Tema</p>
           <div className="grid grid-cols-4 gap-3">
             {CARD_THEMES.map((t) => {
               const on = coverStyle === t.id;
@@ -85,7 +85,7 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
                     }`}
                     style={{ background: themeBackground(t) }}
                   >
-                    {on && <Check className="w-4 h-4 text-white" strokeWidth={2} />}
+                    {on && <Check className="w-4 h-4 text-white" strokeWidth={2} aria-hidden="true" />}
                   </span>
                   <span className={`text-[11px] font-medium ${on ? 'text-white' : 'text-zinc-400'}`}>{t.label}</span>
                 </button>
@@ -96,8 +96,8 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
 
         <div className="space-y-3">
           <div className="flex items-baseline justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Métricas</p>
-            <span className="text-[11px] text-zinc-500 tabular-nums">{selected.length} de 3</span>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Métricas</p>
+            <span className="text-[11px] text-zinc-400 tabular-nums">{selected.length} de 3</span>
           </div>
           <ul className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
             {CARD_METRICS.map((m) => {
@@ -113,7 +113,7 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
                   >
                     <span className="min-w-0">
                       <span className="block text-sm text-white">{m.label}</span>
-                      {!m.server && <span className="block text-[11px] text-zinc-500">Só no teu cartão e nas partilhas</span>}
+                      {!m.server && <span className="block text-[11px] text-zinc-400">Só no teu cartão e nas partilhas</span>}
                     </span>
                     <span
                       className={`shrink-0 w-6 h-6 rounded-full border flex items-center justify-center text-[11px] font-semibold tabular-nums ${

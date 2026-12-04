@@ -104,7 +104,7 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
             value={raceDate}
             min={minDate}
             onChange={(e) => setRaceDate(e.target.value)}
-            className="w-full min-h-[48px] px-4 rounded-2xl bg-surface-2 border border-white/[0.08] text-white text-sm [color-scheme:dark]"
+            className="w-full min-h-[48px] px-4 rounded-2xl bg-surface-2 border border-white/[0.08] text-white text-base sm:text-sm [color-scheme:dark]"
           />
         </label>
 
@@ -147,7 +147,7 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
               Considera uma distância mais curta primeiro.
             </p>
           )}
-          <p className="text-xs text-zinc-500 leading-relaxed">
+          <p className="text-xs text-zinc-400 leading-relaxed">
             Plano genérico com base em prática comum de treinadores: cerca de 80% leve, um treino forte por semana,
             longão a subir e redução antes da prova. Não substitui um treinador nem acompanhamento médico.
           </p>
@@ -184,7 +184,7 @@ export default function RacePlanSection({ config, setConfig, runsHistory, select
           className="w-full min-h-[52px] flex items-center justify-between gap-3 py-2 border-y border-white/[0.06] text-left cursor-pointer"
         >
           <span className="flex items-center gap-2.5">
-            <Flag className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
+            <Flag className="w-4 h-4 text-zinc-400" strokeWidth={1.75} aria-hidden="true" />
             <span>
               <span className="text-sm font-semibold text-white block">Preparar uma prova</span>
               <span className="text-xs text-zinc-400 block">5K a maratona, com sessões guiadas semana a semana.</span>
@@ -242,10 +242,10 @@ export default function RacePlanSection({ config, setConfig, runsHistory, select
                   }`}
                   aria-label={s.done ? 'Feita' : 'Por fazer'}
                 >
-                  {s.done && <Check className="w-3 h-3" strokeWidth={3} />}
+                  {s.done && <Check className="w-3 h-3" strokeWidth={3} aria-hidden="true" />}
                 </span>
                 <div className="flex-1 min-w-0">
-                  <span className={`text-sm font-semibold block truncate ${s.done ? 'text-zinc-500' : 'text-white'}`}>{s.label}</span>
+                  <span className={`text-sm font-semibold block truncate ${s.done ? 'text-zinc-400' : 'text-white'}`}>{s.label}</span>
                   {isNext && legsTired && ['intervals', 'tempo', 'long_run'].includes(s.kind) && (
                     <span className="text-[11px] font-medium text-zinc-300 block">Pernas cansadas hoje: faz primeiro a Z2 ou adia um dia.</span>
                   )}
@@ -257,7 +257,7 @@ export default function RacePlanSection({ config, setConfig, runsHistory, select
                       triggerHaptic(8);
                       setSelectedTarget(s.target);
                     }}
-                    className={`min-h-[36px] px-3 rounded-full text-xs font-semibold cursor-pointer shrink-0 ${
+                    className={`min-h-[44px] px-3.5 rounded-full text-xs font-semibold cursor-pointer shrink-0 ${
                       active ? 'bg-accent/70 border border-accent-hover text-white' : 'glass-btn text-zinc-100'
                     }`}
                   >
@@ -276,7 +276,7 @@ export default function RacePlanSection({ config, setConfig, runsHistory, select
     <div className="space-y-2 relative">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-heading text-base font-bold text-white tracking-tight flex items-center gap-2">
-          <Flag className="w-4 h-4 text-zinc-300" strokeWidth={1.75} />
+          <Flag className="w-4 h-4 text-zinc-300" strokeWidth={1.75} aria-hidden="true" />
           {header}
         </h2>
         <button
@@ -287,9 +287,10 @@ export default function RacePlanSection({ config, setConfig, runsHistory, select
             setMenuOpen((v) => !v);
           }}
           aria-label="Opções do plano"
+          aria-expanded={menuOpen}
           className="min-h-[44px] min-w-[44px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center cursor-pointer"
         >
-          <MoreHorizontal className="w-4 h-4" />
+          <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
       {menuOpen && (

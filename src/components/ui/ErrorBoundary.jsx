@@ -61,11 +61,11 @@ export default class ErrorBoundary extends Component {
       <div
         role="alert"
         className={`${
-          compact ? 'min-h-[280px] mx-4 my-6 rounded-3xl border border-white/[0.08] bg-surface' : 'min-h-dvh bg-app'
+          compact ? 'min-h-[280px] mx-4 my-6 rounded-3xl border border-white/[0.08] bg-surface' : 'min-h-dvh bg-app safe-top safe-bottom'
         } flex flex-col items-center justify-center p-6 text-center`}
       >
         <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center mb-4">
-          <AlertTriangle className="w-6 h-6 text-rose-400" />
+          <AlertTriangle className="w-6 h-6 text-rose-400" aria-hidden="true" />
         </div>
         <h2 className="font-heading text-lg font-bold text-white tracking-[-0.02em]">
           {heading}
@@ -80,8 +80,8 @@ export default class ErrorBoundary extends Component {
             onClick={this.handleRetry}
             className="min-h-[44px] px-5 rounded-full bg-white text-black hover:bg-zinc-200 font-semibold text-xs inline-flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Tentar novamente</span>
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Tentar de novo</span>
           </button>
 
           {!compact && typeof window !== 'undefined' && (

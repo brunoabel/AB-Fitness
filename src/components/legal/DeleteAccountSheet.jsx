@@ -5,16 +5,16 @@ import { Sheet } from '../social/ui';
 import { useAuth } from '../../context';
 import { deleteMyAccount } from '../../services/accountService';
 import { triggerHaptic } from '../../utils/audio';
+import { isNativeApp } from '../../platform/native.js';
+import { friendlyError } from '../ui/friendlyError';
 
 const WORD = 'ELIMINAR';
-const ERASED = [
+const ERASED_BASE = [
   'Conta, perfil de atleta e fotografia',
   'Treinos, cargas, recordes e planos',
   'Dados de saúde: peso, altura, lesões, check-ins e fadiga',
   'Corridas e percursos GPS',
-  'Amizades e atividade partilhada',
-  'Subscrição paga no site (cancelada de imediato)',
-  'Dados guardados neste aparelho'
+  'Amizades e atividade partilhada'
 ];
 
 /** Direito ao apagamento: confirmação por palavra, eliminação imediata e irreversível no servidor e no aparelho. */
@@ -24,22 +24,32 @@ export default function DeleteAccountSheet({ onClose }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const ready = typed.trim().toUpperCase() === WORD && !busy;
+  const erasedItems = [
+    ...ERASED_BASE,
+    ...(isNativeApp() ? [] : ['Subscrição paga no site (cancelada de imediato)']),
+    'Dados guardados neste aparelho'
+  ];
 
   const confirm = async () => {
     if (!ready) return;
     triggerHaptic(20);
     setBusy(true);
     setError('');
-    const res = await deleteMyAccount(user?.id);
-    if (!res.ok) {
-      setBusy(false);
-      setError(res.error || 'Não foi possível eliminar a conta. Tente novamente.');
-      return;
-    }
     try {
-      await signOut({ accountDeleted: true });
-    } catch { /* a conta já não existe; a sessão local é limpa abaixo */ }
-    window.location.replace('/');
+      const res = await deleteMyAccount(user?.id);
+      if (!res.ok) {
+        setBusy(false);
+        setError(friendlyError(res.error, 'Não foi possível eliminar a conta. Tenta de novo.'));
+        return;
+      }
+      try {
+        await signOut({ accountDeleted: true });
+      } catch { /* a conta já não existe; a sessão local é limpa abaixo */ }
+      window.location.replace('/');
+    } catch (err) {
+      setBusy(false);
+      setError(friendlyError(err, 'Não foi possível eliminar a conta. Tenta de novo.'));
+    }
   };
 
   return (
@@ -72,7 +82,7 @@ export default function DeleteAccountSheet({ onClose }) {
 
       <p className="mt-5 text-[13px] text-zinc-400">Vai ser eliminado:</p>
       <ul className="mt-2 space-y-2">
-        {ERASED.map((t) => (
+        {erasedItems.map((t) => (
           <li key={t} className="relative pl-5 text-[14px] text-zinc-200 before:absolute before:left-0 before:top-[0.6em] before:w-1.5 before:h-1.5 before:rounded-full before:bg-white/40">{t}</li>
         ))}
       </ul>
@@ -82,7 +92,7 @@ export default function DeleteAccountSheet({ onClose }) {
       </p>
 
       <label htmlFor="delete-confirm" className="mt-6 block text-[14px] text-zinc-200">
-        Para confirmar, escreva <strong className="text-white tracking-wide">{WORD}</strong>
+        Para confirmar, escreve <strong className="text-white tracking-wide">{WORD}</strong>
       </label>
       <input
         id="delete-confirm"

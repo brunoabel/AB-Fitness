@@ -192,9 +192,15 @@ export default function AthleteManualModal({ onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-4 animate-fadeIn">
-      <div 
-        className="w-full h-full sm:h-auto sm:max-h-[94vh] sm:max-w-2xl bg-app text-zinc-100 sm:rounded-2xl flex flex-col overflow-hidden border border-white/[0.08] animate-slideUp select-none"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-4 animate-fadeIn"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Manuais do atleta"
+        className="w-full h-full sm:h-auto sm:max-h-[94dvh] sm:max-w-2xl bg-app text-zinc-100 sm:rounded-2xl flex flex-col overflow-hidden border border-white/[0.08] animate-slideUp select-none"
         onClick={(e) => e.stopPropagation()}
         style={{
           paddingTop: 'env(safe-area-inset-top, 0px)',
@@ -207,12 +213,13 @@ export default function AthleteManualModal({ onClose }) {
         <div className="p-3.5 sm:p-4 border-b border-white/[0.06] bg-app flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={onClose}
-              className="h-9 px-3 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 hover:text-white flex items-center gap-1.5 text-xs font-semibold active:scale-95 transition-colors cursor-pointer border border-white/[0.08]"
+              className="min-h-[44px] min-w-[44px] px-3 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 hover:text-white flex items-center justify-center gap-1.5 text-xs font-semibold active:scale-95 transition-colors cursor-pointer border border-white/[0.08]"
               title="Voltar"
               aria-label="Voltar para a aplicação"
             >
-              <ArrowLeft className="w-4 h-4 stroke-[2]" />
+              <ArrowLeft className="w-4 h-4 stroke-[2]" aria-hidden="true" />
               <span className="hidden xs:inline">Voltar</span>
             </button>
 
@@ -229,24 +236,26 @@ export default function AthleteManualModal({ onClose }) {
           <div className="flex items-center gap-2">
             {/* Botão de Índice Geral dos 5 Manuais */}
             <button
+              type="button"
               onClick={() => {
                 setShowIndexSheet(true);
                 triggerHaptic(10);
               }}
-              className="h-9 px-3.5 rounded-full bg-surface hover:bg-surface-2 text-zinc-200 hover:text-white flex items-center gap-1.5 text-xs font-bold active:scale-95 transition-colors cursor-pointer border border-white/[0.08]"
+              className="min-h-[44px] px-3.5 rounded-full bg-surface hover:bg-surface-2 text-zinc-200 hover:text-white flex items-center gap-1.5 text-xs font-bold active:scale-95 transition-colors cursor-pointer border border-white/[0.08]"
               title="Ver Todos os Manuais"
             >
-              <ListFilter className="w-3.5 h-3.5 text-white" />
+              <ListFilter className="w-3.5 h-3.5 text-white" aria-hidden="true" />
               <span>Índice ({tabOptions.length})</span>
             </button>
 
             <button
+              type="button"
               onClick={onClose}
-              className="w-9 h-9 rounded-full bg-surface hover:bg-surface-2 text-zinc-400 hover:text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer border border-white/[0.08]"
+              className="min-w-[44px] min-h-[44px] rounded-full bg-surface hover:bg-surface-2 text-zinc-400 hover:text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer border border-white/[0.08]"
               title="Fechar"
               aria-label="Fechar"
             >
-              <X className="w-4 h-4 stroke-[2.2]" />
+              <X className="w-4 h-4 stroke-[2.2]" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -382,7 +391,7 @@ export default function AthleteManualModal({ onClose }) {
               {manual.philosophy}
             </p>
 
-            <div className="flex items-center justify-between text-[11px] text-zinc-500 pt-1">
+            <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
               <span>Dica: Deslize para a esquerda ou direita para alternar manuais</span>
               <span className="font-mono">{currentIndex + 1}/{tabOptions.length}</span>
             </div>
@@ -392,18 +401,19 @@ export default function AthleteManualModal({ onClose }) {
           <div id="sec-calc" className="py-5 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider">
-                <Calculator className="w-4 h-4 text-white" />
+                <Calculator className="w-4 h-4 text-white" aria-hidden="true" />
                 <span>Calculadora Personalizada de Metas</span>
               </div>
               <div className="flex items-center gap-1.5 font-mono tabular-nums">
-                <label className="text-[11px] text-zinc-400 font-sans font-medium">Peso:</label>
+                <label htmlFor="manual-calc-weight" className="text-[11px] text-zinc-400 font-sans font-medium">Peso:</label>
                 <input
+                  id="manual-calc-weight"
                   type="number"
                   min="40"
                   max="160"
                   value={calcWeight}
                   onChange={(e) => setCalcWeight(Number(e.target.value) || 60)}
-                  className="w-16 text-center font-bold text-xs py-1.5 px-2 rounded-xl bg-surface border border-white/[0.08] text-white font-mono tabular-nums focus:border-accent-hover focus:outline-none"
+                  className="w-16 text-center font-bold text-base sm:text-xs py-1.5 px-2 rounded-xl bg-surface border border-white/[0.08] text-white font-mono tabular-nums focus:border-accent-hover focus:outline-none"
                 />
                 <span className="text-xs text-zinc-400 font-semibold font-sans">kg</span>
               </div>
@@ -417,7 +427,7 @@ export default function AthleteManualModal({ onClose }) {
                 <span className="font-display text-lg font-semibold text-white block mt-0.5 tabular-nums tracking-[-0.02em]">
                   {getProteinTarget()} <span className="text-xs font-medium text-zinc-400">g/dia</span>
                 </span>
-                <span className="text-[11px] text-zinc-500 mt-0.5 block">
+                <span className="text-[11px] text-zinc-400 mt-0.5 block">
                   Para reconstrução muscular
                 </span>
               </div>
@@ -429,7 +439,7 @@ export default function AthleteManualModal({ onClose }) {
                 <span className="font-display text-lg font-semibold text-accent-hover block mt-0.5 tabular-nums tracking-[-0.02em]">
                   {getWaterTarget()} <span className="text-xs font-medium text-zinc-400">L/dia</span>
                 </span>
-                <span className="text-[11px] text-zinc-500 mt-0.5 block">
+                <span className="text-[11px] text-zinc-400 mt-0.5 block">
                   Água para células e tendões
                 </span>
               </div>
@@ -529,18 +539,21 @@ export default function AthleteManualModal({ onClose }) {
         {/* ========================================================= */}
         <div className="p-3 sm:p-4 border-t border-white/[0.06] bg-app flex items-center justify-between gap-2 shrink-0">
           <button
+            type="button"
             onClick={goToPrevManual}
             disabled={currentIndex === 0}
-            className="py-2.5 px-3.5 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 disabled:opacity-20 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-semibold cursor-pointer active:scale-95 transition-colors border border-white/[0.08] shrink-0"
+            aria-label="Manual anterior"
+            className="min-h-[44px] py-2.5 px-3.5 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 disabled:opacity-20 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-semibold cursor-pointer active:scale-95 transition-colors border border-white/[0.08] shrink-0"
             title="Manual Anterior"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             <span className="hidden xs:inline">Anterior</span>
           </button>
 
           <button
+            type="button"
             onClick={handleAdoptGoal}
-            className={`flex-1 py-2.5 px-4 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-colors active:scale-95 cursor-pointer border ${
+            className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-colors active:scale-95 cursor-pointer border ${
               isCurrentGoal || justSavedGoal
                 ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' 
                 : 'bg-accent text-white hover:bg-accent-hover border-accent-hover font-bold'
@@ -548,25 +561,27 @@ export default function AthleteManualModal({ onClose }) {
           >
             {isCurrentGoal || justSavedGoal ? (
               <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 stroke-[2.5]" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 stroke-[2.5]" aria-hidden="true" />
                 <span>O Meu Objetivo Atual</span>
               </>
             ) : (
               <>
-                <Star className="w-4 h-4 stroke-[2.5]" />
+                <Star className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
                 <span>Adotar como Meu Objetivo</span>
               </>
             )}
           </button>
 
           <button
+            type="button"
             onClick={goToNextManual}
             disabled={currentIndex === tabOptions.length - 1}
-            className="py-2.5 px-3.5 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 disabled:opacity-20 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-semibold cursor-pointer active:scale-95 transition-colors border border-white/[0.08] shrink-0"
+            aria-label="Próximo manual"
+            className="min-h-[44px] py-2.5 px-3.5 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 disabled:opacity-20 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-semibold cursor-pointer active:scale-95 transition-colors border border-white/[0.08] shrink-0"
             title="Próximo Manual"
           >
             <span className="hidden xs:inline">Próximo</span>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -574,23 +589,28 @@ export default function AthleteManualModal({ onClose }) {
         {/* MODAL / SHEET DO ÍNDICE GERAL DE TODOS OS 5 MANUAIS */}
         {/* ========================================================= */}
         {showIndexSheet && (
-          <div className="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col justify-end sm:justify-center p-0 sm:p-6 animate-fadeIn">
-            <div 
-              className="bg-app text-zinc-100 rounded-t-3xl sm:rounded-2xl border border-white/[0.08] max-h-[85vh] flex flex-col overflow-hidden animate-slideUp"
+          <div className="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col justify-end sm:justify-center p-0 sm:p-6 animate-fadeIn" onClick={() => setShowIndexSheet(false)}>
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Índice de Manuais do Atleta"
+              className="bg-app text-zinc-100 rounded-t-3xl sm:rounded-2xl border border-white/[0.08] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] sm:max-h-[85dvh] flex flex-col overflow-hidden animate-slideUp"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="p-4 border-b border-white/[0.06] flex items-center justify-between bg-app">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-white" />
+                  <BookOpen className="w-4 h-4 text-white" aria-hidden="true" />
                   <h4 className="font-bold text-sm text-white">
                     Índice de Manuais do Atleta ({tabOptions.length})
                   </h4>
                 </div>
                 <button
+                  type="button"
+                  aria-label="Fechar índice"
                   onClick={() => setShowIndexSheet(false)}
-                  className="tap-44 w-8 h-8 rounded-full bg-surface hover:bg-surface-2 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+                  className="tap-44 min-w-[44px] min-h-[44px] rounded-full bg-surface hover:bg-surface-2 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
 

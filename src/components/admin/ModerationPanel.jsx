@@ -5,19 +5,31 @@ import { triggerHaptic } from '../../utils/audio';
 const TYPE_LABEL = { post: 'Publicação', profile: 'Perfil', message: 'Mensagem' };
 const reasonLabel = (id) => REPORT_REASONS.find((r) => r.id === id)?.label || id;
 
+const getNowMs = () => Date.now();
+
 /** Denúncias abertas (mais antigas primeiro): pré-visualização real, remover publicação, suspender conta ou ignorar. */
 export default function ModerationPanel() {
   const [state, setState] = useState({ loading: true, items: [], error: '' });
+  const [nowMs, setNowMs] = useState(() => getNowMs());
   const [busyId, setBusyId] = useState(null);
   const [confirmSuspendId, setConfirmSuspendId] = useState(null);
 
   const load = async () => {
     const { data, error } = await listOpenReports();
+    setNowMs(getNowMs());
     setState({ loading: false, items: data, error: error || '' });
   };
 
   useEffect(() => {
-    load();
+    let alive = true;
+    listOpenReports().then(({ data, error }) => {
+      if (!alive) return;
+      setNowMs(getNowMs());
+      setState({ loading: false, items: data, error: error || '' });
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const act = async (report, action) => {
@@ -48,7 +60,7 @@ export default function ModerationPanel() {
       {state.error && <p role="alert" className="text-xs text-rose-300">{state.error}</p>}
       <ul className="space-y-2">
         {state.items.map((r) => {
-          const hours = Math.round((Date.now() - new Date(r.created_at).getTime()) / 3600000);
+          const hours = Math.round((nowMs - new Date(r.created_at).getTime()) / 3600000);
           const targetUid = r.resolved_target_user_id || r.target_user_id;
           const targetLabel = r.target_full_name || (r.target_username ? `@${r.target_username}` : null);
           const alreadySuspended = Boolean(r.target_suspended_at);

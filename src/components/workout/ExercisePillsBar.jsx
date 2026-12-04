@@ -29,16 +29,17 @@ export default function ExercisePillsBar({
               triggerHaptic(8);
             }}
             aria-label={`${ex.name} (${doneCount}/${sets.length} séries)`}
+            aria-current={isCurrent ? 'step' : undefined}
             title={`${ex.name} · ${doneCount}/${sets.length} séries`}
             className={`tap-44 w-9 h-9 rounded-full border text-xs font-display font-semibold tabular-nums transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.95] shrink-0 flex items-center justify-center cursor-pointer touch-manipulation ${
               isCurrent
                 ? 'bg-accent text-white border-accent-hover'
                 : isAllDone
                   ? 'bg-white/[0.04] text-emerald-400 border-emerald-500/30'
-                  : 'bg-transparent text-zinc-500 border-white/[0.08] hover:text-white hover:border-white/[0.16]'
+                  : 'bg-transparent text-zinc-400 border-white/[0.08] hover:text-white hover:border-white/[0.16]'
             }`}
           >
-            {isAllDone ? <Check className="w-3.5 h-3.5 stroke-[2.5]" /> : idx + 1}
+            {isAllDone ? <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" /> : idx + 1}
           </button>
         );
       })}
@@ -53,7 +54,7 @@ export default function ExercisePillsBar({
           title="Adicionar exercício"
           className="tap-44 w-9 h-9 rounded-full border border-dashed border-white/[0.16] text-zinc-400 hover:text-white hover:border-white/30 active:scale-[0.95] transition-[color,border-color,transform] duration-150 shrink-0 flex items-center justify-center cursor-pointer touch-manipulation"
         >
-          <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+          <Plus className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />
         </button>
       )}
       {isExpressMode && (

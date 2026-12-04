@@ -128,7 +128,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Pesquisar atleta..."
-                className="w-full min-h-[42px] pl-10 pr-4 py-1.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-accent-hover"
+                className="w-full min-h-[44px] pl-10 pr-4 py-1.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-accent-hover"
               />
             </div>
 

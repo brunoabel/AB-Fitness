@@ -51,7 +51,7 @@ export default function TrainerHubView({ onBack }) {
     if (ids.length === 0) return list;
     const { data: billingMap } = await getRosterBillingAndHabits(ids);
     if (!billingMap) return list;
-    return list.map((r) => ({ ...r, ...(billingMap[r.athlete_id] || {}) }));
+    return list.map((r) => ({ ...r, ...billingMap[r.athlete_id] }));
   };
 
   const load = async () => {

@@ -151,7 +151,7 @@ export default function RosterPanel({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Pesquisar atleta..."
-            className="w-full min-h-[40px] pl-10 pr-4 py-1.5 rounded-full bg-surface border border-white/[0.08] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-accent-hover transition-colors"
+            className="w-full min-h-[44px] pl-10 pr-4 py-1.5 rounded-full bg-surface border border-white/[0.08] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-accent-hover transition-colors"
           />
         </div>
       </div>

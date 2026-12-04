@@ -143,7 +143,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
           onClick={handleOpenCreateModal}
           className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app text-[13px] font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4 stroke-[2.25]" />
+          <Plus className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
           <span>Novo</span>
         </button>
       </header>
@@ -162,7 +162,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
           <span className="block text-[12px] text-zinc-400 mt-0.5">Começar do zero sem plano fixo</span>
         </div>
         <span className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-white shrink-0">
-          <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+          <Play className="w-3.5 h-3.5 fill-current ml-0.5" aria-hidden="true" />
         </span>
       </button>
 
@@ -170,13 +170,14 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
       {showControls && (
         <div className="space-y-3">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 stroke-[1.75]" />
+            <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 stroke-[1.75]" aria-hidden="true" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Procurar treino ou exercício..."
-              className="w-full min-h-[46px] pl-10 pr-4 rounded-full bg-surface border border-white/[0.08] text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 transition-colors"
+              aria-label="Procurar treino ou exercício"
+              className="w-full min-h-[46px] pl-10 pr-4 rounded-full bg-surface border border-white/[0.08] text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 transition-colors"
             />
           </div>
 
@@ -192,18 +193,19 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                 <button
                   key={tab.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => {
                     setSelectedLevel(tab.id);
                     triggerHaptic(10);
                   }}
-                  className={`min-h-[38px] px-4 rounded-full border text-xs font-semibold whitespace-nowrap transition-[background-color,border-color,color] duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
+                  className={`min-h-[44px] px-4 rounded-full border text-xs font-semibold whitespace-nowrap transition-[background-color,border-color,color] duration-150 cursor-pointer inline-flex items-center gap-1.5 ${
                     isSelected
                       ? 'bg-white border-white text-black'
                       : 'bg-transparent border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/[0.16]'
                   }`}
                 >
                   <span>{tab.label}</span>
-                  <span className={`tabular-nums ${isSelected ? 'text-black/60' : 'text-zinc-500'}`}>
+                  <span className={`tabular-nums ${isSelected ? 'text-black/60' : 'text-zinc-400'}`}>
                     {tab.count}
                   </span>
                 </button>
@@ -269,7 +271,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                       <p className="text-xs text-zinc-400">{workout.focus}</p>
                     )}
                     {workout.trainerNotes && (
-                      <p className="text-xs text-zinc-500 pt-0.5 leading-relaxed">
+                      <p className="text-xs text-zinc-400 pt-0.5 leading-relaxed">
                         {workout.trainerNotes}
                       </p>
                     )}
@@ -281,9 +283,9 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                       triggerHaptic(20);
                       onStartWorkout(workout);
                     }}
-                    className="shrink-0 min-h-[42px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-xs flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
+                    className="shrink-0 min-h-[44px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-xs flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                     <span>Iniciar</span>
                   </button>
                 </div>
@@ -293,11 +295,12 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                   {workout.exercises?.length > 0 ? (
                     <button
                       type="button"
+                      aria-expanded={isExpanded}
                       onClick={() => handleToggleExpand(workout.id)}
-                      className="text-xs text-zinc-300 hover:text-white inline-flex items-center gap-1 cursor-pointer font-medium min-h-[36px]"
+                      className="text-xs text-zinc-300 hover:text-white inline-flex items-center gap-1 cursor-pointer font-medium min-h-[44px]"
                     >
                       <span>{isExpanded ? 'Ocultar exercícios' : 'Ver exercícios'}</span>
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />}
                     </button>
                   ) : (
                     <span />
@@ -311,12 +314,12 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                       setConfirmDeleteId(null);
                       setOpenMenuId((prev) => (prev === workout.id ? null : workout.id));
                     }}
-                    className="min-h-[40px] min-w-[40px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer flex items-center justify-center"
+                    className="min-h-[44px] min-w-[44px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer flex items-center justify-center"
                     aria-label={`Mais opções para ${workout.title}`}
                     aria-expanded={openMenuId === workout.id}
                     title="Mais opções"
                   >
-                    <MoreHorizontal className="w-4 h-4" />
+                    <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
                   </button>
 
                   {openMenuId === workout.id && (
@@ -363,11 +366,11 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                       >
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-semibold text-zinc-200 group-hover:text-white truncate transition-colors">
-                            <span className="text-zinc-500 mr-2 tabular-nums">{idx + 1}.</span>
+                            <span className="text-zinc-400 mr-2 tabular-nums">{idx + 1}.</span>
                             {ex.name}
                           </p>
                           {ex.suggestedWeight > 0 && (
-                            <span className="text-[11px] text-zinc-500 pl-5 tabular-nums">
+                            <span className="text-[11px] text-zinc-400 pl-5 tabular-nums">
                               Sugestão: {ex.suggestedWeight} kg
                             </span>
                           )}

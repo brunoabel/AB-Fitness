@@ -77,16 +77,16 @@ export default function WorkoutHeader({
           title="Pausar e regressar ao painel"
           aria-label="Pausar treino"
         >
-          <ChevronLeft className="w-5 h-5 sm:w-4 sm:h-4 stroke-[1.75]" />
+          <ChevronLeft className="w-5 h-5 sm:w-4 sm:h-4 stroke-[1.75]" aria-hidden="true" />
           <span className="hidden sm:inline">Pausar</span>
         </button>
 
         {/* Centro: HUD minimalista */}
         <div className="flex flex-col items-center justify-center text-center min-w-0">
-          <span className="hidden sm:block text-zinc-500 text-[11px] font-medium truncate max-w-xs tracking-tight">
+          <span className="hidden sm:block text-zinc-400 text-[11px] font-medium truncate max-w-xs tracking-tight">
             {workoutTitle || 'Sessão de Treino'}
           </span>
-          <div className="flex items-center gap-2 text-zinc-500 text-xs tabular-nums">
+          <div className="flex items-center gap-2 text-zinc-400 text-xs tabular-nums">
             <WorkoutElapsedClock computeElapsed={computeElapsed} isRunning={isTimerRunning} />
             {totalWorkingSetsCount > 0 && !hasCompactRest && (
               <>
@@ -114,7 +114,7 @@ export default function WorkoutHeader({
                 >
                   {restCompact.isAlerting ? (
                     <>
-                      <Bell className="w-3 h-3 text-white shrink-0" strokeWidth={2} />
+                      <Bell className="w-3 h-3 text-white shrink-0" strokeWidth={2} aria-hidden="true" />
                       <span>Pronto</span>
                     </>
                   ) : (
@@ -155,7 +155,7 @@ export default function WorkoutHeader({
               title="Opções e notas da sessão"
               aria-label="Opções e notas da sessão"
             >
-              <MoreHorizontal className="w-4 h-4 stroke-[1.75]" />
+              <MoreHorizontal className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
               {sessionMenuDot && (
                 <span
                   aria-hidden="true"
@@ -173,9 +173,9 @@ export default function WorkoutHeader({
             disabled={isFinishing}
             aria-busy={isFinishing}
             aria-label="Concluir treino"
-            className="px-4 py-2 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-xs flex items-center gap-1.5 cursor-pointer min-h-[40px] disabled:opacity-60 disabled:cursor-default"
+            className="px-4 py-2 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px] min-w-[44px] disabled:opacity-60 disabled:cursor-default"
           >
-            <Check className="w-4 h-4 stroke-[2.25]" />
+            <Check className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
             <span className="hidden sm:inline">Concluir</span>
           </button>
         </div>

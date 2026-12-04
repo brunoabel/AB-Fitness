@@ -1,16 +1,34 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { CheckCircle2, MapPin } from 'lucide-react';
 
 /** Modal explicativo de localização em linguagem humana, sem jargões. */
 export default function RunPermissionModal({ handleStartCountdown, setShowPermissionModal, showPermissionModal }) {
+  useEffect(() => {
+    if (!showPermissionModal) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setShowPermissionModal(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showPermissionModal, setShowPermissionModal]);
+
   if (!showPermissionModal) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
-      <div className="w-full max-w-md rounded-3xl bg-app border border-white/[0.08] p-6 text-white space-y-5">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pb-[max(1rem,env(safe-area-inset-bottom,0px))] bg-black/85 backdrop-blur-md animate-fadeIn"
+      onClick={() => setShowPermissionModal(false)}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Ativar localização da corrida"
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-32px)] overflow-y-auto rounded-3xl bg-app border border-white/[0.08] p-6 text-white space-y-5"
+      >
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-full bg-accent/60 border border-accent-hover text-white flex items-center justify-center shrink-0">
-            <MapPin className="w-5 h-5 stroke-[2.2]" />
+            <MapPin className="w-5 h-5 stroke-[2.2]" aria-hidden="true" />
           </div>
           <div>
             <h3 className="font-heading text-lg font-bold text-white tracking-[-0.02em]">
@@ -24,11 +42,11 @@ export default function RunPermissionModal({ handleStartCountdown, setShowPermis
 
         <div className="space-y-2 text-xs text-zinc-300">
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
             <span>Escolhe &ldquo;Permitir durante o uso da app&rdquo;</span>
           </div>
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
             <span>Mantém a &ldquo;Localização Precisa&rdquo; ligada no telemóvel</span>
           </div>
         </div>

@@ -871,7 +871,7 @@ export default function ProgramBuilderSheet({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Ex: Push A · Força e Hipertrofia"
-                className="w-full px-3.5 min-h-[46px] rounded-xl bg-white/[0.03] border border-white/[0.08] text-white text-[15px] placeholder:text-zinc-600 focus:outline-none focus:border-accent-hover"
+                className="w-full px-3.5 min-h-[46px] rounded-xl bg-white/[0.03] border border-white/[0.08] text-white text-base sm:text-[15px] placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
               />
             </div>
             {(templateOnly || saveAsTemplate) && (
@@ -884,7 +884,7 @@ export default function ProgramBuilderSheet({
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   placeholder="Ex: Upper/Lower"
-                  className="w-full px-3.5 min-h-[46px] rounded-xl bg-white/[0.03] border border-white/[0.08] text-white text-[14px] placeholder:text-zinc-600 focus:outline-none focus:border-accent-hover"
+                  className="w-full px-3.5 min-h-[46px] rounded-xl bg-white/[0.03] border border-white/[0.08] text-white text-base sm:text-[14px] placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
                 />
               </div>
             )}
@@ -1064,7 +1064,7 @@ export default function ProgramBuilderSheet({
                       value={row.coachNote}
                       onChange={(e) => updateRow(row.rowId, { coachNote: e.target.value })}
                       placeholder="Nota técnica para este exercício (ex: pausa 1s no peito)"
-                      className="w-full px-1 py-1 bg-transparent border-b border-white/[0.05] focus:border-accent-hover text-zinc-200 text-[13px] placeholder:text-zinc-600 focus:outline-none"
+                      className="w-full px-1 py-1 bg-transparent border-b border-white/[0.05] focus:border-accent-hover text-zinc-200 text-base sm:text-[13px] placeholder:text-zinc-500 focus:outline-none"
                     />
                   </div>
                   );
@@ -1116,7 +1116,7 @@ export default function ProgramBuilderSheet({
                   onChange={(e) => setCoachNotes(e.target.value.slice(0, 400))}
                   rows={2}
                   placeholder="Visível ao atleta antes e durante o treino (opcional)"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-body text-white placeholder:text-zinc-600 resize-none focus:outline-none focus:border-accent-hover"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base text-white placeholder:text-zinc-500 resize-none focus:outline-none focus:border-accent-hover"
                 />
               </div>
 
@@ -1227,7 +1227,7 @@ export default function ProgramBuilderSheet({
                         onChange={(e) => setBlockName(e.target.value)}
                         maxLength={80}
                         placeholder="Ex: Hipertrofia Q1"
-                        className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                        className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2.5">
@@ -1241,7 +1241,7 @@ export default function ProgramBuilderSheet({
                           max={16}
                           value={blockWeek}
                           onChange={(e) => setBlockWeek(Math.max(1, Math.min(16, Number(e.target.value) || 1)))}
-                          className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white tabular-nums focus:outline-none focus:border-white/30"
+                          className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white tabular-nums focus:outline-none focus:border-white/30"
                         />
                       </div>
                       <div>
@@ -1254,7 +1254,7 @@ export default function ProgramBuilderSheet({
                           max={16}
                           value={blockTotalWeeks}
                           onChange={(e) => setBlockTotalWeeks(Math.max(1, Math.min(16, Number(e.target.value) || 4)))}
-                          className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white tabular-nums focus:outline-none focus:border-white/30"
+                          className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white tabular-nums focus:outline-none focus:border-white/30"
                         />
                       </div>
                     </div>
@@ -1384,7 +1384,7 @@ export default function ProgramBuilderSheet({
                   onChange={(e) => setCustomName(e.target.value)}
                   maxLength={120}
                   placeholder="Nome do exercício (ex: Agachamento Zercher)"
-                  className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                  className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -1393,12 +1393,12 @@ export default function ProgramBuilderSheet({
                     onChange={(e) => setCustomMuscle(e.target.value)}
                     maxLength={60}
                     placeholder="Grupo muscular"
-                    className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                    className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                   />
                   <select
                     value={customEquipment}
                     onChange={(e) => setCustomEquipment(e.target.value)}
-                    className="w-full min-h-[40px] px-3 rounded-xl bg-surface-2 border border-white/[0.1] text-[13px] text-white focus:outline-none focus:border-white/30"
+                    className="w-full min-h-[44px] px-3 rounded-xl bg-surface-2 border border-white/[0.1] text-base sm:text-[13px] text-white focus:outline-none focus:border-white/30"
                   >
                     <option value="other">Outro / Livre</option>
                     {EQUIPMENT_FILTERS.map((eq) => (
@@ -1414,7 +1414,7 @@ export default function ProgramBuilderSheet({
                   onChange={(e) => setCustomVideoUrl(e.target.value)}
                   maxLength={500}
                   placeholder="Link de video (https://... opcional)"
-                  className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                  className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <input
                   type="text"
@@ -1422,12 +1422,12 @@ export default function ProgramBuilderSheet({
                   onChange={(e) => setCustomCues(e.target.value)}
                   maxLength={1000}
                   placeholder="Notas tecnicas ou cues (opcional)"
-                  className="w-full min-h-[40px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                  className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <button
                   type="submit"
                   disabled={savingCustom || customName.trim().length < 2}
-                  className="glass-btn-primary bg-primary text-app w-full min-h-[42px] rounded-xl text-[13px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="glass-btn-primary bg-primary text-app w-full min-h-[44px] rounded-xl text-[13px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {savingCustom ? L('A guardar...', 'Salvando...') : L('Guardar na biblioteca', 'Salvar na biblioteca')}
                 </button>
@@ -1435,13 +1435,13 @@ export default function ProgramBuilderSheet({
             )}
 
             <div className="relative">
-              <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.75} aria-hidden="true" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Pesquisar exercício ou músculo..."
-                className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[14px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
+                className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[14px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
               />
             </div>
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">

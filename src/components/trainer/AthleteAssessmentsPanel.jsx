@@ -52,7 +52,7 @@ const PHOTO_SLOT_LABELS = {
 };
 
 const INPUT_CLASS =
-  'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-[13px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/30 tabular-nums';
+  'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 tabular-nums';
 
 const fmtDate = (iso) => {
   if (!iso) return '';
@@ -89,7 +89,9 @@ const formatAnswerValue = (q, value) => {
  * Segue a estética OLED aberta em camadas sem pilhas de cartões.
  */
 export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteFitness }) {
-  const [loading, setLoading] = useState(true);
+  const requestKey = `${athleteId}:${trainerId}`;
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loading = loadedKey !== requestKey;
   const [loadNotice, setLoadNotice] = useState('');
   const [assessments, setAssessments] = useState([]);
   const [photoUrls, setPhotoUrls] = useState({});
@@ -128,10 +130,10 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
   const [compareOpen, setCompareOpen] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
 
-  const latestAthleteRef = useRef(athleteId);
-  latestAthleteRef.current = athleteId;
   const previewsRef = useRef({});
-  previewsRef.current = photoPreviews;
+  useEffect(() => {
+    previewsRef.current = photoPreviews;
+  }, [photoPreviews]);
 
   const revokePreviews = () => {
     Object.values(previewsRef.current || {}).forEach((url) => {
@@ -161,25 +163,27 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
   };
 
   useEffect(() => {
-    setLoading(true);
-    setLoadNotice('');
-    setPanelError('');
-    setCreating(false);
-    setShowAnswers(false);
-    setShowExtraEditor(false);
-    setExpandedId(null);
-    setConfirmDeleteId(null);
-    setCompareOpen(false);
-    setLightboxPhoto(null);
-
+    let alive = true;
     const requestedId = athleteId;
+    const currentKey = `${athleteId}:${trainerId}`;
+
     Promise.all([
       listAssessments(requestedId),
       getLatestAnamnesis(requestedId),
       getTrainerAnamnesisForm(trainerId)
     ])
       .then(async ([assRes, anamRes, formRes]) => {
-        if (latestAthleteRef.current !== requestedId) return;
+        if (!alive) return;
+        setLoadNotice('');
+        setPanelError('');
+        setCreating(false);
+        setShowAnswers(false);
+        setShowExtraEditor(false);
+        setExpandedId(null);
+        setConfirmDeleteId(null);
+        setCompareOpen(false);
+        setLightboxPhoto(null);
+
         const rows = assRes.data || [];
         setAssessments(rows);
         setAnamnesis(anamRes.data || null);
@@ -188,12 +192,12 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
         setExtraDrafts(qList);
 
         if (assRes.error && anamRes.error) {
-          setLoadNotice('Módulo clínico disponível após aplicar a migration de avaliação física.');
+          setLoadNotice('Não foi possível carregar os registos clínicos.');
         }
 
         if (rows.length > 0) {
           const urlsRes = await getPhotoUrls(rows);
-          if (latestAthleteRef.current === requestedId) {
+          if (alive) {
             setPhotoUrls(urlsRes.data || {});
           }
         } else {
@@ -201,13 +205,17 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
         }
       })
       .catch(() => {
-        if (latestAthleteRef.current === requestedId) {
+        if (alive) {
           setLoadNotice('Não foi possível carregar os registos clínicos.');
         }
       })
       .finally(() => {
-        if (latestAthleteRef.current === requestedId) setLoading(false);
+        if (alive) setLoadedKey(currentKey);
       });
+
+    return () => {
+      alive = false;
+    };
   }, [athleteId, trainerId]);
 
   const handleSexChange = (nextSex) => {
@@ -1050,7 +1058,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
           aria-modal="true"
           aria-label="Foto da avaliação física"
           onClick={() => setLightboxPhoto(null)}
-          className="fixed inset-0 z-[110] bg-black/92 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-[110] bg-black/92 backdrop-blur-md flex items-center justify-center px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)] overflow-y-auto"
         >
           <div onClick={(e) => e.stopPropagation()} className="relative w-full max-w-md space-y-2">
             <div className="flex items-center justify-between text-xs text-zinc-300">
@@ -1059,9 +1067,9 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 type="button"
                 onClick={() => setLightboxPhoto(null)}
                 aria-label="Fechar foto"
-                className="w-10 h-10 rounded-full hover:bg-white/[0.1] text-white flex items-center justify-center cursor-pointer"
+                className="min-w-[44px] min-h-[44px] rounded-full hover:bg-white/[0.1] text-white flex items-center justify-center cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
             <div className="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-zinc-950">

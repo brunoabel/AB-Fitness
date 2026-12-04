@@ -233,7 +233,7 @@ export default function TrainerChatSheet({
               onChange={(e) => setVideoUrl(e.target.value)}
               placeholder="Link de video (https://...)"
               maxLength={500}
-              className="flex-1 min-h-[40px] px-3 rounded-xl bg-white/[0.05] border border-white/[0.1] text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
+              className="flex-1 min-h-[44px] px-3 rounded-xl bg-white/[0.05] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
             />
             {videoUrl && (
               <button
@@ -272,7 +272,7 @@ export default function TrainerChatSheet({
             }}
             placeholder={L('Escreve uma mensagem...', 'Escreva uma mensagem...')}
             maxLength={2000}
-            className="flex-1 min-h-[44px] max-h-28 py-2.5 px-3.5 rounded-2xl bg-white/[0.05] border border-white/[0.1] text-[14px] text-white placeholder:text-zinc-500 resize-none focus:outline-none focus:border-white/30"
+            className="flex-1 min-h-[44px] max-h-28 py-2.5 px-3.5 rounded-2xl bg-white/[0.05] border border-white/[0.1] text-base sm:text-[14px] text-white placeholder:text-zinc-500 resize-none focus:outline-none focus:border-white/30"
           />
 
           <button

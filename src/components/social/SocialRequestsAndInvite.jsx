@@ -34,13 +34,13 @@ export function InvitePassBanner({
           aria-label="Fechar convite"
           className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
       <AthleteCard profile={invitePass} stats={invitePass} />
       {existing?.status === 'accepted' ? (
         <div className="min-h-[44px] rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-200 text-[13px] font-bold flex items-center justify-center gap-2">
-          <Check className="w-4 h-4" /> Já são amigos de treino
+          <Check className="w-4 h-4" aria-hidden="true" /> Já são amigos de treino
         </div>
       ) : existing?.status === 'pending' && existing.incoming ? (
         <motion.button
@@ -50,11 +50,11 @@ export function InvitePassBanner({
           onClick={() => onRespond(existing, true)}
           className="w-full min-h-[48px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[14px] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
-          <Check className="w-4 h-4" /> Aceitar convite de @{invitePass.username}
+          <Check className="w-4 h-4" aria-hidden="true" /> Aceitar convite de @{invitePass.username}
         </motion.button>
       ) : inviteRequested || (existing?.status === 'pending' && !existing.incoming) ? (
         <div className="min-h-[44px] rounded-full bg-white/[0.06] border border-white/[0.12] text-zinc-200 text-[13px] font-semibold flex items-center justify-center gap-2">
-          <Clock3 className="w-4 h-4 text-zinc-400" /> Pedido enviado a @{invitePass.username}
+          <Clock3 className="w-4 h-4 text-zinc-400" aria-hidden="true" /> Pedido enviado a @{invitePass.username}
         </div>
       ) : (
         <motion.button
@@ -64,7 +64,7 @@ export function InvitePassBanner({
           onClick={onSendInvite}
           className="w-full min-h-[48px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[14px] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
-          <UserPlus className="w-4 h-4" strokeWidth={2.2} />
+          <UserPlus className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
           Seguir &amp; Treinar Junto
         </motion.button>
       )}
@@ -107,6 +107,7 @@ export function PendingRequestsSection({
         </div>
         <ChevronDown
           className={`w-4 h-4 text-zinc-400 transition-transform duration-200 ${requestsOpen ? 'rotate-180' : ''}`}
+          aria-hidden="true"
         />
       </button>
 
@@ -132,9 +133,9 @@ export function PendingRequestsSection({
                     type="button"
                     onClick={() => onModerate(f)}
                     aria-label={`Denunciar ou bloquear ${f.full_name || (f.username ? `@${f.username}` : 'este atleta')}`}
-                    className="w-11 h-11 -mx-1 shrink-0 rounded-full flex items-center justify-center text-zinc-500 hover:text-white cursor-pointer touch-manipulation"
+                    className="w-11 h-11 -mx-1 shrink-0 rounded-full flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation"
                   >
-                    <Flag className="w-4 h-4" />
+                    <Flag className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
                 <motion.button

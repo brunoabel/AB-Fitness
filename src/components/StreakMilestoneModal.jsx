@@ -76,7 +76,10 @@ export default function StreakMilestoneModal({ streakInfo, onClose }) {
   return (
     <AnimatePresence>
       <motion.div
-        className="fixed inset-0 z-[95] flex items-center justify-center p-5"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Marco de sequência"
+        className="fixed inset-0 z-[95] flex items-center justify-center px-5 pt-[calc(env(safe-area-inset-top,0px)+20px)] pb-[calc(env(safe-area-inset-bottom,0px)+20px)] overflow-y-auto"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -127,7 +130,7 @@ export default function StreakMilestoneModal({ streakInfo, onClose }) {
               transition={reduce ? { duration: 0.16 } : { type: 'spring', duration: 0.5, bounce: 0.14, delay: 0.14 }}
               className="w-24 h-24 rounded-full flex items-center justify-center bg-white/[0.04] border border-white/[0.14]"
             >
-              <Flame className="w-9 h-9 text-white fill-white" strokeWidth={1.6} />
+              <Flame className="w-9 h-9 text-white fill-white" strokeWidth={1.6} aria-hidden="true" />
             </motion.div>
           </div>
 
@@ -162,12 +165,12 @@ export default function StreakMilestoneModal({ streakInfo, onClose }) {
               <span
                 key={m}
                 className={`text-[11px] font-bold tabular-nums ${
-                  m === highestReached ? 'text-white' : m <= streakDays ? 'text-zinc-500' : 'text-zinc-700'
+                  m === highestReached ? 'text-white' : m <= streakDays ? 'text-zinc-400' : 'text-zinc-500'
                 }`}
               >
                 {m}
               </span>
-            )).reduce((acc, el, i) => (i === 0 ? [el] : [...acc, <span key={`dot-${i}`} className="text-zinc-700">·</span>, el]), [])}
+            )).reduce((acc, el, i) => (i === 0 ? [el] : [...acc, <span key={`dot-${i}`} className="text-zinc-600" aria-hidden="true">·</span>, el]), [])}
           </motion.div>
 
           {/* Ações */}
@@ -191,7 +194,7 @@ export default function StreakMilestoneModal({ streakInfo, onClose }) {
               disabled={isSharing}
               className="w-full min-h-[48px] rounded-full glass-btn text-white font-semibold text-[14px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 select-none"
             >
-              <Share2 className="w-4 h-4" strokeWidth={1.9} />
+              <Share2 className="w-4 h-4" strokeWidth={1.9} aria-hidden="true" />
               <span>{isSharing ? 'A gerar...' : 'Partilhar'}</span>
             </button>
           </motion.div>

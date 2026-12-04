@@ -8,6 +8,7 @@ import { getDrillMedia } from '../../data/exerciseMedia';
 import { KIND_LABEL, planFor } from '../../data/recoveryProtocols';
 import { HEAT_GRADIENT, STATUS_LABEL, sinceLabel } from './heat';
 import { triggerHaptic } from '../../utils/audio';
+import { isNativeApp } from '../../platform/native.js';
 
 const ADVICE = {
   fatigued: 'Evita carga pesada neste grupo hoje. Alongar e libertar ajuda a circulação sem atrasar a recuperação.',
@@ -18,6 +19,7 @@ const ADVICE = {
 function Drill({ drill, open, onToggle }) {
   const media = getDrillMedia(drill);
   const hasVideo = Boolean(media.video);
+  const nativeApp = isNativeApp();
 
   return (
     <li className="rounded-2xl bg-surface-2 border border-white/[0.08] overflow-hidden">
@@ -28,16 +30,22 @@ function Drill({ drill, open, onToggle }) {
         aria-expanded={hasVideo ? open : undefined}
         className="w-full flex items-start gap-3 p-3 text-left enabled:cursor-pointer"
       >
-        <span className="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden bg-surface-3 border border-white/[0.06] flex items-center justify-center">
-          {media.poster && <img src={media.poster} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-80" />}
-          {hasVideo ? <Play className="relative w-4 h-4 text-white" strokeWidth={2} fill="currentColor" /> : <Clock3 className="w-4 h-4 text-zinc-500" strokeWidth={1.75} />}
-        </span>
+        {(hasVideo || !nativeApp) && (
+          <span className="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden bg-surface-3 border border-white/[0.06] flex items-center justify-center">
+            {media.poster && <img src={media.poster} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover opacity-80" />}
+            {hasVideo ? (
+              <Play className="relative w-4 h-4 text-white" strokeWidth={2} fill="currentColor" aria-hidden="true" />
+            ) : (
+              <Clock3 className="w-4 h-4 text-zinc-400" strokeWidth={1.75} aria-hidden="true" />
+            )}
+          </span>
+        )}
         <span className="flex-1 min-w-0">
           <span className="block text-body font-semibold text-white leading-snug">{drill.name}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
             <span className="px-2 py-0.5 rounded-md bg-accent/70 border border-accent-hover text-white font-semibold">{KIND_LABEL[drill.kind]}</span>
             <span className="text-zinc-300 tabular-nums">{drill.dose}</span>
-            {!hasVideo && <span className="text-zinc-500">Vídeo em breve</span>}
+            {!hasVideo && !nativeApp && <span className="text-zinc-400">Vídeo em breve</span>}
           </span>
           <span className="mt-1.5 block text-[13px] text-zinc-400 leading-relaxed">{drill.cue}</span>
         </span>

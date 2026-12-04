@@ -721,7 +721,7 @@ function AppContent() {
   // 2. Aguarda autenticação caso a splash finalize antes do Supabase
   if (loading) {
     return (
-      <div className="min-h-dvh bg-app flex flex-col items-center justify-center p-6 text-center select-none">
+      <div className="min-h-dvh bg-app flex flex-col items-center justify-center p-6 safe-top safe-bottom text-center select-none">
         <ABLogo size={76} showText={true} />
       </div>
     );
@@ -833,7 +833,7 @@ function AppContent() {
         ) : (
           /* Visualização do Painel Principal */
           <>
-            <div className="pb-28 sm:pb-32 flex-1">
+            <div className="pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] sm:pb-32 flex-1">
               <Header
                 activeTab={activeTab}
                 currentView={currentView}

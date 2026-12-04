@@ -670,7 +670,7 @@ export default function AthleteWorkspace({
                 onBlur={addTag}
                 placeholder={tags.length ? 'Nova etiqueta...' : 'Ex: hipertrofia, VIP, ombro...'}
                 disabled={savingTags}
-                className="min-w-[140px] flex-1 px-2.5 py-1 rounded-full bg-transparent border border-dashed border-white/[0.15] text-[12px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-accent-hover"
+                className="min-w-[140px] flex-1 px-2.5 py-1 rounded-full bg-transparent border border-dashed border-white/[0.15] text-base sm:text-[12px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
               />
             </div>
           </section>
@@ -866,7 +866,7 @@ export default function AthleteWorkspace({
               onChange={(e) => setNote(e.target.value.slice(0, 500))}
               rows={3}
               placeholder="Visível apenas para ti (histórico clínico, ajustes de postura, combinados)"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-body text-white placeholder:text-zinc-600 resize-none focus:outline-none focus:border-accent-hover"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base text-white placeholder:text-zinc-500 resize-none focus:outline-none focus:border-accent-hover"
             />
             <div className="flex items-center justify-between pt-1">
               <button

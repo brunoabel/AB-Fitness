@@ -42,7 +42,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
       const src = result.format === 'hevy' ? 'Hevy' : result.format === 'strong' ? 'Strong' : 'AB Fitness';
       setImportStatus({
         type: 'ok',
-        text: `${result.workouts.length} treinos (${result.setsImported} séries) importados da ${src} — já vamos usar as tuas cargas.`
+        text: `${result.workouts.length} treinos (${result.setsImported} séries) importados da ${src}. Já vamos usar as tuas cargas.`
       });
     } catch {
       setImportStatus({ type: 'error', text: 'Não foi possível ler o ficheiro CSV selecionado.' });
@@ -66,7 +66,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-app to-transparent" />
         {onClose && (
           <button type="button" onClick={onClose} aria-label="Fechar" className="absolute right-3 top-[calc(env(safe-area-inset-top,0px)+10px)] w-11 h-11 rounded-xl flex items-center justify-center text-zinc-300 hover:text-white bg-black/40 cursor-pointer">
-            <X className="w-5 h-5" strokeWidth={1.75} />
+            <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -89,8 +89,8 @@ export default function CoachIntro({ userName, onStart, onClose }) {
               }`}
             >
               {importStatus.type === 'ok'
-                ? <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2.5} />
-                : <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />}
+                ? <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                : <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />}
               <span>{importStatus.text}</span>
             </p>
           )}
@@ -117,9 +117,9 @@ export default function CoachIntro({ userName, onStart, onClose }) {
               triggerHaptic(8);
               fileInputRef.current?.click();
             }}
-            className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 text-xs font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer touch-manipulation"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-xs font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer touch-manipulation"
           >
-            <Upload className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <Upload className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span>Já treinas no Hevy ou Strong? Importar histórico (CSV)</span>
           </button>
         </div>

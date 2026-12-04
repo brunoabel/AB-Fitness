@@ -8,6 +8,7 @@ import { triggerHaptic } from '../../utils/audio';
 import { isAthleteVerified } from '../../utils/userVerification';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { Avatar, SPRING } from './ui';
+import { friendlyError } from '../ui/friendlyError';
 
 const MAX_CAPTION_LENGTH = 300;
 const QUICK_CAPTIONS = ['Treino concluído', 'Novo PR', 'Check-in do dia', 'Cardio feito'];
@@ -171,7 +172,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
       setError('');
       onClose();
     } catch (err) {
-      setError(err.message || 'Erro ao publicar foto.');
+      setError(friendlyError(err, 'Não foi possível publicar a foto. Tenta de novo.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -196,7 +197,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
       />
 
       <motion.div
-        className="relative w-full sm:max-w-lg rounded-t-[28px] sm:rounded-[28px] bg-app border-t sm:border border-white/[0.08] overflow-hidden flex flex-col max-h-[94dvh] will-change-transform"
+        className="relative w-full sm:max-w-lg rounded-t-[28px] sm:rounded-[28px] bg-app border-t sm:border border-white/[0.08] overflow-hidden flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] will-change-transform"
         initial={reducedMotion ? { opacity: 0 } : { y: '100%' }}
         animate={reducedMotion ? { opacity: 1 } : { y: 0 }}
         exit={reducedMotion ? { opacity: 0 } : { y: '100%' }}
@@ -216,7 +217,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                 <span className="truncate">{athleteName}</span>
                 {verified && <VerifiedBadge size={13} />}
               </p>
-              <h2 id={titleId} className="text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-500">
+              <h2 id={titleId} className="text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-400">
                 Nova publicação no Clube
               </h2>
             </div>
@@ -229,7 +230,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
             aria-label="Fechar janela de publicação"
             className="min-w-[44px] min-h-[44px] -mr-2 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer touch-manipulation transition-colors disabled:opacity-40"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </header>
 
@@ -273,7 +274,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                 className="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer touch-manipulation disabled:opacity-40"
               >
                 <span className="w-9 h-9 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white flex items-center justify-center hover:bg-black/85 transition-colors">
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4" aria-hidden="true" />
                 </span>
               </button>
 
@@ -281,7 +282,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                 <div>
                   {isCompressing && (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[12px] font-medium text-zinc-200">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                       <span>A preparar...</span>
                     </span>
                   )}
@@ -292,18 +293,18 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                     type="button"
                     onClick={() => galleryInputRef.current?.click()}
                     disabled={isSubmitting}
-                    className="min-h-[38px] px-3.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer touch-manipulation transition-colors disabled:opacity-40"
+                    className="min-h-[44px] px-3.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer touch-manipulation transition-colors disabled:opacity-40"
                   >
-                    <ImageIcon className="w-3.5 h-3.5" />
+                    <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Galeria</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => cameraInputRef.current?.click()}
                     disabled={isSubmitting}
-                    className="min-h-[38px] px-3 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-[12px] font-medium text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer touch-manipulation transition-colors disabled:opacity-40"
+                    className="min-h-[44px] px-3 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-[12px] font-medium text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer touch-manipulation transition-colors disabled:opacity-40"
                   >
-                    <Camera className="w-3.5 h-3.5" />
+                    <Camera className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Câmara</span>
                   </button>
                 </div>
@@ -371,8 +372,8 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
               value={caption}
               onChange={(e) => setCaption(e.target.value.slice(0, MAX_CAPTION_LENGTH))}
               rows={3}
-              placeholder="Legenda opcional — conta como foi a sessão, novo recorde ou sensação de hoje..."
-              className="w-full bg-transparent px-5 pt-4 pb-2 text-[15px] leading-relaxed text-white placeholder:text-zinc-600 focus:outline-none resize-none"
+              placeholder="Legenda opcional: conta como foi a sessão, novo recorde ou sensação de hoje..."
+              className="w-full bg-transparent px-5 pt-4 pb-2 text-base leading-relaxed text-white placeholder:text-zinc-500 focus:outline-none resize-none"
             />
 
             <div className="px-5 pb-4 pt-1 flex items-center justify-between gap-3">
@@ -382,13 +383,13 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                     key={tag}
                     type="button"
                     onClick={() => applyQuickCaption(tag)}
-                    className="px-3 py-1.5 rounded-full border border-white/[0.08] hover:border-white/25 hover:bg-white/[0.05] text-[11px] font-medium text-zinc-400 hover:text-white whitespace-nowrap cursor-pointer touch-manipulation transition-colors"
+                    className="min-h-[44px] px-3 py-1.5 rounded-full border border-white/[0.08] hover:border-white/25 hover:bg-white/[0.05] text-[11px] font-medium text-zinc-400 hover:text-white whitespace-nowrap cursor-pointer touch-manipulation transition-colors"
                   >
                     {tag}
                   </button>
                 ))}
               </div>
-              <span className="text-[11px] font-mono tabular-nums text-zinc-500 shrink-0">
+              <span className="text-[11px] font-mono tabular-nums text-zinc-400 shrink-0">
                 {MAX_CAPTION_LENGTH - caption.length}
               </span>
             </div>

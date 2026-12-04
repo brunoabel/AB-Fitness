@@ -4,6 +4,7 @@ import { Plus, Check, X, HandMetal, Share2 } from 'lucide-react';
 import { useAuth } from '../../context';
 import AthleteCard from '../social/AthleteCard';
 import { Skeleton } from '../ui/Skeleton';
+import { friendlyError } from '../ui/friendlyError';
 import { canUseSocial, getMyCardStats, getMyProfile, listAthletePosts, updateMyProfile } from '../../services/socialService';
 import { timeAgo } from '../social/ui';
 import { isAthleteVerified, isAthleteCeo, isAthletePro } from '../../utils/userVerification';
@@ -31,6 +32,8 @@ export default function ProfileView() {
   const social = canUseSocial(userId);
 
   const [state, setState] = useState({ loaded: !social, profile: null, stats: null, error: '' });
+  const [reloadTick, setReloadTick] = useState(0);
+  const [nowMs] = useState(() => Date.now());
   const [editing, setEditing] = useState(false);
   const [newPostOpen, setNewPostOpen] = useState(false);
   const [printModeOpen, setPrintModeOpen] = useState(false);
@@ -49,36 +52,58 @@ export default function ProfileView() {
   useEffect(() => {
     if (!social) return undefined;
     let alive = true;
-    Promise.all([getMyProfile(userId), getMyCardStats()]).then(([p, st]) => {
-      if (alive) setState({ loaded: true, profile: p.data, stats: st, error: p.error || '' });
-    });
+    Promise.all([getMyProfile(userId), getMyCardStats()])
+      .then(([p, st]) => {
+        if (alive) {
+          setState({
+            loaded: true,
+            profile: p?.data || null,
+            stats: st || null,
+            error: p?.error ? friendlyError(p.error, 'Não foi possível carregar o perfil.') : ''
+          });
+        }
+      })
+      .catch((err) => {
+        if (alive) {
+          setState((prev) => ({
+            ...prev,
+            loaded: true,
+            error: friendlyError(err, 'Não foi possível carregar o perfil.')
+          }));
+        }
+      });
     return () => {
       alive = false;
     };
-  }, [social, userId]);
+  }, [social, userId, reloadTick]);
 
   useEffect(() => {
     let alive = true;
-    listAthletePosts(userId).then(({ data }) => {
-      if (alive && Array.isArray(data)) setPosts(data);
-    });
+    listAthletePosts(userId)
+      .then(({ data }) => {
+        if (alive && Array.isArray(data)) setPosts(data);
+      })
+      .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [userId]);
+  }, [userId, reloadTick]);
 
   useEffect(() => () => {
     if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
   }, []);
 
   useEffect(() => {
-    if (!selectedPost) return undefined;
+    if (!selectedPost && !printModeOpen) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setSelectedPost(null);
+      if (e.key === 'Escape') {
+        if (selectedPost) setSelectedPost(null);
+        if (printModeOpen) setPrintModeOpen(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedPost]);
+  }, [selectedPost, printModeOpen]);
 
   const flashPostNotice = (message) => {
     setPostNotice(message);
@@ -130,10 +155,10 @@ export default function ProfileView() {
 
   const localStats = useMemo(() => {
     const h = history;
-    const monthAgo = Date.now() - 30 * 86400000;
+    const monthAgo = nowMs - 30 * 86400000;
     const vol = h.filter((w) => new Date(w.completedAt || w.date || 0).getTime() >= monthAgo).reduce((a, w) => a + (Number(w.totalVolumeKg) || 0), 0);
     return { total_workouts: h.length, streak: null, monthly_volume_kg: vol };
-  }, [history]);
+  }, [history, nowMs]);
   const stats = state.stats || localStats;
   const canEdit = social && Boolean(state.profile);
   const passContent = buildAthletePassContent({
@@ -200,7 +225,7 @@ export default function ProfileView() {
         }}
         className="w-full min-h-[48px] rounded-full bg-primary text-app font-semibold text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-transform"
       >
-        <Plus className="w-4 h-4" strokeWidth={2} />
+        <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
         Publicar foto
       </button>
       {posts.length === 0 ? (
@@ -228,7 +253,7 @@ export default function ProfileView() {
               />
               {Number(post.respect_count) > 0 && (
                 <span className="absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-bold text-white tabular-nums">
-                  <HandMetal className="w-2.5 h-2.5" />
+                  <HandMetal className="w-2.5 h-2.5" aria-hidden="true" />
                   {post.respect_count}
                 </span>
               )}
@@ -268,6 +293,23 @@ export default function ProfileView() {
           <Skeleton className="h-[220px] rounded-3xl" />
         )}
 
+        {/* Erro de sincronização do perfil (ex.: sem ligação) com dados locais ativos */}
+        {state.error && (
+          <div role="alert" className="flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-surface border border-white/[0.08] text-xs text-zinc-300">
+            <span>{state.error}</span>
+            <button
+              type="button"
+              onClick={() => {
+                setState((prev) => ({ ...prev, error: '' }));
+                setReloadTick((n) => n + 1);
+              }}
+              className="shrink-0 min-h-[44px] px-2 font-semibold text-white hover:underline cursor-pointer"
+            >
+              Tentar de novo
+            </button>
+          </div>
+        )}
+
         {/* Convite discreto para definir @username caso ainda não tenha */}
         {canEdit && !state.profile?.username && (
           <div className="flex items-center justify-between gap-3 py-2 px-1 border-b border-white/[0.06] text-xs">
@@ -304,7 +346,7 @@ export default function ProfileView() {
               exit={{ opacity: 0, y: -6 }}
               className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/[0.07] border border-white/[0.12] text-xs font-semibold text-white"
             >
-              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
               <span>{postNotice}</span>
             </motion.div>
           )}
@@ -346,7 +388,7 @@ export default function ProfileView() {
             aria-modal="true"
             aria-label="Detalhe da publicação"
             onClick={() => setSelectedPost(null)}
-            className="fixed inset-0 z-[92] bg-black/92 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[92] bg-black/92 backdrop-blur-md flex items-center justify-center px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)] overflow-y-auto"
           >
             <div
               onClick={(e) => e.stopPropagation()}
@@ -360,7 +402,7 @@ export default function ProfileView() {
                   aria-label="Fechar foto"
                   className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.08] text-white flex items-center justify-center cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
               <div className="w-full aspect-[4/5] rounded-2xl overflow-hidden bg-zinc-950">
@@ -374,7 +416,7 @@ export default function ProfileView() {
                 <p className="text-[14px] text-zinc-100 leading-relaxed">{selectedPost.caption}</p>
               )}
               <div className="flex items-center gap-1.5 text-xs text-zinc-400 tabular-nums">
-                <HandMetal className="w-3.5 h-3.5" />
+                <HandMetal className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   {Number(selectedPost.respect_count) > 0
                     ? `${selectedPost.respect_count} ${selectedPost.respect_count === 1 ? 'respect' : 'respects'}`
@@ -421,18 +463,21 @@ export default function ProfileView() {
         {printModeOpen && (
           <motion.div
             key="print-showcase"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Partilhar cartão"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[90] bg-black flex flex-col items-center justify-center px-5 py-8"
+            className="fixed inset-0 z-[90] bg-black flex flex-col items-center justify-center px-5 pt-[calc(env(safe-area-inset-top,0px)+24px)] pb-[calc(env(safe-area-inset-bottom,0px)+24px)] overflow-y-auto"
           >
             <button
               type="button"
               onClick={() => setPrintModeOpen(false)}
-              className="absolute top-[max(env(safe-area-inset-top,0px),20px)] right-5 w-10 h-10 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white flex items-center justify-center cursor-pointer transition-colors"
+              className="absolute top-[max(env(safe-area-inset-top,0px),16px)] right-4 min-w-[44px] min-h-[44px] rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white flex items-center justify-center cursor-pointer transition-colors"
               aria-label="Fechar modo print"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
 
             <div className="w-full max-w-md space-y-6">
@@ -495,7 +540,7 @@ export default function ProfileView() {
                   onClick={() => handleShareStory(shareFormat)}
                   className="w-full min-h-[48px] rounded-full bg-primary text-app hover:bg-zinc-200 font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60"
                 >
-                  <Share2 className="w-4 h-4" />
+                  <Share2 className="w-4 h-4" aria-hidden="true" />
                   <span>{exportingStory ? 'A gerar...' : 'Partilhar'}</span>
                 </button>
               </div>
