@@ -33,7 +33,8 @@ import {
   announcePause,
   announceResume,
   announceFinish,
-  unlockSpeechIOS
+  unlockSpeechIOS,
+  speakText
 } from '../utils/speech';
 import { syncRunToSupabase } from '../services/runningSyncService';
 import { pushWorkoutToConnectedWearables } from '../services/wearables/wearableManager';
@@ -44,6 +45,8 @@ import useRunPreferences from '../hooks/useRunPreferences';
 import useRunGpsWatch from '../hooks/useRunGpsWatch';
 import { PERMISSION_EXPLAINED_KEY } from './running/runPrefs';
 import { computeTargetProgress } from '../utils/runGoals';
+import { buildStepCue, isTimeGuided, longRunMilestoneCue, resolveGuidedStep } from '../utils/runSessions';
+import { detectNewRecords } from '../utils/runRecords';
 import { cancelStreakReminders } from '../platform/nativeNotifications.js';
 import { endStreakLiveActivity } from '../platform/nativeLiveActivity.js';
 import { selectGhostReference, evaluateGhostPacer } from '../utils/ghostPacer';
@@ -85,6 +88,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
   const [newlyUnlockedBadge, setNewlyUnlockedBadge] = useState(null);
   const [streakInfo, setStreakInfo] = useState(null);
   const targetReachedNotifiedRef = useRef(false);
+  const guidedStepIndexRef = useRef(null);
+  const longRunPrevKmRef = useRef(0);
 
   const initialDraft = useMemo(() => getActiveRunDraft(), []);
 
@@ -409,6 +414,37 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     }
   }, [sessionStatus, selectedTarget, distanceKm, elapsedSeconds]);
 
+  // Sessão guiada por tempo: anuncia cada passo (aquecimento, séries, recuperação, volta à calma)
+  const guidedStep = useMemo(
+    () => (isTimeGuided(selectedTarget) ? resolveGuidedStep(selectedTarget, elapsedSeconds) : null),
+    [selectedTarget, elapsedSeconds]
+  );
+
+  useEffect(() => {
+    if (sessionStatus !== 'running' || !guidedStep) return;
+    if (guidedStepIndexRef.current === guidedStep.index) return;
+    // O primeiro passo espera a saudação de arranque terminar (a fala nova cortaria a anterior)
+    if (guidedStepIndexRef.current === null && guidedStep.index === 0 && elapsedSeconds < 4) return;
+    const isFirst = guidedStepIndexRef.current === null;
+    guidedStepIndexRef.current = guidedStep.index;
+    if (!isFirst) {
+      try { triggerHaptic(guidedStep.step?.kind === 'hard' ? [30, 60, 30] : 25); } catch {}
+      try { sound.playSuccess(); } catch {}
+    }
+    if (voiceEnabledRef.current) {
+      try { speakText(buildStepCue(guidedStep.step)); } catch {}
+    }
+  }, [sessionStatus, guidedStep, elapsedSeconds, voiceEnabledRef]);
+
+  useEffect(() => {
+    if (sessionStatus !== 'running' || selectedTarget?.guided !== 'long_run') return;
+    const cue = longRunMilestoneCue(selectedTarget, longRunPrevKmRef.current, distanceKm);
+    longRunPrevKmRef.current = distanceKm;
+    if (cue && voiceEnabledRef.current) {
+      try { speakText(cue); } catch {}
+    }
+  }, [sessionStatus, selectedTarget, distanceKm, voiceEnabledRef]);
+
   const syncElapsedTime = useCallback(() => {
     if (sessionStatus !== 'running' || isAutoPausedRef.current) return;
     if (!startTimestampRef.current) {
@@ -423,6 +459,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     if (
       autoPauseEnabled &&
       !isSimulation &&
+      // Nos tiros o atleta pode parar a recuperar: o relógio da sessão guiada não pode congelar
+      !isTimeGuided(selectedTarget) &&
       distanceKmRef.current >= 0.02 &&
       now - lastValidMoveTimestampRef.current > DEFAULT_TRACKING_CONFIG.autoPauseDelayMs
     ) {
@@ -433,7 +471,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       setCurrentPaceSeconds(0);
       currentPaceRef.current = 0;
     }
-  }, [sessionStatus, autoPauseEnabled, isSimulation]);
+  }, [sessionStatus, autoPauseEnabled, isSimulation, selectedTarget]);
 
   useEffect(() => {
     if (sessionStatus === 'running') {
@@ -547,6 +585,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
 
   const resetMetricsState = useCallback(() => {
     targetReachedNotifiedRef.current = false;
+    guidedStepIndexRef.current = null;
+    longRunPrevKmRef.current = 0;
     setDistanceKm(0);
     distanceKmRef.current = 0;
     setElapsedSeconds(0);
@@ -708,10 +748,6 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       ? Math.round(finalSeconds / finalDistance)
       : livePaceSeconds;
 
-    if (voiceEnabledRef.current) {
-      try { announceFinish(finalDistance, finalSeconds); } catch {}
-    }
-
     const targetId = selectedTarget?.id;
     const runRecord = buildCompletedRunRecord({
       finalDistance,
@@ -725,6 +761,15 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       isSimulation,
       isShared: shareWithClub && Boolean(userId && userId !== 'guest-local-user')
     });
+
+    if (voiceEnabledRef.current) {
+      // Recordes calculados antes de gravar: o histórico ainda não tem esta corrida
+      const records = detectNewRecords(runRecord, getRunsHistory()).filter((r) => r.previousSeconds !== null);
+      const recordCue = records.length > 0
+        ? `Novo recorde pessoal: ${records.map((r) => r.label).join(', ')}.`
+        : '';
+      try { announceFinish(finalDistance, finalSeconds, recordCue); } catch {}
+    }
 
     const completedDaysForStreak = getCompletedDays();
     const activeSchedule = getLocalCustomPlan() || WEEKLY_SCHEDULE;
@@ -828,6 +873,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
           elapsedSeconds,
           elevationGainM,
           ghostStatus,
+          guidedStep,
           gpsError,
           gpsErrorCode,
           handleFinishRun,

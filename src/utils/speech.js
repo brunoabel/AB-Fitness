@@ -168,8 +168,9 @@ export const announceResume = () => {
   speakText('Corrida retomada.');
 };
 
-export const announceFinish = (distanceKm, durationSeconds) => {
+export const announceFinish = (distanceKm, durationSeconds, extra = '') => {
   const kmFormatted = Number(distanceKm || 0).toFixed(1);
   const mins = Math.floor((durationSeconds || 0) / 60);
-  speakText(`Treino de corrida concluído! Distância total de ${kmFormatted} quilômetros em ${mins} minutos. Parabéns!`);
+  // speakRaw cancela a fala anterior: o recorde vai na mesma frase para não ser cortado
+  speakText(`Treino de corrida concluído! Distância total de ${kmFormatted} quilômetros em ${mins} minutos. Parabéns!${extra ? ` ${extra}` : ''}`);
 };
