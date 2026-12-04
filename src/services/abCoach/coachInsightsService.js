@@ -8,7 +8,7 @@
 
 
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
-import { hasAiConsent } from '../../utils/aiConsent.js';
+import { ensureServerAiConsent, hasAiConsent } from '../../utils/aiConsent.js';
 
 /**
  * Analisa a sessão concluída face ao histórico anterior para produzir factos matemáticos exatos
@@ -90,6 +90,7 @@ export async function fetchCoachNarrative(facts, workoutTitle = 'Treino') {
     const token = sessionData?.session?.access_token;
     if (!token) return getFallbackNarrative(facts);
 
+    await ensureServerAiConsent();
     const controller = new AbortController();
     timeoutId = setTimeout(() => controller.abort(), 3500); // Limite de 3.5s
 

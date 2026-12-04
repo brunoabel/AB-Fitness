@@ -33,7 +33,10 @@ export default {
               ['Apple Health (HealthKit) e wearables opcionais', 'Sono, variabilidade cardíaca (HRV), frequência cardíaca em repouso, peso, passos e registo opcional de treinos e corridas', 'Apple Health no iPhone (apenas com a sua autorização explícita na app iOS) ou wearables que decida ligar'],
               ['Social', 'Pedidos e lista de amigos, "respeitos" dados a treinos, opções de privacidade', 'Gerados pelo uso'],
               ['Conversas com o AB Coach', 'Mensagens que escreve e um resumo do seu perfil de treino', 'Fornecidos por si'],
-              ['Técnicos', 'Endereço IP, tipo de navegador e dispositivo, registos de erros e de segurança', 'Recolhidos automaticamente pelos fornecedores de alojamento']
+              ['Acompanhamento por personal trainer (opcional)', 'Anamnese (historial de saúde, lesões, medicação e hábitos que indique), avaliações físicas (peso, altura, dobras cutâneas, perímetros, percentagem de gordura e fotografias de avaliação, quando registadas), respostas do personal trainer aos seus treinos e registo das cobranças combinadas com ele (valor, mês, estado "pago"/"por pagar")', 'Fornecidos por si e pelo personal trainer a que se vinculou'],
+              ['Personal trainers', 'Número de registo profissional (por exemplo, CREF) para o selo de profissional verificado e chave Pix indicada para receber dos alunos', 'Fornecidos pelo personal trainer'],
+              ['Subscrição e pagamentos', 'Identificador de cliente e de subscrição, plano, estado e datas da subscrição. Os dados do cartão são introduzidos diretamente na Stripe ou na App Store e nunca chegam aos nossos servidores', 'Stripe (site) ou Apple/RevenueCat (app iOS)'],
+              ['Técnicos', 'Endereço IP, tipo de navegador e dispositivo, registos de erros e de segurança (incluindo mensagens de erro da aplicação associadas à conta)', 'Recolhidos automaticamente pela aplicação e pelos fornecedores de alojamento']
             ]
           }
         },
@@ -79,6 +82,7 @@ export default {
               ['Vercel Inc.', 'Alojamento e entrega da aplicação (CDN)', 'IP e dados técnicos de pedido', 'EUA e rede global; Quadro de Privacidade UE-EUA e cláusulas contratuais-tipo'],
               ['Google LLC (Gemini API)', 'Geração das respostas do AB Coach', 'Mensagens da conversa e resumo do perfil de treino (cargas, últimos treinos, objetivos, check-ins, lesões indicadas; dados do Apple Health só quando o utilizador ativa essa autorização explícita)', 'EUA; Quadro de Privacidade UE-EUA e cláusulas contratuais-tipo'],
               ['Apple Inc. (App Store) e RevenueCat, Inc.', 'Processamento e validação de compras dentro da app iOS', 'Identificador de conta de subscrição e recibos de compra na App Store (sem dados de saúde)', 'EUA e rede global; cláusulas contratuais-tipo'],
+              ['Stripe Payments Europe, Ltd. (Stripe)', 'Pagamento e gestão das subscrições compradas no site', 'Nome, e-mail, identificador de conta, dados de pagamento introduzidos na página da Stripe e estado da subscrição (sem dados de saúde)', 'Irlanda e EUA; cláusulas contratuais-tipo'],
               ['Cloudflare, Inc. (R2)', 'Entrega de vídeos e imagens de exercícios', 'IP e dados técnicos de pedido', 'Rede global; cláusulas contratuais-tipo'],
               ['Google Fonts', 'Tipos de letra da interface', 'IP e dados técnicos de pedido', 'EUA; Quadro de Privacidade UE-EUA'],
               ['Esri e OpenStreetMap Foundation', 'Imagens do mapa nas corridas', 'IP e coordenadas das áreas do mapa pedidas (não o seu percurso nem a sua identidade)', 'EUA e Reino Unido']
@@ -87,6 +91,7 @@ export default {
         },
         'Os dados enviados ao fornecedor de IA **não incluem a sua palavra-passe**. Evite escrever no chat dados que não queira partilhar. Pode ainda ser necessário comunicar dados a autoridades judiciais ou administrativas, quando a lei o exigir.',
         '**Amigos e outros utilizadores.** Quem aceita como amigo vê apenas o que as suas opções de privacidade permitem (perfil público, cargas, sequência, histórico; os dados biométricos estão desligados por defeito). Se o perfil for público, outros utilizadores podem encontrá-lo pela pesquisa por nome ou nome de utilizador.',
+        '**Personal trainer.** Se se vincular a um personal trainer (por código ou convite), ele passa a ver os seus treinos, check-ins, recuperação muscular, métricas de prontidão, a anamnese e as avaliações físicas, que incluem **dados de saúde**. O personal trainer é um profissional independente e responde pelo uso que dá a esses dados no acompanhamento. Os pagamentos ao personal trainer (por exemplo, por Pix) são feitos fora da aplicação, diretamente entre si e ele; o ' + BRAND + ' só guarda o estado que cada um marca. Para terminar o vínculo, fale com o personal trainer ou contacte-nos no endereço acima.',
         '**Fotografia de perfil.** As fotografias são guardadas num repositório de leitura pública: quem tiver o endereço da imagem consegue vê-la, mesmo sem conta. Use uma fotografia com que se sinta à vontade, e elimine-a quando quiser.'
       ]
     },

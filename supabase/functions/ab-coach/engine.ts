@@ -124,7 +124,11 @@ export function applyEngine(treino: any, ctx: MotorCtx): { treino: any; ajustes:
     let id = ex.id;
     let m = meta(id);
     const budget = heavyAxial ? 4 : Math.min(5, AXIAL_SUM_CAP - axialSum);
-    if (m && (!isAllowed(m, ctx, inv) || m.axial > budget || ctx.avoid.includes(id))) {
+    if (!m) {
+      ajustes.push(`tirei ${ex.nome} (sem metadados no motor de prescrição)`);
+      continue;
+    }
+    if (!isAllowed(m, ctx, inv) || m.axial > budget || ctx.avoid.includes(id)) {
       const sub = substitute(id, ctx, inv, used, budget);
       if (!sub) {
         ajustes.push(`tirei ${ex.nome} (não serve ao teu equipamento, lesões ou nível)`);
@@ -186,5 +190,5 @@ export function applyEngine(treino: any, ctx: MotorCtx): { treino: any; ajustes:
     cand.series -= 1;
   }
 
-  return { treino: { ...treino, exercicios: out, duracao_min: Math.max(limit, Math.round(minutesOf(out))) }, ajustes };
+  return { treino: { ...treino, exercicios: out, duracao_min: Math.round(minutesOf(out)) }, ajustes };
 }

@@ -139,14 +139,16 @@ export function validateAndSanitizeCoachResponse(parsed) {
 
     // Se a IA inventou um id ou nome inexistente, busca o exercício mais próximo que ainda não foi adicionado
     if (!matchedCatalog) {
-      matchedCatalog = findNearestExercise(rawTreino.foco || 'Geral', '', seenIds);
+      const hint = `${rawEx.nome || ''} ${rawEx.id || ''}`.trim();
+      matchedCatalog = findNearestExercise(rawTreino.foco || '', '', seenIds, hint);
     }
 
     if (!matchedCatalog) continue;
 
     // Evita exercícios duplicados no mesmo treino buscando alternativa no mesmo grupo
     if (seenIds.has(matchedCatalog.id)) {
-      matchedCatalog = findNearestExercise(rawTreino.foco || matchedCatalog.grupo || 'Geral', '', seenIds);
+      matchedCatalog = findNearestExercise(matchedCatalog.grupo, matchedCatalog.porcao, seenIds, rawEx.nome || '')
+        || findNearestExercise(rawTreino.foco || '', '', seenIds, rawEx.nome || '');
       if (!matchedCatalog || seenIds.has(matchedCatalog.id)) continue;
     }
     seenIds.add(matchedCatalog.id);

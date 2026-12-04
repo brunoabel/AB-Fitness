@@ -312,7 +312,8 @@ function AppContent() {
   });
   const vipRedeemTriedRef = useRef(new Set());
   useEffect(() => {
-    if (!user?.id || isGuest || !vipCodeFromUrl || isPro || isTrainer || isAdmin || isCeo || hasActiveTrainer) {
+    // Na app iOS um código não desbloqueia PRO (App Store 3.1.1): o passe VIP só se resgata na web
+    if (isNativeApp() || !user?.id || isGuest || !vipCodeFromUrl || isPro || isTrainer || isAdmin || isCeo || hasActiveTrainer) {
       return undefined;
     }
     const redeemKey = `${user.id}:${vipCodeFromUrl}`;

@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import { isNativeApp } from './platform/native.js';
 import { initNativeApp, hideNativeSplash } from './platform/nativeBoot.js';
+import { installGlobalErrorReporting, reportClientError } from './utils/errorReporter.js';
+
+installGlobalErrorReporting();
 
 const LEGAL_PATHS = new Set(['/termos', '/privacidade', '/aviso-medico', '/suporte']);
 
@@ -45,7 +48,8 @@ page
       hideNativeSplash();
     });
   })
-  .catch(() => {
+  .catch((err) => {
+    reportClientError(err, { scope: 'boot' });
     hideNativeSplash();
     // Falha a carregar a app (chunk em falta ou erro no arranque): em vez de um ecrã preto eterno, oferece recarregar
     const root = document.getElementById('root');
