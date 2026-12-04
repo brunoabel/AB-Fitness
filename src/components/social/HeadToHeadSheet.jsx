@@ -9,7 +9,9 @@ const METRICS = [
   { id: 'workouts', label: 'Treinos', fmt: fmtInt },
   { id: 'active_days', label: 'Dias ativos', fmt: fmtInt },
   { id: 'streak', label: 'Streak', fmt: (v) => (v == null ? 'Privado' : `${fmtInt(v)} d`) },
-  { id: 'volume_kg', label: 'Volume', fmt: fmtKg }
+  { id: 'volume_kg', label: 'Volume', fmt: fmtKg },
+  // Só corridas partilhadas com o Clube contam (get_head_to_head)
+  { id: 'run_km', label: 'Corrida', fmt: (v) => `${(Number(v) || 0).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km` }
 ];
 
 /** Barra horizontal animada com scaleX (GPU). */

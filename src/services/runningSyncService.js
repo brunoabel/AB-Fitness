@@ -65,6 +65,8 @@ export async function syncRunToSupabase(runRecord, userId) {
     splits: runRecord.splits || [],
     coordinates: simplifyRoute(runRecord.coordinates || [], 600, 2.0),
     is_simulation: Boolean(runRecord.isSimulation),
+    // Simulações nunca chegam ao Clube; o feed dos amigos só recebe o percurso cortado (get_friend_runs)
+    is_shared: Boolean(runRecord.isShared) && !runRecord.isSimulation,
     created_at: new Date(runRecord.timestamp || Date.now()).toISOString()
   };
 
@@ -151,7 +153,8 @@ export async function syncUserRunsFromSupabase(userId) {
           elevationGainM: Number(row.elevation_gain_m),
           splits: row.splits || [],
           coordinates: keepLocalCoords ? existing.coordinates : cloudCoords,
-          isSimulation: Boolean(row.is_simulation)
+          isSimulation: Boolean(row.is_simulation),
+          isShared: Boolean(row.is_shared)
         });
       });
 

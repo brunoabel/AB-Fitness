@@ -87,7 +87,8 @@ export function buildCompletedRunRecord({
   splits,
   coordinates,
   targetId,
-  isSimulation
+  isSimulation,
+  isShared = false
 }) {
   const computedAvgPaceSec = livePaceSeconds || (finalDistance > 0 ? Math.round(finalSeconds / finalDistance) : 0);
   const avgSpeed = finalDistance > 0 && finalSeconds > 0
@@ -109,6 +110,7 @@ export function buildCompletedRunRecord({
     splits,
     coordinates,
     targetId: targetId || 'free',
-    isSimulation
+    isSimulation,
+    isShared: Boolean(isShared) && !isSimulation
   };
 }

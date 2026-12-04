@@ -198,6 +198,7 @@ export const saveRunRecord = (runData) => {
       splits: runData.splits || [],
       coordinates: runData.coordinates || [], // Trajeto GPS para redesenho do mapa
       isSimulation: !!runData.isSimulation,
+      isShared: !!runData.isShared,
       notes: runData.notes || ''
     };
     const updated = [newRecord, ...runs];
@@ -212,6 +213,22 @@ export const saveRunRecord = (runData) => {
   } catch (err) {
     console.error('Erro ao salvar corrida no storage:', err);
     return [];
+  }
+};
+
+/** Altera campos de uma corrida gravada (ex.: partilha com o Clube) e devolve o registo atualizado. */
+export const updateRunRecord = (runId, patch) => {
+  try {
+    let updatedRecord = null;
+    const runs = getRunsHistory().map((r) => {
+      if (r.id !== runId) return r;
+      updatedRecord = { ...r, ...patch };
+      return updatedRecord;
+    });
+    if (updatedRecord) localStorage.setItem(KEYS.RUNS, JSON.stringify(runs));
+    return updatedRecord;
+  } catch {
+    return null;
   }
 };
 

@@ -29,6 +29,7 @@ import {
   clearPendingInviteUsername,
   deleteAthletePost,
   getFriendFeed,
+  getFriendRuns,
   getFriendsWeeklySummary,
   getMyProfile,
   getPublicAthletePass,
@@ -40,7 +41,8 @@ import {
   sendFriendRequest,
   shareAthleteLink,
   togglePostRespect,
-  toggleRespect
+  toggleRespect,
+  toggleRunRespect
 } from '../../services/socialService';
 import { triggerHaptic } from '../../utils/audio';
 
@@ -172,12 +174,13 @@ export default function SocialHub({ onNavigateTab }) {
   }, [enabled, inviteUsername, userId]);
 
   const refreshSocial = useCallback(async () => {
-    const [f, s, fd, fp] = await Promise.all([
+    const [f, s, fd, fp, , fr] = await Promise.all([
       listFriendships(),
       getFriendsWeeklySummary(),
       getFriendFeed(30),
       listFeedPosts(),
-      loadBlockedIds().catch(() => null)
+      loadBlockedIds().catch(() => null),
+      getFriendRuns(30)
     ]);
     setFriendships(f.data || []);
     setSummary(s.data || []);
@@ -185,7 +188,8 @@ export default function SocialHub({ onNavigateTab }) {
     // Pessoas bloqueadas não aparecem no feed (moderationService)
     const workouts = withoutBlocked(fd.data || [], (w) => w.friend_id).map((w) => ({ ...w, _type: 'workout' }));
     const photos = withoutBlocked(fp.data || [], (p) => p.user_id).map((p) => ({ ...p, _type: 'photo' }));
-    const merged = [...workouts, ...photos].sort((a, b) => {
+    const runs = withoutBlocked(fr.data || [], (r) => r.friend_id).map((r) => ({ ...r, _type: 'run' }));
+    const merged = [...workouts, ...photos, ...runs].sort((a, b) => {
       const timeA = new Date(a.completed_at || a.created_at || 0).getTime();
       const timeB = new Date(b.completed_at || b.created_at || 0).getTime();
       return timeB - timeA;
@@ -287,6 +291,23 @@ export default function SocialHub({ onNavigateTab }) {
           : x;
       setFeed((list) => list.map(flip));
       await togglePostRespect(item.id, userId);
+      return;
+    }
+
+    if (item._type === 'run') {
+      triggerHaptic(item.respected_by_me ? 6 : [8, 24, 8]);
+      const flipRun = (x) =>
+        x._type === 'run' && x.run_id === item.run_id
+          ? { ...x, respected_by_me: !x.respected_by_me, respect_count: (x.respect_count || 0) + (x.respected_by_me ? -1 : 1) }
+          : x;
+      setFeed((list) => list.map(flipRun));
+      const { data, error } = await toggleRunRespect(item.run_id);
+      if (error) {
+        setFeed((list) => list.map(flipRun));
+        flash(error);
+      } else {
+        setFeed((list) => list.map((x) => (x._type === 'run' && x.run_id === item.run_id ? { ...x, respect_count: data } : x)));
+      }
       return;
     }
 

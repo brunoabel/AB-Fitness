@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { deriveActiveToday, sortWeeklySquad } from './clubHelpers.js';
+import { deriveActiveToday, sortWeeklySquad, sortWeeklySquadByKm, squadHasRunKm } from './clubHelpers.js';
 
 describe('clubHelpers — sortWeeklySquad', () => {
   it('ordena por treinos na semana, depois volume conhecido, depois streak', () => {
@@ -62,5 +62,33 @@ describe('clubHelpers — deriveActiveToday', () => {
     assert.equal(active[0].activityLabel, 'Push A');
     assert.equal(active[0].streak, 7);
     assert.equal(active[1].activityLabel, 'Treinou hoje');
+  });
+});
+
+describe('clubHelpers — ranking de corrida', () => {
+  it('ordena por km na semana, depois número de corridas', () => {
+    const input = [
+      { friend_id: 'a', full_name: 'Ana', run_km_week: 12.5, runs_week: 2 },
+      { friend_id: 'b', full_name: 'Bruno', run_km_week: null, runs_week: 0 },
+      { friend_id: 'c', full_name: 'Carla', run_km_week: 21, runs_week: 3 },
+      { friend_id: 'd', full_name: 'Diogo', run_km_week: 12.5, runs_week: 3 }
+    ];
+    assert.deepEqual(sortWeeklySquadByKm(input).map((x) => x.friend_id), ['c', 'd', 'a', 'b']);
+    assert.deepEqual(sortWeeklySquadByKm(null), []);
+  });
+
+  it('só mostra a vista de km quando algum amigo correu', () => {
+    assert.equal(squadHasRunKm([{ run_km_week: 0 }, { run_km_week: null }]), false);
+    assert.equal(squadHasRunKm([{ run_km_week: '3.2' }]), true);
+    assert.equal(squadHasRunKm(undefined), false);
+  });
+
+  it('rótulo de atividade recente para corridas', () => {
+    const now = new Date('2026-12-04T12:00:00Z');
+    const out = deriveActiveToday({
+      feed: [{ _type: 'run', friend_id: 'x', full_name: 'X', distance_km: 8.42, completed_at: '2026-12-04T07:00:00Z' }],
+      now
+    });
+    assert.equal(out[0]?.activityLabel, 'Correu 8,4 km');
   });
 });

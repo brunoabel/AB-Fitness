@@ -235,6 +235,17 @@ export async function getFriendFeed(maxItems = 30) {
   return error ? fail(error) : { data: data || [], error: null };
 }
 
+/** Corridas partilhadas pelos amigos (30 dias); o percurso já vem cortado 200 m nas pontas pelo servidor. */
+export async function getFriendRuns(maxItems = 30) {
+  const { data, error } = await supabase.rpc('get_friend_runs', { max_items: maxItems });
+  return error ? fail(error) : { data: data || [], error: null };
+}
+
+export async function toggleRunRespect(runId) {
+  const { data, error } = await supabase.rpc('toggle_run_respect', { target_run: runId });
+  return error ? fail(error) : { data, error: null };
+}
+
 export async function toggleRespect(sessionId) {
   const { data, error } = await supabase.rpc('toggle_respect', { target_session: sessionId });
   return error ? fail(error) : { data, error: null };
