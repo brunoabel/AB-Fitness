@@ -4,12 +4,15 @@
  */
 
 import { formatDuration } from './runningService.js';
+import { parseGuidedTargetId } from './runSessions.js';
 
 export const RUN_TARGETS = [
   { id: 'free', label: 'Livre', type: 'free', value: 0 },
   { id: '3km', label: '3 km', type: 'distance', value: 3 },
   { id: '5km', label: '5 km', type: 'distance', value: 5 },
   { id: '10km', label: '10 km', type: 'distance', value: 10 },
+  { id: '21km', label: '21 km', type: 'distance', value: 21.0975 },
+  { id: '42km', label: '42 km', type: 'distance', value: 42.195 },
   { id: '20min', label: '20 min', type: 'time', value: 20 * 60 }
 ];
 
@@ -30,7 +33,7 @@ export function recommendRunSessionType({ legFatiguePct = 0, isLegDayToday = fal
 export const WEEKLY_GOAL_OPTIONS = [5, 10, 15, 21, 30, 42];
 
 export function getRunTargetById(targetId) {
-  return RUN_TARGETS.find((t) => t.id === targetId) || RUN_TARGETS[0];
+  return RUN_TARGETS.find((t) => t.id === targetId) || parseGuidedTargetId(targetId) || RUN_TARGETS[0];
 }
 
 export function getNextWeeklyGoal(currentKm) {
@@ -100,7 +103,7 @@ export function computeTargetProgress(target, distanceKm = 0, elapsedSeconds = 0
       pct,
       reached: dist >= target.value,
       currentLabel: `${dist.toFixed(2)} km`,
-      targetLabel: `${target.value} km`
+      targetLabel: `${Number(target.value.toFixed(1))} km`
     };
   }
 
@@ -134,7 +137,7 @@ export function evaluateRunAchievements(run, history = [], target = null) {
   if (isDistanceRecord) {
     badgeLabel = 'Maior Distância';
   } else if (targetCompleted) {
-    badgeLabel = `Meta ${target.label} Cumprida`;
+    badgeLabel = target.guided ? 'Sessão guiada concluída' : `Meta ${target.label} Cumprida`;
   }
 
   return { badgeLabel, isDistanceRecord, targetCompleted };

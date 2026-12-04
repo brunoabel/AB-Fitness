@@ -2,6 +2,7 @@ import React, { useState, memo, lazy, Suspense } from 'react';
 import { AlertTriangle, Flame, Map as MapIcon, Navigation2, Pause, Play, Square, Timer, Volume2, VolumeX, Zap } from 'lucide-react';
 import { formatDuration, formatPace } from '../../utils/runningService';
 import { computeTargetProgress } from '../../utils/runGoals';
+import { stepLabel } from '../../utils/runSessions';
 import { AUTO_PAUSE_PREF_KEY } from './runPrefs';
 import { saveVoiceCuesPreference } from '../../utils/speech';
 import { triggerHaptic } from '../../utils/audio';
@@ -22,6 +23,7 @@ function RunLiveHudComponent({
   elapsedSeconds,
   elevationGainM,
   ghostStatus,
+  guidedStep,
   gpsError,
   gpsErrorCode,
   handleFinishRun,
@@ -122,6 +124,8 @@ function RunLiveHudComponent({
               {voiceEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
             </button>
 
+            {/* Sessões guiadas por tempo não auto-pausam (o atleta pode parar na recuperação) */}
+            {!guidedStep && (
             <button
               type="button"
               onClick={() => {
@@ -142,6 +146,7 @@ function RunLiveHudComponent({
             >
               Auto-Pausa
             </button>
+            )}
           </div>
         </div>
 
@@ -162,6 +167,35 @@ function RunLiveHudComponent({
 
         {/* Distância Herói diretamente em destaque */}
         <div className="py-3 text-center space-y-2">
+          {/* Passo da sessão guiada: o que fazer agora e quanto falta */}
+          {guidedStep && (
+            <div className="pb-2 space-y-1.5" aria-live="polite">
+              {guidedStep.done ? (
+                <span className="text-sm font-semibold text-emerald-300">Sessão concluída. Podes terminar.</span>
+              ) : (
+                <>
+                  <span className="text-xs font-medium text-zinc-400 block tabular-nums">
+                    {guidedStep.step.rep ? `Série ${guidedStep.step.rep} de ${guidedStep.step.reps}` : selectedTarget?.label}
+                  </span>
+                  <div className="flex items-center justify-center gap-3">
+                    <span
+                      className={`px-3.5 py-1 rounded-full text-base font-bold ${
+                        guidedStep.step.kind === 'hard' || guidedStep.step.kind === 'tempo'
+                          ? 'bg-primary text-app'
+                          : 'bg-accent/70 border border-accent-hover text-white'
+                      }`}
+                    >
+                      {stepLabel(guidedStep.step)}
+                    </span>
+                    <span className="font-display text-2xl font-semibold text-white tabular-nums tracking-[-0.02em]">
+                      {formatDuration(guidedStep.remainingSec)}
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
           <span className="text-xs font-semibold uppercase tracking-widest text-zinc-400 block">
             Distância
           </span>

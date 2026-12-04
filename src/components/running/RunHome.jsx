@@ -14,6 +14,8 @@ import useMuscleRecovery from '../../hooks/useMuscleRecovery';
 import { getLocalCustomPlan } from '../../services/workoutService';
 import { WEEKLY_SCHEDULE } from '../../data/workouts';
 import { exerciseTargetsRegion } from '../../data/muscleRegions';
+import { GUIDED_SESSION_ORDER, buildGuidedTarget, describeGuidedTarget } from '../../utils/runSessions';
+import { RECORD_DISTANCES, computePersonalRecords, formatRecordTime } from '../../utils/runRecords';
 
 /** Ecrã inicial de Corrida: progresso semanal editorial, objetivo em 1 toque, arranque limpo e histórico sem caixas. */
 export default function RunHome({
@@ -36,6 +38,12 @@ export default function RunHome({
 }) {
   const [openMenuRunId, setOpenMenuRunId] = useState(null);
   const [confirmDeleteRunId, setConfirmDeleteRunId] = useState(null);
+  const [showGuided, setShowGuided] = useState(false);
+  const records = useMemo(() => computePersonalRecords(runsHistory), [runsHistory]);
+  const guidedOptions = useMemo(
+    () => GUIDED_SESSION_ORDER.map((id) => buildGuidedTarget(id, { weeklyGoalKm })),
+    [weeklyGoalKm]
+  );
   const recovery = useMuscleRecovery();
 
   const hybridRunSuggestion = useMemo(() => {
@@ -116,16 +124,34 @@ export default function RunHome({
         </div>
 
         {/* Sugestão Híbrida (Força + Corrida sem conflito) */}
-        {!recovery.loading && (
-          <div className="pl-3 py-1 border-l-2 border-white/30 space-y-0.5">
-            <p className="text-[12px] font-semibold text-white">
-              Sugestão híbrida hoje: {hybridRunSuggestion.label}
-            </p>
-            <p className="text-[11px] text-zinc-400 leading-relaxed">
-              {hybridRunSuggestion.desc}
-            </p>
-          </div>
-        )}
+        {!recovery.loading && (() => {
+          const suggested = buildGuidedTarget(hybridRunSuggestion.id, { weeklyGoalKm });
+          const isSelected = suggested && selectedTarget?.id === suggested.id;
+          return (
+            <div className="pl-3 py-1 border-l-2 border-white/30 flex items-center justify-between gap-3">
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-[12px] font-semibold text-white">
+                  Sugestão híbrida hoje: {hybridRunSuggestion.label}
+                </p>
+                <p className="text-[11px] text-zinc-400 leading-relaxed">
+                  {hybridRunSuggestion.desc}
+                </p>
+              </div>
+              {suggested && !isSelected && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    triggerHaptic(8);
+                    setSelectedTarget(suggested);
+                  }}
+                  className="min-h-[44px] px-3.5 rounded-full glass-btn text-xs font-semibold text-zinc-100 cursor-pointer shrink-0"
+                >
+                  Guiar sessão
+                </button>
+              )}
+            </div>
+          );
+        })()}
       </div>
 
       {/* 2. Seletor de Objetivo + Botão Herói de Arranque */}
@@ -153,6 +179,49 @@ export default function RunHome({
               </button>
             );
           })}
+        </div>
+
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(6);
+              setShowGuided((v) => !v);
+            }}
+            aria-expanded={showGuided || Boolean(selectedTarget?.guided)}
+            className="text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer py-1"
+          >
+            Sessões guiadas por voz
+          </button>
+          {(showGuided || selectedTarget?.guided) && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="radiogroup" aria-label="Sessão guiada">
+              {guidedOptions.map((t) => {
+                const active = selectedTarget?.id === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => {
+                      triggerHaptic(8);
+                      setSelectedTarget(active ? RUN_TARGETS[0] : t);
+                    }}
+                    className={`min-h-[44px] px-4 rounded-full border text-xs font-semibold whitespace-nowrap transition-[background-color,border-color,color] duration-150 cursor-pointer ${
+                      active
+                        ? 'bg-accent/70 border-accent-hover text-white'
+                        : 'bg-transparent border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/[0.16]'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {selectedTarget?.guided && (
+            <p className="text-xs text-zinc-400 leading-relaxed">{describeGuidedTarget(selectedTarget)}</p>
+          )}
         </div>
 
         {(gpsError || permissionState === 'denied') && !isSimulation && (
@@ -188,6 +257,23 @@ export default function RunHome({
           </span>
         </button>
       </div>
+
+      {/* Recordes pessoais automáticos (melhor esforço nos parciais por km) */}
+      {Object.keys(records).length > 0 && (
+        <div className="space-y-2">
+          <h2 className="font-heading text-base font-bold text-white tracking-tight">Recordes</h2>
+          <dl className="grid grid-cols-3 sm:grid-cols-5 gap-y-3 gap-x-4 py-3 border-y border-white/[0.06]">
+            {RECORD_DISTANCES.filter((d) => records[d.id]).map((d) => (
+              <div key={d.id}>
+                <dt className="text-xs text-zinc-400">{d.label}</dt>
+                <dd className="font-display text-lg font-semibold text-white tabular-nums tracking-[-0.02em] mt-0.5">
+                  {formatRecordTime(records[d.id].seconds)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
 
       {/* 3. Histórico Recente (Editorial, sem paredes de caixas cinzentas) */}
       <div className="space-y-2 pt-2">

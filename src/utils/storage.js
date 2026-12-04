@@ -199,6 +199,7 @@ export const saveRunRecord = (runData) => {
       coordinates: runData.coordinates || [], // Trajeto GPS para redesenho do mapa
       isSimulation: !!runData.isSimulation,
       isShared: !!runData.isShared,
+      targetId: runData.targetId || 'free',
       notes: runData.notes || ''
     };
     const updated = [newRecord, ...runs];

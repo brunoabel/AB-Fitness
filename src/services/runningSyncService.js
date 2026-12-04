@@ -154,7 +154,9 @@ export async function syncUserRunsFromSupabase(userId) {
           splits: row.splits || [],
           coordinates: keepLocalCoords ? existing.coordinates : cloudCoords,
           isSimulation: Boolean(row.is_simulation),
-          isShared: Boolean(row.is_shared)
+          isShared: Boolean(row.is_shared),
+          // O objetivo/sessão guiada só existe no aparelho (a tabela runs não o guarda)
+          ...(existing?.targetId ? { targetId: existing.targetId } : {})
         });
       });
 

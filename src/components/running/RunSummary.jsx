@@ -4,6 +4,7 @@ import { downloadGPX, formatDuration } from '../../utils/runningService';
 import { evaluateRunAchievements, formatRunRelativeDate, getRunTargetById } from '../../utils/runGoals';
 import { triggerHaptic } from '../../utils/audio';
 import { Switch } from '../social/ui';
+import { detectNewRecords, formatRecordTime } from '../../utils/runRecords';
 
 const RunningMap = lazy(() => import('../RunningMap'));
 
@@ -22,6 +23,7 @@ export default function RunSummary({
 
   const target = getRunTargetById(lastCompletedRun.targetId);
   const achievement = evaluateRunAchievements(lastCompletedRun, runsHistory, target);
+  const newRecords = detectNewRecords(lastCompletedRun, runsHistory);
 
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
@@ -56,6 +58,22 @@ export default function RunSummary({
           </span>
           <span className="text-xl font-medium text-zinc-400">km</span>
         </div>
+
+        {newRecords.length > 0 && (
+          <ul className="space-y-1 pt-1">
+            {newRecords.map((r) => (
+              <li key={r.id} className="flex items-baseline gap-2 text-sm tabular-nums">
+                <span className="font-semibold text-white">
+                  {r.previousSeconds === null ? `Primeiro registo ${r.label}` : `Recorde ${r.label}`}
+                </span>
+                <span className="font-display font-semibold text-white">{formatRecordTime(r.seconds)}</span>
+                {r.previousSeconds !== null && (
+                  <span className="text-xs text-emerald-300">−{formatRecordTime(r.previousSeconds - r.seconds)}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* Métricas em texto corrido tabular (sem caixas aninhadas) */}
