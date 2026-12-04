@@ -62,3 +62,17 @@ describe('runSessions — sessões guiadas', () => {
     assert.equal(isTimeGuided({ id: '20min', type: 'time' }), false);
   });
 });
+
+describe('runSessions — parâmetros do plano', () => {
+  it('ids com parâmetro sobrevivem ao reinício e o valor por defeito mantém o id curto', () => {
+    assert.equal(buildGuidedTarget('intervals', { param: 6 }).id, 'guided_intervals');
+    const t8 = buildGuidedTarget('intervals', { param: 8 });
+    assert.equal(t8.id, 'guided_intervals_8');
+    assert.equal(t8.label, 'Tiros 8×2 min');
+    assert.equal(parseGuidedTargetId('guided_intervals_8').steps.filter((s) => s.kind === 'hard').length, 8);
+    assert.equal(parseGuidedTargetId('guided_tempo_25').value, (10 + 25 + 10) * 60);
+    assert.equal(parseGuidedTargetId('guided_z2_easy_45').label, 'Z2 45 min');
+    assert.equal(parseGuidedTargetId('guided_long_run'), null);
+    assert.equal(buildGuidedTarget('intervals', { param: 99 }).param, 12);
+  });
+});

@@ -8,7 +8,8 @@ import {
   AUTO_PAUSE_PREF_KEY,
   WEEKLY_GOAL_PREF_KEY,
   RUN_TARGET_PREF_KEY,
-  SHARE_RUNS_PREF_KEY
+  SHARE_RUNS_PREF_KEY,
+  RACE_PLAN_PREF_KEY
 } from '../components/running/runPrefs';
 
 /** Gere preferências locais da corrida, meta semanal e sincronização do histórico. */
@@ -68,6 +69,24 @@ export default function useRunPreferences(userId) {
       localStorage.setItem(SHARE_RUNS_PREF_KEY, String(shareWithClub));
     } catch {}
   }, [shareWithClub]);
+
+  // Plano de prova: só a configuração ({ raceId, raceDate, runsPerWeek }); as semanas são recalculadas
+  const [racePlanConfig, setRacePlanConfigState] = useState(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(RACE_PLAN_PREF_KEY) || 'null');
+      return raw && raw.raceId && raw.raceDate ? raw : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const setRacePlanConfig = useCallback((config) => {
+    setRacePlanConfigState(config);
+    try {
+      if (config) localStorage.setItem(RACE_PLAN_PREF_KEY, JSON.stringify(config));
+      else localStorage.removeItem(RACE_PLAN_PREF_KEY);
+    } catch {}
+  }, []);
 
   const [runsHistory, setRunsHistory] = useState(() => getRunsHistory());
 
@@ -130,6 +149,8 @@ export default function useRunPreferences(userId) {
     setSelectedTarget,
     shareWithClub,
     setShareWithClub,
+    racePlanConfig,
+    setRacePlanConfig,
     runsHistory,
     reloadHistory,
     handleDeleteRun,

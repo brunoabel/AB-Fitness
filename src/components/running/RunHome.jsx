@@ -16,9 +16,13 @@ import { WEEKLY_SCHEDULE } from '../../data/workouts';
 import { exerciseTargetsRegion } from '../../data/muscleRegions';
 import { GUIDED_SESSION_ORDER, buildGuidedTarget, describeGuidedTarget } from '../../utils/runSessions';
 import { RECORD_DISTANCES, computePersonalRecords, formatRecordTime } from '../../utils/runRecords';
+import { challengeProgress, computeMonthKm, monthLabel } from '../../utils/runChallenge';
+import RacePlanSection from './RacePlanSection';
 
 /** Ecrã inicial de Corrida: progresso semanal editorial, objetivo em 1 toque, arranque limpo e histórico sem caixas. */
 export default function RunHome({
+  racePlanConfig,
+  setRacePlanConfig,
   gpsError,
   handleDeleteRun,
   handleRequestStartRun,
@@ -68,6 +72,7 @@ export default function RunHome({
   if (sessionStatus !== 'idle') return null;
 
   const weekly = computeWeeklyRunProgress(runsHistory, weeklyGoalKm);
+  const monthChallenge = challengeProgress(computeMonthKm(runsHistory));
 
   return (
     <div className="space-y-8 pb-6">
@@ -123,6 +128,13 @@ export default function RunHome({
           )}
         </div>
 
+        {monthChallenge.km > 0 && (
+          <p className="text-xs text-zinc-400 tabular-nums">
+            Desafio de {monthLabel()}: <span className="text-white font-semibold">{monthChallenge.km.toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km</span>
+            {monthChallenge.next ? ` · faltam ${monthChallenge.remaining.toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km para ${monthChallenge.next} km` : ' · todos os níveis feitos'}
+          </p>
+        )}
+
         {/* Sugestão Híbrida (Força + Corrida sem conflito) */}
         {!recovery.loading && (() => {
           const suggested = buildGuidedTarget(hybridRunSuggestion.id, { weeklyGoalKm });
@@ -153,6 +165,16 @@ export default function RunHome({
           );
         })()}
       </div>
+
+      {/* Plano de prova (5K a maratona) com a semana atual */}
+      <RacePlanSection
+        config={racePlanConfig}
+        setConfig={setRacePlanConfig}
+        runsHistory={runsHistory}
+        selectedTarget={selectedTarget}
+        setSelectedTarget={setSelectedTarget}
+        legsTired={!recovery.loading && hybridRunSuggestion.id === 'z2_easy'}
+      />
 
       {/* 2. Seletor de Objetivo + Botão Herói de Arranque */}
       <div className="space-y-4">

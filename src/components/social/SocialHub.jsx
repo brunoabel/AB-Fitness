@@ -18,6 +18,9 @@ import DirectMessageSheet from './DirectMessageSheet';
 import NewPostModal from './NewPostModal';
 import ClubFeedView from './ClubFeedView';
 import SquadLeaderboardView from './SquadLeaderboardView';
+import RunChallengeCard from './RunChallengeCard';
+import { computeMonthKm, monthStart } from '../../utils/runChallenge';
+import { getRunsHistory } from '../../utils/storage';
 import { InvitePassBanner, PendingRequestsSection } from './SocialRequestsAndInvite';
 import { Avatar, SPRING, TAP } from './ui';
 import VerifiedBadge from '../ui/VerifiedBadge';
@@ -30,6 +33,7 @@ import {
   deleteAthletePost,
   getFriendFeed,
   getFriendRuns,
+  getRunChallenge,
   getFriendsWeeklySummary,
   getMyProfile,
   getPublicAthletePass,
@@ -130,6 +134,7 @@ export default function SocialHub({ onNavigateTab }) {
   const [friendships, setFriendships] = useState([]);
   const [summary, setSummary] = useState([]);
   const [feed, setFeed] = useState([]);
+  const [challenge, setChallenge] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [loadError, setLoadError] = useState('');
 
@@ -174,14 +179,16 @@ export default function SocialHub({ onNavigateTab }) {
   }, [enabled, inviteUsername, userId]);
 
   const refreshSocial = useCallback(async () => {
-    const [f, s, fd, fp, , fr] = await Promise.all([
+    const [f, s, fd, fp, , fr, ch] = await Promise.all([
       listFriendships(),
       getFriendsWeeklySummary(),
       getFriendFeed(30),
       listFeedPosts(),
       loadBlockedIds().catch(() => null),
-      getFriendRuns(30)
+      getFriendRuns(30),
+      getRunChallenge(monthStart(new Date()).toISOString())
     ]);
+    setChallenge(ch?.data || null);
     setFriendships(f.data || []);
     setSummary(s.data || []);
 
@@ -553,6 +560,9 @@ export default function SocialHub({ onNavigateTab }) {
           </div>
         </div>
       )}
+
+      {/* Desafio mensal de km (aparece quando há km meus, de amigos ou da comunidade) */}
+      {loaded && <RunChallengeCard challenge={challenge} myKm={computeMonthKm(getRunsHistory())} />}
 
       {/* CAMADA C: Ranking da Semana + Feed Unificado (sem abas redundantes) */}
       {loaded && summary.length > 0 && (

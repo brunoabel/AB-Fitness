@@ -20,24 +20,28 @@ export function getLongRunKm(weeklyGoalKm = 10) {
   return Math.min(32, Math.max(6, km));
 }
 
+// Parâmetro de cada sessão (minutos, séries ou km): o valor por defeito mantém o id curto ("guided_tempo")
+const DEFAULT_PARAM = { z2_easy: 30, tempo: 20, intervals: 6 };
+const PARAM_RANGE = { z2_easy: [10, 120], tempo: [10, 60], intervals: [2, 12], long_run: [3, 42] };
+
 const STRUCTURES = {
-  z2_easy: () => ({
-    label: 'Z2 30 min',
-    steps: [{ kind: 'easy', seconds: min(30) }]
+  z2_easy: (m) => ({
+    label: `Z2 ${m} min`,
+    steps: [{ kind: 'easy', seconds: min(m) }]
   }),
-  tempo: () => ({
-    label: 'Limiar 20 min',
+  tempo: (m) => ({
+    label: `Limiar ${m} min`,
     steps: [
       { kind: 'warmup', seconds: min(10) },
-      { kind: 'tempo', seconds: min(20) },
+      { kind: 'tempo', seconds: min(m) },
       { kind: 'cooldown', seconds: min(10) }
     ]
   }),
-  intervals: () => ({
-    label: 'Tiros 6×2 min',
+  intervals: (reps) => ({
+    label: `Tiros ${reps}×2 min`,
     steps: [
       { kind: 'warmup', seconds: min(10) },
-      ...intervalBlock(6, min(2), min(2)),
+      ...intervalBlock(reps, min(2), min(2)),
       { kind: 'cooldown', seconds: min(5) }
     ]
   }),
@@ -50,26 +54,35 @@ const STRUCTURES = {
 export const GUIDED_SESSION_ORDER = ['z2_easy', 'tempo', 'intervals', 'long_run'];
 
 /** Constrói o objetivo (target) de uma sessão guiada; o longão leva os km no id para sobreviver a reinícios. */
-export function buildGuidedTarget(sessionType, { weeklyGoalKm = 10, longRunKm = null } = {}) {
+export function buildGuidedTarget(sessionType, { weeklyGoalKm = 10, longRunKm = null, param = null } = {}) {
   const make = STRUCTURES[sessionType];
   if (!make) return null;
+  const [lo, hi] = PARAM_RANGE[sessionType];
   if (sessionType === 'long_run') {
-    const km = Math.min(42, Math.max(3, Math.round(Number(longRunKm) || getLongRunKm(weeklyGoalKm))));
+    const km = Math.min(hi, Math.max(lo, Math.round(Number(longRunKm ?? param) || getLongRunKm(weeklyGoalKm))));
     const s = make(km);
-    return { id: `guided_long_run_${km}`, label: s.label, type: 'distance', value: km, guided: 'long_run', steps: s.steps };
+    return { id: `guided_long_run_${km}`, label: s.label, type: 'distance', value: km, guided: 'long_run', param: km, steps: s.steps };
   }
-  const s = make();
+  const def = DEFAULT_PARAM[sessionType];
+  const value = Math.min(hi, Math.max(lo, Math.round(Number(param) || def)));
+  const s = make(value);
   const total = s.steps.reduce((acc, st) => acc + (st.seconds || 0), 0);
-  return { id: `guided_${sessionType}`, label: s.label, type: 'time', value: total, guided: sessionType, steps: s.steps };
+  const id = value === def ? `guided_${sessionType}` : `guided_${sessionType}_${value}`;
+  return { id, label: s.label, type: 'time', value: total, guided: sessionType, param: value, steps: s.steps };
 }
 
-/** Resolve um id de objetivo guiado ("guided_tempo", "guided_long_run_14"); devolve null se não for guiado. */
+/** Resolve um id de objetivo guiado ("guided_tempo", "guided_tempo_25", "guided_long_run_14"); null se não for guiado. */
 export function parseGuidedTargetId(id) {
-  const str = String(id || '');
-  if (!str.startsWith('guided_')) return null;
-  const long = str.match(/^guided_long_run_(\d{1,2})$/);
-  if (long) return buildGuidedTarget('long_run', { longRunKm: Number(long[1]) });
-  return buildGuidedTarget(str.slice('guided_'.length));
+  const m = String(id || '').match(/^guided_(z2_easy|tempo|intervals|long_run)(?:_(\d{1,3}))?$/);
+  if (!m) return null;
+  if (m[1] === 'long_run' && !m[2]) return null;
+  return buildGuidedTarget(m[1], { param: m[2] ? Number(m[2]) : null });
+}
+
+/** Tipo de sessão guiada a partir do id ("guided_intervals_8" -> "intervals"); null se não for guiado. */
+export function guidedTypeFromTargetId(id) {
+  const m = String(id || '').match(/^guided_(z2_easy|tempo|intervals|long_run)(?:_\d{1,3})?$/);
+  return m ? m[1] : null;
 }
 
 /** Descrição curta da estrutura para o ecrã inicial. */
@@ -77,11 +90,11 @@ export function describeGuidedTarget(target) {
   if (!target?.guided) return '';
   switch (target.guided) {
     case 'z2_easy':
-      return '30 min em ritmo de conversa. Se não consegues falar, abranda.';
+      return `${target.param} min em ritmo de conversa. Se não consegues falar, abranda.`;
     case 'tempo':
-      return '10 min leve · 20 min a ritmo de limiar · 10 min leve.';
+      return `10 min leve · ${target.param} min a ritmo de limiar · 10 min leve.`;
     case 'intervals':
-      return '10 min leve · 6 × (2 min forte + 2 min leve) · 5 min leve.';
+      return `10 min leve · ${target.param} × (2 min forte + 2 min leve) · 5 min leve.`;
     case 'long_run':
       return `${target.value} km sempre em ritmo leve. A voz avisa a meio e nos últimos 2 km.`;
     default:

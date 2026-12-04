@@ -78,6 +78,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     setSelectedTarget,
     shareWithClub,
     setShareWithClub,
+    racePlanConfig,
+    setRacePlanConfig,
     runsHistory,
     reloadHistory,
     handleDeleteRun,
@@ -908,6 +910,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       />
       <RunHome
         {...{
+          racePlanConfig,
+          setRacePlanConfig,
           gpsError,
           handleDeleteRun,
           handleRequestStartRun,

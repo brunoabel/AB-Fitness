@@ -241,6 +241,12 @@ export async function getFriendRuns(maxItems = 30) {
   return error ? fail(error) : { data: data || [], error: null };
 }
 
+/** Desafio mensal: os meus km, amigos (corridas partilhadas) e total anónimo da comunidade. */
+export async function getRunChallenge(monthStartIso) {
+  const { data, error } = await supabase.rpc('get_run_challenge', { p_month_start: monthStartIso });
+  return error ? fail(error) : { data: data || null, error: null };
+}
+
 export async function toggleRunRespect(runId) {
   const { data, error } = await supabase.rpc('toggle_run_respect', { target_run: runId });
   return error ? fail(error) : { data, error: null };
