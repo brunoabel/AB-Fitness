@@ -122,13 +122,15 @@ export function validateAndSanitizeCoachResponse(parsed: any) {
     let matchedCatalog = findExerciseInCatalog(rawEx.id) || findExerciseInCatalog(rawEx.nome);
 
     if (!matchedCatalog) {
-      matchedCatalog = findNearestExercise(rawTreino.foco || 'Geral', '', seenIds);
+      const hint = `${rawEx.nome || ''} ${rawEx.id || ''}`.trim();
+      matchedCatalog = findNearestExercise(rawTreino.foco || '', '', seenIds, hint);
     }
 
     if (!matchedCatalog) continue;
 
     if (seenIds.has(matchedCatalog.id)) {
-      matchedCatalog = findNearestExercise(rawTreino.foco || matchedCatalog.grupo || 'Geral', '', seenIds);
+      matchedCatalog = findNearestExercise(matchedCatalog.grupo, matchedCatalog.porcao, seenIds, rawEx.nome || '')
+        || findNearestExercise(rawTreino.foco || '', '', seenIds, rawEx.nome || '');
       if (!matchedCatalog || seenIds.has(matchedCatalog.id)) continue;
     }
     seenIds.add(matchedCatalog.id);

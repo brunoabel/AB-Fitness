@@ -121,12 +121,18 @@ export function computeRevenueCatEntitlements(
 export function buildRevenueCatProfilePatch(
   profile,
   rcEntitlements,
-  { stripeEntitlements = null, now = new Date().toISOString() } = {}
+  { stripeEntitlements = null, vip = null, now = new Date().toISOString() } = {}
 ) {
   const effective = {
-    isPro: Boolean(rcEntitlements?.isPro || stripeEntitlements?.isPro),
-    trainerActive: Boolean(rcEntitlements?.trainerActive || stripeEntitlements?.trainerActive),
+    isPro: Boolean(rcEntitlements?.isPro || stripeEntitlements?.isPro || vip?.pro),
+    trainerActive: Boolean(rcEntitlements?.trainerActive || stripeEntitlements?.trainerActive || vip?.coach),
     trialing: Boolean(rcEntitlements?.trialing || stripeEntitlements?.trialing)
   };
-  return buildEntitlementPatch(profile, effective, { now });
+  const patch = buildEntitlementPatch(profile, effective, { now });
+  // Estado da Apple guardado à parte (migration 20261211) para o webhook Stripe não o apagar
+  if (profile && Object.prototype.hasOwnProperty.call(profile, 'app_store_pro_active')) {
+    patch.app_store_pro_active = Boolean(rcEntitlements?.isPro);
+    patch.app_store_trainer_active = Boolean(rcEntitlements?.trainerActive);
+  }
+  return patch;
 }

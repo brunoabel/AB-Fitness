@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeEntitlements, buildEntitlementPatch, resolveCheckoutPrice, summarizeStripePrice, formatPrice, annualSavingsPct } from './stripeEntitlements.js';
+import { computeEntitlements, buildEntitlementPatch, mergeOtherAccessSources, resolveCheckoutPrice, summarizeStripePrice, formatPrice, annualSavingsPct } from './stripeEntitlements.js';
 
 const sub = (status, priceId) => ({ status, items: { data: [{ price: { id: priceId } }] } });
 const NOW = '2026-11-27T10:00:00.000Z';
@@ -103,5 +103,29 @@ describe('preços do paywall', () => {
     assert.equal(annualSavingsPct({ amount: 499, currency: 'eur' }, { amount: 3999, currency: 'eur' }), 33);
     assert.equal(annualSavingsPct({ amount: 499, currency: 'eur' }, { amount: 6000, currency: 'eur' }), 0);
     assert.equal(annualSavingsPct(null, { amount: 3999, currency: 'eur' }), 0);
+  });
+});
+
+describe('Stripe — outras origens de acesso', () => {
+  const ended = { isPro: false, trainerActive: false, trialing: false };
+
+  it('o fim da subscrição Stripe não apaga um PRO comprado na App Store', () => {
+    const profile = { id: 'u1', role: 'athlete', is_pro: true, app_store_pro_active: true };
+    const patch = buildEntitlementPatch(profile, mergeOtherAccessSources(ended, profile, null), { now: NOW });
+    assert.equal(patch.is_pro, true);
+  });
+
+  it('o fim da subscrição Stripe não apaga um passe VIP ativo (PRO e Personal Trainer)', () => {
+    const profile = { id: 'u1', role: 'coach', is_pro: true, trainer_subscription_active: true, trainer_role_from_stripe: false };
+    const patch = buildEntitlementPatch(profile, mergeOtherAccessSources(ended, profile, { pro: true, coach: true }), { now: NOW });
+    assert.equal(patch.is_pro, true);
+    assert.equal(patch.trainer_subscription_active, true);
+    assert.equal(patch.role, undefined);
+  });
+
+  it('sem outra origem, o fim da subscrição tira o PRO', () => {
+    const profile = { id: 'u1', role: 'athlete', is_pro: true, app_store_pro_active: false };
+    const patch = buildEntitlementPatch(profile, mergeOtherAccessSources(ended, profile, { pro: false, coach: false }), { now: NOW });
+    assert.equal(patch.is_pro, false);
   });
 });

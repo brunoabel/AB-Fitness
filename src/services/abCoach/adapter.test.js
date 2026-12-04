@@ -57,10 +57,17 @@ describe('AB Coach — FASE 1: Catálogo e Contrato de Dados', () => {
       assert.equal(agachamento.porcao, 'quadríceps');
     });
 
-    it('findNearestExercise deve retornar alternativa válida do grupo', () => {
+    it('findNearestExercise deve retornar alternativa válida do grupo sem cair em supino para focos desconhecidos', () => {
       const nearest = findNearestExercise('Peito', 'costal');
       assert.ok(nearest);
       assert.equal(nearest.grupo, 'Peito');
+
+      const leg = findNearestExercise('Pernas (Quadríceps e Glúteos)', '', new Set(), 'Agachamento Inventado');
+      assert.ok(leg);
+      assert.equal(leg.grupo, 'Quadríceps');
+
+      const unknown = findNearestExercise('Geral', '', new Set(), 'Movimento Desconhecido');
+      assert.equal(unknown, null);
     });
 
     it('getBiomechanicalSubstitutes deve retornar exercícios equivalentes da mesma porção/grupo', () => {
@@ -158,6 +165,41 @@ describe('AB Coach — FASE 1: Catálogo e Contrato de Dados', () => {
       assert.ok(res.data.treino);
       // O exercício inexistente foi substituído por um do mesmo grupo
       assert.ok(res.data.treino.exercicios.every((e) => findExerciseInCatalog(e.id) !== null));
+    });
+
+    it('não deve prescrever supino quando foco é pernas ou exercício não tem grupo reconhecível', () => {
+      const legRes = validateAndSanitizeCoachResponse({
+        mensagem: 'Treino de pernas.',
+        treino: {
+          nome: 'Pernas',
+          foco: 'Pernas (Quadríceps e Glúteos)',
+          duracao_min: 45,
+          exercicios: [
+            { id: 'agachamento-fantasma', nome: 'Agachamento Inventado', series: 3, reps: '10', descanso_seg: 90 },
+            { id: 'agachamento-livre', nome: 'Agachamento Livre', series: 4, reps: '8', descanso_seg: 120 },
+            { id: 'agachamento-livre', nome: 'Agachamento Livre', series: 3, reps: '10', descanso_seg: 90 }
+          ]
+        }
+      });
+      assert.equal(legRes.isValid, true);
+      assert.ok(legRes.data.treino);
+      assert.ok(!legRes.data.treino.exercicios.some((e) => e.id === 'supino-reto-barra'));
+      assert.ok(legRes.data.treino.exercicios.every((e) => e.grupo === 'Quadríceps'));
+
+      const unknownRes = validateAndSanitizeCoachResponse({
+        mensagem: 'Resposta genérica.',
+        treino: {
+          nome: 'Geral',
+          foco: 'Geral',
+          duracao_min: 45,
+          exercicios: [
+            { id: 'nada-1', nome: 'Coisa 1', series: 3, reps: '10', descanso_seg: 60 },
+            { id: 'nada-2', nome: 'Coisa 2', series: 3, reps: '10', descanso_seg: 60 }
+          ]
+        }
+      });
+      assert.equal(unknownRes.isValid, true);
+      assert.equal(unknownRes.data.treino, null);
     });
   });
 

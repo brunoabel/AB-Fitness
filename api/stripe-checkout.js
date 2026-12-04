@@ -144,16 +144,25 @@ export default async function handler(req, res) {
     params.append('success_url', `${origin}/?pro_success=true&session_id={CHECKOUT_SESSION_ID}`);
     params.append('cancel_url', `${origin}/?pro_cancel=true`);
 
-    const stripeRes = await fetchWithTimeout('https://api.stripe.com/v1/checkout/sessions', {
+    const createSession = (body) => fetchWithTimeout('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${STRIPE_SECRET_KEY}`,
         'Content-Type': 'application/x-www-form-urlencoded'
       },
-      body: params.toString()
+      body: body.toString()
     });
 
-    const session = await stripeRes.json();
+    let stripeRes = await createSession(params);
+    let session = await stripeRes.json();
+
+    // Cliente Stripe apagado (ex.: eliminação de conta interrompida): cria a sessão pelo e-mail em vez de falhar sempre
+    if (!stripeRes.ok && session?.error?.code === 'resource_missing' && session?.error?.param === 'customer') {
+      params.delete('customer');
+      if (user.email) params.set('customer_email', user.email);
+      stripeRes = await createSession(params);
+      session = await stripeRes.json();
+    }
     if (!stripeRes.ok) {
       console.error('Erro na API Stripe Checkout:', session);
       return res.status(stripeRes.status).json({ error: session.error?.message || 'Erro ao criar sessão de pagamento' });

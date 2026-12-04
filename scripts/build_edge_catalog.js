@@ -65,21 +65,87 @@ export function findExerciseInCatalog(identifier: string | number): CatalogExerc
   return null;
 }
 
-export function findNearestExercise(grupo = '', porcao = '', excludeIds = new Set<string>()): CatalogExercise {
-  const g = (grupo || '').toLowerCase();
-  const p = (porcao || '').toLowerCase();
+const normalizeText = (s = '') =>
+  String(s || '')
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 
-  const matchBoth = EXERCISE_CATALOG.find(
-    (e) => !excludeIds.has(e.id) && e.grupo?.toLowerCase() === g && e.porcao?.toLowerCase() === p
-  );
-  if (matchBoth) return matchBoth;
+const GROUP_MATCHERS: [string, RegExp][] = [
+  ['Peito', /\\b(peito|peitoral|clavicular|esternocostal|costal|supino|crucifixo|crossover|voador|peck[\\s-]*deck|flexao de braco)\\b/],
+  ['Costas', /\\b(costas|dorsal|dorsais|latissimo|romboide|lombar|remada|puxada|pulldown|barra fixa|pullover)\\b/],
+  ['Ombros', /\\b(ombro|ombros|deltoide|manguito|desenvolvimento|elevacao lateral|elevacao frontal|face[\\s-]*pull)\\b/],
+  ['Trapézio', /\\b(trapezio|encolhimento)\\b/],
+  ['Bíceps', /\\b(biceps|braquial|rosca)\\b/],
+  ['Tríceps', /\\b(triceps|testa|frances|pulley|coice|mergulho|paralelas)\\b/],
+  ['Antebraços', /\\b(antebraco|antebracos|punho|grip|fazendeiro)\\b/],
+  ['Quadríceps', /\\b(quadriceps|perna|pernas|membros inferiores|inferior|coxa|vasto|reto femoral|agachamento|leg[\\s-]*press|extensora|afundo|passada|bulgaro|hack|sissy)\\b/],
+  ['Posteriores', /\\b(posterior|posteriores|isquiotib|stiff|rdl|flexora|terra romeno|good morning|nordic)\\b/],
+  ['Glúteos', /\\b(gluteo|gluteos|hip[\\s-]*thrust|elevacao pelvica|ponte de gluteos|abdutora|coice no cabo)\\b/],
+  ['Adutores', /\\b(adutor|adutores|aducao|copenhagen)\\b/],
+  ['Panturrilhas', /\\b(panturrilha|panturrilhas|gemeo|gemeos|soleo|gastrocnemio|tibial)\\b/],
+  ['Abdômen', /\\b(abdomen|abdominal|abdominais|core|obliquo|prancha|crunch|roda abdominal|deadbug)\\b/],
+  ['Funcional & Cardio', /\\b(cardio|funcional|hiit|condicionamento|kettlebell|burpee|metabolic|corda naval|assault|remo seco)\\b/],
+  ['Mobilidade', /\\b(mobilidade|alongamento|flexibilidade|miofascial|foam roller)\\b/]
+];
 
-  const matchGroup = EXERCISE_CATALOG.find(
-    (e) => !excludeIds.has(e.id) && e.grupo?.toLowerCase() === g
-  );
-  if (matchGroup) return matchGroup;
+const PORTION_CUES = [
+  'clavicular',
+  'costal',
+  'esternocostal',
+  'quadriceps',
+  'posteriores',
+  'gluteos',
+  'deltoide lateral',
+  'deltoide posterior',
+  'deltoide anterior',
+  'latissimo',
+  'lombar'
+];
 
-  return EXERCISE_CATALOG.find((e) => !excludeIds.has(e.id)) || EXERCISE_CATALOG[0];
+export function findNearestExercise(grupo = '', porcao = '', excludeIds = new Set<string>(), hint = ''): CatalogExercise | null {
+  const g = normalizeText(grupo);
+  const p = normalizeText(porcao);
+
+  if (g && p) {
+    const matchBoth = EXERCISE_CATALOG.find(
+      (e) => !excludeIds.has(e.id) && normalizeText(e.grupo) === g && normalizeText(e.porcao) === p
+    );
+    if (matchBoth) return matchBoth;
+  }
+
+  if (g) {
+    const matchGroup = EXERCISE_CATALOG.find(
+      (e) => !excludeIds.has(e.id) && normalizeText(e.grupo) === g
+    );
+    if (matchGroup) return matchGroup;
+  }
+
+  const hintText = normalizeText(hint);
+  const focusText = normalizeText((grupo || '') + ' ' + (porcao || ''));
+  const candidates = new Set<string>();
+  for (const [canon, re] of GROUP_MATCHERS) {
+    if (hintText && re.test(hintText)) candidates.add(canon);
+  }
+  if (candidates.size === 0 && focusText) {
+    for (const [canon, re] of GROUP_MATCHERS) {
+      if (re.test(focusText)) candidates.add(canon);
+    }
+  }
+  if (candidates.size === 0) return null;
+
+  const combined = (hintText + ' ' + focusText).trim();
+  const desiredPortion = p || PORTION_CUES.find((cue) => combined.includes(cue)) || '';
+
+  if (desiredPortion) {
+    const matchInferredBoth = EXERCISE_CATALOG.find(
+      (e) => !excludeIds.has(e.id) && candidates.has(e.grupo) && normalizeText(e.porcao) === desiredPortion
+    );
+    if (matchInferredBoth) return matchInferredBoth;
+  }
+
+  return EXERCISE_CATALOG.find((e) => !excludeIds.has(e.id) && candidates.has(e.grupo)) || null;
 }
 
 export function formatCatalogForPrompt(): string {

@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Sparkles,
   Ticket,
+  Trash2,
   User,
 } from 'lucide-react';
 import { useAuth } from '../context';
@@ -31,12 +32,13 @@ import {
 import { getAttribution } from '../utils/attribution';
 import { detectWaitlistLocale, waitlistCopy } from '../utils/waitlistLocale';
 import { isValidVipCodeFormat, normalizeVipCode } from '../utils/vipPass';
-import { publicOrigin } from '../platform/native.js';
+import { isNativeApp, publicOrigin } from '../platform/native.js';
 import { startFreeTrainer } from '../services/trainerService';
 import { L } from '../utils/hubLocale';
 import SignupCodeForm from './SignupCodeForm';
 
 const AuthScreen = lazy(() => import('./AuthScreen'));
+const DeleteAccountSheet = lazy(() => import('./legal/DeleteAccountSheet'));
 const FREE_TRAINER_FLAG = 'ab_pending_free_trainer_v1';
 
 const GOALS = [
@@ -69,8 +71,14 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
   );
   const t = waitlistCopy(locale);
 
-  const normalizedInitialCode = useMemo(() => normalizeVipCode(initialVipCode), [initialVipCode]);
+  // Na app iOS um código não pode desbloquear funcionalidades pagas (App Store 3.1.1): o passe VIP é só na web
+  const vipAllowed = !isNativeApp();
+  const normalizedInitialCode = useMemo(
+    () => (vipAllowed ? normalizeVipCode(initialVipCode) : ''),
+    [initialVipCode, vipAllowed]
+  );
   const [activeTab, setActiveTab] = useState(() => (normalizedInitialCode ? 'vip' : 'waitlist'));
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   // Estado da Lista VIP (Waitlist)
   const [name, setName] = useState('');
@@ -535,6 +543,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                 </p>
               </div>
 
+              {vipAllowed && (
               <form onSubmit={handleSignedInRedeem} className="space-y-3 pt-2 border-t border-white/[0.08]">
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                   Ativar com código VIP
@@ -563,6 +572,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                   <span>{signedInRedeeming ? 'A ativar...' : 'Ativar acesso PRO'}</span>
                 </button>
               </form>
+              )}
 
               <div className="space-y-2.5 pt-2 border-t border-white/[0.08]">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
@@ -593,16 +603,28 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                 <LogOut className="w-4 h-4" />
                 <span>{t.signOut}</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(8);
+                  setDeletingAccount(true);
+                }}
+                className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 text-[12px] font-semibold text-zinc-500 hover:text-red-300 cursor-pointer transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Eliminar conta</span>
+              </button>
             </div>
           ) : (
             <div className="space-y-4">
               <div
                 role="tablist"
                 aria-label="Opções de acesso"
-                className="glass-dock relative grid grid-cols-3 rounded-full p-1"
+                className={`glass-dock relative grid ${vipAllowed ? 'grid-cols-3' : 'grid-cols-2'} rounded-full p-1`}
               >
                 {[
-                  { id: 'vip', label: 'Convite VIP' },
+                  ...(vipAllowed ? [{ id: 'vip', label: 'Convite VIP' }] : []),
                   { id: 'waitlist', label: 'Lista VIP' },
                   { id: 'login', label: 'Entrar' },
                 ].map((tab) => {
@@ -987,6 +1009,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                         <ArrowRight className="w-4 h-4" />
                       </button>
 
+                      {vipAllowed && (
                       <button
                         type="button"
                         onClick={() => {
@@ -998,6 +1021,7 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
                         <Ticket className="w-3.5 h-3.5" />
                         <span>Tenho um código de convite</span>
                       </button>
+                      )}
                     </form>
                   )}
                 </div>
@@ -1112,6 +1136,12 @@ export default function PrivateLaunchScreen({ initialVipCode = '', onVipRedeemed
         </p>
         <p>Desenvolvido por <strong className="text-zinc-300 font-bold">Bruno Abel Studio</strong></p>
       </footer>
+
+      {deletingAccount && (
+        <Suspense fallback={null}>
+          <DeleteAccountSheet onClose={() => setDeletingAccount(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

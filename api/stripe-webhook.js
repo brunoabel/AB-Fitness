@@ -5,7 +5,8 @@
 
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
-import { computeEntitlements, buildEntitlementPatch } from '../src/utils/stripeEntitlements.js';
+import { computeEntitlements, buildEntitlementPatch, mergeOtherAccessSources } from '../src/utils/stripeEntitlements.js';
+import { loadVipGrants } from './_vipGrants.js';
 import { fetchWithTimeout } from './_fetch.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
@@ -92,7 +93,9 @@ async function applyEntitlements(supabase, { userId, customerId }, entitlements)
     return;
   }
 
-  const patch = buildEntitlementPatch(profile, entitlements, { customerId });
+  // PRO da App Store ou de um passe VIP continua válido quando a subscrição Stripe termina
+  const vip = entitlements.isPro && entitlements.trainerActive ? null : await loadVipGrants(supabase, profile.id);
+  const patch = buildEntitlementPatch(profile, mergeOtherAccessSources(entitlements, profile, vip), { customerId });
   const { error } = await supabase.from('profiles').update(patch).eq('id', profile.id);
   if (error) throw new Error(`Falha ao atualizar perfil ${profile.id}: ${error.message}`);
 }

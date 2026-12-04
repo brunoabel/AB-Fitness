@@ -7,6 +7,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { computeEntitlements } from '../src/utils/stripeEntitlements.js';
 import { fetchWithTimeout } from './_fetch.js';
+import { loadVipGrants } from './_vipGrants.js';
 import {
   DEFAULT_PRO_ENTITLEMENT,
   DEFAULT_TRAINER_ENTITLEMENT,
@@ -138,7 +139,8 @@ export default async function handler(req, res) {
       }
     }
 
-    const patch = buildRevenueCatProfilePatch(profile, rcEntitlements, { stripeEntitlements });
+    const vip = rcEntitlements.isPro && rcEntitlements.trainerActive ? null : await loadVipGrants(supabase, profile.id);
+    const patch = buildRevenueCatProfilePatch(profile, rcEntitlements, { stripeEntitlements, vip });
     const { error: updateErr } = await supabase.from('profiles').update(patch).eq('id', profile.id);
     if (updateErr) throw new Error(`Falha ao atualizar perfil ${profile.id}: ${updateErr.message}`);
 

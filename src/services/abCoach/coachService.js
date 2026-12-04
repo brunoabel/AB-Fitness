@@ -12,6 +12,7 @@ import { getLocalFitnessProfile } from '../fitnessProfileService';
 import { getExercisePreferences } from '../../utils/exercisePreferences';
 import { getLocalBiometrics, getLocalConnections, buildWearableContextForCoach } from '../wearables/wearableManager.js';
 import { hasAppleHealthCoachConsent } from '../wearables/appleHealthService.js';
+import { ensureServerAiConsent } from '../../utils/aiConsent.js';
 
 export { buildWearableContextForCoach };
 
@@ -113,6 +114,7 @@ export async function sendMessageToCoach(messages, perfil = null) {
   }
 
   const enrichedPerfil = await getAthleteContextSummary(perfil);
+  await ensureServerAiConsent();
 
   // 2. Invocar a Edge Function com retry automático para falhas transitórias
   let result = null;
@@ -138,7 +140,7 @@ export async function sendMessageToCoach(messages, perfil = null) {
 
       // Não faz retry se for erro de autenticação, quota, rate limit ou tempo esgotado (evita esperas de 40s)
       const status = error?.status || error?.context?.status;
-      if (status === 401 || status === 402 || status === 429 || isTimeoutError(error)) {
+      if (status === 401 || status === 402 || status === 403 || status === 429 || isTimeoutError(error)) {
         break;
       }
 

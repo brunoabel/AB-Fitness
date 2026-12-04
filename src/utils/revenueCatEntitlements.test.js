@@ -144,4 +144,13 @@ describe('RevenueCat — direitos, webhook e pacotes nativos', () => {
     });
     assert.deepEqual(extractActiveEntitlements(null), { isPro: false, trainerActive: false });
   });
+
+  it('buildRevenueCatProfilePatch grava o estado da Apple à parte e mantém um passe VIP ativo', () => {
+    const profile = { id: 'u1', role: 'athlete', is_pro: true, app_store_pro_active: true, trainer_subscription_active: false, trainer_role_from_stripe: false };
+    const expiredRc = { isPro: false, trainerActive: false, trialing: false };
+    const patch = buildRevenueCatProfilePatch(profile, expiredRc, { vip: { pro: true, coach: false }, now: '2026-12-04T10:00:00.000Z' });
+    assert.equal(patch.is_pro, true);
+    assert.equal(patch.app_store_pro_active, false);
+    assert.equal(patch.app_store_trainer_active, false);
+  });
 });

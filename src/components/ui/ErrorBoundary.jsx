@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { reportClientError } from '../../utils/errorReporter.js';
 
 export const ERROR_LOG_STORAGE_KEY = 'ab_error_log_v1';
 const MAX_ERROR_LOG_ENTRIES = 10;
@@ -38,6 +39,7 @@ export default class ErrorBoundary extends Component {
       message: error?.message ? String(error.message).slice(0, 240) : 'Erro inesperado',
       stack: info?.componentStack ? String(info.componentStack).slice(0, 600) : '',
     });
+    reportClientError(error, { scope, extraStack: info?.componentStack ? String(info.componentStack) : '' });
   }
 
   handleRetry = () => {

@@ -141,13 +141,15 @@ export function validateAndSanitizeCoachResponse(parsed: any) {
     let matchedCatalog = findExerciseInCatalog(rawEx.id) || findExerciseInCatalog(rawEx.nome);
 
     if (!matchedCatalog) {
-      matchedCatalog = findNearestExercise(rawTreino.foco || 'Geral', '', seenIds);
+      const hint = `${rawEx.nome || ''} ${rawEx.id || ''}`.trim();
+      matchedCatalog = findNearestExercise(rawTreino.foco || '', '', seenIds, hint);
     }
 
     if (!matchedCatalog) continue;
 
     if (seenIds.has(matchedCatalog.id)) {
-      matchedCatalog = findNearestExercise(rawTreino.foco || matchedCatalog.grupo || 'Geral', '', seenIds);
+      matchedCatalog = findNearestExercise(matchedCatalog.grupo, matchedCatalog.porcao, seenIds, rawEx.nome || '')
+        || findNearestExercise(rawTreino.foco || '', '', seenIds, rawEx.nome || '');
       if (!matchedCatalog || seenIds.has(matchedCatalog.id)) continue;
     }
     seenIds.add(matchedCatalog.id);
@@ -433,33 +435,8 @@ function getCorsHeaders(req: Request) {
   };
 }
 
-// Rate limiter em memória por utilizador (20 requisições por hora)
-const userRequestTimestamps = new Map<string, number[]>();
-const RATE_LIMIT_MAX = 20;
-const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hora
-
-function isRateLimited(userId: string): boolean {
-  const now = Date.now();
-  // Limpar chaves expiradas para evitar crescimento infinito de memória
-  if (userRequestTimestamps.size > 500) {
-    for (const [k, list] of userRequestTimestamps.entries()) {
-      const valid = list.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-      if (valid.length === 0) userRequestTimestamps.delete(k);
-      else userRequestTimestamps.set(k, valid);
-    }
-  }
-  const timestamps = (userRequestTimestamps.get(userId) || []).filter(
-    (t) => now - t < RATE_LIMIT_WINDOW_MS
-  );
-
-  if (timestamps.length >= RATE_LIMIT_MAX) {
-    return true;
-  }
-
-  timestamps.push(now);
-  userRequestTimestamps.set(userId, timestamps);
-  return false;
-}
+// Rate limit de 20 pedidos/hora e quota diária são aplicados de forma partilhada no Postgres
+// via RPC `consume_ab_coach_quota` (tabelas `ab_coach_hourly_usage` e `ab_coach_usage`).
 
 // Chama uma RPC do PostgREST com o JWT do próprio utilizador (RLS e auth.uid() aplicados)
 async function callUserRpc(supabaseUrl: string, anonKey: string, authHeader: string, name: string, args: Record<string, unknown> = {}) {
@@ -513,6 +490,18 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     });
   }
 
+  let quotaConsumed = false;
+  let quotaRefunded = false;
+  let refundSupabaseUrl = "";
+  let refundUserId = "";
+  let refundKind = "chat";
+
+  async function safeRefund() {
+    if (!quotaConsumed || quotaRefunded) return;
+    quotaRefunded = true;
+    await refundQuota(refundSupabaseUrl, refundUserId, refundKind);
+  }
+
   try {
     // 1. Verificação de Autenticação (JWT do Supabase)
     const authHeader = req.headers.get("Authorization");
@@ -525,6 +514,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+    refundSupabaseUrl = supabaseUrl;
 
     const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
       headers: {
@@ -542,18 +532,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
 
     const user = await userRes.json();
 
-    // 2. Rate Limit simples por usuário
-    if (isRateLimited(user.id)) {
-      return new Response(
-        JSON.stringify({
-          error: "rate_limited",
-          mensagem: "Atingiste o limite de pedidos. O AB Coach permite até 20 interações por hora."
-        }),
-        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // 3. Parse e Limpeza do Payload
+    // 2. Parse, Limpeza do Payload e validação pré-quota
     const body = await req.json().catch(() => null);
     if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
       return new Response(
@@ -566,38 +545,6 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     const rawPerfil = body.perfil && typeof body.perfil === "object" ? body.perfil : null;
     const perfil = sanitizePerfil(rawPerfil);
     const kind = body.kind === "narrative" ? "narrative" : "chat";
-
-    // 3b. Quota diária persistente (migration 20261136). Se a RPC falhar, o pedido é recusado com 503.
-    const quota = await callUserRpc(supabaseUrl, supabaseAnonKey, authHeader, "consume_ab_coach_quota", { p_kind: kind })
-      .catch(() => ({ ok: false, status: 0, data: null }));
-    if (quota.ok && Array.isArray(quota.data) && quota.data[0]) {
-      const q = quota.data[0];
-      if (!q.out_allowed) {
-        const mensagem = q.out_is_pro
-          ? `Chegaste ao limite diário de ${q.out_limit} ${kind === "chat" ? "mensagens" : "análises"} do AB Coach. Volta amanhã.`
-          : `Chegaste ao limite diário do plano gratuito (${q.out_limit} ${kind === "chat" ? "mensagens" : "análises"}). Com PRO tens até ${kind === "chat" ? 50 : 10} por dia.`;
-        return new Response(
-          JSON.stringify({ error: "quota_exceeded", mensagem, limit: q.out_limit, used: q.out_used, isPro: Boolean(q.out_is_pro) }),
-          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-    } else {
-      // Fail-closed: sem quota não há limite diário (o limite por hora vive na memória de cada instância),
-      // por isso o pedido não segue para o modelo.
-      console.error(`Quota do AB Coach indisponível (status ${quota.status}); pedido recusado.`);
-      return new Response(
-        JSON.stringify({ error: "quota_unavailable", mensagem: "O AB Coach está indisponível por instantes. Tenta de novo daqui a pouco." }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "30" } }
-      );
-    }
-
-    // 3c. Histórico de 8 semanas guardado na conta (só nas conversas; a análise pós-treino já traz os factos)
-    let trainingContext = "";
-    if (kind === "chat") {
-      const ctx = await callUserRpc(supabaseUrl, supabaseAnonKey, authHeader, "get_coach_training_context")
-        .catch(() => ({ ok: false, status: 0, data: null }));
-      if (ctx.ok) trainingContext = formatTrainingContext(ctx.data);
-    }
 
     const geminiContents = rawMessages
       .filter((m: any) => m && typeof m.content === "string" && m.content.trim() !== "")
@@ -613,7 +560,6 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       );
     }
 
-    // 4. Chamada à API Gemini
     const apiKey = Deno.env.get("GEMINI_API_KEY");
     if (!apiKey) {
       console.error("ERRO: GEMINI_API_KEY não configurada no Supabase Secrets.");
@@ -624,6 +570,64 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    // 2b. Consentimento para enviar dados à Google (App Store 5.1.2(i), RGPD art. 9) registado no servidor.
+    // Sem a RPC (migration 20261211 por aplicar) o pedido segue, para não derrubar o coach durante o deploy.
+    const consent = await callUserRpc(supabaseUrl, supabaseAnonKey, authHeader, "has_ai_consent")
+      .catch(() => ({ ok: false, status: 0, data: null }));
+    if (consent.ok && consent.data === false) {
+      return new Response(
+        JSON.stringify({ error: "ai_consent_required", mensagem: "Autoriza o envio dos teus dados ao AB Coach para continuar." }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    if (!consent.ok) {
+      console.warn(`has_ai_consent indisponível (status ${consent.status}); pedido segue sem verificação.`);
+    }
+
+    // 3. Rate limit horário (20 req/h) + Quota diária persistentes e partilhados na BD (fail-closed)
+    const quota = await callUserRpc(supabaseUrl, supabaseAnonKey, authHeader, "consume_ab_coach_quota", { p_kind: kind })
+      .catch(() => ({ ok: false, status: 0, data: null }));
+    if (quota.ok && Array.isArray(quota.data) && quota.data[0]) {
+      const q = quota.data[0];
+      if (!q.out_allowed) {
+        if (q.out_reason === "rate_limited") {
+          return new Response(
+            JSON.stringify({
+              error: "rate_limited",
+              mensagem: "Atingiste o limite de pedidos. O AB Coach permite até 20 interações por hora."
+            }),
+            { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "300" } }
+          );
+        }
+        const mensagem = q.out_is_pro
+          ? `Chegaste ao limite diário de ${q.out_limit} ${kind === "chat" ? "mensagens" : "análises"} do AB Coach. Volta amanhã.`
+          : `Chegaste ao limite diário do plano gratuito (${q.out_limit} ${kind === "chat" ? "mensagens" : "análises"}). Com PRO tens até ${kind === "chat" ? 50 : 10} por dia.`;
+        return new Response(
+          JSON.stringify({ error: "quota_exceeded", mensagem, limit: q.out_limit, used: q.out_used, isPro: Boolean(q.out_is_pro) }),
+          { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      quotaConsumed = true;
+      refundUserId = user.id;
+      refundKind = kind;
+    } else {
+      console.error(`Quota do AB Coach indisponível (status ${quota.status}); pedido recusado.`);
+      return new Response(
+        JSON.stringify({ error: "quota_unavailable", mensagem: "O AB Coach está indisponível por instantes. Tenta de novo daqui a pouco." }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "30" } }
+      );
+    }
+
+    // 3b. Histórico de 8 semanas guardado na conta (só nas conversas; a análise pós-treino já traz os factos)
+    let trainingContext = "";
+    if (kind === "chat") {
+      const ctx = await callUserRpc(supabaseUrl, supabaseAnonKey, authHeader, "get_coach_training_context")
+        .catch(() => ({ ok: false, status: 0, data: null }));
+      if (ctx.ok) trainingContext = formatTrainingContext(ctx.data);
+    }
+
+    // 4. Chamada à API Gemini
 
     const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash-lite";
     const systemInstructionText = buildCoachSystemInstruction(perfil, trainingContext);
@@ -686,7 +690,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       }
     } catch (err) {
       console.error("Gemini sem resposta (timeout ou rede):", err);
-      await refundQuota(supabaseUrl, user.id, kind);
+      await safeRefund();
       return new Response(
         JSON.stringify({
           mensagem: "O AB Coach demorou demasiado a responder. Tenta de novo; esta mensagem não conta para o teu limite.",
@@ -697,7 +701,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     }
 
     if (!geminiRes.ok) {
-      await refundQuota(supabaseUrl, user.id, kind);
+      await safeRefund();
       const status = geminiRes.status;
       if (status === 429) {
         return new Response(
@@ -724,7 +728,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     const rawText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (!rawText) {
-      await refundQuota(supabaseUrl, user.id, kind);
+      await safeRefund();
       return new Response(
         JSON.stringify({
           mensagem: "Desculpe, não consegui estruturar uma resposta no momento. Pode reformular sua dúvida?",
@@ -739,7 +743,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       parsedJson = JSON.parse(rawText);
     } catch (parseErr) {
       console.warn("Falha no JSON.parse da resposta do Gemini:", parseErr);
-      await refundQuota(supabaseUrl, user.id, kind);
+      await safeRefund();
       return new Response(
         JSON.stringify({
           mensagem: "Recebi a resposta, mas o formato foi inconsistente. Por favor, tente novamente.",
@@ -752,9 +756,10 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     const validation = validateAndSanitizeCoachResponse(parsedJson);
 
     if (!validation.isValid) {
+      await safeRefund();
       return new Response(
         JSON.stringify({
-          mensagem: "Não foi possível validar o treino com precisão biomecânica. Tente novamente.",
+          mensagem: "Não foi possível validar o treino com precisão biomecânica. Tenta novamente; esta mensagem não conta para o teu limite.",
           treino: null
         }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -779,6 +784,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     });
   } catch (err: any) {
     console.error("Erro inesperado no ab-coach:", err);
+    await safeRefund();
     return new Response(
       JSON.stringify({
         mensagem: "Ocorreu um erro inesperado no processamento da sua solicitação.",

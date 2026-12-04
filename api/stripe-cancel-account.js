@@ -8,6 +8,8 @@ import { createClient } from '@supabase/supabase-js';
 import { requireSupabaseUser } from './_auth.js';
 import { applyCors } from './_cors.js';
 import { fetchWithTimeout } from './_fetch.js';
+import { buildEntitlementPatch, mergeOtherAccessSources } from '../src/utils/stripeEntitlements.js';
+import { loadVipGrants } from './_vipGrants.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
@@ -44,6 +46,27 @@ async function removeStorageInBatches(adminSupabase, bucket, paths) {
     if (!error) removed += chunk.length;
   }
   return removed;
+}
+
+/** Depois de apagar o cliente Stripe sem conseguir apagar a conta: limpa a ligação e o PRO que vinha da Stripe. */
+async function detachDeletedStripeCustomer(userId) {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return;
+  try {
+    const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { persistSession: false },
+      global: { fetch: fetchWithTimeout }
+    });
+    const { data: profile } = await admin.from('profiles').select('*').eq('id', userId).maybeSingle();
+    if (!profile) return;
+    const vip = await loadVipGrants(admin, userId);
+    const noStripe = { isPro: false, trainerActive: false, trialing: false };
+    const patch = buildEntitlementPatch(profile, mergeOtherAccessSources(noStripe, profile, vip));
+    patch.stripe_customer_id = null;
+    const { error } = await admin.from('profiles').update(patch).eq('id', userId);
+    if (error) console.error('Falha ao desligar o cliente Stripe apagado do perfil:', error.message);
+  } catch (err) {
+    console.error('Falha ao desligar o cliente Stripe apagado do perfil:', err?.message || err);
+  }
 }
 
 export default async function handler(req, res) {
@@ -118,6 +141,8 @@ export default async function handler(req, res) {
   const { error: rpcErr } = await authedSupabase.rpc('delete_user_account_and_data', { p_confirm: 'ELIMINAR' });
   if (rpcErr) {
     console.error('Erro no RPC delete_user_account_and_data:', rpcErr.message);
+    // O cliente Stripe já foi apagado: a conta que fica não pode apontar para ele (o checkout seguinte falharia)
+    if (customerId) await detachDeletedStripeCustomer(user.id);
     return res.status(500).json({ error: rpcErr.message || 'Não foi possível eliminar a conta.' });
   }
 

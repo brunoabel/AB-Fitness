@@ -60,6 +60,20 @@ export function buildEntitlementPatch(profile, entitlements, { customerId = null
   return patch;
 }
 
+/**
+ * Junta as outras origens de acesso ao estado da Stripe antes de gravar o perfil:
+ * PRO comprado na App Store (colunas app_store_*_active, gravadas pelo webhook RevenueCat) e passes VIP ativos.
+ * Sem isto, o fim de uma subscrição Stripe apagava um PRO da Apple ou de um passe VIP.
+ * `vip`: { pro, coach } de loadVipGrants (api/_vipGrants.js).
+ */
+export function mergeOtherAccessSources(entitlements, profile, vip = null) {
+  return {
+    isPro: Boolean(entitlements?.isPro || profile?.app_store_pro_active || vip?.pro),
+    trainerActive: Boolean(entitlements?.trainerActive || profile?.app_store_trainer_active || vip?.coach),
+    trialing: Boolean(entitlements?.trialing)
+  };
+}
+
 /** Plano pedido pelo cliente -> Price ID configurado no servidor (nunca aceita um Price ID arbitrário). */
 export function resolveCheckoutPrice(plan, prices) {
   const map = {
