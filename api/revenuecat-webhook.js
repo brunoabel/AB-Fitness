@@ -23,7 +23,10 @@ const REVENUECAT_WEBHOOK_AUTH = process.env.REVENUECAT_WEBHOOK_AUTH;
 const PRO_ENTITLEMENT_ID = (process.env.REVENUECAT_PRO_ENTITLEMENT_ID || DEFAULT_PRO_ENTITLEMENT).trim();
 const TRAINER_ENTITLEMENT_ID = (process.env.REVENUECAT_TRAINER_ENTITLEMENT_ID || DEFAULT_TRAINER_ENTITLEMENT).trim();
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
-const STRIPE_TRAINER_PRICE_ID = (process.env.STRIPE_TRAINER_PRICE_ID || '').trim();
+const STRIPE_TRAINER_PRICE_IDS = [
+  process.env.STRIPE_TRAINER_PRICE_ID,
+  process.env.STRIPE_TRAINER_BRL_PRICE_ID
+].filter((v) => typeof v === 'string' && v.trim() !== '').map((v) => v.trim());
 
 async function readRawBody(req) {
   if (typeof req.body === 'string') return req.body;
@@ -135,7 +138,7 @@ export default async function handler(req, res) {
     if ((!rcEntitlements.isPro || !rcEntitlements.trainerActive) && profile.stripe_customer_id) {
       const subs = await listStripeSubscriptions(profile.stripe_customer_id).catch(() => null);
       if (subs) {
-        stripeEntitlements = computeEntitlements(subs, STRIPE_TRAINER_PRICE_ID);
+        stripeEntitlements = computeEntitlements(subs, STRIPE_TRAINER_PRICE_IDS);
       }
     }
 

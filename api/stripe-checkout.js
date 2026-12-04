@@ -5,21 +5,21 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
-import { resolveCheckoutPrice } from '../src/utils/stripeEntitlements.js';
+import { resolveBillingCurrency, resolveCheckoutPrice, selectRegionalPrices } from '../src/utils/stripeEntitlements.js';
 
 import { applyCors } from './_cors.js';
 import { fetchWithTimeout } from './_fetch.js';
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
-const PRICES = {
+const ALL_PRICES = {
   pro: process.env.STRIPE_PRO_PRICE_ID,
   proAnnual: process.env.STRIPE_PRO_ANNUAL_PRICE_ID,
-  trainer: process.env.STRIPE_TRAINER_PRICE_ID
+  trainer: process.env.STRIPE_TRAINER_PRICE_ID,
+  proBrl: process.env.STRIPE_PRO_BRL_PRICE_ID,
+  proAnnualBrl: process.env.STRIPE_PRO_ANNUAL_BRL_PRICE_ID,
+  trainerBrl: process.env.STRIPE_TRAINER_BRL_PRICE_ID
 };
-const ALLOWED_PRICE_IDS = Object.values(PRICES)
-  .filter((v) => typeof v === 'string' && v.trim() !== '')
-  .map((v) => v.trim());
 
 const ALLOWED_ORIGIN_PATTERNS = [
   /^https:\/\/([a-z0-9-]+\.)?abfitness\.app$/,
@@ -73,16 +73,20 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'JSON inválido' });
   }
 
-  // Compatibilidade: `priceId` explícito continua aceite, mas só se estiver na allowlist do servidor
-  if (body.priceId !== undefined && !ALLOWED_PRICE_IDS.includes(body.priceId)) {
+  const billingCurrency = resolveBillingCurrency(req.headers);
+  const regionalPrices = selectRegionalPrices(billingCurrency, ALL_PRICES);
+  const regionalAllowedIds = Object.values(regionalPrices).filter(Boolean);
+
+  // Compatibilidade: `priceId` explícito continua aceite, mas só dentro da região resolvida no servidor
+  if (body.priceId !== undefined && !regionalAllowedIds.includes(body.priceId)) {
     return res.status(400).json({ error: 'Plano inválido' });
   }
   if (body.plan !== undefined && !['pro', 'pro_annual', 'trainer'].includes(body.plan)) {
     return res.status(400).json({ error: 'Plano inválido' });
   }
-  const resolved = resolveCheckoutPrice(body.plan, PRICES);
+  const resolved = resolveCheckoutPrice(body.plan, regionalPrices);
   const priceId = body.priceId || resolved.priceId;
-  if (!priceId || !ALLOWED_PRICE_IDS.includes(priceId)) {
+  if (!priceId || !regionalAllowedIds.includes(priceId)) {
     return res.status(503).json({
       error: resolved.plan === 'trainer'
         ? 'O plano Personal Trainer ainda não está disponível.'
@@ -134,10 +138,12 @@ export default async function handler(req, res) {
     params.append('client_reference_id', user.id);
     params.append('metadata[user_id]', user.id);
     params.append('metadata[plan]', resolved.plan);
+    params.append('metadata[currency]', billingCurrency);
     params.append('line_items[0][price]', priceId);
     params.append('line_items[0][quantity]', '1');
     params.append('subscription_data[metadata][user_id]', user.id);
     params.append('subscription_data[metadata][plan]', resolved.plan);
+    params.append('subscription_data[metadata][currency]', billingCurrency);
     if (eligibleForTrial) {
       params.append('subscription_data[trial_period_days]', '14');
     }

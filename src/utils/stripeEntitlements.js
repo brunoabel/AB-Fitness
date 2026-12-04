@@ -12,14 +12,17 @@ export function subscriptionPriceIds(subscription) {
   return items.map((item) => item?.price?.id).filter((id) => typeof id === 'string' && id);
 }
 
-/** Calcula os direitos a partir de TODAS as subscrições do cliente (o estado atual, não a ordem dos eventos). */
-export function computeEntitlements(subscriptions, trainerPriceId) {
+/** Calcula os direitos a partir de TODAS as subscrições do cliente (o estado atual, não a ordem dos eventos).
+ * `trainerPriceIds` aceita uma string única ou uma lista (ex.: EUR + BRL). */
+export function computeEntitlements(subscriptions, trainerPriceIds) {
   const list = Array.isArray(subscriptions) ? subscriptions : [];
   const active = list.filter((s) => ACTIVE_STATUSES.has(s?.status));
-  const trainerId = typeof trainerPriceId === 'string' ? trainerPriceId.trim() : '';
+  const trainerIds = (Array.isArray(trainerPriceIds) ? trainerPriceIds : [trainerPriceIds])
+    .filter((id) => typeof id === 'string' && id.trim() !== '')
+    .map((id) => id.trim());
   return {
     isPro: active.length > 0,
-    trainerActive: Boolean(trainerId) && active.some((s) => subscriptionPriceIds(s).includes(trainerId)),
+    trainerActive: trainerIds.length > 0 && active.some((s) => subscriptionPriceIds(s).some((id) => trainerIds.includes(id))),
     trialing: active.some((s) => s.status === 'trialing')
   };
 }
@@ -74,6 +77,41 @@ export function mergeOtherAccessSources(entitlements, profile, vip = null) {
   };
 }
 
+/** Determina a moeda de faturação web ('brl' ou 'eur') a partir dos cabeçalhos HTTP.
+ * Prioriza o país real da ligação (x-vercel-ip-country) para evitar spoofing; só recorre a Accept-Language fora da Vercel (dev). */
+export function resolveBillingCurrency(headers = {}) {
+  const get = (name) => {
+    const raw = headers?.[name] ?? headers?.[name.toLowerCase()];
+    return typeof raw === 'string' ? raw.trim() : '';
+  };
+  const country = get('x-vercel-ip-country').toUpperCase();
+  if (country) return country === 'BR' ? 'brl' : 'eur';
+  const lang = get('accept-language').toLowerCase();
+  if (/(^|[,\s;])pt-br\b/.test(lang)) return 'brl';
+  return 'eur';
+}
+
+/** Seleciona o conjunto de Price IDs para a moeda pedida sem misturar moedas entre PRO mensal e anual.
+ * Se não houver preço PRO em BRL configurado, cai de forma segura para EUR. */
+export function selectRegionalPrices(currency, allPrices = {}) {
+  const clean = (v) => (typeof v === 'string' ? v.trim() : '');
+  const eur = {
+    pro: clean(allPrices.pro),
+    proAnnual: clean(allPrices.proAnnual),
+    trainer: clean(allPrices.trainer)
+  };
+  if (String(currency || '').toLowerCase() !== 'brl') return eur;
+  const brlPro = clean(allPrices.proBrl);
+  const brlProAnnual = clean(allPrices.proAnnualBrl);
+  const brlTrainer = clean(allPrices.trainerBrl);
+  return {
+    pro: brlPro || eur.pro,
+    // Só mostra anual em BRL se o PRO mensal também estiver em BRL (evita misturar R$ mensal com € anual)
+    proAnnual: brlPro ? brlProAnnual : eur.proAnnual,
+    trainer: brlTrainer || eur.trainer
+  };
+}
+
 /** Plano pedido pelo cliente -> Price ID configurado no servidor (nunca aceita um Price ID arbitrário). */
 export function resolveCheckoutPrice(plan, prices) {
   const map = {
@@ -95,12 +133,14 @@ export function summarizeStripePrice(price) {
   return { amount, currency: String(price.currency || 'eur').toLowerCase(), interval };
 }
 
-/** "4,99 €" a partir de cêntimos. */
+/** "3,99 €" ou "R$ 9,90" a partir de cêntimos/centavos. */
 export function formatPrice(amount, currency = 'eur') {
+  const code = String(currency || 'eur').toUpperCase();
+  const locale = code === 'BRL' ? 'pt-BR' : 'pt-PT';
   try {
-    return new Intl.NumberFormat('pt-PT', { style: 'currency', currency: currency.toUpperCase() }).format(amount / 100);
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: code }).format(amount / 100);
   } catch {
-    return `${(amount / 100).toFixed(2).replace('.', ',')} ${currency.toUpperCase()}`;
+    return `${(amount / 100).toFixed(2).replace('.', ',')} ${code}`;
   }
 }
 

@@ -1,6 +1,16 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeEntitlements, buildEntitlementPatch, mergeOtherAccessSources, resolveCheckoutPrice, summarizeStripePrice, formatPrice, annualSavingsPct } from './stripeEntitlements.js';
+import {
+  computeEntitlements,
+  buildEntitlementPatch,
+  mergeOtherAccessSources,
+  resolveBillingCurrency,
+  selectRegionalPrices,
+  resolveCheckoutPrice,
+  summarizeStripePrice,
+  formatPrice,
+  annualSavingsPct
+} from './stripeEntitlements.js';
 
 const sub = (status, priceId) => ({ status, items: { data: [{ price: { id: priceId } }] } });
 const NOW = '2026-11-27T10:00:00.000Z';
@@ -18,9 +28,11 @@ describe('Stripe — direitos por subscrição', () => {
     assert.equal(ent.trainerActive, true);
   });
 
-  it('plano Trainer só fica ativo com o preço configurado', () => {
+  it('plano Trainer só fica ativo com o preço configurado (aceita lista EUR + BRL)', () => {
     assert.equal(computeEntitlements([sub('active', 'price_pro')], 'price_tr').trainerActive, false);
     assert.equal(computeEntitlements([sub('active', 'price_tr')], '').trainerActive, false);
+    assert.equal(computeEntitlements([sub('active', 'price_tr_brl')], ['price_tr_eur', 'price_tr_brl']).trainerActive, true);
+    assert.equal(computeEntitlements([sub('active', 'price_tr_eur')], ['price_tr_eur', 'price_tr_brl']).trainerActive, true);
   });
 });
 
@@ -98,11 +110,51 @@ describe('preços do paywall', () => {
     assert.equal(summarizeStripePrice({ active: true, unit_amount: 499 }), null);
   });
 
-  it('formata em euros e calcula a poupança do anual', () => {
+  it('formata em euros e reais e calcula a poupança do anual', () => {
     assert.match(formatPrice(499, 'eur'), /4,99/);
+    assert.match(formatPrice(990, 'brl'), /R\$\s*9,90/);
     assert.equal(annualSavingsPct({ amount: 499, currency: 'eur' }, { amount: 3999, currency: 'eur' }), 33);
+    assert.equal(annualSavingsPct({ amount: 990, currency: 'brl' }, { amount: 7990, currency: 'brl' }), 33);
     assert.equal(annualSavingsPct({ amount: 499, currency: 'eur' }, { amount: 6000, currency: 'eur' }), 0);
     assert.equal(annualSavingsPct(null, { amount: 3999, currency: 'eur' }), 0);
+  });
+});
+
+describe('Stripe — moeda regional (EUR vs BRL)', () => {
+  it('resolveBillingCurrency prioriza x-vercel-ip-country e só usa Accept-Language em dev', () => {
+    assert.equal(resolveBillingCurrency({ 'x-vercel-ip-country': 'BR', 'accept-language': 'en-US' }), 'brl');
+    assert.equal(resolveBillingCurrency({ 'x-vercel-ip-country': 'PT', 'accept-language': 'pt-BR' }), 'eur');
+    assert.equal(resolveBillingCurrency({ 'x-vercel-ip-country': 'US' }), 'eur');
+    assert.equal(resolveBillingCurrency({ 'accept-language': 'pt-BR,pt;q=0.9' }), 'brl');
+    assert.equal(resolveBillingCurrency({ 'accept-language': 'pt-PT,pt;q=0.9' }), 'eur');
+    assert.equal(resolveBillingCurrency({}), 'eur');
+  });
+
+  it('selectRegionalPrices escolhe BRL sem misturar moedas e faz fallback seguro para EUR', () => {
+    const full = {
+      pro: 'p_pro_eur',
+      proAnnual: 'p_ann_eur',
+      trainer: 'p_tr_eur',
+      proBrl: 'p_pro_brl',
+      proAnnualBrl: 'p_ann_brl',
+      trainerBrl: 'p_tr_brl'
+    };
+    assert.deepEqual(selectRegionalPrices('eur', full), { pro: 'p_pro_eur', proAnnual: 'p_ann_eur', trainer: 'p_tr_eur' });
+    assert.deepEqual(selectRegionalPrices('brl', full), { pro: 'p_pro_brl', proAnnual: 'p_ann_brl', trainer: 'p_tr_brl' });
+
+    // BRL sem anual: não mistura anual em EUR com mensal em BRL
+    assert.deepEqual(selectRegionalPrices('brl', { ...full, proAnnualBrl: '' }), {
+      pro: 'p_pro_brl',
+      proAnnual: '',
+      trainer: 'p_tr_brl'
+    });
+
+    // Sem BRL configurado: cai para EUR
+    assert.deepEqual(selectRegionalPrices('brl', { pro: 'p_pro_eur', proAnnual: 'p_ann_eur', trainer: 'p_tr_eur' }), {
+      pro: 'p_pro_eur',
+      proAnnual: 'p_ann_eur',
+      trainer: 'p_tr_eur'
+    });
   });
 });
 
