@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { ProPaywallContext } from './proPaywallContextDef';
 
@@ -14,7 +14,13 @@ export function ProPaywallProvider({ children }) {
   const close = useCallback(() => setState(null), []);
   const value = useMemo(() => ({ openSheet, openExperience, close }), [openSheet, openExperience, close]);
   // Só em desenvolvimento: abrir a folha ou a apresentação pela consola para rever o desenho
-  if (import.meta.env?.DEV && typeof window !== 'undefined') window.__abPro = value;
+  useEffect(() => {
+    if (!import.meta.env?.DEV) return undefined;
+    window.__abPro = value;
+    return () => {
+      delete window.__abPro;
+    };
+  }, [value]);
 
   return (
     <ProPaywallContext.Provider value={value}>

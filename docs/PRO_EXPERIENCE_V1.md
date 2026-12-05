@@ -222,3 +222,21 @@ Cada lote termina com testes, lint e commit próprio. Antes de cada commit: `git
 - `npm run ios:sync` e build no simulador (`CODE_SIGNING_ALLOWED=NO`); compra sandbox com `review-free@abfitness.app` (teste, restauro, ativação) e estado ativo com `review@abfitness.app`.
 - Timeline do Safari Web Inspector num iPhone real: 60 fps nas cenas 2 e 3.
 - Revisão de copy: sem travessões, sem emojis, PT-PT, nenhuma promessa sem código por trás.
+
+---
+
+## Estado da implementação (2026-12-05)
+
+Commits no `main` (local, sem push): `d61c132` fundação, `b2efa30` apresentação e folha, `68f624b` plano que se ajusta, `cba71b7` evolução completa, `e0c4c71` corrida e localização ao vivo, `08a6f83` recuperação de atleta, `4c1e9fb` estatuto e Clube, mais o lote da loja e revisão. 497 testes a passar, `oxlint` sem avisos novos, `npm run ios:sync` concluído.
+
+**Diferenças face ao plano, e porquê:**
+- Navegação da apresentação: deslizar, botões, setas do teclado e toque nos segmentos de progresso. Os toques nas metades do ecrã ficaram de fora porque chocavam com os chips da cena 2 e com a inclinação do cartão da cena 3.
+- O e-mail do relatório semanal (`supabase/functions/weekly-recap`) não foi alterado: outra sessão tinha esse ficheiro em edição. O relatório da semana existe na app (domingo e segunda).
+- A guarda de interferência força/corrida/futebol vive dentro de "Hoje, ajustado" (jogo ontem ou amanhã, corrida dura ontem), sem ecrã próprio.
+- Os gatilhos 2 a 5 aparecem como cartões no painel e na Corrida, sempre com cadência. O gatilho 3 vive no ecrã de evolução como prévia escondida, sem cartão no painel.
+
+**Falta do dono (nada foi submetido à Apple):**
+1. App Store Connect: preços 4,99 €/34,99 € (R$ 14,90/99,90, US$ 5,99/39,99) e a oferta introdutória de 7 dias grátis só no anual.
+2. Stripe: novos preços mensal e anual em EUR e BRL, e variáveis na Vercel.
+3. Supabase: aplicar `20261220_funnel_events`, `20261221_coach_quota_v2`, `20261222_live_share` e `20261223_private_challenges` (por esta ordem, depois da `20261214` da outra sessão) e publicar o `ab-coach` com `--no-verify-jwt`.
+4. TestFlight num iPhone real: compra sandbox com `review-free@abfitness.app`, estado ativo com `review@abfitness.app`, 60 fps nas cenas 2 e 3 (Safari Web Inspector), VoiceOver e Reduzir movimento.

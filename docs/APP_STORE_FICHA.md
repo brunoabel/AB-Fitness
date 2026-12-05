@@ -23,7 +23,7 @@
 - **URL de privacidade:** `https://www.abfitness.app/privacidade`
 - **URL de marketing:** `https://www.abfitness.app`
 - **Versão:** `1.0` (igual a `MARKETING_VERSION` no Xcode) · **Copyright:** `2026 Bruno Araujo`
-- **Informação para a revisão:** conta de demonstração dedicada com PRO ativo e histórico, mais uma segunda conta sem PRO (`review-free@abfitness.app`) para o revisor testar a compra em Menu lateral > "AB Fitness PRO" (credenciais só no App Store Connect, nunca no repositório). Notas em inglês em `tmp/marketing/appstore-art/review-notes-en.txt`. Lançamento: **manual** na primeira versão.
+- **Informação para a revisão:** conta de demonstração dedicada com PRO ativo e histórico, mais uma segunda conta sem PRO (`review-free@abfitness.app`) para o revisor testar a compra em Menu lateral > "AB Fitness PRO" > "Ver planos" (credenciais só no App Store Connect, nunca no repositório). Notas em inglês em `tmp/marketing/appstore-art/review-notes-en.txt`. Lançamento: **manual** na primeira versão.
 
 ### Descrição (PT-PT)
 
@@ -36,14 +36,16 @@ A AB Fitness olha para o teu corpo antes de cada sessão. O mapa de recuperaçã
 
 FORÇA COM MÉTODO
 • Plano criado a partir do teu nível, objetivo, equipamento e lesões a proteger.
-• Com o PRO: mesociclos de 5 semanas com progressão de carga, esforço alvo (RIR) e semana de deload.
+• Com o PRO: mesociclo de 5 semanas com progressão de carga, esforço alvo (RIR) e deload, e o treino de hoje ajustado ao teu cansaço, com o porquê de cada mudança.
+• Pausa o plano por lesão ou doença sem perder o mesociclo. Com o PRO, regresso guiado de 2 a 4 semanas.
 • Descanso no ecrã bloqueado e na Dynamic Island, com hápticos e notificações.
 • Vídeo de demonstração de cada exercício, guardado no telemóvel para treinar sem rede.
 
 CORRIDA GPS
 • GPS em segundo plano, mesmo com o ecrã bloqueado: distância, ritmo, parciais e altimetria.
-• Sessões guiadas por voz em português (Z2, limiar, intervalados, longão), que baixam o volume da tua música sem a pausar.
-• Planos de prova do 5K à maratona, semana a semana.
+• Sessões guiadas por voz em português, que baixam o volume da tua música sem a pausar: Z2 grátis; limiar, intervalados e longão com o PRO.
+• Planos de prova de 5K e 10K; meia e maratona com o PRO, com previsão do tempo de prova.
+• Partilha a tua localização ao vivo com quem quiseres durante a corrida, por segurança.
 • Recordes automáticos e meta semanal de quilómetros.
 
 RECUPERAÇÃO E PRONTIDÃO
@@ -56,11 +58,11 @@ FUTEBOL
 • Para quem joga futebol de 11: o plano organiza-se à volta do dia de jogo, com prevenção de lesões, e a carga dos treinos de equipa e dos jogos entra na tua fadiga.
 
 AB COACH, O TEU ASSISTENTE COM IA
-• Ajusta sessões, troca exercícios e responde às tuas dúvidas de treino (5 mensagens por dia no plano gratuito, até 50 com o PRO).
+• Ajusta sessões, troca exercícios e responde às tuas dúvidas de treino (3 conversas por semana no plano gratuito, todos os dias com o PRO).
 • Partilhar dados do Apple Health com o Coach é opcional e vem desligado.
 
 CLUBE
-• Treina com amigos: feed de treinos e corridas, Respect, ranking semanal, duelos em quilómetros e desafio mensal.
+• Treina com amigos: feed de treinos e corridas, Respect, ranking semanal, duelos em quilómetros e desafio mensal. Com o PRO, cria desafios privados.
 • Cartão de atleta com os teus números, pronto a partilhar.
 
 PARA PERSONAL TRAINERS
@@ -71,7 +73,8 @@ PRIVACIDADE
 • Apagas a conta e todos os dados dentro da app, quando quiseres.
 
 SUBSCRIÇÕES
-O AB Fitness PRO inclui o mesociclo com deload planeado, mais mensagens diárias com o AB Coach e o escudo de sequência. O plano Personal Trainer inclui o Trainer Hub com alunos ilimitados e tudo o que o PRO desbloqueia.
+O AB Fitness PRO inclui: plano que se ajusta a ti (mesociclo com deload, treino de hoje ajustado, regresso guiado, deteção de platô), evolução completa (histórico sem limite, previsão de 1RM e de prova, relatórios), corrida com plano (meia e maratona, voz estruturada, ritmos pessoais), recuperação de atleta (prontidão calibrada, diário de hábitos, carga em 28 dias) e estatuto no Clube (Selo PRO, 10 temas, desafios privados, AB Coach todos os dias, escudo de sequência). O plano Personal Trainer inclui o Trainer Hub com alunos ilimitados e tudo o que o PRO desbloqueia.
+O anual pode incluir 7 dias grátis para novos subscritores; o preço e as condições aparecem antes de confirmares.
 AB Fitness PRO e Personal Trainer, com renovação automática mensal ou anual. O pagamento é cobrado na conta Apple após confirmação. A renovação é cobrada até 24 horas antes do fim do período em curso e podes cancelar a qualquer momento nas definições da tua conta Apple.
 
 Termos de Utilização: https://www.abfitness.app/termos
@@ -88,8 +91,8 @@ Política de Privacidade: https://www.abfitness.app/privacidade
 
 | Plano | Product ID (App Store Connect) | Entitlement RevenueCat | Preço base (EUR) | Periodicidade |
 |---|---|---|---|---|
-| AB Fitness PRO Mensal | `app.abfitness.pro.monthly` | `pro` | 3,99 € | 1 mês (14 dias grátis opcionais) |
-| AB Fitness PRO Anual | `app.abfitness.pro.annual` | `pro` | 39,99 € (a Apple não tem escalão de 38,99 €) | 1 ano |
+| AB Fitness PRO Mensal | `app.abfitness.pro.monthly` | `pro` | 4,99 € (R$ 14,90 · US$ 5,99) | 1 mês, sem teste |
+| AB Fitness PRO Anual | `app.abfitness.pro.annual` | `pro` | 34,99 € (R$ 99,90 · US$ 39,99) | 1 ano, oferta introdutória de 7 dias grátis |
 | AB Fitness Personal Trainer | `app.abfitness.trainer.monthly` | `trainer` | 12,99 € (R$ 39,90 no Brasil) | 1 mês |
 
 **Localização pt-PT de cada produto** (App Store Connect: nome visível até 35 caracteres, descrição até 55):
@@ -155,7 +158,9 @@ Native iOS Capabilities & Policy Compliance Notes:
    Open the Run tab -> Start Run. Background GPS updates (`allowsBackgroundLocationUpdates = true`) are activated strictly while a run session is active and stopped immediately when paused or ended.
 6. Audio Ducking & Local Notifications:
    Voice cues during runs/rest use AVAudioSession (.playback, .duckOthers) so background music lowers briefly instead of pausing. Rest completion and hydration reminders schedule local notifications.
-7. UGC Moderation (Guideline 1.2) & Account Deletion (Guideline 5.1.1(v)):
+7. In-App Purchases and Paywall (Guidelines 2.1, 3.1.1, 3.1.2):
+   AB Fitness PRO (monthly and annual) is sold only through Apple In-App Purchase. To reach the paywall with the account without PRO (review-free@abfitness.app): Side menu (top-left icon) > "AB Fitness PRO" opens a short 4-screen presentation; "Ver planos" (top-left) jumps straight to the plans. The plans screen shows the billed price first ("34,99 € por ano"), the trial terms when the account is eligible for the 7-day introductory offer, "Restaurar compras", Terms of Use and Privacy Policy, plus "Continuar grátis" and a close button on every screen. With the PRO demo account (review@abfitness.app) the same entry shows the active plan and "Gerir na App Store". The free plan stays fully usable: logging workouts and runs, the weekly plan, the Club and sharing are never locked.
+8. UGC Moderation (Guideline 1.2) & Account Deletion (Guideline 5.1.1(v)):
    The social feed includes Report ("Denunciar") and Block ("Bloquear") actions on posts and friend profiles, backed by automated text filtering and a dedicated moderation queue reviewed within 24 hours. Full in-app account deletion is available under Profile -> Settings -> Delete Account ("Eliminar conta") and on the access gate screen.
 ```
 
