@@ -175,19 +175,19 @@ describe('AB Wearables Engine — Gestão de Biometria e Prontidão Fisiológica
 
   it('canAccessFeature distingue Free, PRO, Trial ativo e Trial expirado', () => {
     const freeProfile = { is_pro: false, is_premium: false };
-    assert.equal(canAccessFeature('coach_unlimited', freeProfile), false);
+    assert.equal(canAccessFeature('coach_daily', freeProfile), false);
     assert.equal(canAccessFeature('mesocycles', freeProfile), false);
     assert.equal(canAccessFeature('basic_workout', freeProfile), true);
 
     const proProfile = { is_pro: true };
-    assert.equal(canAccessFeature('coach_unlimited', proProfile), true);
+    assert.equal(canAccessFeature('coach_daily', proProfile), true);
     assert.equal(canAccessFeature('mesocycles', proProfile), true);
 
     const activeTrial = { is_pro: false, trial_ends_at: new Date(Date.now() + 86400000).toISOString() };
-    assert.equal(canAccessFeature('coach_unlimited', activeTrial), true);
+    assert.equal(canAccessFeature('coach_daily', activeTrial), true);
 
     const expiredTrial = { is_pro: false, trial_ends_at: new Date(Date.now() - 86400000).toISOString() };
-    assert.equal(canAccessFeature('coach_unlimited', expiredTrial), false);
+    assert.equal(canAccessFeature('coach_daily', expiredTrial), false);
   });
 
   it('computeLocalFatigue e parseSessionTime injetam corridas GPS nos membros inferiores e ignoram string de data PT', () => {

@@ -1,0 +1,89 @@
+/**
+ * Apresentação de preços do PRO (pura, testável). Regra da Apple 3.1.2(c): o valor faturado
+ * ("34,99 € por ano") é sempre o texto de preço principal; o equivalente mensal e a poupança são secundários.
+ * Os valores vêm sempre do StoreKit (RevenueCat) ou da Stripe, nunca fixos no código.
+ */
+
+const UNIT_DAYS = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 };
+/** Estado RevenueCat INTRO_ELIGIBILITY_STATUS_ELIGIBLE. */
+export const INTRO_ELIGIBLE = 2;
+
+function localeFor(currency) {
+  return String(currency || '').toUpperCase() === 'BRL' ? 'pt-BR' : 'pt-PT';
+}
+
+export function formatMoney(value, currency = 'EUR') {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return '';
+  const code = String(currency || 'EUR').toUpperCase();
+  try {
+    return new Intl.NumberFormat(localeFor(code), { style: 'currency', currency: code }).format(n);
+  } catch {
+    return `${n.toFixed(2).replace('.', ',')} ${code}`;
+  }
+}
+
+/** Dias de teste grátis de uma oferta introdutória (só conta se o preço introdutório for 0). */
+export function introTrialDays(intro) {
+  if (!intro || Number(intro.price) !== 0) return 0;
+  const unit = UNIT_DAYS[String(intro.periodUnit || '').toUpperCase()] || 0;
+  const units = Number(intro.periodNumberOfUnits) || 0;
+  const cycles = Math.max(1, Number(intro.cycles) || 1);
+  return unit * units * cycles;
+}
+
+/** Resumo de um StoreProduct do RevenueCat com o que a UI precisa. */
+export function summarizeNativeProduct(product) {
+  if (!product) return null;
+  const price = Number(product.price);
+  return {
+    identifier: product.identifier || '',
+    title: product.title || '',
+    priceString: product.priceString || '',
+    price: Number.isFinite(price) ? price : null,
+    currencyCode: product.currencyCode || '',
+    pricePerMonthString: product.pricePerMonthString || null,
+    trialDays: introTrialDays(product.introPrice)
+  };
+}
+
+/** "2,92 €" a partir do anual (usa o valor do StoreKit quando existe). */
+export function monthlyEquivalent(annual) {
+  if (!annual) return '';
+  if (annual.pricePerMonthString) return annual.pricePerMonthString;
+  if (!Number.isFinite(annual.price) || annual.price <= 0) return '';
+  return formatMoney(Math.floor((annual.price / 12) * 100) / 100, annual.currencyCode);
+}
+
+/** Poupança do anual face a 12 meses do mensal, em % inteira (0 se faltar algo ou não compensar). */
+export function savingsPct(monthly, annual) {
+  const m = Number(monthly?.price);
+  const a = Number(annual?.price);
+  if (!(m > 0) || !(a > 0)) return 0;
+  if (monthly.currencyCode && annual.currencyCode && monthly.currencyCode !== annual.currencyCode) return 0;
+  const pct = Math.round((1 - a / (m * 12)) * 100);
+  return pct > 0 ? pct : 0;
+}
+
+/**
+ * Texto legal do plano escolhido (3.1.2(c)).
+ * @param {{ priceString: string, period: 'year'|'month', trialDays?: number, store?: 'apple'|'web' }} p
+ */
+export function billingTerms({ priceString, period, trialDays = 0, store = 'apple' }) {
+  if (!priceString) return '';
+  const per = period === 'year' ? 'por ano' : 'por mês';
+  const where = store === 'apple' ? 'nas Definições da conta Apple' : 'na gestão da subscrição';
+  const start = trialDays > 0 ? `${trialDays} dias grátis, depois ${priceString} ${per}.` : `${priceString} ${per}.`;
+  return `${start} Renova automaticamente até cancelares, no mínimo 24 horas antes do fim do período, ${where}.`;
+}
+
+/** Linha temporal do teste: [{ day, label }]. Vazia sem teste. */
+export function trialTimeline({ trialDays = 0, priceString = '', period = 'year' }) {
+  if (!(trialDays > 0) || !priceString) return [];
+  const remindDay = Math.max(1, trialDays - 2);
+  return [
+    { day: 0, label: 'Hoje', text: 'Acesso PRO completo.' },
+    { day: remindDay, label: `Dia ${remindDay}`, text: 'Avisamos-te antes de cobrar.' },
+    { day: trialDays, label: `Dia ${trialDays}`, text: `${priceString} ${period === 'year' ? 'por ano' : 'por mês'}, salvo se cancelares.` }
+  ];
+}

@@ -343,8 +343,8 @@ export function formatTrainingContext(ctx: any): string {
   return parts.join(' | ');
 }
 
-export function buildCoachSystemInstruction(perfil?: any, trainingContext = ''): string {
-  const catalogText = formatCatalogForPrompt();
+export function buildCoachSystemInstruction(perfil?: any, trainingContext = '', allowedIds: string[] | null = null): string {
+  const catalogText = formatCatalogForPrompt(allowedIds);
   let perfilContext = '';
 
   if (perfil && typeof perfil === 'object') {
@@ -439,6 +439,17 @@ function getCorsHeaders(req: Request) {
 // via RPC `consume_ab_coach_quota` (tabelas `ab_coach_hourly_usage` e `ab_coach_usage`).
 
 // Chama uma RPC do PostgREST com o JWT do próprio utilizador (RLS e auth.uid() aplicados)
+/** Mensagem de limite atingido, por tipo de pedido e plano (quota v2, migration 20261221). */
+export function quotaMessage(kind: string, q: any): string {
+  if (kind === "narrative") {
+    return "A análise por IA depois do treino faz parte do PRO.";
+  }
+  if (q?.out_is_pro) {
+    return `Chegaste ao limite diário de ${q.out_limit} conversas com o AB Coach. Volta amanhã.`;
+  }
+  return `Já usaste as ${q?.out_limit ?? 3} conversas desta semana no plano gratuito. Com PRO falas com o AB Coach todos os dias.`;
+}
+
 async function callUserRpc(supabaseUrl: string, anonKey: string, authHeader: string, name: string, args: Record<string, unknown> = {}) {
   const res = await fetch(`${supabaseUrl}/rest/v1/rpc/${name}`, {
     method: "POST",
@@ -482,15 +493,41 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     });
   }
 
+  const MAX_BODY_BYTES = 32768;
   const contentLength = Number(req.headers.get("content-length") || "0");
-  if (contentLength > 32768) {
+  if (contentLength > MAX_BODY_BYTES) {
     return new Response(JSON.stringify({ error: "Pedido demasiado grande." }), {
       status: 413,
       headers: { ...corsHeaders, "Content-Type": "application/json" }
     });
   }
 
+  async function readBoundedJson(request: Request, maxBytes: number): Promise<unknown> {
+    const reader = request.body?.getReader();
+    if (!reader) return null;
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new Error("PAYLOAD_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+    const merged = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return JSON.parse(new TextDecoder().decode(merged));
+  }
+
   let quotaConsumed = false;
+  let userIsPro = false;
   let quotaRefunded = false;
   let refundSupabaseUrl = "";
   let refundUserId = "";
@@ -532,8 +569,19 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
 
     const user = await userRes.json();
 
-    // 2. Parse, Limpeza do Payload e validação pré-quota
-    const body = await req.json().catch(() => null);
+    // 2. Parse com limite rígido de bytes (protege contra Transfer-Encoding: chunked) e validação pré-quota
+    let body: any = null;
+    try {
+      body = await readBoundedJson(req, MAX_BODY_BYTES);
+    } catch (readErr: any) {
+      if (readErr?.message === "PAYLOAD_TOO_LARGE") {
+        return new Response(JSON.stringify({ error: "Pedido demasiado grande." }), {
+          status: 413,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+      body = null;
+    }
     if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
       return new Response(
         JSON.stringify({ error: "Formato de requisição inválido. 'messages' é obrigatório." }),
@@ -571,18 +619,24 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       );
     }
 
-    // 2b. Consentimento para enviar dados à Google (App Store 5.1.2(i), RGPD art. 9) registado no servidor.
-    // Sem a RPC (migration 20261211 por aplicar) o pedido segue, para não derrubar o coach durante o deploy.
+    // 2b. Consentimento para enviar dados à Google (App Store 5.1.2(i), RGPD art. 9) — estritamente fail-closed.
     const consent = await callUserRpc(supabaseUrl, supabaseAnonKey, authHeader, "has_ai_consent")
       .catch(() => ({ ok: false, status: 0, data: null }));
-    if (consent.ok && consent.data === false) {
+    if (!consent.ok) {
+      console.error(`has_ai_consent indisponível (status ${consent.status}); pedido recusado (fail-closed).`);
+      return new Response(
+        JSON.stringify({
+          error: "consent_check_unavailable",
+          mensagem: "Não foi possível validar o consentimento de IA neste momento. Tenta novamente."
+        }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "30" } }
+      );
+    }
+    if (consent.data !== true) {
       return new Response(
         JSON.stringify({ error: "ai_consent_required", mensagem: "Autoriza o envio dos teus dados ao AB Coach para continuar." }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
-    }
-    if (!consent.ok) {
-      console.warn(`has_ai_consent indisponível (status ${consent.status}); pedido segue sem verificação.`);
     }
 
     // 3. Rate limit horário (20 req/h) + Quota diária persistentes e partilhados na BD (fail-closed)
@@ -591,6 +645,15 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     if (quota.ok && Array.isArray(quota.data) && quota.data[0]) {
       const q = quota.data[0];
       if (!q.out_allowed) {
+        if (q.out_reason === "suspended") {
+          return new Response(
+            JSON.stringify({
+              error: "account_suspended",
+              mensagem: "A tua conta encontra-se suspensa e não pode utilizar o AB Coach."
+            }),
+            { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
         if (q.out_reason === "rate_limited") {
           return new Response(
             JSON.stringify({
@@ -600,9 +663,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
             { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "300" } }
           );
         }
-        const mensagem = q.out_is_pro
-          ? `Chegaste ao limite diário de ${q.out_limit} ${kind === "chat" ? "mensagens" : "análises"} do AB Coach. Volta amanhã.`
-          : `Chegaste ao limite diário do plano gratuito (${q.out_limit} ${kind === "chat" ? "mensagens" : "análises"}). Com PRO tens até ${kind === "chat" ? 50 : 10} por dia.`;
+        const mensagem = quotaMessage(kind, q);
         return new Response(
           JSON.stringify({ error: "quota_exceeded", mensagem, limit: q.out_limit, used: q.out_used, isPro: Boolean(q.out_is_pro) }),
           { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -611,6 +672,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       quotaConsumed = true;
       refundUserId = user.id;
       refundKind = kind;
+      userIsPro = Boolean(q.out_is_pro);
     } else {
       console.error(`Quota do AB Coach indisponível (status ${quota.status}); pedido recusado.`);
       return new Response(
@@ -630,10 +692,9 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     // 4. Chamada à API Gemini
 
     const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash-lite";
-    const systemInstructionText = buildCoachSystemInstruction(perfil, trainingContext);
-
-    // Ids permitidos pelo motor (equipamento, lesões, nível) como enum do schema; sem perfil estruturado fica o schema aberto
+    // Ids permitidos pelo motor (equipamento, lesões, nível): filtram o catálogo do prompt e entram como enum do schema
     const allowedIds = perfil?.motor ? allowedExerciseIds(perfil.motor) : null;
+    const systemInstructionText = buildCoachSystemInstruction(perfil, trainingContext, allowedIds);
     const schemaWithAllowedIds = (ids: string[] | null) => {
       if (!ids?.length) return GEMINI_RESPONSE_SCHEMA;
       const schema = JSON.parse(JSON.stringify(GEMINI_RESPONSE_SCHEMA));
@@ -775,6 +836,21 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
           const nota = `Ajustes do motor AB Fitness: ${engine.ajustes.join('; ')}.`;
           validation.data.treino.observacoes = [validation.data.treino.observacoes, nota].filter(Boolean).join(' ');
         }
+      }
+    }
+
+    // Treinos extra gerados: o grátis tem 3 por mês (o plano base nunca é limitado). Sem quota, a conversa segue sem o treino.
+    if (kind === "chat" && validation.data?.treino && !userIsPro) {
+      const gen = await callUserRpc(supabaseUrl, supabaseAnonKey, authHeader, "consume_ab_coach_quota", { p_kind: "generate" })
+        .catch(() => ({ ok: false, status: 0, data: null }));
+      const g = gen.ok && Array.isArray(gen.data) ? gen.data[0] : null;
+      if (g && !g.out_allowed && g.out_reason === "quota_exceeded") {
+        validation.data = {
+          ...validation.data,
+          treino: null,
+          limit: "extra_workouts",
+          mensagem: `Já geraste os ${g.out_limit} treinos extra deste mês no plano gratuito. O teu plano semanal continua disponível; com PRO geras treinos sempre que precisares.`
+        };
       }
     }
 

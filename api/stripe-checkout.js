@@ -5,7 +5,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
-import { resolveBillingCurrency, resolveCheckoutPrice, selectRegionalPrices } from '../src/utils/stripeEntitlements.js';
+import { checkoutTrialDays, resolveBillingCurrency, resolveCheckoutPrice, selectRegionalPrices } from '../src/utils/stripeEntitlements.js';
 
 import { applyCors } from './_cors.js';
 import { fetchWithTimeout } from './_fetch.js';
@@ -94,7 +94,7 @@ export default async function handler(req, res) {
     });
   }
 
-  // 2b. Verifica elegibilidade para trial de 14 dias e subscrições ativas no perfil
+  // 2b. Verifica elegibilidade para o teste (7 dias, só no anual) e subscrições ativas no perfil
   const authedSupabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     global: { headers: { Authorization: `Bearer ${token}` }, fetch: fetchWithTimeout },
     auth: { persistSession: false }
@@ -144,17 +144,20 @@ export default async function handler(req, res) {
     params.append('subscription_data[metadata][user_id]', user.id);
     params.append('subscription_data[metadata][plan]', resolved.plan);
     params.append('subscription_data[metadata][currency]', billingCurrency);
-    if (eligibleForTrial) {
-      params.append('subscription_data[trial_period_days]', '14');
+    const trialDays = checkoutTrialDays(resolved.plan, eligibleForTrial);
+    if (trialDays > 0) {
+      params.append('subscription_data[trial_period_days]', String(trialDays));
     }
     params.append('success_url', `${origin}/?pro_success=true&session_id={CHECKOUT_SESSION_ID}`);
     params.append('cancel_url', `${origin}/?pro_cancel=true`);
 
-    const createSession = (body) => fetchWithTimeout('https://api.stripe.com/v1/checkout/sessions', {
+    const idempotencyBucket = Math.floor(Date.now() / 60000);
+    const createSession = (body, keySuffix = '') => fetchWithTimeout('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${STRIPE_SECRET_KEY}`,
-        'Content-Type': 'application/x-www-form-urlencoded'
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Idempotency-Key': `ab_checkout_${user.id}_${resolved.plan}_${priceId}_${idempotencyBucket}${keySuffix}`
       },
       body: body.toString()
     });
@@ -166,7 +169,7 @@ export default async function handler(req, res) {
     if (!stripeRes.ok && session?.error?.code === 'resource_missing' && session?.error?.param === 'customer') {
       params.delete('customer');
       if (user.email) params.set('customer_email', user.email);
-      stripeRes = await createSession(params);
+      stripeRes = await createSession(params, '_nocust');
       session = await stripeRes.json();
     }
     if (!stripeRes.ok) {

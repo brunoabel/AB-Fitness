@@ -15,6 +15,7 @@ import { triggerHaptic } from '../utils/audio';
 import { hasAiConsent, setAiConsent, AI_CONSENT_PROVIDER } from '../utils/aiConsent';
 
 const STORAGE_CHAT_KEY = 'ab_fitness_coach_chat_v1';
+import { trackFunnel } from '../services/funnelEvents';
 const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
 
 export default function AICoachModal({
@@ -37,7 +38,7 @@ export default function AICoachModal({
 
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [showUpgrade, setShowUpgrade] = useState(false); // false | 'coach_limit' | 'extra_workouts'
   const [savedWorkouts, setSavedWorkouts] = useState({});
   const [scheduledWorkouts, setScheduledWorkouts] = useState({});
   const [showDayPickerIndex, setShowDayPickerIndex] = useState(null);
@@ -136,14 +137,17 @@ export default function AICoachModal({
           role: 'assistant',
           content: response.mensagem || 'Aqui está a tua prescrição biomecânica:',
           treino: response.treino || null,
+          ...(response.limit === 'extra_workouts' ? { isQuotaError: true, quotaIsPro: false, quotaReason: 'extra_workouts' } : {}),
           timestamp: new Date().toISOString()
         }
       ]);
+      if (response.limit === 'extra_workouts') trackFunnel('limit_hit', { reason: 'extra_workouts' });
       triggerHaptic(20);
     } catch (err) {
       console.error('Erro na conversa com AB Coach:', err);
       const rawError = err?.message || '';
       const isQuotaError = err?.code === 'COACH_QUOTA';
+      if (isQuotaError && !err.isPro) trackFunnel('limit_hit', { reason: 'coach_limit' });
       const isAuthError = !isQuotaError && (rawError.includes('conectado') || rawError.includes('login') || rawError.includes('sessão'));
       const errorText = isQuotaError
         ? rawError || 'Atingiste o limite de mensagens do AB Coach.'
@@ -354,7 +358,7 @@ export default function AICoachModal({
                   onClose={onClose}
                   onOpenAuth={onOpenAuth}
                   onRetry={handleRetryLastMessage}
-                  onUpgrade={() => setShowUpgrade(true)}
+                  onUpgrade={() => setShowUpgrade(msg.quotaReason || 'coach_limit')}
                   onSaveToWorkouts={handleSaveToMyWorkouts}
                   onShareCard={handleShareCard}
                   onStartWorkout={handleStartGeneratedWorkout}
@@ -473,7 +477,7 @@ export default function AICoachModal({
       )}
       {isOpen && showUpgrade && (
         <Suspense key="pro-upgrade" fallback={null}>
-          <ProUpgradeSheet reason="coach_limit" onClose={() => setShowUpgrade(false)} />
+          <ProUpgradeSheet reason={showUpgrade} onClose={() => setShowUpgrade(false)} />
         </Suspense>
       )}
     </AnimatePresence>

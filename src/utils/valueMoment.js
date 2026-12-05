@@ -2,6 +2,8 @@
  * Paywall no momento de valor: quando o plano deteta fadiga (sinais de deload ou ACWR alto) e o atleta
  * não tem o mesociclo (PRO), mostra o que o PRO faria agora. "Agora não" esconde durante 7 dias.
  */
+import { isTriggerSnoozed, snoozeTrigger } from './paywallCadence.js';
+
 export const VALUE_PAYWALL_KEY = 'ab_value_paywall_dismissed_v1';
 const SNOOZE_MS = 7 * 86400000;
 
@@ -14,14 +16,14 @@ const defaultStorage = () => {
 };
 
 export function isValuePaywallSnoozed(now = Date.now(), storage = defaultStorage()) {
-  const at = Number(storage?.getItem(VALUE_PAYWALL_KEY)) || 0;
-  return at > 0 && now - at < SNOOZE_MS;
+  // Compatível com a chave antiga: quem disse "Agora não" antes da cadência nova continua em silêncio
+  const legacy = Number(storage?.getItem(VALUE_PAYWALL_KEY)) || 0;
+  if (legacy > 0 && now - legacy < SNOOZE_MS) return true;
+  return isTriggerSnoozed('plan_adjusted', now, storage);
 }
 
 export function snoozeValuePaywall(now = Date.now(), storage = defaultStorage()) {
-  try {
-    storage?.setItem(VALUE_PAYWALL_KEY, String(now));
-  } catch {}
+  snoozeTrigger('plan_adjusted', now, storage);
 }
 
 /**

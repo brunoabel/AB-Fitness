@@ -340,6 +340,8 @@ export function AuthProvider({ children }) {
   const isTrialActive = Boolean(ownState.isTrialActive);
   const trialDaysLeft = ownState.trialDaysLeft ?? null;
   const isPro = isCeo || Boolean(ownState.isPro);
+  // PRO pago ou teste ativo (aluno de PT): é o que abre as funcionalidades PRO (proFeatures.js)
+  const hasProAccess = isPro || isTrialActive;
   const hasActiveTrainer = Boolean(ownState.hasActiveTrainer);
   const hasSubscription = Boolean(ownState.hasSubscription);
   const trainerSubscriptionActive = Boolean(ownState.trainerSubscriptionActive);
@@ -353,6 +355,7 @@ export function AuthProvider({ children }) {
     isAdmin,
     isTrainer,
     isPro,
+    hasProAccess,
     isTrialActive,
     trialEndsAt,
     trialDaysLeft,

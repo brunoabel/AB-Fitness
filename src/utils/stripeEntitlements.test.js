@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  checkoutTrialDays,
   computeEntitlements,
   buildEntitlementPatch,
   mergeOtherAccessSources,
@@ -179,5 +180,14 @@ describe('Stripe — outras origens de acesso', () => {
     const profile = { id: 'u1', role: 'athlete', is_pro: true, app_store_pro_active: false };
     const patch = buildEntitlementPatch(profile, mergeOtherAccessSources(ended, profile, { pro: false, coach: false }), { now: NOW });
     assert.equal(patch.is_pro, false);
+  });
+});
+
+describe('teste grátis na web', () => {
+  it('7 dias só no anual e só para elegíveis', () => {
+    assert.equal(checkoutTrialDays('pro_annual', true), 7);
+    assert.equal(checkoutTrialDays('pro', true), 0);
+    assert.equal(checkoutTrialDays('trainer', true), 0);
+    assert.equal(checkoutTrialDays('pro_annual', false), 0);
   });
 });

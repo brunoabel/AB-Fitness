@@ -75,8 +75,10 @@ export function buildWorkoutInsights(currentSession, history = []) {
  * Pede ao AB Coach (Gemini via Edge Function) 2 frases concisas baseadas nos factos calculados.
  * Não envia histórico bruto, mantendo latência abaixo de 2 segundos.
  */
-export async function fetchCoachNarrative(facts, workoutTitle = 'Treino') {
+export async function fetchCoachNarrative(facts, workoutTitle = 'Treino', { ai = true } = {}) {
   if (!facts) return null;
+  // Análise por IA é PRO (quota v2): o grátis recebe a análise por regras, sem pedido à rede
+  if (!ai) return getFallbackNarrative(facts);
   // Sem consentimento para a IA de terceiros, fica a análise local (nada sai do aparelho)
   if (!hasAiConsent()) return getFallbackNarrative(facts);
 

@@ -598,7 +598,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
 
     const facts = buildWorkoutInsights(workoutRecord, pastHistory);
     setSessionFacts(facts);
-    fetchCoachNarrative(facts, workout?.title || 'Treino').then((narrative) => {
+    fetchCoachNarrative(facts, workout?.title || 'Treino', { ai: Boolean(isPro || isTrialActive) }).then((narrative) => {
       if (narrative) setCoachNarrative(narrative);
     }).catch(() => {});
 

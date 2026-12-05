@@ -206,10 +206,11 @@ export async function sendMessageToCoach(messages, perfil = null) {
   const validated = validateAndSanitizeCoachResponse(result);
   if (!validated.isValid) {
     if (result && typeof result.mensagem === 'string') {
-      return { mensagem: result.mensagem, treino: null };
+      return { mensagem: result.mensagem, treino: null, limit: result.limit || null };
     }
     throw new Error('A resposta recebida teve uma inconsistência de formatação. Por favor, tenta reformular a pergunta.');
   }
 
-  return validated.data;
+  // `limit` (ex.: 'extra_workouts') chega quando o plano gratuito esgotou os treinos gerados do mês
+  return { ...validated.data, limit: result?.limit || null };
 }

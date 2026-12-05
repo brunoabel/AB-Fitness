@@ -150,3 +150,9 @@ export function annualSavingsPct(monthly, annual) {
   const pct = Math.round((1 - annual.amount / (monthly.amount * 12)) * 100);
   return pct > 0 ? pct : 0;
 }
+
+/** Teste grátis na web: 7 dias, só no anual e só para quem nunca teve teste nem cliente Stripe. */
+export const WEB_TRIAL_DAYS = 7;
+export function checkoutTrialDays(plan, eligible) {
+  return eligible && plan === 'pro_annual' ? WEB_TRIAL_DAYS : 0;
+}

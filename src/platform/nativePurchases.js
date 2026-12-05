@@ -4,6 +4,7 @@
  */
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { isNativeApp, platformName } from './native.js';
+import { summarizeNativeProduct, INTRO_ELIGIBLE } from '../utils/priceDisplay.js';
 
 export const NATIVE_PRODUCT_IDS = {
   pro: 'app.abfitness.pro.monthly',
@@ -121,19 +122,28 @@ export async function fetchNativeOfferings(userId = null) {
   const ready = await configureNativePurchases(userId);
   if (!ready) return null;
   try {
-    const offerings = await getPlugin().getOfferings();
-    const toPkgSummary = (pkg) =>
-      pkg?.product
-        ? {
-            priceString: pkg.product.priceString || '',
-            title: pkg.product.title || '',
-            identifier: pkg.product.identifier || ''
-          }
-        : null;
+    const plugin = getPlugin();
+    const offerings = await plugin.getOfferings();
+    const pro = summarizeNativeProduct(selectNativePackage(offerings, 'pro')?.product);
+    const proAnnual = summarizeNativeProduct(selectNativePackage(offerings, 'pro_annual')?.product);
+    const trainer = summarizeNativeProduct(selectNativePackage(offerings, 'trainer')?.product);
+    // Teste só aparece com elegibilidade confirmada (estado desconhecido mostra o preço normal: nunca enganar)
+    const withTrial = [pro, proAnnual].filter((p) => p?.trialDays > 0);
+    if (withTrial.length > 0) {
+      let eligibility = {};
+      try {
+        eligibility = (await plugin.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: withTrial.map((p) => p.identifier) })) || {};
+      } catch {
+        eligibility = {};
+      }
+      for (const p of withTrial) {
+        if (eligibility[p.identifier]?.status !== INTRO_ELIGIBLE) p.trialDays = 0;
+      }
+    }
     return {
-      pro: toPkgSummary(selectNativePackage(offerings, 'pro')),
-      proAnnual: toPkgSummary(selectNativePackage(offerings, 'pro_annual')),
-      trainer: toPkgSummary(selectNativePackage(offerings, 'trainer')),
+      pro,
+      proAnnual,
+      trainer,
       rawOfferings: offerings
     };
   } catch {

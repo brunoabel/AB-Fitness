@@ -1,5 +1,7 @@
+import { PRO_FEATURES } from './proFeatures.js';
+
 /**
- * AB Fitness — Sistema de Níveis de Acesso, Verificação e Status Executivo
+ * AB Fitness: Sistema de Níveis de Acesso, Verificação e Status Executivo
  */
 
 /**
@@ -24,38 +26,21 @@ export function isAthletePro(profileOrUser, contextUser) {
   return false;
 }
 
-/**
- * Lista de funcionalidades que requerem plano PRO ou período de Trial ativo.
- */
-export const PRO_FEATURES = [
-  'coach_unlimited',
-  'mesocycles',
-  'wearable_autoreg',
-  'advanced_analytics',
-  'ghost_pacer_pro'
-];
+/** Funcionalidades PRO: lista única em proFeatures.js (reexportada para compatibilidade). */
+export { PRO_FEATURES };
 
 /**
  * Avalia acesso granular a funcionalidades restritas ao plano PRO ou período de Trial ativo.
- * @param {'coach_unlimited' | 'mesocycles' | 'wearable_autoreg' | 'advanced_analytics' | 'ghost_pacer_pro'} feature
+ * @param {string} feature chave de PRO_FEATURES (proFeatures.js)
  * @param {object} [profileOrUser]
  * @param {object} [contextUser]
  * @returns {boolean}
  */
 export function canAccessFeature(feature, profileOrUser, contextUser) {
+  if (!PRO_FEATURES.includes(feature)) return true;
   if (isAthletePro(profileOrUser, contextUser)) return true;
-
   const trialEnds = profileOrUser?.trial_ends_at;
-  if (trialEnds && new Date(trialEnds).getTime() > Date.now()) {
-    return true;
-  }
-
-  // Se a feature não estiver na lista PRO restrita, o plano Free tem acesso
-  if (!PRO_FEATURES.includes(feature)) {
-    return true;
-  }
-
-  return false;
+  return Boolean(trialEnds && new Date(trialEnds).getTime() > Date.now());
 }
 
 /**
