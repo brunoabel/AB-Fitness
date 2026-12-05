@@ -9,10 +9,17 @@ import {
   Moon,
   Map as MapIcon,
   Mountain,
-  Activity
+  Activity,
+  Download,
+  WifiOff
 } from 'lucide-react';
 import { triggerHaptic } from '../utils/audio';
 import { getCoordinatesWithFallback, haversineDistanceMeters } from '../utils/runningService';
+import {
+  createCachedTileLayer,
+  hasRecentAreaPrefetch,
+  prefetchAreaTiles
+} from './running/mapTileCache';
 
 // Provedores Globais de Mapas Ultrarrápidos, 100% Livres de Watermark e Chaves de API
 const MAP_LAYERS = {
@@ -44,6 +51,7 @@ const MAP_LAYERS = {
     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     subdomains: [],
     maxZoom: 19,
+    allowOffline: false, // A política de tiles da OSM proíbe pré-carregar ou guardar zonas para uso offline
     attribution: '© OpenStreetMap'
   },
   'topography': {
@@ -117,11 +125,16 @@ function RunningMapComponent({
   const hasCenteredOnUserRef = useRef(false);
   const animFrameRef = useRef(null);
   const lastFixSavedAtRef = useRef(0);
+  const prefetchAbortRef = useRef(null);
+  const autoPrefetchedKeyRef = useRef('');
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [autoFollow, setAutoFollow] = useState(true);
   const [showLayerMenu, setShowLayerMenu] = useState(false);
   const [paceHeatmapMode, setPaceHeatmapMode] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
+  const [offlineTilesMissing, setOfflineTilesMissing] = useState(false);
+  const [prefetchState, setPrefetchState] = useState({ status: 'idle', pct: 0 });
   const [currentLayerId, setCurrentLayerId] = useState(() => {
     try {
       return localStorage.getItem('ab_fitness_map_layer') || 'satellite';
@@ -131,6 +144,27 @@ function RunningMapComponent({
   });
 
   const activeLayer = MAP_LAYERS[currentLayerId] || MAP_LAYERS['satellite'];
+
+  // Monitorizar estado de rede para recarregar tiles quando a ligação regressar
+  useEffect(() => {
+    const onOnline = () => {
+      setIsOnline(true);
+      setOfflineTilesMissing(false);
+      tileLayerRef.current?.redraw();
+    };
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  // Cancelar pré-carregamento em curso ao desmontar
+  useEffect(() => () => {
+    prefetchAbortRef.current?.abort();
+  }, []);
 
   // Quando não estiver ao vivo (corrida finalizada ou histórico) e coordenadas forem insuficientes, usa circuito realista
   const effectiveCoordinates = (!isLive && (!coordinates || coordinates.length < 2))
@@ -178,23 +212,10 @@ function RunningMapComponent({
       return;
     }
 
-    // TileLayer com fallback automático garantido
-    const createTileLayer = (layerDef) => {
-      const opts = {
-        maxZoom: layerDef.maxZoom || 19,
-        crossOrigin: true
-      };
-      if (layerDef.subdomains && layerDef.subdomains.length > 0) {
-        opts.subdomains = layerDef.subdomains;
-      }
-      const tl = L.tileLayer(layerDef.url, opts);
-      tl.on('tileerror', () => {
-        console.info('A carregar azulejo alternativo...');
-      });
-      return tl;
-    };
-
-    const tileLayer = createTileLayer(activeLayer).addTo(map);
+    // TileLayer com cache local em IndexedDB (funciona offline na zona guardada)
+    const tileLayer = createCachedTileLayer(L, activeLayer, {
+      onTileOfflineMiss: () => setOfflineTilesMissing(true)
+    }).addTo(map);
     tileLayerRef.current = tileLayer;
 
     // 1. Linha Casing (Contorno escuro para garantir 100% contraste sobre qualquer mapa)
@@ -299,10 +320,93 @@ function RunningMapComponent({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Pré-carregar silenciosamente a zona atual para uso offline assim que há fix GPS e rede
+  const anchorLat = effectiveCoordinates.length > 0
+    ? effectiveCoordinates[effectiveCoordinates.length - 1]?.lat
+    : currentPosition?.lat;
+  const anchorLng = effectiveCoordinates.length > 0
+    ? effectiveCoordinates[effectiveCoordinates.length - 1]?.lng
+    : currentPosition?.lng;
+
+  // A posição muda a cada fix: lê-a de uma ref para o temporizador não ser cancelado a cada segundo
+  const anchorRef = useRef(null);
+  anchorRef.current = Number.isFinite(anchorLat) && Number.isFinite(anchorLng) ? { lat: anchorLat, lng: anchorLng } : null;
+  const hasAnchor = anchorRef.current !== null;
+
+  useEffect(() => {
+    if (!isLive || !isOnline || !hasAnchor || activeLayer.allowOffline === false) return undefined;
+    // Uma vez por camada em cada corrida: à medida que corre, os tiles vistos já ficam em cache
+    const key = currentLayerId;
+    if (autoPrefetchedKeyRef.current === key) return undefined;
+
+    const timer = setTimeout(() => {
+      const anchor = anchorRef.current;
+      if (!anchor) return;
+      autoPrefetchedKeyRef.current = key;
+      if (hasRecentAreaPrefetch(currentLayerId, anchor.lat, anchor.lng)) return;
+      const { lat: anchorLat, lng: anchorLng } = anchor;
+      prefetchAbortRef.current?.abort();
+      const ctrl = new AbortController();
+      prefetchAbortRef.current = ctrl;
+      prefetchAreaTiles({
+        layerId: currentLayerId,
+        urlTemplate: activeLayer.url,
+        maxZoom: activeLayer.maxZoom,
+        lat: anchorLat,
+        lng: anchorLng,
+        signal: ctrl.signal
+      }).then((res) => {
+        if (!ctrl.signal.aborted && res.total > 0 && res.cached + res.fetched > 0) {
+          setPrefetchState({ status: 'ready', pct: 100 });
+        }
+      }).catch(() => {});
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [isLive, isOnline, hasAnchor, currentLayerId, activeLayer.url, activeLayer.maxZoom, activeLayer.allowOffline]);
+
+  const handleManualPrefetch = async () => {
+    if (!isOnline || prefetchState.status === 'downloading' || activeLayer.allowOffline === false) return;
+    const center = mapInstanceRef.current?.getCenter();
+    const lat = Number.isFinite(anchorLat) ? anchorLat : center?.lat;
+    const lng = Number.isFinite(anchorLng) ? anchorLng : center?.lng;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+    triggerHaptic(10);
+    prefetchAbortRef.current?.abort();
+    const ctrl = new AbortController();
+    prefetchAbortRef.current = ctrl;
+    setPrefetchState({ status: 'downloading', pct: 0 });
+
+    const res = await prefetchAreaTiles({
+      layerId: currentLayerId,
+      urlTemplate: activeLayer.url,
+      maxZoom: activeLayer.maxZoom,
+      lat,
+      lng,
+      signal: ctrl.signal,
+      onProgress: ({ done, total }) => {
+        if (!ctrl.signal.aborted && total > 0) {
+          setPrefetchState({ status: 'downloading', pct: Math.round((done / total) * 100) });
+        }
+      }
+    });
+
+    if (ctrl.signal.aborted) return;
+    if (res.cached + res.fetched > 0) {
+      setPrefetchState({ status: 'ready', pct: 100 });
+      setOfflineTilesMissing(false);
+    } else {
+      setPrefetchState({ status: 'error', pct: 0 });
+    }
+  };
+
   // Alternar Camada de Mapa
   const handleSelectLayer = (layerId) => {
     setCurrentLayerId(layerId);
     setShowLayerMenu(false);
+    setOfflineTilesMissing(false);
+    setPrefetchState({ status: 'idle', pct: 0 });
     triggerHaptic(10);
     try {
       localStorage.setItem('ab_fitness_map_layer', layerId);
@@ -312,14 +416,9 @@ function RunningMapComponent({
     if (map && tileLayerRef.current) {
       map.removeLayer(tileLayerRef.current);
       const newLayer = MAP_LAYERS[layerId] || MAP_LAYERS['satellite'];
-      const opts = {
-        maxZoom: newLayer.maxZoom || 19,
-        crossOrigin: true
-      };
-      if (newLayer.subdomains && newLayer.subdomains.length > 0) {
-        opts.subdomains = newLayer.subdomains;
-      }
-      const newTileLayer = L.tileLayer(newLayer.url, opts).addTo(map);
+      const newTileLayer = createCachedTileLayer(L, newLayer, {
+        onTileOfflineMiss: () => setOfflineTilesMissing(true)
+      }).addTo(map);
       tileLayerRef.current = newTileLayer;
     }
   };
@@ -741,59 +840,114 @@ function RunningMapComponent({
     }, 250);
   };
 
+  const showOfflineBadge = !isOnline || offlineTilesMissing;
+  const isAreaSaved =
+    prefetchState.status === 'ready' ||
+    (Number.isFinite(anchorLat) && Number.isFinite(anchorLng) && hasRecentAreaPrefetch(currentLayerId, anchorLat, anchorLng));
+
   return (
     <div 
       className={`relative rounded-3xl overflow-hidden border border-white/10 shadow-xl transition-all duration-300 ${
-        isExpanded ? 'fixed inset-3 z-50 h-auto' : ''
+        isExpanded
+          ? 'fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+12px)] bottom-[calc(env(safe-area-inset-bottom,0px)+12px)] z-50 h-auto'
+          : ''
       }`}
-      style={{ height: isExpanded ? 'calc(100dvh - 24px)' : height }}
+      style={isExpanded ? undefined : { height }}
     >
-      {/* Container Leaflet */}
-      <div ref={mapContainerRef} className="w-full h-full z-0 bg-zinc-950" />
+      {/* Container Leaflet com grelha tática discreta quando os tiles estão offline */}
+      <div
+        ref={mapContainerRef}
+        className="w-full h-full z-0 bg-app"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)',
+          backgroundSize: '32px 32px'
+        }}
+      />
 
       {/* Badges Flutuantes do HUD (Topo Esquerdo) */}
-      <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
-        <div className="flex items-center gap-1.5 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-white text-[11px] font-bold shadow-md">
-          <span className={`w-2 h-2 rounded-full ${!isLive ? 'bg-zinc-500' : hasFix ? 'bg-emerald-400' : 'bg-white animate-pulse'}`} />
-          <span>{!isLive ? 'PERCURSO' : hasFix ? 'GPS AO VIVO' : 'A LOCALIZAR'}</span>
+      <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
+        <div className="flex items-center gap-1.5 bg-black/80 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-white/15 text-white text-[11px] font-bold shadow-md">
+          {showOfflineBadge ? (
+            <>
+              <WifiOff className="w-3 h-3 text-zinc-300 shrink-0" aria-hidden="true" />
+              <span>SEM REDE</span>
+            </>
+          ) : (
+            <>
+              <span className={`w-2 h-2 rounded-full ${!isLive ? 'bg-zinc-500' : hasFix ? 'bg-emerald-400' : 'bg-white animate-pulse'}`} aria-hidden="true" />
+              <span>{!isLive ? 'PERCURSO' : hasFix ? 'GPS AO VIVO' : 'A LOCALIZAR'}</span>
+            </>
+          )}
         </div>
 
         {/* Seletor de Camadas */}
         <div className="relative">
           <button
+            type="button"
             onClick={() => {
               setShowLayerMenu((prev) => !prev);
               triggerHaptic(8);
             }}
-            className="flex items-center gap-1.5 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-white text-[11px] font-bold shadow-md hover:bg-black/90 active:scale-95 transition-all cursor-pointer"
+            aria-label="Alternar estilo do mapa e cache offline"
+            aria-expanded={showLayerMenu}
+            className="min-h-[36px] flex items-center gap-1.5 bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 text-white text-[11px] font-bold shadow-md hover:bg-black/90 active:scale-95 transition-all cursor-pointer"
             title="Alternar estilo do mapa"
           >
-            <activeLayer.icon className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <activeLayer.icon className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span className="text-[11px] hidden sm:inline">{activeLayer.name}</span>
           </button>
 
           {showLayerMenu && (
-            <div className="absolute top-full left-0 mt-1.5 w-44 bg-zinc-900/95 backdrop-blur-xl border border-zinc-700/80 rounded-2xl p-1.5 shadow-2xl z-50 animate-fadeIn space-y-1">
-              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 border-b border-zinc-800">
+            <div className="absolute top-full left-0 mt-1.5 w-52 max-h-[244px] overflow-y-auto overscroll-contain bg-surface/95 backdrop-blur-xl border border-white/[0.12] rounded-2xl p-1.5 shadow-2xl z-50 animate-fadeIn space-y-1">
+              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 border-b border-white/[0.08]">
                 Camada do Mapa
               </div>
               {Object.values(MAP_LAYERS).map((layer) => (
                 <button
                   key={layer.id}
+                  type="button"
                   onClick={() => handleSelectLayer(layer.id)}
-                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                  className={`w-full min-h-[40px] flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                     currentLayerId === layer.id
                       ? 'bg-accent/70 text-white border border-accent-hover'
-                      : 'text-zinc-300 hover:bg-zinc-800 hover:text-white'
+                      : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <layer.icon className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <layer.icon className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     <span>{layer.name}</span>
                   </div>
-                  {currentLayerId === layer.id && <Check className="w-3.5 h-3.5 text-white" />}
+                  {currentLayerId === layer.id && <Check className="w-3.5 h-3.5 text-white" aria-hidden="true" />}
                 </button>
               ))}
+
+              {activeLayer.allowOffline !== false && (
+              <div className="pt-1 mt-1 border-t border-white/[0.08]">
+                <button
+                  type="button"
+                  disabled={!isOnline || prefetchState.status === 'downloading'}
+                  onClick={handleManualPrefetch}
+                  className="w-full min-h-[40px] flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-200 hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                >
+                  <span className="flex items-center gap-2 truncate">
+                    <Download className="w-3.5 h-3.5 text-emerald-400 shrink-0" strokeWidth={2} aria-hidden="true" />
+                    <span className="truncate">
+                      {!isOnline
+                        ? 'Sem ligação'
+                        : prefetchState.status === 'downloading'
+                          ? `A guardar (${prefetchState.pct}%)`
+                          : isAreaSaved
+                            ? 'Zona guardada'
+                            : 'Guardar zona offline'}
+                    </span>
+                  </span>
+                  {isAreaSaved && prefetchState.status !== 'downloading' && (
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+              )}
             </div>
           )}
         </div>
@@ -802,18 +956,20 @@ function RunningMapComponent({
         {effectiveCoordinates.length >= 2 && (
           <button
             type="button"
+            aria-pressed={paceHeatmapMode}
+            aria-label="Alternar mapa de calor por ritmo"
             onClick={() => {
               setPaceHeatmapMode((prev) => !prev);
               triggerHaptic(10);
             }}
-            className={`flex items-center gap-1.5 backdrop-blur-md px-2.5 py-1 rounded-full border text-[11px] font-bold shadow-md active:scale-95 transition-all cursor-pointer ${
+            className={`min-h-[36px] flex items-center gap-1.5 backdrop-blur-md px-3 py-1.5 rounded-full border text-[11px] font-bold shadow-md active:scale-95 transition-all cursor-pointer ${
               paceHeatmapMode
                 ? 'bg-emerald-500/25 border-emerald-400/50 text-emerald-300'
                 : 'bg-black/80 border-white/15 text-zinc-300 hover:text-white'
             }`}
             title="Alternar mapa de calor por ritmo (Pace Heatmap)"
           >
-            <Activity className="w-3.5 h-3.5 text-emerald-400" strokeWidth={2} />
+            <Activity className="w-3.5 h-3.5 text-emerald-400" strokeWidth={2} aria-hidden="true" />
             <span className="text-[11px] hidden sm:inline">{paceHeatmapMode ? 'Ritmo ON' : 'Ritmo'}</span>
           </button>
         )}
@@ -822,24 +978,28 @@ function RunningMapComponent({
       {/* Botões Flutuantes de Ação (Recentralizar e Expandir) */}
       <div className="absolute top-3 right-3 z-10 flex flex-col items-end gap-2">
         <button
+          type="button"
           onClick={handleRecenter}
-          className={`h-9 px-2.5 rounded-full flex items-center justify-center gap-1.5 backdrop-blur-md border shadow-lg transition-transform active:scale-90 cursor-pointer ${
+          aria-label="Recentrar mapa no corredor"
+          className={`min-h-[44px] min-w-[44px] px-2.5 rounded-full flex items-center justify-center gap-1.5 backdrop-blur-md border shadow-lg transition-transform active:scale-90 cursor-pointer ${
             autoFollow
-              ? 'w-9 px-0 bg-primary text-app border-primary'
+              ? 'px-0 bg-primary text-app border-primary'
               : 'bg-black/85 text-white border-white/25'
           }`}
           title="Recentralizar no Corredor"
         >
-          <Navigation2 className="w-4 h-4 fill-current rotate-45 shrink-0" />
+          <Navigation2 className="w-4 h-4 fill-current rotate-45 shrink-0" aria-hidden="true" />
           {!autoFollow && <span className="text-[11px] font-bold pr-1">Recentrar</span>}
         </button>
 
         <button
+          type="button"
           onClick={toggleExpand}
-          className="w-9 h-9 rounded-full flex items-center justify-center bg-black/80 text-zinc-300 hover:text-white backdrop-blur-md border border-white/15 shadow-lg transition-transform active:scale-90 cursor-pointer"
+          aria-label={isExpanded ? 'Minimizar mapa' : 'Expandir mapa'}
+          className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center bg-black/80 text-zinc-300 hover:text-white backdrop-blur-md border border-white/15 shadow-lg transition-transform active:scale-90 cursor-pointer"
           title={isExpanded ? 'Minimizar' : 'Expandir Mapa'}
         >
-          {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+          {isExpanded ? <Minimize2 className="w-4 h-4" aria-hidden="true" /> : <Maximize2 className="w-4 h-4" aria-hidden="true" />}
         </button>
       </div>
 
@@ -855,7 +1015,7 @@ function RunningMapComponent({
         <div className="absolute bottom-2 left-3 z-10 flex items-center gap-1.5 text-[11px] font-medium text-zinc-300 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 pointer-events-none">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
           <span className="font-semibold text-white">AB GPS Engine</span>
-          <span className="text-zinc-500">• Kalman 2D</span>
+          <span className="text-zinc-400">• Kalman 2D</span>
         </div>
       )}
     </div>
