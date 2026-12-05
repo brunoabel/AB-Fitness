@@ -34,7 +34,9 @@ window.addEventListener('vite:preloadError', (event) => {
 // Páginas legais públicas (/termos, /privacidade, /aviso-medico): fora da app, sem login e sem puxar os textos legais para o bundle principal
 const legalPath = window.location.pathname.replace(/\/+$/, '') || '/';
 
-const page = LEGAL_PATHS.has(legalPath)
+const page = legalPath === '/ao-vivo'
+  ? import('./components/live/LiveTrackPage.jsx').then(({ default: LiveTrackPage }) => <LiveTrackPage />)
+  : LEGAL_PATHS.has(legalPath)
   ? Promise.all([
       import('./legal/index.js'),
       import('./components/legal/LegalPageLayout.jsx')

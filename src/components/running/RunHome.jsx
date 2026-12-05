@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Download, MoreHorizontal, Play, Share2, Trash2 } from 'lucide-react';
 import { downloadGPX, formatDuration } from '../../utils/runningService';
 import {
@@ -14,10 +14,17 @@ import useMuscleRecovery from '../../hooks/useMuscleRecovery';
 import { getLocalCustomPlan } from '../../services/workoutService';
 import { WEEKLY_SCHEDULE } from '../../data/workouts';
 import { exerciseTargetsRegion } from '../../data/muscleRegions';
-import { GUIDED_SESSION_ORDER, buildGuidedTarget, describeGuidedTarget } from '../../utils/runSessions';
+import { GUIDED_SESSION_ORDER, buildGuidedTarget, describeGuidedTarget, guidedTypeFromTargetId } from '../../utils/runSessions';
+import { useAuth } from '../../context';
+import { paceZones, paceLineFor } from '../../utils/paceRecalibration';
+import { predictRaces } from '../../utils/forecasts';
+import { canShowTrigger, markTriggerShown, snoozeTrigger } from '../../utils/paywallCadence';
+import { FREE_RACE_DISTANCES } from '../../utils/proFeatures';
+import { useProPaywall } from '../../hooks/useProPaywall';
 import { RECORD_DISTANCES, computePersonalRecords, formatRecordTime } from '../../utils/runRecords';
 import { challengeProgress, computeMonthKm, monthLabel } from '../../utils/runChallenge';
 import RacePlanSection from './RacePlanSection';
+import LiveShareRow from './LiveShareRow';
 
 /** Ecrã inicial de Corrida: progresso semanal editorial, objetivo em 1 toque, arranque limpo e histórico sem caixas. */
 export default function RunHome({
@@ -43,6 +50,25 @@ export default function RunHome({
   const [openMenuRunId, setOpenMenuRunId] = useState(null);
   const [confirmDeleteRunId, setConfirmDeleteRunId] = useState(null);
   const [showGuided, setShowGuided] = useState(false);
+  const { hasProAccess } = useAuth();
+  const { openSheet } = useProPaywall();
+  // Voz estruturada (limiar, intervalados, longão) é PRO; Z2 e as sessões dos planos 5K/10K ficam grátis
+  // Ritmos que recalibram (PRO): zonas pelo melhor 5/10 km recente
+  const zones = useMemo(() => (hasProAccess ? paceZones(runsHistory) : null), [hasProAccess, runsHistory]);
+  const paceLine = selectedTarget?.guided ? paceLineFor(selectedTarget.guided, zones) : '';
+  const [teaserSnoozed, setTeaserSnoozed] = useState(false);
+  const raceTeaser = useMemo(() => {
+    if (hasProAccess || teaserSnoozed || isSimulation) return null;
+    const realRuns = (runsHistory || []).filter((r) => !r?.isSimulation);
+    if (realRuns.length < 3 || (racePlanConfig && !FREE_RACE_DISTANCES.includes(racePlanConfig.raceId))) return null;
+    if (!canShowTrigger('race_plan', { sessions: realRuns.length })) return null;
+    const p = predictRaces(realRuns);
+    return p?.half ? p : null;
+  }, [hasProAccess, teaserSnoozed, isSimulation, runsHistory, racePlanConfig]);
+  useEffect(() => {
+    if (raceTeaser) markTriggerShown('race_plan');
+  }, [raceTeaser]);
+  const isProSession = (t) => !hasProAccess && Boolean(t?.guided) && guidedTypeFromTargetId(t.id) !== 'z2_easy';
   const [todayDayId] = useState(() => new Date().getDay());
   const records = useMemo(() => computePersonalRecords(runsHistory), [runsHistory]);
   const guidedOptions = useMemo(
@@ -155,6 +181,10 @@ export default function RunHome({
                   type="button"
                   onClick={() => {
                     triggerHaptic(8);
+                    if (isProSession(suggested)) {
+                      openSheet('structured_voice');
+                      return;
+                    }
                     setSelectedTarget(suggested);
                   }}
                   className="min-h-[44px] px-3.5 rounded-full glass-btn text-xs font-semibold text-zinc-100 cursor-pointer shrink-0"
@@ -166,6 +196,23 @@ export default function RunHome({
           );
         })()}
       </div>
+
+      {/* Gatilho 4 (grátis, cadência): a previsão da meia pelo melhor 5/10 km, depois de 3 corridas */}
+      {raceTeaser && (
+        <div className="pl-3 py-1 border-l-2 border-accent-hover flex items-center justify-between gap-3">
+          <p className="text-[12px] text-zinc-300 leading-relaxed min-w-0">
+            Pelo teu ritmo, a meia maratona anda perto de <span className="text-white font-semibold tabular-nums">{formatRecordTime(raceTeaser.half)}</span>.
+          </p>
+          <div className="flex items-center shrink-0">
+            <button type="button" onClick={() => { triggerHaptic(8); openSheet('race_plan'); }} className="min-h-[44px] px-3 text-xs font-semibold text-white cursor-pointer">
+              Preparar a meia
+            </button>
+            <button type="button" aria-label="Agora não" onClick={() => { snoozeTrigger('race_plan'); setTeaserSnoozed(true); }} className="min-h-[44px] min-w-[44px] text-xs text-zinc-500 cursor-pointer">
+              Agora não
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Plano de prova (5K a maratona) com a semana atual */}
       <RacePlanSection
@@ -228,6 +275,10 @@ export default function RunHome({
                     aria-checked={active}
                     onClick={() => {
                       triggerHaptic(8);
+                      if (!active && isProSession(t)) {
+                        openSheet('structured_voice');
+                        return;
+                      }
                       setSelectedTarget(active ? RUN_TARGETS[0] : t);
                     }}
                     className={`min-h-[44px] px-4 rounded-full border text-xs font-semibold whitespace-nowrap transition-[background-color,border-color,color] duration-150 cursor-pointer ${
@@ -237,6 +288,7 @@ export default function RunHome({
                     }`}
                   >
                     {t.label}
+                    {isProSession(t) && <span className="ml-1.5 text-[10px] font-bold tracking-wider text-zinc-500">PRO</span>}
                   </button>
                 );
               })}
@@ -245,6 +297,10 @@ export default function RunHome({
           {selectedTarget?.guided && (
             <p className="text-xs text-zinc-400 leading-relaxed">{describeGuidedTarget(selectedTarget)}</p>
           )}
+          {selectedTarget?.guided && hasProAccess && paceLine && (
+            <p className="text-xs text-zinc-200 leading-relaxed tabular-nums">{paceLine}</p>
+          )}
+          {!isSimulation && <LiveShareRow />}
         </div>
 
         {(gpsError || permissionState === 'denied') && !isSimulation && (

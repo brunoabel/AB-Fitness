@@ -48,6 +48,7 @@ import { useAuth } from '../context';
 import { useWakeLock } from '../hooks/useWakeLock';
 import useRunPreferences from '../hooks/useRunPreferences';
 import useRunGpsWatch from '../hooks/useRunGpsWatch';
+import useLiveShareUpdates from '../hooks/useLiveShareUpdates';
 import { PERMISSION_EXPLAINED_KEY } from './running/runPrefs';
 import { computeTargetProgress } from '../utils/runGoals';
 import { buildStepCue, isTimeGuided, longRunMilestoneCue, resolveGuidedStep } from '../utils/runSessions';
@@ -135,6 +136,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
   const countdownIntervalRef = useRef(null);
   const lastCoordRef = useRef(null);
   const coordinatesRef = useRef(coordinates);
+  // Localização ao vivo por segurança (grátis): posição a cada 30 s enquanto corre; o link fecha no fim
+  useLiveShareUpdates({ sessionStatus: isSimulation ? 'idle' : sessionStatus, coordinates, distanceKm, elapsedSeconds });
   const distanceKmRef = useRef(initialDraft?.distanceKm ?? 0);
   const splitsRef = useRef(initialDraft?.splits ?? []);
   const splitStateRef = useRef(null);

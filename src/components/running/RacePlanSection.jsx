@@ -12,6 +12,11 @@ import {
   mondayOf,
   weekProgress
 } from '../../utils/runPlan';
+import { useAuth } from '../../context';
+import { useProPaywall } from '../../hooks/useProPaywall';
+import { FREE_RACE_DISTANCES } from '../../utils/proFeatures';
+import { predictRaces } from '../../utils/forecasts';
+import { formatRecordTime } from '../../utils/runRecords';
 
 const PHASE_LABEL = { build: '', recovery: 'Semana de alívio', taper: 'Redução', race: 'Semana da prova' };
 
@@ -41,6 +46,9 @@ const ERRORS = {
 };
 
 function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
+  const { hasProAccess } = useAuth();
+  const { openSheet } = useProPaywall();
+  const prediction = useMemo(() => predictRaces(runsHistory), [runsHistory]);
   const [raceId, setRaceId] = useState('10k');
   const [raceDate, setRaceDate] = useState(() => defaultRaceDate('10k'));
   const [runsPerWeek, setRunsPerWeek] = useState(3);
@@ -63,12 +71,25 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
           type="button"
           disabled={!plan.ok}
           onClick={() => {
+            // Meia e maratona são PRO (5K e 10K grátis; planos já criados continuam até ao fim)
+            if (!hasProAccess && !FREE_RACE_DISTANCES.includes(raceId)) {
+              triggerHaptic(10);
+              const t = prediction ? (raceId === 'half' ? prediction.half : prediction.marathon) : null;
+              openSheet('race_plan', {
+                preview: t ? (
+                  <p className="text-[13px] text-zinc-300 leading-relaxed">
+                    Pelo teu melhor {prediction.basis === '10k' ? '10 km' : '5 km'}, a {raceId === 'half' ? 'meia' : 'maratona'} anda perto de <span className="text-white font-semibold tabular-nums">{formatRecordTime(t)}</span>. É uma estimativa: o plano prepara-te para lá chegar.
+                  </p>
+                ) : null
+              });
+              return;
+            }
             triggerHaptic([10, 30, 10]);
             onCreate({ raceId, raceDate, runsPerWeek, createdAt: Date.now() });
           }}
           className="w-full min-h-[52px] rounded-full bg-primary text-app font-semibold text-base cursor-pointer disabled:opacity-40"
         >
-          Criar plano
+          {!hasProAccess && !FREE_RACE_DISTANCES.includes(raceId) ? 'Preparar com o PRO' : 'Criar plano'}
         </button>
       }
     >
@@ -92,6 +113,7 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
                 }`}
               >
                 {id === 'half' ? 'Meia' : RACES[id].label}
+                {!hasProAccess && !FREE_RACE_DISTANCES.includes(id) && <span className="sr-only"> (PRO)</span>}
               </button>
             ))}
           </div>
