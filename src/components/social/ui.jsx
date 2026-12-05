@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
-import { motion } from 'motion/react';
+import { motion, useMotionValue } from 'motion/react';
+import { usePullToDismiss } from '../../hooks/useGestures';
 import { X } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 import { findExerciseIn100 } from '../../data/exercises100';
@@ -68,6 +69,9 @@ export function Switch({ checked, onChange, label }) {
 
 /** Folha inferior (thumb zone). Fecha com toque fora, botão ou Escape. Usar dentro de <AnimatePresence>. */
 export function Sheet({ onClose, title, children, footer, label }) {
+  const panelRef = useRef(null);
+  const y = useMotionValue(0);
+  usePullToDismiss(panelRef, y, onClose);
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
@@ -82,6 +86,8 @@ export function Sheet({ onClose, title, children, footer, label }) {
     <div className="fixed inset-0 z-[80] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={label || title}>
       <motion.div className="absolute inset-0 bg-black/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} onClick={onClose} />
       <motion.div
+        ref={panelRef}
+        style={{ y }}
         className="relative w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] flex flex-col rounded-t-[28px] bg-surface border border-white/[0.08] border-b-0 will-change-transform"
         initial={{ y: '100%' }}
         animate={{ y: 0 }}

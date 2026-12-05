@@ -9,10 +9,15 @@ export function lockBodyScroll() {
   if (typeof document === 'undefined') return;
   locks += 1;
   document.body.style.overflow = 'hidden';
+  // Os gestos de página (abas, puxar para atualizar) ficam parados enquanto há uma folha aberta
+  document.body.dataset.scrollLocked = '1';
 }
 
 export function unlockBodyScroll() {
   if (typeof document === 'undefined') return;
   locks = Math.max(0, locks - 1);
-  if (locks === 0) document.body.style.overflow = '';
+  if (locks === 0) {
+    document.body.style.overflow = '';
+    delete document.body.dataset.scrollLocked;
+  }
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react';
+import { useSwipeBack } from '../../hooks/useGestures';
 import { ArrowUp, ChevronLeft, Crown, Flag, MoreHorizontal } from 'lucide-react';
 import { Avatar, SPRING } from './ui';
 import VerifiedBadge from '../ui/VerifiedBadge';
@@ -39,6 +40,10 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
   const [reloadTick, setReloadTick] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const scrollRef = useRef(null);
+  const screenRef = useRef(null);
+  const screenX = useMotionValue(0);
+  // Deslizar para a direita volta à lista (como no iOS), em qualquer ponto da conversa
+  useSwipeBack(screenRef, screenX, onClose, { enabled: !reduce });
   const inputRef = useRef(null);
   const initialIds = useRef(null);
   const onReadRef = useRef(onRead);
@@ -204,7 +209,9 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
 
   return (
     <motion.div
-      className="fixed inset-0 z-[85] bg-app flex flex-col sm:items-center"
+      ref={screenRef}
+      style={reduce ? undefined : { x: screenX }}
+      className="fixed inset-0 z-[85] bg-app flex flex-col sm:items-center shadow-[-24px_0_48px_rgba(0,0,0,0.6)]"
       role="dialog"
       aria-modal="true"
       aria-label={`Conversa com ${friendName}`}

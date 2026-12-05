@@ -83,6 +83,7 @@ import { endRestLiveActivity } from './platform/nativeLiveActivity.js';
 import { cancelRestEndNotification } from './platform/nativeNotifications.js';
 import { ProPaywallProvider } from './context/ProPaywallProvider';
 import { useProPaywall } from './hooks/useProPaywall';
+import { useHorizontalPager } from './hooks/useGestures';
 import { hasSeenOnce, markSeenOnce } from './utils/paywallCadence';
 
 const PRO_INTRO_KEY = 'pro_intro_v1';
@@ -675,6 +676,21 @@ function AppContent() {
     }
   };
 
+  // Deslizar entre separadores (Treino, Corrida, Amigos, Perfil) como no Instagram. Parado com corrida em curso
+  // no separador Corrida e fora do painel principal; mapas, carrosséis e folhas abertas ficam com o gesto.
+  const tabPagerRef = useRef(null);
+  useHorizontalPager(
+    tabPagerRef,
+    (dir) => {
+      const order = ['dashboard', 'running', 'social', 'profile'];
+      const next = order[order.indexOf(activeTab) + dir];
+      if (!next) return false;
+      handleTabChange(next);
+      return true;
+    },
+    { enabled: currentView === 'dashboard' && !(runInProgress && activeTab === 'running') }
+  );
+
   // Callback ao finalizar questionário de personalização de treinos
   const handleOnboardingComplete = (customizedPlan) => {
     setSchedule(customizedPlan);
@@ -839,7 +855,7 @@ function AppContent() {
         ) : (
           /* Visualização do Painel Principal */
           <>
-            <div className="pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] sm:pb-32 flex-1">
+            <div ref={tabPagerRef} className="pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] sm:pb-32 flex-1">
               <Header
                 activeTab={activeTab}
                 currentView={currentView}

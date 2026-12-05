@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Users, Flame, Camera, MessageCircle, UserPlus } from 'lucide-react';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import { useHorizontalPager, usePullToRefresh } from '../../hooks/useGestures';
+import { Users, Flame, Camera, MessageCircle, UserPlus, Loader2 } from 'lucide-react';
 import { useAuth } from '../../context';
 import HeadToHeadSheet from './HeadToHeadSheet';
 import ModerationSheet from './ModerationSheet';
@@ -88,6 +89,11 @@ export default function SocialHub({ onNavigateTab }) {
   const [addOpen, setAddOpen] = useState(false);
   const [recentMessages, setRecentMessages] = useState([]);
   const [challengeReload, setChallengeReload] = useState(0);
+  const rootRef = useRef(null);
+  const pagerRef = useRef(null);
+  const pull = useMotionValue(0);
+  const pullOpacity = useTransform(pull, [0, 40, 72], [0, 0.5, 1]);
+  const pullRotate = useTransform(pull, [0, 72], [0, 270]);
   const [retryingLoad, setRetryingLoad] = useState(false);
   const [h2h, setH2h] = useState(null);
   const [notice, setNotice] = useState('');
@@ -223,6 +229,25 @@ export default function SocialHub({ onNavigateTab }) {
     return () => clearInterval(t);
   }, [enabled, loadInbox]);
 
+  // Deslizar entre Feed, Ranking e Desafios; nas pontas o gesto passa para o separador vizinho da app
+  useHorizontalPager(
+    pagerRef,
+    (dir) => {
+      const order = SEGMENTS.map((x) => x.id);
+      const next = order[order.indexOf(segment) + dir];
+      if (next) {
+        setSegment(next);
+        return true;
+      }
+      onNavigateTab?.(dir > 0 ? 'profile' : 'running');
+      return true;
+    },
+    { enabled }
+  );
+
+  // Puxar para atualizar o clube e as mensagens
+  usePullToRefresh(rootRef, pull, () => Promise.all([refreshSocial(), loadInbox()]), { enabled });
+
   const flashTimerRef = useRef(null);
   useEffect(() => {
     return () => {
@@ -332,7 +357,13 @@ export default function SocialHub({ onNavigateTab }) {
   }
 
   return (
-    <section className="max-w-xl mx-auto w-full px-4 sm:px-6 pt-3 pb-28 space-y-6" aria-label="Amigos">
+    <section ref={rootRef} className="relative max-w-xl mx-auto w-full px-4 sm:px-6 pt-3 pb-28 space-y-6" aria-label="Amigos">
+      {/* Indicador do puxar para atualizar */}
+      <motion.div aria-hidden="true" style={{ height: pull, opacity: pullOpacity }} className="mb-0 flex items-end justify-center overflow-hidden">
+        <motion.span style={{ rotate: pullRotate }} className="mb-2 w-8 h-8 rounded-full bg-pro/15 flex items-center justify-center text-pro">
+          <Loader2 className="w-4 h-4" strokeWidth={2.4} />
+        </motion.span>
+      </motion.div>
       {/* Cabeçalho: título, Mensagens (com contador) e Adicionar */}
       <header className="space-y-4">
         <div className="flex items-center justify-between gap-3">
@@ -463,6 +494,7 @@ export default function SocialHub({ onNavigateTab }) {
         })}
       </div>
 
+      <div ref={pagerRef} className="min-h-[50vh]">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={segment}
@@ -587,6 +619,7 @@ export default function SocialHub({ onNavigateTab }) {
           )}
         </motion.div>
       </AnimatePresence>
+      </div>
 
       {/* Botão flutuante Liquid Glass estilo iOS 26 para publicar foto/evolução (só no Feed) */}
       {segment === 'feed' && (

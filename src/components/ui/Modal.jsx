@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { animate, motion, useDragControls, useMotionValue, useReducedMotion } from 'motion/react';
 import { triggerHaptic } from '../../utils/audio';
+import { usePullToDismiss } from '../../hooks/useGestures';
 
 /**
  * Peças de modal com entrada/saída animadas, fechar com Escape e gesto 1:1 de arrastar para baixo no mobile.
@@ -35,6 +36,9 @@ export function ModalPanel({
   const y = useMotionValue(0);
   const dragControls = useDragControls();
   const canSwipe = Boolean(onClose && swipeToDismiss);
+  const panelRef = useRef(null);
+  // Toque: puxar para baixo de qualquer ponto quando o conteúdo está no topo (a pega serve o rato)
+  usePullToDismiss(panelRef, y, onClose, { enabled: canSwipe });
 
   useEffect(() => {
     if (!onClose) return undefined;
@@ -59,6 +63,7 @@ export function ModalPanel({
 
   return (
     <motion.div
+      ref={panelRef}
       role={role}
       aria-modal="true"
       aria-label={ariaLabel}
