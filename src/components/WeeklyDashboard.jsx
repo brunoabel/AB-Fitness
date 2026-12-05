@@ -21,6 +21,8 @@ import { pickTrigger, markTriggerShown, snoozeTrigger } from '../utils/paywallCa
 import { buildTodaySignals } from '../utils/todaySignals';
 import MesocycleCard from './pro/MesocycleCard';
 import TodayAdjustedCard from './pro/TodayAdjustedCard';
+import WeeklyReport from './WeeklyReport';
+import { computeWeekSummary, nextWeekAdvice } from '../utils/weeklyReport';
 import { getPlanPause, resumePlan, currentReturnStep, protectedAreaToday } from '../utils/planPause';
 import { PLAN_PAUSE_EVENT } from './plan/PlanPauseSheet';
 
@@ -280,14 +282,24 @@ export default function WeeklyDashboard({
     };
   }, [todayWorkout, acwrNow, footballMatchDayId]);
 
+  // Relatório da semana: domingo e segunda (grátis: 3 números; PRO: próxima semana)
+  const showWeekly = hasAccount && (currentJsDay === 0 || currentJsDay === 1);
+  const [weeklySnoozed, setWeeklySnoozed] = useState(0);
+  const weekSummary = useMemo(() => (showWeekly ? computeWeekSummary({ workouts: getWorkoutHistory(), runs: getRunsHistory() }) : null), [showWeekly]);
+  const weekAdvice = useMemo(
+    () => (weekSummary ? nextWeekAdvice({ summary: weekSummary, mesoWeek: meso.weekNumber, mesoTotal: meso.totalWeeks, acwrStatus: acwrNow?.ready ? acwrNow.status : null }) : []),
+    [weekSummary, meso.weekNumber, meso.totalWeeks, acwrNow]
+  );
+
   // Um só soft paywall de cada vez, com a cadência de paywallCadence.js (72 h, 7 dias de silêncio, 3.ª sessão)
   const sessionsLogged = getWorkoutHistory().length + getRunsHistory().length;
   const activeTriggers = [
     valuePaywall.show && 'plan_adjusted',
-    hasAccount && !canUseToday && todayAdjust?.changes?.length && 'today_adjusted'
+    hasAccount && !canUseToday && todayAdjust?.changes?.length && 'today_adjusted',
+    !canUseToday && weekSummary?.sessions > 0 && 'weekly_report'
   ].filter(Boolean);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const softTrigger = useMemo(() => pickTrigger(activeTriggers, { sessions: sessionsLogged, hasPro: canUseToday }), [activeTriggers.join(','), sessionsLogged, canUseToday, valueSnoozed, todaySnoozed]);
+  const softTrigger = useMemo(() => pickTrigger(activeTriggers, { sessions: sessionsLogged, hasPro: canUseToday }), [activeTriggers.join(','), sessionsLogged, canUseToday, valueSnoozed, todaySnoozed, weeklySnoozed]);
   useEffect(() => {
     if (softTrigger) markTriggerShown(softTrigger);
   }, [softTrigger]);
@@ -656,6 +668,19 @@ export default function WeeklyDashboard({
           />
         )}
       </section>
+
+      {showWeekly && (canUseToday || softTrigger === 'weekly_report' || weekSummary?.sessions > 0) && (
+        <WeeklyReport
+          summary={weekSummary}
+          advice={canUseToday || softTrigger === 'weekly_report' ? weekAdvice : []}
+          canUse={canUseToday}
+          onUpgrade={() => openSheet('weekly_report')}
+          onSnooze={() => {
+            snoozeTrigger('weekly_report');
+            setWeeklySnoozed((n) => n + 1);
+          }}
+        />
+      )}
 
       {/* Mesociclo visível: o PRO vê a semana atual; o grátis vê a semana 1 e a prévia das seguintes */}
       {mesocycle && hasAccount && (

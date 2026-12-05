@@ -18,6 +18,8 @@ import { buildMilestoneCard, shareMilestoneCard } from '../utils/milestoneCard';
 import { getWorkoutHistory } from '../utils/storage';
 import { findExerciseIn100 } from '../data/exercises100';
 import { triggerHaptic } from '../utils/audio';
+import { useAuth } from '../context';
+import { useProPaywall } from '../hooks/useProPaywall';
 
 const card = 'py-5 border-b border-white/[0.06] first:pt-1 last:border-b-0 space-y-4';
 const eyebrow = 'flex items-center gap-2 text-zinc-400 text-xs font-semibold uppercase tracking-wider';
@@ -32,6 +34,7 @@ const inputCls =
 
 const daysBetween = (a, b) => Math.max(0, Math.round((new Date(b) - new Date(a)) / 86400000));
 const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString('pt-PT');
+
 
 function exerciseName(id) {
   const found = findExerciseIn100(id);
@@ -123,6 +126,8 @@ function CompareSlider({ beforeUrl, afterUrl, beforeDate, afterDate }) {
 
 /* ------------------------------ Vista principal ------------------------------ */
 export default function BodyPortfolio() {
+  const { hasProAccess } = useAuth();
+  const { openSheet } = useProPaywall();
   const [entries, setEntries] = useState(() => getBodyEntries());
   const [photos, setPhotos] = useState([]);
   const [photosLoaded, setPhotosLoaded] = useState(false);
@@ -483,7 +488,14 @@ export default function BodyPortfolio() {
 
         {photos.length > 0 && (
           <>
-            {canCompare ? (
+            {canCompare && !hasProAccess ? (
+              <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-2 border border-white/[0.08] px-4 py-3">
+                <p className="text-xs text-zinc-300 leading-relaxed">Já tens {posePhotos.length} fotos de {PHOTO_POSES.find((p) => p.id === pose).label.toLowerCase()}. Comparar antes e depois lado a lado faz parte do PRO.</p>
+                <button type="button" onClick={() => openSheet('body_compare')} className="shrink-0 min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer">
+                  Comparar
+                </button>
+              </div>
+            ) : canCompare ? (
               <div className="space-y-3">
                 <CompareSlider beforeUrl={urls[before.id]} afterUrl={urls[after.id]} beforeDate={before.date} afterDate={after.date} />
                 <div className="grid grid-cols-2 gap-3">

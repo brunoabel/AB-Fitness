@@ -5,6 +5,10 @@ import { getCatalogEntry } from '../../data/exerciseMedia';
 import { computeStrengthEvolution, formatGain, growthFill } from '../../utils/strengthEvolution';
 import { triggerHaptic } from '../../utils/audio';
 
+import { useAuth } from '../../context';
+import { useProPaywall } from '../../hooks/useProPaywall';
+import { FREE_LIMITS } from '../../utils/proFeatures';
+
 const PERIODS = [
   { days: 90, label: '3 meses' },
   { days: 180, label: '6 meses' },
@@ -71,6 +75,8 @@ function StrengthLine({ series }) {
  */
 export default function StrengthEvolution({ history }) {
   const [days, setDays] = useState(90);
+  const { hasProAccess } = useAuth();
+  const { openSheet } = useProPaywall();
   const evolution = useMemo(
     () => computeStrengthEvolution(history, { regionsFor, windowDays: days }),
     [history, days]
@@ -95,6 +101,11 @@ export default function StrengthEvolution({ history }) {
               aria-selected={days === p.days}
               onClick={() => {
                 triggerHaptic(8);
+                // Grátis: 3 meses; 6 meses e 1 ano fazem parte da evolução completa (PRO)
+                if (!hasProAccess && p.days > FREE_LIMITS.historyDays) {
+                  openSheet('history');
+                  return;
+                }
                 setDays(p.days);
               }}
               className={`tap-44 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
@@ -102,6 +113,7 @@ export default function StrengthEvolution({ history }) {
               }`}
             >
               {p.label}
+              {!hasProAccess && p.days > FREE_LIMITS.historyDays && <span className="sr-only"> (PRO)</span>}
             </button>
           ))}
         </div>

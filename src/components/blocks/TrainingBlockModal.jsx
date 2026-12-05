@@ -10,6 +10,8 @@ import {
   getCompletedBlocks
 } from '../../utils/trainingBlocks';
 import { buildBlockReportCard, shareBlockReportCard } from '../../utils/blockReportCard';
+import { useAuth } from '../../context';
+import { useProPaywall } from '../../hooks/useProPaywall';
 import { getWorkoutHistory, getRunsHistory } from '../../utils/storage';
 import { sound, triggerHaptic } from '../../utils/audio';
 
@@ -20,6 +22,8 @@ const VARIANTS = [
 ];
 
 export default function TrainingBlockModal({ onClose, onBlockChange }) {
+  const { hasProAccess } = useAuth();
+  const { openSheet } = useProPaywall();
   const [activeBlock, setActiveBlock] = useState(() => getActiveBlock());
   const [completedBlocks, setCompletedBlocks] = useState(() => getCompletedBlocks());
   const [pickingNew, setPickingNew] = useState(() => !getActiveBlock());
@@ -243,7 +247,15 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                     <Sparkles className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
                     <span>Evolução de força no bloco</span>
                   </p>
-                  <div className="divide-y divide-white/[0.06]">
+                  {!hasProAccess && (
+                    <div className="flex items-center justify-between gap-3 py-1">
+                      <p className="text-xs text-zinc-400">O relatório antes e depois de cada exercício faz parte do PRO.</p>
+                      <button type="button" onClick={() => openSheet('history')} className="shrink-0 min-h-[44px] px-3 text-xs font-semibold text-white cursor-pointer">
+                        Ver relatório
+                      </button>
+                    </div>
+                  )}
+                  <div className={`divide-y divide-white/[0.06] ${hasProAccess ? '' : 'blur-[4px] select-none'}`} aria-hidden={!hasProAccess}>
                     {report.topProgressions.map((p) => (
                       <div key={p.exerciseName} className="py-2 flex items-center justify-between gap-2 text-xs">
                         <span className="text-zinc-200 font-medium truncate">{p.exerciseName}</span>

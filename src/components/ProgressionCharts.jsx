@@ -15,6 +15,12 @@ import { parseSessionTime } from '../utils/muscleFatigue';
 import { computeWorkloadACWR } from '../utils/workloadAcwr';
 
 import { getFootballSessions } from '../utils/football';
+import { useAuth } from '../context';
+import { useProPaywall } from '../hooks/useProPaywall';
+import { FREE_LIMITS } from '../utils/proFeatures';
+import { project1RM } from '../utils/forecasts';
+
+const HISTORY_WINDOW_MS = FREE_LIMITS.historyDays * 86400000;
 /**
  * Constrói histórico real de progressão por exercício a partir das sessões gravadas.
  * Formato: { [exerciseId]: { name, splitGroup, unit: 'kg', sessions: [{ date, weight, reps, estimated1RM }], initialWeight, currentWeight, gainPercent } }
@@ -69,6 +75,7 @@ export function buildRealProgression(history = []) {
 
       map[exKey].sessions.push({
         date: dateStr,
+        ts,
         weight,
         reps,
         estimated1RM: calc1RM
@@ -122,9 +129,18 @@ export function computeWeeklyVolumeByMuscle(history = []) {
 
 export default function ProgressionCharts() {
   const isSimpleMode = isBeginnerProfile(getLocalFitnessProfile());
+  const { hasProAccess } = useAuth();
+  const { openSheet } = useProPaywall();
   const history = useMemo(() => getWorkoutHistory(), []);
   const runsHistory = useMemo(() => getRunsHistory(), []);
-  const progressionData = useMemo(() => buildRealProgression(history), [history]);
+  // Grátis: 3 meses de evolução (nada se apaga; a vista completa é PRO)
+  const [windowStart] = useState(() => Date.now() - HISTORY_WINDOW_MS);
+  const visibleHistory = useMemo(
+    () => (hasProAccess ? history : history.filter((h) => parseSessionTime(h) >= windowStart)),
+    [history, hasProAccess, windowStart]
+  );
+  const hasOlderHistory = !hasProAccess && visibleHistory.length < history.length;
+  const progressionData = useMemo(() => buildRealProgression(visibleHistory), [visibleHistory]);
   const weeklyVolume = useMemo(() => computeWeeklyVolumeByMuscle(history), [history]);
   const acwr = useMemo(() => computeWorkloadACWR({ workouts: history, runs: runsHistory, football: getFootballSessions() }), [history, runsHistory]);
 
@@ -143,6 +159,10 @@ export default function ProgressionCharts() {
   const currentEx = activeExKey ? progressionData[activeExKey] : null;
   const sessions = currentEx?.sessions || [];
   const hasEnoughData = sessions.length >= 2;
+  const forecast = useMemo(() => {
+    const list = currentEx?.sessions || [];
+    return isSimpleMode ? null : project1RM(list.map((x) => ({ ts: x.ts, e1rm: x.estimated1RM })));
+  }, [currentEx, isSimpleMode]);
 
   // Parâmetros do gráfico SVG
   const chartWidth = 340;
@@ -223,6 +243,22 @@ export default function ProgressionCharts() {
             </select>
           )}
         </div>
+
+        {hasOlderHistory && (
+          <p className="flex items-center justify-between gap-3 text-[12px] text-zinc-400">
+            <span>A mostrar os últimos 3 meses. O teu histórico completo está guardado.</span>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(8);
+                openSheet('history');
+              }}
+              className="shrink-0 tap-44 font-semibold text-zinc-200 hover:text-white cursor-pointer"
+            >
+              Ver tudo
+            </button>
+          </p>
+        )}
 
         {/* Estado com Dados Suficientes (>= 2 sessões) */}
         {hasEnoughData ? (
@@ -321,6 +357,35 @@ export default function ProgressionCharts() {
                 </div>
               )}
             </div>
+
+            {/* Previsão a 8 semanas (PRO); o grátis vê que existe, com o número escondido */}
+            {forecast && (
+              <div className="flex items-center justify-between gap-3 py-2.5 border-t border-white/[0.06]">
+                <div className="min-w-0">
+                  <span className="block text-[11px] text-zinc-400">Previsão do 1RM em {forecast.weeks} semanas</span>
+                  {hasProAccess ? (
+                    <span className="block text-sm font-bold font-display tabular-nums text-white mt-0.5">
+                      ~{forecast.projected.toLocaleString('pt-PT')} kg
+                      <span className="ml-1.5 text-[11px] font-medium text-zinc-400">{forecast.gainPct >= 0 ? '+' : ''}{forecast.gainPct.toLocaleString('pt-PT')}% · estimativa</span>
+                    </span>
+                  ) : (
+                    <span aria-hidden="true" className="block text-sm font-bold font-display tabular-nums text-white mt-0.5 blur-[5px] select-none">~000 kg</span>
+                  )}
+                </div>
+                {!hasProAccess && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic(10);
+                      openSheet('forecast', { preview: <p className="text-[13px] text-zinc-300 leading-relaxed">Com {sessions.length} sessões de {currentEx.name}, já há dados para prever o teu 1RM daqui a 8 semanas.</p> });
+                    }}
+                    className="shrink-0 min-h-[44px] px-4 rounded-full bg-white/[0.06] border border-white/[0.1] text-[12px] font-semibold text-white cursor-pointer"
+                  >
+                    Ver a tua previsão
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-2 border-t border-white/[0.06]">
               <span className="flex items-center gap-1 font-medium">
