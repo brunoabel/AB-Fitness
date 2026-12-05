@@ -19,6 +19,7 @@ import NewPostModal from './NewPostModal';
 import ClubFeedView from './ClubFeedView';
 import SquadLeaderboardView from './SquadLeaderboardView';
 import RunChallengeCard from './RunChallengeCard';
+import PrivateChallenges from './PrivateChallenges';
 import { computeMonthKm, monthStart } from '../../utils/runChallenge';
 import { getRunsHistory } from '../../utils/storage';
 import { InvitePassBanner, PendingRequestsSection } from './SocialRequestsAndInvite';
@@ -634,6 +635,9 @@ export default function SocialHub({ onNavigateTab }) {
 
       {/* Desafio mensal de km (aparece quando há km meus, de amigos ou da comunidade) */}
       {loaded && <RunChallengeCard challenge={challenge} myKm={computeMonthKm(getRunsHistory())} />}
+
+      {/* Desafios privados entre amigos (criar é PRO, entrar é grátis) */}
+      {loaded && <PrivateChallenges />}
 
       {/* CAMADA C: Ranking da Semana + Feed Unificado (sem abas redundantes) */}
       {loaded && summary.length > 0 && (

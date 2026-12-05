@@ -89,6 +89,39 @@ export async function scheduleRestEndNotification({ endAt, exerciseName, nextSet
   }
 }
 
+export const TRIAL_REMINDER_NOTIFICATION_ID = 1101;
+
+/**
+ * Aviso antes de o teste grátis da App Store acabar (2 dias antes, às 10 h). Pede permissão se ainda não houver.
+ * A confiança é um diferencial: ninguém deve ser cobrado sem aviso.
+ */
+export async function scheduleTrialReminder({ trialDays = 0, priceString = '', now = new Date() } = {}) {
+  if (!isNativeApp() || !(trialDays > 2)) return false;
+  try {
+    const { LocalNotifications } = await loadLocalNotifications();
+    const perm = await ensureNativeNotificationPermission();
+    if (perm !== 'granted') return false;
+    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + trialDays - 2, 10, 0, 0);
+    await LocalNotifications.cancel({ notifications: [{ id: TRIAL_REMINDER_NOTIFICATION_ID }] }).catch(() => {});
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: TRIAL_REMINDER_NOTIFICATION_ID,
+          title: 'O teu teste PRO termina daqui a 2 dias',
+          body: priceString
+            ? `Depois passa a ${priceString} por ano. Se não quiseres continuar, cancela nas Definições da conta Apple.`
+            : 'Se não quiseres continuar, cancela nas Definições da conta Apple.',
+          schedule: { at, allowWhileIdle: true },
+          sound: 'default'
+        }
+      ]
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function cancelRestEndNotification() {
   if (!isNativeApp()) return false;
   try {

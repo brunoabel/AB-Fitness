@@ -7,6 +7,7 @@ import { useAuth } from '../../context';
 import { triggerHaptic } from '../../utils/audio';
 import { billingTerms, monthlyEquivalent, trialTimeline } from '../../utils/priceDisplay';
 import { trackFunnel } from '../../services/funnelEvents';
+import { scheduleTrialReminder } from '../../platform/nativeNotifications.js';
 import { friendlyError } from '../ui/friendlyError';
 import { ctaLabel } from './proCopy';
 
@@ -88,6 +89,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
     setStatus('idle');
     if (res.purchased && res.isPro) {
       trackFunnel(trialDays > 0 ? 'trial_start' : 'purchase', { reason, plan: chosenKey });
+      if (trialDays > 0) scheduleTrialReminder({ trialDays, priceString: chosen?.priceString });
       refreshProfile?.();
       setActivating(true);
       return;

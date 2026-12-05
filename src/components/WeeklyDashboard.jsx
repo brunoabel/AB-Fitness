@@ -22,6 +22,9 @@ import { buildTodaySignals } from '../utils/todaySignals';
 import MesocycleCard from './pro/MesocycleCard';
 import TodayAdjustedCard from './pro/TodayAdjustedCard';
 import WeeklyReport from './WeeklyReport';
+import { computeStreak } from '../utils/streak';
+import { parseSessionTime } from '../utils/sessionTime';
+import { localDateKey as todayKeyOf } from '../utils/dateKey';
 import { computeWeekSummary, nextWeekAdvice } from '../utils/weeklyReport';
 import { getPlanPause, resumePlan, currentReturnStep, protectedAreaToday } from '../utils/planPause';
 import { PLAN_PAUSE_EVENT } from './plan/PlanPauseSheet';
@@ -86,9 +89,15 @@ export default function WeeklyDashboard({
     window.addEventListener(PLAN_PAUSE_EVENT, onChange);
     return () => window.removeEventListener(PLAN_PAUSE_EVENT, onChange);
   }, []);
+  // "O que o PRO fez por ti": treinos registados desde o início do teste (14 dias antes do fim)
+  const trialWorkouts = useMemo(() => {
+    if (!isTrialActive || !trialEndsAt) return 0;
+    const start = new Date(trialEndsAt).getTime() - 14 * 86400000;
+    return getWorkoutHistory().filter((w) => parseSessionTime(w) >= start).length;
+  }, [isTrialActive, trialEndsAt]);
   const trialNotice = !hasAccount || isPro
     ? null
-    : isTrialActive && trialDaysLeft !== null && trialDaysLeft <= 3
+    : isTrialActive && trialDaysLeft !== null && trialDaysLeft <= 4
       ? 'trial_ending'
       : !isTrialActive && trialEndsAt
         ? 'trial_ended'
@@ -291,15 +300,31 @@ export default function WeeklyDashboard({
     [weekSummary, meso.weekNumber, meso.totalWeeks, acwrNow]
   );
 
+  // Gatilho 5: chama de 7+ dias em risco ao fim do dia (dia de treino sem treino); o escudo PRO protegeria hoje
+  const [shieldSnoozed, setShieldSnoozed] = useState(0);
+  const streakAtRisk = useMemo(() => {
+    if (!hasAccount || canUseToday) return 0;
+    const now = new Date();
+    if (now.getHours() < 18) return 0;
+    const today = displaySchedule.find((d) => d.dayId === now.getDay());
+    if (!today || today.isRestDay) return 0;
+    const key = todayKeyOf(now);
+    const runs = getRunsHistory();
+    if (completedDays.some((c) => c?.date === key) || runs.some((r) => parseSessionTime(r) >= new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime())) return 0;
+    const streak = computeStreak(completedDays, displaySchedule, runs);
+    return streak >= 7 ? streak : 0;
+  }, [hasAccount, canUseToday, displaySchedule, completedDays]);
+
   // Um só soft paywall de cada vez, com a cadência de paywallCadence.js (72 h, 7 dias de silêncio, 3.ª sessão)
   const sessionsLogged = getWorkoutHistory().length + getRunsHistory().length;
   const activeTriggers = [
     valuePaywall.show && 'plan_adjusted',
     hasAccount && !canUseToday && todayAdjust?.changes?.length && 'today_adjusted',
-    !canUseToday && weekSummary?.sessions > 0 && 'weekly_report'
+    !canUseToday && weekSummary?.sessions > 0 && 'weekly_report',
+    streakAtRisk > 0 && 'streak_shield'
   ].filter(Boolean);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const softTrigger = useMemo(() => pickTrigger(activeTriggers, { sessions: sessionsLogged, hasPro: canUseToday }), [activeTriggers.join(','), sessionsLogged, canUseToday, valueSnoozed, todaySnoozed, weeklySnoozed]);
+  const softTrigger = useMemo(() => pickTrigger(activeTriggers, { sessions: sessionsLogged, hasPro: canUseToday }), [activeTriggers.join(','), sessionsLogged, canUseToday, valueSnoozed, todaySnoozed, weeklySnoozed, shieldSnoozed]);
   useEffect(() => {
     if (softTrigger) markTriggerShown(softTrigger);
   }, [softTrigger]);
@@ -422,7 +447,7 @@ export default function WeeklyDashboard({
         >
           <p className="text-[13px] text-white min-w-0">
             {trialNotice === 'trial_ending'
-              ? `O teu teste PRO termina ${trialDaysLeft <= 1 ? 'hoje' : `em ${trialDaysLeft} dias`}.`
+              ? `O teu teste PRO termina ${trialDaysLeft <= 1 ? 'hoje' : `em ${trialDaysLeft} dias`}.${trialWorkouts > 0 ? ` Fizeste ${trialWorkouts} ${trialWorkouts === 1 ? 'treino' : 'treinos'} com o plano a ajustar-se a ti.` : ''}`
               : 'O teu teste PRO terminou.'}
           </p>
           <button
@@ -432,6 +457,22 @@ export default function WeeklyDashboard({
           >
             {trialNotice === 'trial_ending' ? 'Manter PRO' : 'Assinar PRO'}
           </button>
+        </section>
+      )}
+
+      {softTrigger === 'streak_shield' && (
+        <section aria-label="Chama em risco" className="rounded-2xl bg-surface-2 border border-accent-hover/60 p-4 space-y-3">
+          <p className="text-sm text-white">
+            A tua chama de <span className="font-semibold tabular-nums">{streakAtRisk} dias</span> está em risco hoje. O escudo PRO protege um treino falhado por semana.
+          </p>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => { triggerHaptic(10); openSheet('streak_shield'); }} className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer active:scale-[0.98] transition-transform">
+              Proteger a chama
+            </button>
+            <button type="button" onClick={() => { triggerHaptic(8); snoozeTrigger('streak_shield'); setShieldSnoozed((n) => n + 1); }} className="min-h-[44px] px-3 rounded-full text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer">
+              Agora não
+            </button>
+          </div>
         </section>
       )}
 

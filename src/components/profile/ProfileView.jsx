@@ -280,6 +280,8 @@ export default function ProfileView() {
             profile={{ ...profile, username: state.profile?.username }}
             stats={stats}
             metrics={cardMetrics}
+            // Cartão animado (PRO): uma passagem de brilho metálico ao abrir o perfil
+            sheen={isPro ? 'sweep' : null}
             onCustomize={() => {
               triggerHaptic(8);
               setCustomizing(true);

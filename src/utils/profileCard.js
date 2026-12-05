@@ -35,6 +35,10 @@ const LEGACY_THEMES = {
   magma: { id: 'magma', label: 'Magma', top: '#3a0d16', bottom: '#0a0204', accent: '#fecdd3', line: 'rgba(225,29,72,0.25)' }
 };
 
+/** 6 temas grátis; os outros 10 são do PRO (quem já tinha um tema PRO guardado mantém-no). */
+export const FREE_CARD_THEMES = Object.freeze(['midnight', 'obsidian', 'carbon', 'slate', 'abyss', 'electric_blue']);
+export const isProTheme = (id) => CARD_THEMES.some((t) => t.id === id) && !FREE_CARD_THEMES.includes(id);
+
 /** Fundo CSS do cartão (gradiente do tema + textura opcional). O Canvas replica as mesmas camadas. */
 export function themeBackground(theme) {
   const base = `linear-gradient(160deg, ${theme.top} 0%, ${theme.bottom} 100%)`;

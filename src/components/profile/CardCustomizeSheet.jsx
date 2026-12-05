@@ -2,7 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { Check, ChevronRight, UserRound } from 'lucide-react';
 import { Sheet } from '../social/ui';
 import AthleteCard from '../social/AthleteCard';
-import { CARD_METRICS, CARD_THEMES, buildCardMetrics, normalizeMetricIds, themeBackground } from '../../utils/profileCard';
+import { CARD_METRICS, CARD_THEMES, buildCardMetrics, isProTheme, normalizeMetricIds, themeBackground } from '../../utils/profileCard';
+import { useAuth } from '../../context';
+import { useProPaywall } from '../../hooks/useProPaywall';
 import { triggerHaptic } from '../../utils/audio';
 
 /**
@@ -12,6 +14,10 @@ import { triggerHaptic } from '../../utils/audio';
  */
 export default function CardCustomizeSheet({ profile, stats, extra, metricIds, saving = false, onSave, onEditProfile, onClose }) {
   const [coverStyle, setCoverStyle] = useState(profile?.cover_style || CARD_THEMES[0].id);
+  const { hasProAccess } = useAuth();
+  const { openSheet } = useProPaywall();
+  // Temas PRO: o grátis pode pré-visualizar; guardar um tema PRO novo abre a folha (o tema já guardado mantém-se)
+  const lockedTheme = !hasProAccess && isProTheme(coverStyle) && coverStyle !== profile?.cover_style;
   const [selected, setSelected] = useState(() => normalizeMetricIds(metricIds));
 
   const previewMetrics = useMemo(() => buildCardMetrics(selected, stats, extra), [selected, stats, extra]);
@@ -37,11 +43,15 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
           disabled={!canSave}
           onClick={() => {
             triggerHaptic(12);
+            if (lockedTheme) {
+              openSheet('card_themes');
+              return;
+            }
             onSave({ coverStyle, metricIds: selected });
           }}
           className="w-full min-h-[50px] rounded-full bg-primary text-app font-semibold text-sm cursor-pointer active:scale-[0.98] transition-[transform,opacity] duration-150 disabled:opacity-40"
         >
-          {saving ? 'A guardar…' : selected.length < 3 ? `Escolhe mais ${3 - selected.length}` : 'Guardar'}
+          {saving ? 'A guardar…' : selected.length < 3 ? `Escolhe mais ${3 - selected.length}` : lockedTheme ? 'Desbloquear tema com o PRO' : 'Guardar'}
         </button>
       }
     >
@@ -87,7 +97,10 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
                   >
                     {on && <Check className="w-4 h-4 text-white" strokeWidth={2} aria-hidden="true" />}
                   </span>
-                  <span className={`text-[11px] font-medium ${on ? 'text-white' : 'text-zinc-400'}`}>{t.label}</span>
+                  <span className={`text-[11px] font-medium ${on ? 'text-white' : 'text-zinc-400'}`}>
+                    {t.label}
+                    {!hasProAccess && isProTheme(t.id) && <span className="ml-1 text-[9px] font-bold tracking-wider text-zinc-500">PRO</span>}
+                  </span>
                 </button>
               );
             })}
