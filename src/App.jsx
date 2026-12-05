@@ -81,6 +81,11 @@ import { exchangeGarminCodeForToken } from './services/wearables/garminService';
 import { isNativeApp, publicOrigin } from './platform/native.js';
 import { endRestLiveActivity } from './platform/nativeLiveActivity.js';
 import { cancelRestEndNotification } from './platform/nativeNotifications.js';
+import { ProPaywallProvider } from './context/ProPaywallProvider';
+import { useProPaywall } from './hooks/useProPaywall';
+import { hasSeenOnce, markSeenOnce } from './utils/paywallCadence';
+
+const PRO_INTRO_KEY = 'pro_intro_v1';
 // Ecrãs secundários em chunks separados: a primeira abertura do app fica mais leve.
 // Depois do arranque são pré-carregados em segundo plano, para ficarem em cache (offline).
 const lazyImports = {
@@ -154,7 +159,8 @@ function TabFallback() {
 
 
 function AppContent() {
-  const { user, isGuest, loading, isTrainer, isAdmin, isCeo, isPro, hasActiveTrainer, refreshProfile } = useAuth();
+  const { user, isGuest, loading, isTrainer, isAdmin, isCeo, isPro, hasProAccess, hasActiveTrainer, refreshProfile } = useAuth();
+  const { openExperience } = useProPaywall();
   const checkoutPollRef = useRef(null);
   // Regresso do Stripe Checkout (?pro_success / ?pro_cancel definidos em api/stripe-checkout.js)
   const [checkoutNotice, setCheckoutNotice] = useState(() => {
@@ -1009,6 +1015,11 @@ function AppContent() {
               setCurrentView('dashboard');
               setActiveTab('dashboard');
               window.scrollTo({ top: 0 });
+              // Gatilho 1: logo a seguir ao plano feito, a apresentação do PRO uma única vez (só com conta e sem PRO)
+              if (!isGuest && !hasProAccess && !hasSeenOnce(PRO_INTRO_KEY)) {
+                markSeenOnce(PRO_INTRO_KEY);
+                setTimeout(() => openExperience({ source: 'onboarding' }), 450);
+              }
             }}
           />
           </Suspense>
@@ -1068,7 +1079,9 @@ export default function App() {
   return (
     <ErrorBoundary scope="root">
       <AuthProvider>
-        <AppContent />
+        <ProPaywallProvider>
+          <AppContent />
+        </ProPaywallProvider>
       </AuthProvider>
     </ErrorBoundary>
   );

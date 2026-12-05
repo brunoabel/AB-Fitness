@@ -34,6 +34,7 @@ import { friendlyError } from './ui/friendlyError';
 const DeleteAccountSheet = lazy(() => import('./legal/DeleteAccountSheet'));
 const LinkTrainerSheet = lazy(() => import('./trainer/LinkTrainerSheet'));
 const WearablesModal = lazy(() => import('./wearables/WearablesModal'));
+import { useProPaywall } from '../hooks/useProPaywall';
 const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
 const DataPortabilityCard = lazy(() => import('./profile/DataPortabilityCard'));
 const Sheet = lazy(() => import('./social/ui').then((m) => ({ default: m.Sheet })));
@@ -115,6 +116,7 @@ export default function SidebarDrawer({
   const [wearablesOpen, setWearablesOpen] = useState(false);
   const [trainerPlanOpen, setTrainerPlanOpen] = useState(false);
   const [proPlanOpen, setProPlanOpen] = useState(false);
+  const { openExperience } = useProPaywall();
   const [dataOpen, setDataOpen] = useState(false);
   const { user, refreshProfile, isTrialActive, trialDaysLeft } = useAuth();
   const [recapOptIn, setRecapOptIn] = useState(null); // null = desconhecido (convidado/offline)
@@ -313,7 +315,9 @@ export default function SidebarDrawer({
                     }
                     onClick={() => {
                       triggerHaptic(10);
-                      setProPlanOpen(true);
+                      // Quem já tem PRO vai direto ao estado do plano e à gestão; os restantes veem a apresentação
+                      if (pro) setProPlanOpen(true);
+                      else openExperience({ source: 'menu' });
                     }}
                     isLast
                   />

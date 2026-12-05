@@ -27,7 +27,11 @@ export default function AthleteCard({
   showcase = false,
   metrics = null,
   onOpenPrintMode,
-  onCustomize
+  onCustomize,
+  // Apresentação do PRO: inclinação ativa, sem verso nem ações
+  presentation = false,
+  // 'sweep': uma única passagem de brilho metálico em diagonal (cartão PRO); estático com movimento reduzido
+  sheen = null
 }) {
   const theme = getCardTheme(profile?.cover_style);
   const featured = FEATURED_STATS.find((f) => f.id === profile?.featured_stat) || FEATURED_STATS[0];
@@ -47,8 +51,8 @@ export default function AthleteCard({
     isCeo
   });
   const reduce = useReducedMotion();
-  const tiltEnabled = !compact && !showcase && !reduce;
-  const flipEnabled = !compact && !showcase;
+  const tiltEnabled = !compact && (!showcase || presentation) && !reduce;
+  const flipEnabled = !compact && !showcase && !presentation;
   const cardRef = useRef(null);
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
@@ -113,6 +117,22 @@ export default function AthleteCard({
         }}
         className="relative overflow-hidden rounded-3xl border p-5 sm:p-6"
       >
+        {/* Brilho metálico: uma passagem diagonal (só transform), estático com movimento reduzido */}
+        {sheen === 'sweep' && (
+          reduce ? (
+            <div aria-hidden className="absolute inset-0 pointer-events-none mix-blend-overlay" style={{ background: 'linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.14) 50%, transparent 65%)' }} />
+          ) : (
+            <motion.div
+              aria-hidden
+              className="absolute inset-y-0 -left-1/2 w-[200%] pointer-events-none mix-blend-overlay will-change-transform"
+              style={{ background: 'linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.5) 50%, transparent 60%)' }}
+              initial={{ x: '-60%' }}
+              animate={{ x: '60%' }}
+              transition={{ duration: 1.2, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            />
+          )
+        )}
+
         {/* Brilho especular: segue o oposto do ponteiro, só visível durante a interação */}
         {tiltEnabled && (
           <motion.div

@@ -2,7 +2,7 @@ import React from 'react';
 import { HandMetal } from 'lucide-react';
 
 /**
- * Selo Respect — Ícone livre (sem bolinha), ligeiramente elevado e inclinado na diagonal
+ * Selo PRO: ícone livre (sem bolinha), ligeiramente elevado e inclinado na diagonal
  * à direita junto ao nome, para leitura nítida e assinatura visual própria da AB Fitness.
  *
  * `variant`:
@@ -16,7 +16,7 @@ export default function VerifiedBadge({
   title
 }) {
   const isGold = variant === 'gold';
-  const label = title || (isGold ? 'Selo Respect · Founder' : 'Selo Respect · Membro PRO');
+  const label = title || (isGold ? 'Selo de Fundador' : 'Selo PRO');
 
   return (
     <span
