@@ -62,7 +62,8 @@ import { useAuth } from '../context';
 import { canAccessFeature } from '../utils/userVerification';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { progressionConfigFor } from '../engine/progressionConfig';
-import { applyMesoWeekToHint, mesoWeekLabel } from '../utils/mesocycleWeek';
+import { applyMesoWeekToHint, applyTodayAdjustmentToHint, mesoWeekLabel } from '../utils/mesocycleWeek';
+import { applyPlateauToHint, detectPlateau } from '../utils/plateauDetection';
 import { currentMesoParams } from '../utils/mesocycleState';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
@@ -82,6 +83,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   const [pastHistory] = useState(() => getWorkoutHistory());
   const prevIndex = useMemo(() => buildPrevIndex(pastHistory), [pastHistory]);
   const [readinessScore] = useState(() => getCurrentReadinessScore());
+  const canDetectPlateau = canAccessFeature('plateau_detection', { is_pro: isPro, trial_ends_at: isTrialActive ? trialEndsAt : null });
 
   // Semana do mesociclo: só PRO/teste com perfil de onboarding e só nos treinos do plano semanal
   // (dayId 0-6). Programas do PT e treinos personalizados ficam como foram prescritos.
@@ -122,10 +124,12 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
       const hint = calculateNextSessionPrescription(prevSets, config, readinessScore);
       if (!hint) return;
       const lastWorking = prevSets.find((s) => (s.completed || s.done) && s.type !== 'W' && Number(s.weight) > 0);
-      hints[ex.id] = applyMesoWeekToHint(hint, mesoParams, lastWorking?.weight, config.increment?.step);
+      const adjusted = applyTodayAdjustmentToHint(applyMesoWeekToHint(hint, mesoParams, lastWorking?.weight, config.increment?.step), ex, config.increment?.step);
+      // Deteção de platô (PRO): 3 sessões sem progresso juntam a correção à sugestão
+      hints[ex.id] = canDetectPlateau ? applyPlateauToHint(adjusted, detectPlateau(ex.id, pastHistory)) : adjusted;
     });
     return hints;
-  }, [prevIndex, currentExercisesList, readinessScore, mesoParams, localProfile]);
+  }, [prevIndex, currentExercisesList, readinessScore, mesoParams, localProfile, canDetectPlateau, pastHistory]);
 
   const [isFocusMode, setIsFocusMode] = useState(() => activeDraft?.isFocusMode ?? true);
   const [exercisesData, setExercisesData] = useState(() => buildInitialExercisesData(workout, activeDraft, mesoParams));

@@ -16,6 +16,13 @@ import { loadExerciseMedia, useHasExerciseVideo } from '../hooks/useExerciseMedi
 import { getLocalFitnessProfile, subscribeFitnessProfile } from '../services/fitnessProfileService';
 import { useAuth } from '../context';
 import { canAccessFeature } from '../utils/userVerification';
+import { useProPaywall } from '../hooks/useProPaywall';
+import { pickTrigger, markTriggerShown, snoozeTrigger } from '../utils/paywallCadence';
+import { buildTodaySignals } from '../utils/todaySignals';
+import MesocycleCard from './pro/MesocycleCard';
+import TodayAdjustedCard from './pro/TodayAdjustedCard';
+import { getPlanPause, resumePlan, currentReturnStep, protectedAreaToday } from '../utils/planPause';
+import { PLAN_PAUSE_EVENT } from './plan/PlanPauseSheet';
 
 const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
 const ImportHistoryPrompt = lazy(() => import('./ImportHistoryPrompt'));
@@ -62,6 +69,21 @@ export default function WeeklyDashboard({
   const hasAccount = Boolean(user && !isGuest);
   // Mesociclo é PRO: assinantes e quem está no período de teste (trial do vínculo ao PT)
   const canUseMesocycle = canAccessFeature('mesocycles', { is_pro: isPro, trial_ends_at: isTrialActive ? trialEndsAt : null });
+  const canUseToday = canAccessFeature('today_adjusted', { is_pro: isPro, trial_ends_at: isTrialActive ? trialEndsAt : null });
+  const { openSheet } = useProPaywall();
+  const [todayAdjust, setTodayAdjust] = useState(null);
+  const [todaySnoozed, setTodaySnoozed] = useState(0);
+  // Pausa por lesão ou doença (grátis) e regresso guiado (PRO): utils/planPause.js
+  const [pause, setPause] = useState(() => getPlanPause());
+  const [returnNote, setReturnNote] = useState('');
+  useEffect(() => {
+    const onChange = () => {
+      setPause(getPlanPause());
+      setMeso(loadMesocycle());
+    };
+    window.addEventListener(PLAN_PAUSE_EVENT, onChange);
+    return () => window.removeEventListener(PLAN_PAUSE_EVENT, onChange);
+  }, []);
   const trialNotice = !hasAccount || isPro
     ? null
     : isTrialActive && trialDaysLeft !== null && trialDaysLeft <= 3
@@ -233,6 +255,79 @@ export default function WeeklyDashboard({
     return () => clearTimeout(t);
   }, [todayWorkout]);
 
+  // Hoje, ajustado: sinais reais do dia (prontidão, corrida ontem, jogo, carga semanal) sobre o treino de hoje
+  useEffect(() => {
+    if (!todayWorkout || todayWorkout.isRestDay || !todayWorkout.exercises?.length) {
+      setTodayAdjust(null);
+      return undefined;
+    }
+    let alive = true;
+    Promise.all([import('../engine/todayAdjusted'), import('../engine/jointSafeSwap')])
+      .then(([{ adjustTodaySession }, { jointSafeSubstitute }]) => {
+        if (!alive) return;
+        const signals = buildTodaySignals({
+          runs: getRunsHistory(),
+          readiness: getCurrentReadinessScore({ applyLoadLock: false }),
+          acwr: acwrNow,
+          footballMatchDayId
+        });
+        const ids = todayWorkout.exercises.map((e) => e.id);
+        setTodayAdjust(adjustTodaySession(todayWorkout, signals, { substitute: (ex, joint) => jointSafeSubstitute(ex, joint, ids) }));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [todayWorkout, acwrNow, footballMatchDayId]);
+
+  // Um só soft paywall de cada vez, com a cadência de paywallCadence.js (72 h, 7 dias de silêncio, 3.ª sessão)
+  const sessionsLogged = getWorkoutHistory().length + getRunsHistory().length;
+  const activeTriggers = [
+    valuePaywall.show && 'plan_adjusted',
+    hasAccount && !canUseToday && todayAdjust?.changes?.length && 'today_adjusted'
+  ].filter(Boolean);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const softTrigger = useMemo(() => pickTrigger(activeTriggers, { sessions: sessionsLogged, hasPro: canUseToday }), [activeTriggers.join(','), sessionsLogged, canUseToday, valueSnoozed, todaySnoozed]);
+  useEffect(() => {
+    if (softTrigger) markTriggerShown(softTrigger);
+  }, [softTrigger]);
+  const resumeFromPause = () => {
+    triggerHaptic(12);
+    const res = resumePlan({ withReturn: canUseMesocycle });
+    setPause(getPlanPause());
+    setMeso(loadMesocycle());
+    if (res.returnPlan?.length) {
+      if (canUseMesocycle) setReturnNote(`Regresso guiado de ${res.returnPlan.length} ${res.returnPlan.length === 1 ? 'semana' : 'semanas'}: carga e volume sobem aos poucos.`);
+      else openSheet('return_to_training', {
+        preview: (
+          <p className="text-[13px] text-zinc-300 leading-relaxed">
+            Depois de {res.daysOff} dias parado, o PRO prepara {res.returnPlan.length} {res.returnPlan.length === 1 ? 'semana' : 'semanas'} de regresso: carga a {Math.round(res.returnPlan[0].loadFactor * 100)}% na primeira, RIR alto e a zona lesionada poupada.
+          </p>
+        )
+      });
+    }
+  };
+
+  const startSelected = async () => {
+    let exercises = selectedWorkout.exercises;
+    const step = isToday && canUseMesocycle ? currentReturnStep() : null;
+    const area = isToday ? protectedAreaToday() : null;
+    if (step || area) {
+      // Segurança é grátis: a zona protegida é sempre poupada; o regresso guiado é PRO
+      const [{ applyReturnWeek }, { jointSafeSubstitute }, { getExerciseMeta }, { adjustTodaySession }] = await Promise.all([
+        import('../engine/returnToTraining'), import('../engine/jointSafeSwap'), import('../engine/exerciseMeta'), import('../engine/todayAdjusted')
+      ]);
+      const ids = exercises.map((e) => e.id);
+      const substitute = (ex, joint) => jointSafeSubstitute(ex, joint, ids);
+      if (step) exercises = applyReturnWeek({ exercises }, step, { substitute, contraOf: (ex) => getExerciseMeta(ex)?.contra }).exercises;
+      else exercises = adjustTodaySession({ exercises }, { painAreas: [area] }, { substitute }).exercises;
+    } else if (isToday && canUseToday && todayAdjust?.changes?.length) {
+      // PRO: o treino de hoje arranca já ajustado (cada ajuste explicado no cartão)
+      exercises = todayAdjust.exercises;
+    }
+    onStartWorkout(exercises === selectedWorkout.exercises ? selectedWorkout : { ...selectedWorkout, exercises });
+  };
+
   const isSelectedDayCompleted = completedDays.some((c) => (c?.dayId ?? c) === selectedDayId);
 
   const totalExercisesCount = Array.isArray(selectedWorkout?.exercises) ? selectedWorkout.exercises.length : 0;
@@ -328,6 +423,26 @@ export default function WeeklyDashboard({
         </section>
       )}
 
+      {/* Plano em pausa (lesão ou doença) ou regresso guiado em curso */}
+      {(pause?.paused || returnNote) && (
+        <section aria-label="Estado do plano" className="flex items-center justify-between gap-3 bg-surface-2/80 border-l-2 border-accent-hover rounded-r-xl px-3.5 py-2.5">
+          <p className="text-[13px] text-white min-w-0">
+            {pause?.paused
+              ? `Plano em pausa${pause.reason === 'illness' ? ' por doença' : ' por lesão'}. O mesociclo espera por ti.`
+              : returnNote}
+          </p>
+          {pause?.paused ? (
+            <button type="button" onClick={resumeFromPause} className="shrink-0 min-h-[36px] tap-44 text-xs font-semibold bg-primary text-app rounded-full px-3.5 cursor-pointer active:scale-[0.98] transition-transform">
+              Retomar
+            </button>
+          ) : (
+            <button type="button" onClick={() => setReturnNote('')} className="shrink-0 min-h-[36px] tap-44 text-xs font-semibold text-zinc-400 hover:text-white px-2 cursor-pointer">
+              OK
+            </button>
+          )}
+        </section>
+      )}
+
       {/* Primeiro acesso: trazer o histórico da Hevy ou da Strong (some quando há treinos) */}
       <Suspense fallback={null}>
         <ImportHistoryPrompt />
@@ -408,7 +523,7 @@ export default function WeeklyDashboard({
                 type="button"
                 onClick={() => {
                   triggerHaptic(20);
-                  onStartWorkout(selectedWorkout);
+                  startSelected();
                 }}
                 className="w-full min-h-[54px] py-3.5 px-6 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-[15px] flex items-center justify-center gap-2.5 cursor-pointer select-none"
               >
@@ -528,7 +643,30 @@ export default function WeeklyDashboard({
             <DailyBriefing todayWorkout={selectedWorkout} />
           </Suspense>
         )}
+
+        {isToday && (canUseToday || softTrigger === 'today_adjusted') && (
+          <TodayAdjustedCard
+            result={todayAdjust}
+            canUse={canUseToday}
+            onUpgrade={(preview) => openSheet('today_adjusted', { preview })}
+            onSnooze={() => {
+              snoozeTrigger('today_adjusted');
+              setTodaySnoozed((n) => n + 1);
+            }}
+          />
+        )}
       </section>
+
+      {/* Mesociclo visível: o PRO vê a semana atual; o grátis vê a semana 1 e a prévia das seguintes */}
+      {mesocycle && hasAccount && (
+        <MesocycleCard
+          mesocycle={mesocycle}
+          weekNumber={meso.weekNumber}
+          isDeload={meso.isDeload}
+          canUse={canUseMesocycle}
+          onUpgrade={(preview) => openSheet('mesocycles', { preview })}
+        />
+      )}
 
       {/* Modo Futebol: semana à volta do jogo, registo de treinos de equipa e jogos, prevenção */}
       {footballMatchDayId !== null && (
@@ -538,7 +676,7 @@ export default function WeeklyDashboard({
       )}
 
       {/* 3. AVISOS ACIONÁVEIS DE PLANO / DELOAD (só aparecem quando há ação ou ajuste de volume) */}
-      {volumeNote || (planUpdate && onApplyPlan) || reschedule || lastMove || valuePaywall.show || (activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload) ? (
+      {volumeNote || (planUpdate && onApplyPlan) || reschedule || lastMove || softTrigger === 'plan_adjusted' || (activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload) ? (
       <section aria-label="Recomendações do plano" className="space-y-3">
         {volumeNote && (
           <p role="status" className="rounded-2xl bg-surface-2 border border-white/[0.08] px-4 py-3 text-xs text-zinc-300 leading-relaxed">
@@ -620,7 +758,7 @@ export default function WeeklyDashboard({
         )}
 
         {/* Momento de valor (sem PRO): o plano detetou fadiga; o mesociclo ajustaria as próximas semanas */}
-        {valuePaywall.show && (
+        {softTrigger === 'plan_adjusted' && (
           <div className="rounded-2xl bg-surface-2 border border-accent-hover/60 p-4 space-y-3">
             <div className="space-y-1">
               <p className="text-sm font-semibold text-white">O teu plano detetou fadiga acumulada</p>

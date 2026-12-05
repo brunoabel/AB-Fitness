@@ -58,12 +58,14 @@ function createState(now, storage) {
 export function resolveMesocycle(state, now = new Date()) {
   let s = { ...state, history: [...(state.history || [])] };
   let changed = false;
+  // Plano em pausa (lesão ou doença): a semana fica congelada na data da pausa
+  const ref = s.pausedAt ? parseKey(s.pausedAt) : now;
   for (let guard = 0; guard < 60; guard += 1) {
     const start = parseKey(s.startDate);
-    const week = Math.floor((mondayOf(now) - mondayOf(start)) / (7 * DAY_MS)) + 1;
+    const week = Math.floor((mondayOf(ref) - mondayOf(start)) / (7 * DAY_MS)) + 1;
     const lastWeek = s.deloadWeek || s.weeks;
     if (week <= lastWeek) {
-      return { state: s, weekNumber: Math.max(1, week), totalWeeks: s.weeks, isDeload: week === lastWeek, reactive: Boolean(s.deloadWeek), changed };
+      return { state: s, weekNumber: Math.max(1, week), totalWeeks: s.weeks, isDeload: week === lastWeek, reactive: Boolean(s.deloadWeek), paused: Boolean(s.pausedAt), changed };
     }
     // Mesociclo terminado: arquiva e começa o seguinte na segunda-feira a seguir ao deload
     s.history = [{ startDate: s.startDate, weeks: lastWeek, deloadReasons: s.deloadReasons || [], reactive: Boolean(s.deloadWeek) }, ...s.history].slice(0, 12);
@@ -104,6 +106,25 @@ export const currentMesoParams = (now = new Date(), storage = defaultStorage()) 
 export function startReactiveDeload(reasons = [], now = new Date(), storage = defaultStorage()) {
   const { state, weekNumber } = loadMesocycle(now, storage);
   const next = { ...state, deloadWeek: weekNumber, deloadReasons: reasons };
+  write(next, storage);
+  return resolveMesocycle(next, now);
+}
+
+/** Congela o mesociclo (lesão ou doença). */
+export function pauseMesocycle(now = new Date(), storage = defaultStorage()) {
+  const { state } = loadMesocycle(now, storage);
+  if (state.pausedAt) return resolveMesocycle(state, now);
+  const next = { ...state, pausedAt: localDateKey(now) };
+  write(next, storage);
+  return resolveMesocycle(next, now);
+}
+
+/** Retoma o mesociclo na mesma semana: o início avança as semanas inteiras em que esteve em pausa. */
+export function resumeMesocycle(now = new Date(), storage = defaultStorage()) {
+  const state = read(storage);
+  if (!state?.pausedAt) return loadMesocycle(now, storage);
+  const pausedWeeks = Math.max(0, Math.round((mondayOf(now) - mondayOf(parseKey(state.pausedAt))) / (7 * DAY_MS)));
+  const next = { ...state, startDate: localDateKey(addDays(parseKey(state.startDate), pausedWeeks * 7)), pausedAt: null };
   write(next, storage);
   return resolveMesocycle(next, now);
 }

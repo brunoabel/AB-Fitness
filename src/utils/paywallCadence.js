@@ -12,7 +12,7 @@ export const SNOOZE_MS = 7 * 86400000;
 export const MIN_SESSIONS = 3;
 
 /** Prioridade dos gatilhos contextuais (o primeiro elegível ganha). */
-export const SOFT_TRIGGERS = Object.freeze(['plan_adjusted', 'streak_shield', 'forecast', 'race_plan', 'weekly_report']);
+export const SOFT_TRIGGERS = Object.freeze(['plan_adjusted', 'today_adjusted', 'streak_shield', 'forecast', 'race_plan', 'weekly_report']);
 
 const defaultStorage = () => {
   try {

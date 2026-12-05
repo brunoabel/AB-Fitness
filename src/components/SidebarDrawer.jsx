@@ -5,6 +5,7 @@ import {
   X,
   UserRound,
   Target,
+  PauseCircle,
   BookOpen,
   Volume2,
   VolumeX,
@@ -36,6 +37,7 @@ const LinkTrainerSheet = lazy(() => import('./trainer/LinkTrainerSheet'));
 const WearablesModal = lazy(() => import('./wearables/WearablesModal'));
 import { useProPaywall } from '../hooks/useProPaywall';
 const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
+const PlanPauseSheet = lazy(() => import('./plan/PlanPauseSheet'));
 const DataPortabilityCard = lazy(() => import('./profile/DataPortabilityCard'));
 const Sheet = lazy(() => import('./social/ui').then((m) => ({ default: m.Sheet })));
 
@@ -112,6 +114,7 @@ export default function SidebarDrawer({
   const reducedMotion = useReducedMotion();
   const [deleting, setDeleting] = useState(false);
   const [linkingTrainer, setLinkingTrainer] = useState(false);
+  const [pausingPlan, setPausingPlan] = useState(false);
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const [wearablesOpen, setWearablesOpen] = useState(false);
   const [trainerPlanOpen, setTrainerPlanOpen] = useState(false);
@@ -339,6 +342,15 @@ export default function SidebarDrawer({
                   onClick={run(onOpenCustomize)}
                 />
                 <DrawerRow
+                  icon={PauseCircle}
+                  label="Pausar o plano"
+                  hint="Lesão ou doença: o mesociclo espera por ti"
+                  onClick={() => {
+                    triggerHaptic(10);
+                    setPausingPlan(true);
+                  }}
+                />
+                <DrawerRow
                   icon={BookOpen}
                   label="Manuais do atleta"
                   hint="Biomecânica dos 348 exercícios, execução e nutrição"
@@ -557,6 +569,11 @@ export default function SidebarDrawer({
           {trainerPlanOpen && (
             <Suspense fallback={null}>
               <ProUpgradeSheet plan="trainer" onClose={() => setTrainerPlanOpen(false)} />
+            </Suspense>
+          )}
+          {pausingPlan && (
+            <Suspense fallback={null}>
+              <PlanPauseSheet onClose={() => setPausingPlan(false)} />
             </Suspense>
           )}
           {proPlanOpen && (

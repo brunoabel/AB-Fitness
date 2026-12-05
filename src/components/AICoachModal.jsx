@@ -26,7 +26,24 @@ export default function AICoachModal({
   onOpenAuth,
   onSaveToSchedule
 }) {
-  const { user, isGuest } = useAuth();
+  const { user, isGuest, hasProAccess } = useAuth();
+  // Contador do plano gratuito (quota v2: 3 conversas por semana), lido do servidor ao abrir e depois de cada resposta
+  const [usage, setUsage] = useState(null);
+  const [usageTick, setUsageTick] = useState(0);
+  useEffect(() => {
+    if (!isOpen || isGuest || hasProAccess || !user?.id) return undefined;
+    let alive = true;
+    import('../lib/supabase')
+      .then(({ supabase }) => supabase?.rpc('get_ab_coach_usage'))
+      .then((res) => {
+        const row = Array.isArray(res?.data) ? res.data[0] : null;
+        if (alive && row && !row.is_pro) setUsage(row);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [isOpen, isGuest, hasProAccess, user?.id, usageTick]);
   const [messages, setMessages] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_CHAT_KEY);
@@ -170,6 +187,7 @@ export default function AICoachModal({
       triggerHaptic(30);
     } finally {
       setIsLoading(false);
+      setUsageTick((n) => n + 1);
     }
   };
 
@@ -440,6 +458,13 @@ export default function AICoachModal({
                     Entrar
                   </button>
                 </div>
+              )}
+              {usage && Number(usage.chat_limit) > 0 && (
+                <p className="mb-2 text-[11px] text-zinc-400 text-center tabular-nums">
+                  {Math.max(0, usage.chat_limit - usage.chat_used) > 0
+                    ? `Restam ${Math.max(0, usage.chat_limit - usage.chat_used)} de ${usage.chat_limit} conversas esta semana no plano gratuito.`
+                    : 'Usaste as conversas desta semana. Voltam na segunda-feira, ou fala todos os dias com o PRO.'}
+                </p>
               )}
               <form
                 onSubmit={(e) => {

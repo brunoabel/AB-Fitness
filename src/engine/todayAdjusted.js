@@ -14,13 +14,8 @@ import { getExerciseMeta } from './exerciseMeta.js';
 
 const LEG_MUSCLES = new Set(['quads', 'hamstrings', 'glutes', 'adductors', 'calves']);
 
-export const PAIN_LABEL = {
-  shoulder: 'Dor no ombro',
-  knee: 'Dor no joelho',
-  lower_back: 'Dor lombar',
-  wrist_elbow: 'Dor no pulso ou cotovelo',
-  hip: 'Dor na anca'
-};
+import { PAIN_LABEL } from './todayAdjustedText.js';
+export { PAIN_LABEL };
 
 const roundLoad = (kg) => Math.round(kg * 2) / 2;
 
@@ -119,7 +114,7 @@ export function adjustTodaySession(session, signals = {}, opts = {}) {
       const pct = Math.round(loadCut * 100);
       const weight = Number(ex.weight);
       if (Number.isFinite(weight) && weight > 0) next.weight = roundLoad(weight * (1 - loadCut));
-      next.loadMultiplier = Number(((Number(ex.loadMultiplier) || 1) * (1 - loadCut)).toFixed(3));
+      next.todayLoadFactor = Number((1 - loadCut).toFixed(3));
       parts.push(`menos ${pct}% de carga`);
     }
     if (setCut > 0) {
@@ -144,17 +139,4 @@ export function adjustTodaySession(session, signals = {}, opts = {}) {
   return { exercises, changes, reasons };
 }
 
-/** Frase única para o cartão do painel: "2 ajustes hoje: prontidão 58 e longão ontem." */
-export function summarizeAdjustments(result) {
-  const n = result?.changes?.length || 0;
-  if (!n) return '';
-  const why = result.reasons.length ? `: ${result.reasons.slice(0, 2).join(' e ')}` : '';
-  return `${n} ${n === 1 ? 'ajuste' : 'ajustes'} hoje${why}.`;
-}
-
-/** Linha legível de um ajuste: "Agachamento: menos 10% de carga. Prontidão baixa e longão ontem." */
-export function formatChange(change) {
-  if (!change) return '';
-  const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
-  return `${change.name}: ${change.detail}. ${cap(change.reason)}.`;
-}
+export { summarizeAdjustments, formatChange } from './todayAdjustedText.js';

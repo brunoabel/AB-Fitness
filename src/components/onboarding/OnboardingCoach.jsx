@@ -1,4 +1,4 @@
-import React, { useReducer, useState } from 'react';
+import React, { useReducer, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ChevronLeft, X } from 'lucide-react';
 import ProtocolPassport from './ProtocolPassport';
@@ -8,6 +8,9 @@ import { fieldsFilled, normalizeProfile } from './profileSchema';
 import { buildPlanFromProfile } from '../../data/planFromProfile';
 import { planExtrasFromStorage } from '../../utils/planInputs';
 import { getLocalFitnessProfile, saveFitnessProfile } from '../../services/fitnessProfileService';
+import { useAuth } from '../../context';
+import { useProPaywall } from '../../hooks/useProPaywall';
+import { proPlanChanges } from '../../utils/planRegenerate';
 import { getBodyEntries, saveBodyEntry, todayISO } from '../../utils/bodyPortfolio';
 import { triggerHaptic } from '../../utils/audio';
 
@@ -51,6 +54,9 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
   const [build, setBuild] = useState(null); // null | { ready, plan, notes }
   const [submitError, setSubmitError] = useState(null);
   const [intro, setIntro] = useState(true); // o coach apresenta-se antes da primeira pergunta
+  const { hasProAccess } = useAuth();
+  const { openSheet } = useProPaywall();
+  const initialProfile = useRef(getLocalFitnessProfile());
 
   const current = CALIBRATION_STEPS[step];
   const set = (field, value) => {
@@ -66,6 +72,12 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
   const isLast = step === TOTAL - 1;
 
   const submit = async () => {
+    // Mudar objetivo, local ou equipamento refaz o plano e é PRO (lesões e dias são sempre grátis)
+    if (!hasProAccess && proPlanChanges(initialProfile.current, profile).length > 0) {
+      triggerHaptic(10);
+      openSheet('plan_regenerate');
+      return;
+    }
     triggerHaptic([20, 40, 20]);
     setSubmitError(null);
     setBuild({ ready: false, plan: [], notes: [] });

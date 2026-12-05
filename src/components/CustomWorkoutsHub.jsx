@@ -22,9 +22,27 @@ import {
 } from '../utils/storage';
 import { createFreeWorkout } from '../utils/activeWorkoutHelpers';
 import { triggerHaptic } from '../utils/audio';
+import { useAuth } from '../context';
+import { useProPaywall } from '../hooks/useProPaywall';
+import { freeLimitState } from '../utils/proFeatures';
+import { trackFunnel } from '../services/funnelEvents';
+
+const TEMPLATE_IDS = new Set(DEFAULT_CUSTOM_WORKOUTS.map((w) => w.id));
 
 export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
   const [workouts, setWorkouts] = useState(() => getCustomWorkouts());
+  const { isPro, isTrialActive } = useAuth();
+  const { openSheet } = useProPaywall();
+  // Grátis: até 4 treinos criados (os modelos incluídos não contam; quem já tem mais mantém todos e pode editá-los)
+  const ownCount = workouts.filter((w) => !TEMPLATE_IDS.has(w.id)).length;
+  const limit = freeLimitState('customWorkouts', ownCount, { isPro, isTrialActive });
+  const guardCreate = () => {
+    if (limit.allowed) return true;
+    triggerHaptic(10);
+    trackFunnel('limit_hit', { reason: 'custom_workouts' });
+    openSheet('custom_workouts');
+    return false;
+  };
   const [selectedLevel, setSelectedLevel] = useState('Todos');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedCardIds, setExpandedCardIds] = useState({});
@@ -39,6 +57,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
   };
 
   const handleOpenCreateModal = () => {
+    if (!guardCreate()) return;
     triggerHaptic(15);
     setOpenMenuId(null);
     setConfirmDeleteId(null);
@@ -78,6 +97,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
 
   const handleDuplicate = (workoutId, e) => {
     e?.stopPropagation();
+    if (!guardCreate()) return;
     triggerHaptic(20);
     setOpenMenuId(null);
     setConfirmDeleteId(null);

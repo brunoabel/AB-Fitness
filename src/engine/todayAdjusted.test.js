@@ -43,3 +43,15 @@ describe('Hoje, ajustado', () => {
     assert.match(r.changes[0].detail, /^trocado por /);
   });
 });
+
+import { applyTodayAdjustmentToHint } from '../utils/mesocycleWeek.js';
+describe('Hoje, ajustado no treino ativo', () => {
+  it('corta a carga sugerida e explica', () => {
+    const r = adjustTodaySession(session, { runYesterday: { kind: 'long', distanceKm: 18 } });
+    const hint = applyTodayAdjustmentToHint({ suggestedWeight: 100, rationale: 'x' }, r.exercises[0], 2.5);
+    assert.equal(hint.badge, 'HOJE -10%');
+    assert.equal(hint.suggestedWeight, 90);
+    assert.match(hint.rationale, /longão ontem/);
+    assert.deepEqual(applyTodayAdjustmentToHint({ suggestedWeight: 80 }, r.exercises[1]), { suggestedWeight: 80 });
+  });
+});

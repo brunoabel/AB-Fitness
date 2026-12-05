@@ -84,6 +84,21 @@ export function applyMesoWeekToHint(hint, params, prevWeight = null, loadStep = 
   };
 }
 
+/** "Hoje, ajustado" (PRO): aplica o corte de carga do dia à sugestão e junta o porquê. */
+export function applyTodayAdjustmentToHint(hint, exercise, loadStep = hint?.loadStep) {
+  const factor = Number(exercise?.todayLoadFactor);
+  if (!hint || !(factor > 0 && factor < 1)) return hint;
+  const base = Number(hint.suggestedWeight) || 0;
+  const pct = Math.round((1 - factor) * 100);
+  return {
+    ...hint,
+    type: 'TODAY_ADJUSTED',
+    suggestedWeight: base > 0 ? reduceToEquipment(base, factor, loadStep) : base,
+    badge: `HOJE -${pct}%`,
+    rationale: `Hoje, ajustado: menos ${pct}% de carga${exercise.adjustment?.reason ? ` (${exercise.adjustment.reason})` : ''}.`
+  };
+}
+
 /** Texto curto da semana para o cabeçalho do treino. */
 export function mesoWeekLabel(params) {
   if (!params) return '';

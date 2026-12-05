@@ -76,6 +76,7 @@ export const REASON_TITLES = {
   card_themes: 'Dez temas exclusivos para o teu cartão',
   private_challenges: 'Cria desafios com os teus amigos',
   return_to_training: 'Volta a treinar com um plano de regresso',
+  plan_regenerate: 'Refaz o plano quando mudas de objetivo',
   structured_voice: 'Sessões estruturadas por voz',
   readiness: 'A tua prontidão, calibrada a ti',
   recovery: 'Quando estás pronto outra vez',
@@ -86,7 +87,7 @@ export const REASON_TITLES = {
 
 /** Pilar a destacar primeiro em cada contexto. */
 export const REASON_PILLAR = {
-  plan_adjusted: 'plan', today_adjusted: 'plan', mesocycles: 'plan', return_to_training: 'plan', extra_workouts: 'plan', custom_workouts: 'plan',
+  plan_adjusted: 'plan', today_adjusted: 'plan', mesocycles: 'plan', return_to_training: 'plan', extra_workouts: 'plan', custom_workouts: 'plan', plan_regenerate: 'plan',
   forecast: 'progress', history: 'progress', weekly_report: 'progress', body_compare: 'progress',
   race_plan: 'running', structured_voice: 'running',
   readiness: 'recovery', recovery: 'recovery',
