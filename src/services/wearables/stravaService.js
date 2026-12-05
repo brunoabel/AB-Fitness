@@ -3,6 +3,7 @@
  * Suporta OAuth 2.0, extração de Carga Relativa (Suffer Score / TRIMP) e modo Simulador.
  */
 
+import { cleanClientId } from './clientId.js';
 import { localDateKey } from '../../utils/dateKey.js';
 import { buildWearableTokenHeaders } from './wearableAuthHeader.js';
 
@@ -14,7 +15,7 @@ const SCOPES = 'read,activity:read_all,activity:write,profile:read_all';
 
 export function getStravaClientId() {
   if (typeof import.meta !== 'undefined' && import.meta.env) {
-    return import.meta.env.VITE_STRAVA_CLIENT_ID || '';
+    return cleanClientId(import.meta.env.VITE_STRAVA_CLIENT_ID);
   }
   return '';
 }

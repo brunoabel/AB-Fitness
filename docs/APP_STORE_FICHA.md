@@ -8,46 +8,75 @@
 
 - **Nome da app (≤ 30 caracteres):** `AB Fitness` (10)
 - **Subtítulo (≤ 30 caracteres):** `Treino, Corrida e Apple Health` (30)
-- **Texto promocional (≤ 170 caracteres):** `Planos de força com sobrecarga progressiva, corrida GPS em segundo plano, Dynamic Island no descanso e sincronização Apple Health.` (133)
+- **Texto promocional (≤ 170 caracteres, muda sem nova versão, não conta para a pesquisa):**
+  - **Em uso (campanha de Ano Novo, até meados de janeiro):** `2027 começa com método: plano de força à tua medida, corrida do 5K à maratona e recuperação muscular num só lugar. Começa hoje, ao teu ritmo.` (141)
+  - **Base (voltar a este depois da campanha):** `Força, corrida e recuperação numa só app. O mapa muscular mostra o que já recuperou e o plano diz-te o que treinar hoje. Treina com método, não ao acaso.` (153)
 - **Categorias:**
   - **Primária:** Saúde e Fitness (*Health & Fitness*)
   - **Secundária:** Desporto (*Sports*)
 - **Palavras-chave (≤ 100 caracteres, sem espaços após vírgula):**
-  `ginasio,musculacao,treino,corrida,gps,apple health,hipertrofia,forca,coach,mesociclo,personal` (94)
+  `ginasio,musculacao,exercicios,plano,personal,maratona,hipertrofia,forca,gps,recuperacao,running,ia` (98)
+  - Não repetir palavras do nome (AB, Fitness) nem do subtítulo (Treino, Corrida, Apple, Health): a Apple já as indexa e combina-as com estas (ex.: "plano" + "treino").
+  - Sem marcas de terceiros (Strava, Garmin, WHOOP), mesmo integradas: diretriz 2.3.7.
+  - Candidatas para o próximo teste: rotina, coach, futebol, halteres, trainer.
 - **URL de suporte:** `https://www.abfitness.app/suporte` (e e-mail de contacto `brunoaaraujo2005@gmail.com`)
 - **URL de privacidade:** `https://www.abfitness.app/privacidade`
 - **URL de marketing:** `https://www.abfitness.app`
+- **Versão:** `1.0` (igual a `MARKETING_VERSION` no Xcode) · **Copyright:** `2026 Bruno Araujo`
+- **Informação para a revisão:** conta de demonstração dedicada com PRO ativo e histórico, mais uma segunda conta sem PRO (`review-free@abfitness.app`) para o revisor testar a compra em Menu lateral > "AB Fitness PRO" (credenciais só no App Store Connect, nunca no repositório). Notas em inglês em `tmp/marketing/appstore-art/review-notes-en.txt`. Lançamento: **manual** na primeira versão.
 
 ### Descrição (PT-PT)
 
-Treina com método, sem distrações. A AB Fitness junta planeamento de força, corrida GPS e recuperação fisiológica numa só aplicação rápida, desenhada para funcionar dentro e fora do ginásio — mesmo sem rede.
+> Texto simples, pronto a colar (a App Store não interpreta negrito nem markdown). Não conta para a pesquisa; serve para converter. 2837 de 4000 caracteres. Só a WHOOP está configurada (2026-12-05); Garmin, Fitbit e Strava ficam fora da descrição até terem chave real e serem testadas no build de produção (diretriz 2.3.1).
 
-**TREINO DE FORÇA COM MÉTODO**
-- Planos personalizados a partir do teu nível, objetivo, equipamento disponível e lesões a proteger.
-- Mesociclos de 5 semanas com progressão de carga, RIR alvo e semana de deload planeada.
-- Cronómetro de descanso com **Live Activity e Dynamic Island** no ecrã bloqueado, notificações nativas e hápticos táteis.
-- Biblioteca de exercícios com demonstrações visuais em vídeo guardadas no dispositivo.
+```text
+Força, corrida e recuperação numa só app, que te diz o que treinar hoje.
 
-**CORRIDA GPS E AUDIO-COACH**
-- Rastreamento GPS em segundo plano mesmo com o ecrã bloqueado, com cálculo de parciais (splits), altimetria e ritmo.
-- Feedback de voz do coach em português que baixa o volume da tua música (Spotify / Apple Music) sem a pausar.
+A AB Fitness olha para o teu corpo antes de cada sessão. O mapa de recuperação mostra que músculos já estão prontos, a prontidão diária junta o teu sono e o teu coração, e o plano ajusta-se ao teu dia. Funciona dentro e fora do ginásio, mesmo sem rede.
 
-**APPLE HEALTH E PRONTIDÃO DIÁRIA**
-- Integração direta com o **Apple Health (HealthKit)** para ler sono, variabilidade cardíaca (HRV), frequência cardíaca em repouso, peso e passos, e registar treinos e corridas concluídas.
-- Compatível também com WHOOP, Garmin, Fitbit e Strava.
-- Mapa de recuperação muscular e índice de prontidão diária antes de cada sessão.
+FORÇA COM MÉTODO
+• Plano criado a partir do teu nível, objetivo, equipamento e lesões a proteger.
+• Com o PRO: mesociclos de 5 semanas com progressão de carga, esforço alvo (RIR) e semana de deload.
+• Descanso no ecrã bloqueado e na Dynamic Island, com hápticos e notificações.
+• Vídeo de demonstração de cada exercício, guardado no telemóvel para treinar sem rede.
 
-**AB COACH & CLUBE**
-- Assistente de treino com IA (AB Coach) para ajustar sessões, trocar exercícios e responder a dúvidas. A partilha de métricas do Apple Health com a IA é opcional e desligada por omissão.
-- Clube privado de amigos com partilha de sessões, selo Respect, denúncia de publicações e bloqueio de utilizadores.
+CORRIDA GPS
+• GPS em segundo plano, mesmo com o ecrã bloqueado: distância, ritmo, parciais e altimetria.
+• Sessões guiadas por voz em português (Z2, limiar, intervalados, longão), que baixam o volume da tua música sem a pausar.
+• Planos de prova do 5K à maratona, semana a semana.
+• Recordes automáticos e meta semanal de quilómetros.
 
-**PRIVACIDADE E CONTROLO**
-- Sem publicidade nem rastreamento de terceiros.
-- Eliminação completa da conta e de todos os dados diretamente dentro da aplicação.
+RECUPERAÇÃO E PRONTIDÃO
+• Mapa de recuperação muscular: verde pronto, âmbar em recuperação, vermelho crítico.
+• Prontidão diária a partir do sono, da variabilidade cardíaca (HRV) e da frequência cardíaca em repouso.
+• Apple Health: lê sono, HRV, frequência cardíaca, peso e passos, e regista os teus treinos e corridas.
+• Compatível com WHOOP.
 
-Subscrições **AB Fitness PRO** e **Personal Trainer** disponíveis com renovação automática mensal ou anual. O pagamento é cobrado na conta Apple após confirmação; a renovação é cobrada até 24 horas antes do fim do período em curso, podendo cancelar a qualquer momento nas Definições da sua conta Apple.
+FUTEBOL
+• Para quem joga futebol de 11: o plano organiza-se à volta do dia de jogo, com prevenção de lesões, e a carga dos treinos de equipa e dos jogos entra na tua fadiga.
+
+AB COACH, O TEU ASSISTENTE COM IA
+• Ajusta sessões, troca exercícios e responde às tuas dúvidas de treino (5 mensagens por dia no plano gratuito, até 50 com o PRO).
+• Partilhar dados do Apple Health com o Coach é opcional e vem desligado.
+
+CLUBE
+• Treina com amigos: feed de treinos e corridas, Respect, ranking semanal, duelos em quilómetros e desafio mensal.
+• Cartão de atleta com os teus números, pronto a partilhar.
+
+PARA PERSONAL TRAINERS
+• Acompanha alunos, atribui programas, regista avaliações e compara a evolução de cada um.
+
+PRIVACIDADE
+• Sem publicidade nem rastreamento de terceiros.
+• Apagas a conta e todos os dados dentro da app, quando quiseres.
+
+SUBSCRIÇÕES
+O AB Fitness PRO inclui o mesociclo com deload planeado, mais mensagens diárias com o AB Coach e o escudo de sequência. O plano Personal Trainer inclui o Trainer Hub com alunos ilimitados e tudo o que o PRO desbloqueia.
+AB Fitness PRO e Personal Trainer, com renovação automática mensal ou anual. O pagamento é cobrado na conta Apple após confirmação. A renovação é cobrada até 24 horas antes do fim do período em curso e podes cancelar a qualquer momento nas definições da tua conta Apple.
+
 Termos de Utilização: https://www.abfitness.app/termos
 Política de Privacidade: https://www.abfitness.app/privacidade
+```
 
 ---
 
@@ -60,8 +89,18 @@ Política de Privacidade: https://www.abfitness.app/privacidade
 | Plano | Product ID (App Store Connect) | Entitlement RevenueCat | Preço base (EUR) | Periodicidade |
 |---|---|---|---|---|
 | AB Fitness PRO Mensal | `app.abfitness.pro.monthly` | `pro` | 3,99 € | 1 mês (14 dias grátis opcionais) |
-| AB Fitness PRO Anual | `app.abfitness.pro.annual` | `pro` | ~38,99 € (escalão Apple equivalente) | 1 ano |
-| AB Fitness Personal Trainer | `app.abfitness.trainer.monthly` | `trainer` | Escalão equivalente ao plano Web | 1 mês |
+| AB Fitness PRO Anual | `app.abfitness.pro.annual` | `pro` | 39,99 € (a Apple não tem escalão de 38,99 €) | 1 ano |
+| AB Fitness Personal Trainer | `app.abfitness.trainer.monthly` | `trainer` | 12,99 € (R$ 39,90 no Brasil) | 1 mês |
+
+**Localização pt-PT de cada produto** (App Store Connect: nome visível até 35 caracteres, descrição até 55):
+
+| Product ID | Nome de referência | Nome visível | Descrição |
+|---|---|---|---|
+| `app.abfitness.pro.monthly` | PRO Mensal | AB Fitness PRO Mensal | Coach IA, plano adaptativo e análise de recuperação |
+| `app.abfitness.pro.annual` | PRO Anual | AB Fitness PRO Anual | Todo o PRO durante 12 meses, com desconto |
+| `app.abfitness.trainer.monthly` | Personal Trainer Mensal | AB Fitness Personal Trainer | Mais alunos no Trainer Hub e tudo do PRO |
+
+**RevenueCat, offering `default` (Current):** pacote `$rc_monthly` com `app.abfitness.pro.monthly`, `$rc_annual` com `app.abfitness.pro.annual` e pacote personalizado `trainer` com `app.abfitness.trainer.monthly` (o código encontra-o pelo identificador que contém `trainer`, em `src/platform/nativePurchases.js`).
 
 ---
 
@@ -97,9 +136,9 @@ Política de Privacidade: https://www.abfitness.app/privacidade
 ```text
 Thank you for reviewing AB Fitness.
 
-Demo Account (pre-populated with workouts, runs, and active PRO status for testing — email already confirmed):
-- Email: demo.ines@abfitness.test (ou outro e-mail demo confirmado — confirmar credenciais abaixo antes de submeter)
-- Password: [PREENCHER PALAVRA-PASSE DA CONTA DEMO]
+Demo Account (pre-populated with workouts, runs, friend activity, and active PRO status for testing — email already confirmed):
+- Email: review@abfitness.app
+- Password: [COLAR APP_REVIEW_DEMO_PASSWORD de .env.local ANTES DE SUBMETER]
 
 Native iOS Capabilities & Policy Compliance Notes:
 1. Live Activities & Dynamic Island (ActivityKit / WidgetKit):

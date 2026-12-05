@@ -18,18 +18,16 @@ import {
   Crown,
   Watch,
   Flame,
-  CreditCard,
   Users,
   ArrowDownUp,
-  Mail
+  Mail,
+  BadgeCheck
 } from 'lucide-react';
 import CoachAvatar from './coach/CoachAvatar';
 import VerifiedBadge from './ui/VerifiedBadge';
 import { useAthleteIdentity } from '../hooks/useAthleteIdentity';
 import { triggerHaptic } from '../utils/audio';
 import { useAuth } from '../context';
-import { openBillingPortal } from '../services/billingService';
-import { canSellOnWeb } from '../platform/native.js';
 import { getWeeklyRecapOptIn, setWeeklyRecapOptIn } from '../services/recapService';
 import { friendlyError } from './ui/friendlyError';
 
@@ -116,9 +114,9 @@ export default function SidebarDrawer({
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const [wearablesOpen, setWearablesOpen] = useState(false);
   const [trainerPlanOpen, setTrainerPlanOpen] = useState(false);
+  const [proPlanOpen, setProPlanOpen] = useState(false);
   const [dataOpen, setDataOpen] = useState(false);
-  const [billingError, setBillingError] = useState('');
-  const { hasSubscription, user, refreshProfile } = useAuth();
+  const { user, refreshProfile, isTrialActive, trialDaysLeft } = useAuth();
   const [recapOptIn, setRecapOptIn] = useState(null); // null = desconhecido (convidado/offline)
   const [recapError, setRecapError] = useState('');
 
@@ -299,6 +297,29 @@ export default function SidebarDrawer({
 
             {/* Fluxo Editorial Sem Blocos Empilhados */}
             <div className="divide-y divide-white/[0.06]">
+              {/* Porta permanente para o PRO: compra, estado do teste e gestão da subscrição (Guideline 2.1) */}
+              {!isGuest && (
+                <div>
+                  <SectionLabel>Plano</SectionLabel>
+                  <DrawerRow
+                    icon={BadgeCheck}
+                    label="AB Fitness PRO"
+                    hint={
+                      pro
+                        ? 'Ativo. Ver o plano e gerir a subscrição'
+                        : isTrialActive && trialDaysLeft !== null
+                          ? `Teste ativo: ${trialDaysLeft <= 1 ? 'termina hoje' : `${trialDaysLeft} dias restantes`}`
+                          : 'Ver planos e preços'
+                    }
+                    onClick={() => {
+                      triggerHaptic(10);
+                      setProPlanOpen(true);
+                    }}
+                    isLast
+                  />
+                </div>
+              )}
+
               <div>
                 <SectionLabel>Carreira &amp; Treino</SectionLabel>
                 <DrawerRow
@@ -439,19 +460,6 @@ export default function SidebarDrawer({
 
               <div>
                 <SectionLabel>Conta &amp; Segurança</SectionLabel>
-                {hasSubscription && canSellOnWeb() && (
-                  <DrawerRow
-                    icon={CreditCard}
-                    label="Gerir subscrição"
-                    hint={billingError || 'Mudar de plano, cancelar ou atualizar o cartão'}
-                    onClick={async () => {
-                      triggerHaptic(10);
-                      setBillingError('');
-                      const { error } = await openBillingPortal();
-                      if (error) setBillingError(friendlyError(error, 'Não foi possível abrir a gestão da subscrição.'));
-                    }}
-                  />
-                )}
                 <DrawerRow
                   icon={ArrowDownUp}
                   label="Exportar ou importar dados"
@@ -545,6 +553,11 @@ export default function SidebarDrawer({
           {trainerPlanOpen && (
             <Suspense fallback={null}>
               <ProUpgradeSheet plan="trainer" onClose={() => setTrainerPlanOpen(false)} />
+            </Suspense>
+          )}
+          {proPlanOpen && (
+            <Suspense fallback={null}>
+              <ProUpgradeSheet reason="default" onClose={() => setProPlanOpen(false)} />
             </Suspense>
           )}
           <AnimatePresence>

@@ -3,6 +3,7 @@
  * Suporta OAuth 2.0, Body Battery, HRV Status, Sono e modo Simulador.
  */
 
+import { cleanClientId } from './clientId.js';
 import { localDateKey } from '../../utils/dateKey.js';
 import { buildWearableTokenHeaders } from './wearableAuthHeader.js';
 
@@ -12,7 +13,7 @@ const GARMIN_API_BASE = 'https://apis.garmin.com/wellness-api/rest';
 
 export function getGarminClientId() {
   if (typeof import.meta !== 'undefined' && import.meta.env) {
-    return import.meta.env.VITE_GARMIN_CLIENT_ID || '';
+    return cleanClientId(import.meta.env.VITE_GARMIN_CLIENT_ID);
   }
   return '';
 }

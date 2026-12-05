@@ -3,6 +3,7 @@
  * Suporta OAuth 2.0 PKCE e modo Simulador de Atleta para demonstrações.
  */
 
+import { cleanClientId } from './clientId.js';
 import { localDateKey } from '../../utils/dateKey.js';
 import { buildWearableTokenHeaders } from './wearableAuthHeader.js';
 
@@ -24,7 +25,7 @@ const SCOPES = [
  */
 export function getWhoopClientId() {
   if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_WHOOP_CLIENT_ID) {
-    return import.meta.env.VITE_WHOOP_CLIENT_ID;
+    return cleanClientId(import.meta.env.VITE_WHOOP_CLIENT_ID) || null;
   }
   return null;
 }

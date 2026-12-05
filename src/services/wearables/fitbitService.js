@@ -3,6 +3,7 @@
  * Suporta OAuth 2.0 e modo Simulador de Atleta para demonstrações.
  */
 
+import { cleanClientId } from './clientId.js';
 import { localDateKey } from '../../utils/dateKey.js';
 import { buildWearableTokenHeaders } from './wearableAuthHeader.js';
 
@@ -22,7 +23,7 @@ const SCOPES = [
  */
 export function getFitbitClientId() {
   if (typeof import.meta !== 'undefined' && import.meta.env) {
-    return import.meta.env.VITE_FITBIT_CLIENT_ID || '';
+    return cleanClientId(import.meta.env.VITE_FITBIT_CLIENT_ID);
   }
   return '';
 }

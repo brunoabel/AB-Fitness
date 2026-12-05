@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, Loader2, X } from 'lucide-react';
 import { ModalBackdrop, ModalPanel } from '../ui/Modal';
 import VerifiedBadge from '../ui/VerifiedBadge';
@@ -33,7 +33,14 @@ const TRAINER_BENEFITS = [
   'Alunos ilimitados (o plano grátis vai até 3) e tudo o que o PRO desbloqueia'
 ];
 
+// Gestão de subscrições da Apple: abre a página da conta no iOS (o nativeBoot entrega URLs externos ao sistema)
+const APPLE_SUBSCRIPTIONS_URL = 'https://apps.apple.com/account/subscriptions';
+// Espera pelo webhook do RevenueCat: 6 releituras do perfil, de 2 em 2 segundos
+const ACTIVATION_POLLS = 6;
+const ACTIVATION_POLL_MS = 2000;
+
 const REASON_TITLES = {
+  default: 'O que o PRO desbloqueia',
   mesocycles: 'O mesociclo faz parte do PRO',
   plan_adjusted: 'O teu plano pede um ajuste',
   coach_limit: 'Mais conversas com o AB Coach',
@@ -46,8 +53,8 @@ const REASON_TITLES = {
  * Folha de upgrade: explica o plano e abre o Stripe Checkout. Usar dentro de <AnimatePresence>.
  * `plan`: 'pro' (por omissão) ou 'trainer' (Personal Trainer).
  */
-export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', onClose }) {
-  const { user, refreshProfile, isTrainer } = useAuth();
+export default function ProUpgradeSheet({ reason = 'default', plan = 'pro', onClose }) {
+  const { user, refreshProfile, isTrainer, isPro, hasSubscription, trainerSubscriptionActive } = useAuth();
   const [status, setStatus] = useState('idle');
   const [freeStatus, setFreeStatus] = useState('idle');
   const [restoreStatus, setRestoreStatus] = useState('idle');
@@ -58,12 +65,46 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
   const [nativeOfferings, setNativeOfferings] = useState(null);
   const [nativeLoadError, setNativeLoadError] = useState('');
   const [billing, setBilling] = useState('annual'); // 'annual' | 'monthly' (só no PRO, quando há preço anual)
+  // Depois de uma compra/restauro na App Store o PRO chega ao perfil pelo webhook do RevenueCat (segundos):
+  // a folha espera e relê o perfil em vez de fechar com o plano ainda por mostrar
+  const [activating, setActivating] = useState(false);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
   const isTrainerPlan = plan === 'trainer';
+  const planActivated = isTrainerPlan ? Boolean(trainerSubscriptionActive) : Boolean(isPro);
+
+  useEffect(() => {
+    if (!activating) return undefined;
+    // Plano já no perfil: fecha a folha (desmonta, por isso não é preciso limpar o estado)
+    if (planActivated) {
+      onCloseRef.current?.();
+      return undefined;
+    }
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      refreshProfile?.();
+      if (tries >= ACTIVATION_POLLS) {
+        clearInterval(timer);
+        setActivating(false);
+        setRestoreMessage('Compra concluída. O plano fica ativo em instantes; se não aparecer, toca em Restaurar compras.');
+      }
+    }, ACTIVATION_POLL_MS);
+    return () => clearInterval(timer);
+  }, [activating, planActivated, refreshProfile]);
   // Dentro da app iOS a subscrição é vendida pela Apple (Guideline 3.1.1): sem checkout Stripe nem preços web
   const webCheckout = canSellOnWeb();
   const nativePurchasesReady = !webCheckout && isNativePurchasesConfigured();
   const benefits = isTrainerPlan ? TRAINER_BENEFITS : PRO_BENEFITS;
-  const title = isTrainerPlan ? REASON_TITLES.trainer : (REASON_TITLES[reason] || REASON_TITLES.mesocycles);
+  // Quem já tem PRO (loja, Stripe, PT ou passe) vê o estado e a gestão, nunca um segundo botão de compra
+  const proActive = !isTrainerPlan && Boolean(isPro);
+  const title = isTrainerPlan
+    ? REASON_TITLES.trainer
+    : proActive
+      ? 'O teu PRO está ativo'
+      : (REASON_TITLES[reason] || REASON_TITLES.default);
 
   useEffect(() => {
     if (!webCheckout) return undefined;
@@ -140,6 +181,11 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
     }
   };
 
+  const handleManageNative = () => {
+    triggerHaptic(10);
+    window.open(APPLE_SUBSCRIPTIONS_URL, '_blank');
+  };
+
   const handleStartFree = async () => {
     triggerHaptic(12);
     setFreeStatus('loading');
@@ -163,8 +209,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
     setStatus('idle');
     if (res.purchased && res.isPro) {
       refreshProfile?.();
-      setRestoreMessage('Subscrição ativada na tua conta.');
-      onClose?.();
+      setActivating(true);
       return;
     }
     if (res.error) setError(friendlyError(res.error, 'Não foi possível concluir a compra. Tenta de novo.'));
@@ -180,6 +225,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
     if (res.restored && res.isPro) {
       refreshProfile?.();
       setRestoreMessage('Compras restauradas com sucesso.');
+      setActivating(true);
       return;
     }
     if (res.error) setError(friendlyError(res.error, 'Não foi possível restaurar compras. Tenta de novo.'));
@@ -219,7 +265,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
           ))}
         </ul>
 
-        {hasAnnual && (
+        {hasAnnual && !proActive && (
           <div role="radiogroup" aria-label="Periodicidade" className="grid grid-cols-2 gap-2">
             {[
               {
@@ -269,7 +315,17 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
           </div>
         )}
 
-        {webCheckout && (
+        {proActive && (
+          <p className="text-[12px] text-zinc-400">
+            {webCheckout
+              ? hasSubscription
+                ? 'Mudas de plano, atualizas o cartão ou cancelas no portal de pagamento.'
+                : 'O acesso PRO está incluído na tua conta.'
+              : 'Se assinaste pela App Store, geres ou cancelas a subscrição nas Definições da conta Apple.'}
+          </p>
+        )}
+
+        {webCheckout && !proActive && (
           <p className="text-[12px] text-zinc-400">
             {chosenPrice
               ? `Começa com 14 dias grátis. Depois, ${formatPrice(chosenPrice.amount, chosenPrice.currency)} ${chosenPrice.interval === 'year' ? 'por ano' : 'por mês'}. Cancelas quando quiseres.`
@@ -277,7 +333,7 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
           </p>
         )}
 
-        {!webCheckout && (
+        {!webCheckout && !proActive && (
           <p className="text-[12px] text-zinc-400">
             {chosenNativePrice
               ? `Subscrição App Store (${chosenNativePrice} ${chosen === 'pro_annual' ? 'por ano' : 'por mês'}). Renovação automática; podes cancelar a qualquer momento nas Definições da conta Apple.`
@@ -296,7 +352,19 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
         {error && <p role="alert" className="text-[12px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2">{error}</p>}
         {restoreMessage && <p role="status" className="text-[12px] text-emerald-300 bg-emerald-500/10 border-l-2 border-emerald-400 rounded-r-lg px-3 py-2">{restoreMessage}</p>}
 
-        {webCheckout ? (
+        {webCheckout && proActive ? (
+          hasSubscription && (
+            <button
+              type="button"
+              onClick={handleManage}
+              disabled={status === 'loading'}
+              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-app font-semibold text-sm rounded-xl px-4 py-3.5 disabled:opacity-60 cursor-pointer"
+            >
+              {status === 'loading' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+              Gerir subscrição
+            </button>
+          )
+        ) : webCheckout ? (
           <button
             type="button"
             onClick={alreadySubscribed ? handleManage : handleCheckout}
@@ -308,15 +376,23 @@ export default function ProUpgradeSheet({ reason = 'mesocycles', plan = 'pro', o
           </button>
         ) : (
           <div className="space-y-2.5">
-            {nativePurchasesReady ? (
+            {proActive ? (
+              <button
+                type="button"
+                onClick={handleManageNative}
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-app font-semibold text-sm rounded-xl px-4 py-3.5 cursor-pointer"
+              >
+                Gerir na App Store
+              </button>
+            ) : nativePurchasesReady ? (
               <button
                 type="button"
                 onClick={handleNativePurchase}
-                disabled={status === 'loading' || restoreStatus === 'loading'}
+                disabled={status === 'loading' || restoreStatus === 'loading' || activating}
                 className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 bg-primary text-app font-semibold text-sm rounded-xl px-4 py-3.5 disabled:opacity-60 cursor-pointer"
               >
-                {status === 'loading' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-                {isTrainerPlan ? 'Assinar Personal Trainer' : 'Assinar PRO'}
+                {(status === 'loading' || activating) && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                {activating ? 'A ativar o teu plano' : isTrainerPlan ? 'Assinar Personal Trainer' : 'Assinar PRO'}
               </button>
             ) : (
               <p className="text-[13px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2.5">
