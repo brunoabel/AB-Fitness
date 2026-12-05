@@ -27,11 +27,19 @@ function RespectActionBar({ count, respected, athleteName, onRespect, reducedMot
         onClick={onRespect}
         className={`min-h-[44px] px-4 rounded-full inline-flex items-center gap-2 text-[13px] font-bold tabular-nums cursor-pointer touch-manipulation transition-colors border ${
           respected
-            ? 'bg-accent border-accent-hover text-white'
+            ? 'bg-gradient-to-b from-pro-cta to-pro-strong border-white/15 text-white shadow-[0_8px_22px_-10px_var(--color-pro-glow)]'
             : 'bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white border-white/[0.08]'
         }`}
       >
-        <HandMetal className="w-4 h-4" strokeWidth={respected ? 2.1 : 1.75} aria-hidden="true" />
+        <motion.span
+          key={respected ? 'on' : 'off'}
+          initial={respected && !reducedMotion ? { scale: 0.4, rotate: -25 } : false}
+          animate={{ scale: 1, rotate: respected ? 14 : 0 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 14 }}
+          className="inline-flex"
+        >
+          <HandMetal className="w-4 h-4" strokeWidth={respected ? 2.1 : 1.75} aria-hidden="true" />
+        </motion.span>
         <span>Respect</span>
         {count > 0 && <span className="font-display text-[15px] leading-none">{count}</span>}
       </motion.button>

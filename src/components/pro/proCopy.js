@@ -47,17 +47,85 @@ export const PRO_PILLARS = [
   { id: 'status', title: 'Estatuto e Clube', line: 'Selo PRO em tudo o que partilhas, dez temas exclusivos e AB Coach todos os dias.' }
 ];
 
-/** Comparação Grátis vs. PRO (cena 4). */
-export const COMPARISON_ROWS = [
-  { label: 'Registar treinos e corridas', free: true },
-  { label: 'Plano semanal e progressão', free: true },
-  { label: 'Clube, ranking e partilha', free: true },
-  { label: 'Mesociclo e Hoje, ajustado', free: false },
-  { label: 'Previsão de 1RM e de prova', free: false },
-  { label: 'Meia e maratona com voz', free: false },
-  { label: 'Evolução completa e relatórios', free: false },
-  { label: 'Selo PRO e 10 temas', free: false }
-];
+/**
+ * Cartões da comparação lateral (cena 4). As linhas estão espelhadas: a linha i do Grátis é a versão limitada da
+ * linha i do PRO, para a diferença se ler ao deslizar. Cada frase do Grátis é verdadeira (proFeatures.js FREE_LIMITS,
+ * FREE_RACE_DISTANCES, 6 temas base): contraste forte, nenhuma mentira (Guideline 2.3.1 da Apple).
+ */
+export const PRO_CARD = {
+  title: 'PRO',
+  tagline: 'Registas. O PRO decide o resto.',
+  rows: [
+    'Treino ajustado à tua prontidão',
+    'Platô apanhado em 3 sessões',
+    'Previsão de 1RM e de prova',
+    'Meia e maratona com voz',
+    'Histórico completo, sem limite',
+    'Selo PRO e 10 temas exclusivos'
+  ],
+  footer: 'Mais tudo o que o grátis tem.'
+};
+
+export const FREE_CARD = {
+  title: 'Grátis',
+  tagline: 'Registas. O resto adivinhas tu.',
+  rows: [
+    { label: 'Ajuste do dia manual: menos 1 série', kind: 'limit' },
+    { label: 'Platô sem aviso', kind: 'no' },
+    { label: 'Sem previsão de 1RM nem de prova', kind: 'no' },
+    { label: 'Só planos de 5K e 10K', kind: 'limit' },
+    { label: 'Só 3 meses de histórico', kind: 'limit' },
+    { label: 'Sem selo, só os 6 temas base', kind: 'limit' }
+  ],
+  footer: 'Inclui registo, plano semanal e Clube.'
+};
+
+/** Topo da cena 4 (quem ainda não é PRO), com o primeiro nome quando existe. */
+export function plansHeadline({ trialDays = 0, name = '' } = {}) {
+  return {
+    eyebrow: trialDays > 0 ? `${trialDays} dias grátis no plano anual` : 'AB Fitness PRO',
+    title: name ? `${name}, deixa de estagnar na carga.` : 'Deixa de estagnar na carga.',
+    // Segunda linha em safira, fechada pelo ícone do Selo PRO: pertença e estatuto além do resultado
+    belong: 'Evolui como membro PRO.'
+  };
+}
+
+/**
+ * Objeções respondidas por baixo do bloco de compra. Só afirma o que o código e as lojas garantem:
+ * o aviso antes de cobrar é a notificação local do iOS (scheduleTrialReminder), por isso só aparece na Apple.
+ * @param {{ trialDays?: number, store?: 'apple'|'web' }} p
+ */
+export function faqItems({ trialDays = 0, store = 'apple' } = {}) {
+  const items = [];
+  if (trialDays > 0) {
+    const remind = Math.max(1, trialDays - 2);
+    items.push({
+      id: 'trial',
+      q: `Como funcionam os ${trialDays} dias grátis?`,
+      a: store === 'apple'
+        ? `Tens o PRO completo desde hoje. No dia ${remind} avisamos-te por notificação. Se cancelares antes do dia ${trialDays}, não pagas nada.`
+        : `Tens o PRO completo desde hoje. Se cancelares antes do dia ${trialDays}, não pagas nada.`
+    });
+  }
+  items.push({
+    id: 'cancel',
+    q: 'Posso cancelar quando quiser?',
+    a: store === 'apple'
+      ? 'Sim. Nas Definições da conta Apple, até 24 horas antes da renovação. O PRO continua ativo até ao fim do período pago.'
+      : 'Sim. Depois de assinares, abres esta página e tocas em Gerir subscrição. O PRO continua ativo até ao fim do período pago.'
+  });
+  items.push({
+    id: 'why',
+    q: 'O grátis já regista tudo. Porque pagar?',
+    a: 'O grátis regista. O PRO decide: quanto subir na carga, quando fazer deload e o que mudar no treino quando dormiste mal, correste ontem ou tens dores.'
+  });
+  items.push({
+    id: 'downgrade',
+    q: 'E se voltar ao grátis?',
+    a: 'Nada do que registaste se apaga. Treinos, corridas e treinos personalizados ficam guardados; a evolução volta a mostrar os últimos 3 meses.'
+  });
+  return items;
+}
 
 /** Títulos da folha por contexto. */
 export const REASON_TITLES = {

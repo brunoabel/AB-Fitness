@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { HandMetal, Plus, Trophy } from 'lucide-react';
 import { Sheet } from './ui';
 import { useAuth } from '../../context';
 import { useProPaywall } from '../../hooks/useProPaywall';
@@ -9,8 +9,8 @@ import { createPrivateChallenge, joinPrivateChallenge, listPrivateChallenges } f
 const fmtValue = (metric, v) => (metric === 'km' ? `${Number(v || 0).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km` : `${v || 0} treinos`);
 const daysLeft = (iso) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000));
 
-/** Desafios privados entre amigos: criar é PRO, entrar com o código é grátis. */
-export default function PrivateChallenges() {
+/** Desafios privados entre amigos: criar é PRO, entrar com o código é grátis. `reloadKey` força nova leitura. */
+export default function PrivateChallenges({ reloadKey = 0 }) {
   const { hasProAccess } = useAuth();
   const { openSheet } = useProPaywall();
   const [list, setList] = useState([]);
@@ -25,7 +25,7 @@ export default function PrivateChallenges() {
   const reload = useCallback(() => listPrivateChallenges().then(setList), []);
   useEffect(() => {
     reload();
-  }, [reload]);
+  }, [reload, reloadKey]);
 
   const startCreate = () => {
     triggerHaptic(8);
@@ -72,18 +72,28 @@ export default function PrivateChallenges() {
     <section aria-label="Desafios privados" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-heading text-section font-semibold text-white">Desafios privados</h2>
-        <div className="flex items-center">
-          <button type="button" onClick={() => { triggerHaptic(8); setError(''); setMode('join'); }} className="min-h-[44px] px-3 text-xs font-semibold text-zinc-300 hover:text-white cursor-pointer">
-            Entrar com código
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={() => { triggerHaptic(8); setError(''); setMode('join'); }} className="min-h-[44px] px-3 text-[13px] font-semibold text-zinc-300 hover:text-white cursor-pointer">
+            Tenho um código
           </button>
-          <button type="button" onClick={startCreate} aria-label="Criar desafio" className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-white cursor-pointer">
-            <Plus className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
+          <button type="button" onClick={startCreate} className="min-h-[38px] pl-2.5 pr-3.5 rounded-full bg-gradient-to-b from-pro-cta to-pro-strong text-white text-[13px] font-bold inline-flex items-center gap-1 cursor-pointer">
+            <Plus className="w-4 h-4" strokeWidth={2.4} aria-hidden="true" />
+            Criar
+            {!hasProAccess && <HandMetal className="w-3.5 h-3.5 ml-0.5 rotate-[14deg] opacity-90" strokeWidth={2.2} aria-label="PRO" />}
           </button>
         </div>
       </div>
 
       {list.length === 0 ? (
-        <p className="text-[13px] text-zinc-400">Desafia amigos para uma corrida de km ou para quem treina mais vezes, só entre vocês.</p>
+        <div className="flex items-start gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-4">
+          <span className="shrink-0 w-10 h-10 rounded-full bg-pro/15 flex items-center justify-center text-pro">
+            <Trophy className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
+          </span>
+          <p className="text-[13px] text-zinc-400 leading-relaxed">
+            <span className="block text-[14px] font-semibold text-white">Só entre vocês</span>
+            Uma corrida de km ou quem treina mais vezes, com prazo e ranking próprio.
+          </p>
+        </div>
       ) : (
         <ul className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
           {list.map((c) => (
@@ -94,14 +104,14 @@ export default function PrivateChallenges() {
               </div>
               <ol className="space-y-1">
                 {(c.members || []).slice(0, 5).map((m, i) => (
-                  <li key={m.user_id} className={`flex items-center justify-between text-[13px] ${m.is_me ? 'text-white' : 'text-zinc-300'}`}>
+                  <li key={m.user_id} className={`flex items-center justify-between text-[13px] ${m.is_me ? 'text-pro font-semibold' : 'text-zinc-300'}`}>
                     <span className="truncate"><span className="tabular-nums text-zinc-500 mr-2">{i + 1}</span>{m.is_me ? 'Tu' : m.full_name || m.username || 'Atleta'}</span>
                     <span className="tabular-nums shrink-0">{fmtValue(c.metric, m.value)}</span>
                   </li>
                 ))}
               </ol>
               {c.invite_code && daysLeft(c.ends_at) > 0 && (
-                <button type="button" onClick={() => share(c)} className="min-h-[44px] text-xs font-semibold text-zinc-300 hover:text-white cursor-pointer">
+                <button type="button" onClick={() => share(c)} className="min-h-[44px] text-xs font-semibold text-pro cursor-pointer">
                   Convidar · código {c.invite_code}
                 </button>
               )}

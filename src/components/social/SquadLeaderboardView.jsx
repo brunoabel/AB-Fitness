@@ -11,7 +11,7 @@ const fmtKm = (v) => `${(Number(v) || 0).toLocaleString('pt-PT', { maximumFracti
 import { triggerHaptic } from '../../utils/audio';
 
 function rankColor(index) {
-  if (index === 0) return 'text-white font-black';
+  if (index === 0) return 'text-pro font-black';
   if (index === 1) return 'text-zinc-300 font-bold';
   if (index === 2) return 'text-zinc-400 font-bold';
   return 'text-zinc-400';
@@ -63,7 +63,7 @@ export default function SquadLeaderboardView({
               triggerHaptic(10);
               onShareInvite();
             }}
-            className="mt-5 min-h-[44px] px-5 rounded-full bg-white text-black text-[13px] font-bold inline-flex items-center gap-2 hover:bg-zinc-200 transition-colors cursor-pointer touch-manipulation"
+            className="mt-5 min-h-[44px] px-5 rounded-full glass-btn-pro text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer touch-manipulation"
           >
             <Share2 className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
             Convidar amigos
@@ -93,7 +93,7 @@ export default function SquadLeaderboardView({
                   setMetric(opt.id);
                 }}
                 className={`min-h-[44px] px-4 rounded-full text-[13px] font-semibold cursor-pointer touch-manipulation transition-colors ${
-                  active ? 'bg-primary text-app' : 'text-zinc-400 hover:text-white'
+                  active ? 'bg-pro/15 text-white ring-1 ring-pro' : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 {opt.label}
@@ -142,7 +142,7 @@ export default function SquadLeaderboardView({
 
                 {s.streak != null && s.streak > 0 && (
                   <span className="inline-flex items-center gap-1 font-display text-[14px] font-semibold text-white tabular-nums shrink-0 pr-1">
-                    <Flame className="w-3.5 h-3.5 text-zinc-300" strokeWidth={2} aria-hidden="true" />
+                    <Flame className="w-3.5 h-3.5 text-pro" strokeWidth={2} aria-hidden="true" />
                     {s.streak}d
                   </span>
                 )}

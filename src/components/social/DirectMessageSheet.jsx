@@ -1,30 +1,35 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
-import { X, Send, MessageCircle, Crown, Flag } from 'lucide-react';
-import { Avatar, SPRING, TAP } from './ui';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ArrowUp, ChevronLeft, Crown, Flag, MoreHorizontal } from 'lucide-react';
+import { Avatar, SPRING } from './ui';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { SkeletonList } from '../ui/Skeleton';
 import { isAthleteVerified, isAthleteCeo } from '../../utils/userVerification';
-import { listDirectMessages, sendDirectMessage } from '../../services/socialService';
+import { listDirectMessages, markConversationRead, sendDirectMessage } from '../../services/socialService';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { triggerHaptic } from '../../utils/audio';
 import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
+import { buildThread, lastSeenMineId, timeLabel } from '../../utils/chatThread';
 import { friendlyError } from '../ui/friendlyError';
 
-const QUICK_REACTIONS = ['Bom treino!', 'Bora treinar?', 'Novo PR!', 'Foco total'];
+const QUICK_REPLIES = ['Bom treino!', 'Bora treinar?', 'Novo PR!', 'Foco total'];
+const MAX_INPUT_PX = 120;
 
 function createOptimisticDm(currentUserId, friendId, content) {
   const now = Date.now();
-  return {
-    id: `temp_${now}`,
-    sender_id: currentUserId,
-    receiver_id: friendId,
-    content,
-    created_at: new Date(now).toISOString()
-  };
+  return { id: `temp_${now}`, sender_id: currentUserId, receiver_id: friendId, content, created_at: new Date(now).toISOString(), read_at: null };
 }
 
-export default function DirectMessageSheet({ friend, currentUserId, currentUserProfile, onClose, onModerate }) {
+/** Assinatura do estado da conversa (ids e leituras) para a sincronização saber se algo mudou. */
+const signature = (list) => list.map((m) => `${m.id}:${m.read_at ? 1 : 0}`).join('|');
+
+/**
+ * Conversa direta em ecrã inteiro (padrão iMessage): bolhas agrupadas por remetente com separadores de dia,
+ * as minhas em safira, "Visto" na última lida, composer que cresce e denúncia no menu •••.
+ * `onRead`: chamado depois de marcar as mensagens do amigo como lidas (atualiza a caixa de entrada).
+ */
+export default function DirectMessageSheet({ friend, currentUserId, currentUserProfile, onClose, onModerate, onRead }) {
+  const reduce = useReducedMotion();
   const [messages, setMessages] = useState([]);
   const [inputText, setInputText] = useState('');
   const [loading, setLoading] = useState(true);
@@ -32,16 +37,30 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
   const [reloadTick, setReloadTick] = useState(0);
-  const messagesEndRef = useRef(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const scrollRef = useRef(null);
+  const inputRef = useRef(null);
+  const initialIds = useRef(null);
+  const onReadRef = useRef(onRead);
+  useEffect(() => {
+    onReadRef.current = onRead;
+  }, [onRead]);
 
   const friendId = friend?.friend_id || friend?.id;
   const friendName = friend?.full_name || (friend?.username ? `@${friend.username}` : 'Amigo');
+  const firstName = (friend?.full_name || '').trim().split(/\s+/)[0] || friendName;
   const isCeo = isAthleteCeo(friend);
   const isVerified = isAthleteVerified(friend);
 
+  const thread = useMemo(() => buildThread(messages, currentUserId), [messages, currentUserId]);
+  const seenId = useMemo(() => lastSeenMineId(messages, currentUserId), [messages, currentUserId]);
+
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose?.();
+      if (e.key === 'Escape') {
+        if (menuOpen) setMenuOpen(false);
+        else onClose?.();
+      }
     };
     window.addEventListener('keydown', onKey);
     lockBodyScroll();
@@ -49,14 +68,19 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
       window.removeEventListener('keydown', onKey);
       unlockBodyScroll();
     };
-  }, [onClose]);
+  }, [onClose, menuOpen]);
 
   const scrollToBottom = (smooth = true) => {
-    messagesEndRef.current?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+  };
+
+  const markRead = () => {
+    markConversationRead(currentUserId, friendId).then(() => onReadRef.current?.(friendId));
   };
 
   useEffect(() => {
-    if (!friendId || !currentUserId) return;
+    if (!friendId || !currentUserId) return undefined;
     let alive = true;
     queueMicrotask(() => {
       if (alive) {
@@ -67,11 +91,13 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
     listDirectMessages(currentUserId, friendId)
       .then(({ data, error }) => {
         if (!alive) return;
-        if (error) {
+        if (error && !(data || []).length) {
           setLoadError(friendlyError(error, 'Não foi possível carregar as mensagens.'));
         } else {
-          setMessages(data || []);
-          setTimeout(() => scrollToBottom(false), 50);
+          const list = data || [];
+          initialIds.current = new Set(list.map((m) => String(m.id)));
+          setMessages(list);
+          if (list.some((m) => m.sender_id === friendId && !m.read_at)) markRead();
         }
         setLoading(false);
       })
@@ -81,266 +107,279 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
         setLoading(false);
       });
 
-    const syncMessages = () => {
+    // Sincronização leve de 20 s: mensagens perdidas e o "Visto" das minhas (o Realtime só ouve inserções para mim)
+    const sync = () => {
       listDirectMessages(currentUserId, friendId).then(({ data }) => {
         if (!alive || !Array.isArray(data)) return;
         setMessages((prev) => {
           const pending = prev.filter((m) => String(m.id || '').startsWith('temp_'));
           const next = pending.length ? [...data, ...pending] : data;
-          const prevLast = prev[prev.length - 1]?.id;
-          const nextLast = next[next.length - 1]?.id;
-          if (next.length !== prev.length || nextLast !== prevLast) {
-            if (next.length > prev.length) setTimeout(() => scrollToBottom(true), 30);
-            return next;
-          }
-          return prev;
+          return signature(next) === signature(prev) ? prev : next;
         });
       });
     };
 
-    // Subscrição Supabase Realtime para mensagens instantâneas (com fallback leve de 30s)
-    let realtimeChannel = null;
+    let channel = null;
     if (isSupabaseConfigured() && supabase) {
       const pairKey = [currentUserId, friendId].sort().join(':');
-      realtimeChannel = supabase
+      channel = supabase
         .channel(`dm:${pairKey}`)
-        .on(
-          'postgres_changes',
-          {
-            event: 'INSERT',
-            schema: 'public',
-            table: 'friend_messages',
-            filter: `receiver_id=eq.${currentUserId}`
-          },
-          (payload) => {
-            const msg = payload?.new;
-            if (!alive || !msg || msg.sender_id !== friendId) return;
-            setMessages((prev) => {
-              if (prev.some((m) => m.id === msg.id)) return prev;
-              setTimeout(() => scrollToBottom(true), 30);
-              return [...prev, msg];
-            });
-          }
-        )
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'friend_messages', filter: `receiver_id=eq.${currentUserId}` }, (payload) => {
+          const msg = payload?.new;
+          if (!alive || !msg || msg.sender_id !== friendId) return;
+          setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
+          triggerHaptic(6);
+          markRead();
+        })
         .subscribe();
     }
-
-    const interval = setInterval(syncMessages, 30000);
-
+    const interval = setInterval(sync, 20000);
     return () => {
       alive = false;
       clearInterval(interval);
-      if (realtimeChannel && supabase) {
-        try { supabase.removeChannel(realtimeChannel); } catch {}
+      if (channel && supabase) {
+        try {
+          supabase.removeChannel(channel);
+        } catch {
+          /* canal já fechado */
+        }
       }
     };
+    // markRead usa refs e ids estáveis; incluir a função recriaria o canal a cada render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [friendId, currentUserId, reloadTick]);
+
+  // Desce ao fundo quando chega ou sai uma mensagem
+  useLayoutEffect(() => {
+    if (!loading) scrollToBottom(initialIds.current && messages.length > initialIds.current.size);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages.length, loading]);
+
+  // Composer que cresce até ~5 linhas
+  useLayoutEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, MAX_INPUT_PX)}px`;
+  }, [inputText]);
 
   const handleSend = async (textToSend) => {
     const text = (textToSend || inputText).trim();
     if (!text || !currentUserId || !friendId || sending) return;
-
     triggerHaptic(10);
     setSending(true);
     setSendError('');
     if (!textToSend) setInputText('');
-
-    const optimisticMsg = createOptimisticDm(currentUserId, friendId, text);
-
-    setMessages((prev) => [...prev, optimisticMsg]);
-    setTimeout(() => scrollToBottom(true), 30);
-
+    const optimistic = createOptimisticDm(currentUserId, friendId, text);
+    setMessages((prev) => [...prev, optimistic]);
     try {
       const { data, error } = await sendDirectMessage(currentUserId, friendId, text, currentUserProfile);
       if (error || !data) {
-        setMessages((prev) => prev.filter((m) => m.id !== optimisticMsg.id));
+        setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
         if (!textToSend) setInputText(text);
         setSendError(friendlyError(error, 'Não foi possível enviar a mensagem. Tenta de novo.'));
         return;
       }
-      setMessages((prev) => prev.map((m) => (m.id === optimisticMsg.id ? data : m)));
+      setMessages((prev) => prev.map((m) => (m.id === optimistic.id ? data : m)));
     } catch (err) {
-      setMessages((prev) => prev.filter((m) => m.id !== optimisticMsg.id));
+      setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
       if (!textToSend) setInputText(text);
       setSendError(friendlyError(err, 'Não foi possível enviar a mensagem. Tenta de novo.'));
     } finally {
       setSending(false);
+      inputRef.current?.focus();
     }
   };
 
-  const handleKeyDown = (e) => {
+  const onKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
     }
   };
 
-  const formatMsgTime = (iso) => {
-    try {
-      const d = new Date(iso);
-      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    } catch {
-      return '';
-    }
-  };
+  const bubbleShape = (mine, first) =>
+    mine ? `rounded-[20px] rounded-br-[6px] ${first ? '' : 'rounded-tr-[6px]'}` : `rounded-[20px] rounded-bl-[6px] ${first ? '' : 'rounded-tl-[6px]'}`;
+  const canSend = Boolean(inputText.trim()) && !sending;
 
   return (
-    <div className="fixed inset-0 z-[85] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={`Conversa com ${friendName}`}>
-      <motion.div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-      />
-
-      <motion.div
-        className="relative w-full max-w-lg h-[min(85dvh,calc(100dvh-env(safe-area-inset-top,0px)-16px))] rounded-t-[28px] bg-app border border-white/[0.08] border-b-0 flex flex-col overflow-hidden"
-        initial={{ y: '100%' }}
-        animate={{ y: 0 }}
-        exit={{ y: '100%' }}
-        transition={SPRING}
-      >
-        {/* Handle */}
-        <span className="block mx-auto mt-2 w-9 h-1 rounded-full bg-white/15" aria-hidden />
-
-        {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.06] bg-app">
-          <div className="flex items-center gap-3 min-w-0">
-            <Avatar url={friend.avatar_url} name={friendName} size={42} />
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <h3 className="font-heading text-body font-bold text-white truncate">{friendName}</h3>
-                {isVerified && <VerifiedBadge size={14} profile={friend} />}
-                {isCeo && (
-                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover text-[9px] font-bold uppercase">
-                    <Crown className="w-2.5 h-2.5 text-white" aria-hidden="true" />
-                    CEO
-                  </span>
-                )}
-              </div>
-              <p className="text-[12px] text-zinc-400 truncate">
-                {friend.username ? `@${friend.username}` : 'Amigo no AB Fitness'}
-              </p>
-            </div>
+    <motion.div
+      className="fixed inset-0 z-[85] bg-app flex flex-col sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Conversa com ${friendName}`}
+      initial={reduce ? { opacity: 0 } : { x: '100%' }}
+      animate={reduce ? { opacity: 1 } : { x: 0 }}
+      exit={reduce ? { opacity: 0 } : { x: '100%' }}
+      transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+    >
+      <div className="relative w-full sm:max-w-lg flex-1 min-h-0 flex flex-col">
+        {/* Cabeçalho: voltar, quem é, ••• */}
+        <header className="shrink-0 flex items-center gap-2 px-2 pt-[calc(env(safe-area-inset-top,0px)+6px)] pb-2.5 border-b border-white/[0.06] bg-app/90 backdrop-blur-xl">
+          <button type="button" onClick={onClose} aria-label="Voltar" className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-pro hover:bg-white/[0.06] cursor-pointer">
+            <ChevronLeft className="w-6 h-6" strokeWidth={2.2} aria-hidden="true" />
+          </button>
+          <Avatar url={friend.avatar_url} name={friendName} size={38} />
+          <div className="flex-1 min-w-0 ml-1">
+            <p className="flex items-center gap-1.5 min-w-0">
+              <span className="font-heading text-[16px] font-bold text-white truncate">{friendName}</span>
+              {isVerified && <VerifiedBadge size={14} profile={friend} />}
+              {isCeo && (
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover text-[9px] font-bold uppercase shrink-0">
+                  <Crown className="w-2.5 h-2.5" aria-hidden="true" />
+                  CEO
+                </span>
+              )}
+            </p>
+            <p className="text-[12px] text-zinc-400 truncate">{friend.username ? `@${friend.username}` : 'Amigo no AB Fitness'}</p>
           </div>
-          <div className="flex items-center shrink-0">
-            {onModerate && (
-              <button
-                type="button"
-                onClick={() => onModerate(friend)}
-                className="w-11 h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer active:scale-95"
-                aria-label="Denunciar ou bloquear"
-              >
-                <Flag className="w-[18px] h-[18px]" aria-hidden="true" />
+          {onModerate && (
+            <div className="relative shrink-0">
+              <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-label="Mais opções" aria-expanded={menuOpen} className="w-11 h-11 rounded-full flex items-center justify-center text-zinc-300 hover:bg-white/[0.06] cursor-pointer">
+                <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
               </button>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-11 h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer active:scale-95"
-              aria-label="Fechar conversa"
-            >
-              <X className="w-5 h-5" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+              <AnimatePresence>
+                {menuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, y: -4 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-1 top-12 z-10 w-56 origin-top-right rounded-2xl bg-surface-3 border border-white/[0.10] p-1.5 shadow-[0_20px_40px_rgba(0,0,0,0.6)]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onModerate(friend);
+                      }}
+                      className="w-full min-h-[44px] px-3 rounded-xl flex items-center gap-2.5 text-[14px] font-medium text-rose-300 hover:bg-white/[0.06] cursor-pointer"
+                    >
+                      <Flag className="w-4 h-4" aria-hidden="true" />
+                      Denunciar ou bloquear
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+        </header>
 
-        {/* Message Thread */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3 overscroll-contain">
+        {/* Conversa */}
+        <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 pt-3 pb-2" onClick={() => menuOpen && setMenuOpen(false)}>
           {loading ? (
             <div className="p-2">
               <SkeletonList rows={4} label="A carregar mensagens" />
             </div>
           ) : loadError && messages.length === 0 ? (
-            <div role="alert" className="flex flex-col items-center justify-center h-full text-center p-6 space-y-3">
+            <div role="alert" className="h-full flex flex-col items-center justify-center text-center p-6 gap-3">
               <p className="text-sm text-zinc-300">{loadError}</p>
-              <button
-                type="button"
-                onClick={() => setReloadTick((n) => n + 1)}
-                className="min-h-[44px] px-5 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer"
-              >
+              <button type="button" onClick={() => setReloadTick((n) => n + 1)} className="min-h-[44px] px-5 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer">
                 Tentar de novo
               </button>
             </div>
           ) : messages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-center p-6 space-y-2 text-zinc-400">
-              <span className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-300 mb-1">
-                <MessageCircle className="w-6 h-6" strokeWidth={1.5} aria-hidden="true" />
-              </span>
-              <p className="text-body font-bold text-white">Inicia a conversa com {friendName}</p>
-              <p className="text-[12px] text-zinc-400 max-w-xs">
-                Partilha planos de treino, combina horários de ginásio ou motiva o teu amigo!
-              </p>
+            <div className="h-full flex flex-col items-center justify-center text-center px-6 pb-6">
+              <Avatar url={friend.avatar_url} name={friendName} size={76} />
+              <p className="mt-4 font-heading text-[20px] font-bold text-white">Diz olá a {firstName}</p>
+              <p className="mt-1 text-[13px] text-zinc-400 max-w-xs">Combina o próximo treino ou manda força para o PR.</p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                {QUICK_REPLIES.map((phrase) => (
+                  <motion.button
+                    key={phrase}
+                    type="button"
+                    whileTap={{ scale: 0.96 }}
+                    disabled={sending}
+                    onClick={() => handleSend(phrase)}
+                    className="min-h-[44px] px-4 rounded-full border border-pro/40 bg-pro/10 text-[13px] font-semibold text-white cursor-pointer disabled:opacity-40"
+                  >
+                    {phrase}
+                  </motion.button>
+                ))}
+              </div>
             </div>
           ) : (
-            messages.map((m) => {
-              const isMine = m.sender_id === currentUserId;
-              return (
-                <div key={m.id} className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
-                  <div
-                    className={`max-w-[78%] px-4 py-2.5 rounded-2xl text-[14px] leading-relaxed break-words ${
-                      isMine
-                        ? 'bg-accent text-white rounded-br-xs shadow-md'
-                        : 'bg-surface-2 border border-white/[0.08] text-zinc-100 rounded-bl-xs'
-                    }`}
+            <ol aria-label="Mensagens" className="flex flex-col">
+              {thread.map((item) => {
+                if (item.type === 'day') {
+                  return (
+                    <li key={item.key} className="self-center my-3 px-3 py-1 rounded-full bg-white/[0.05] text-[11px] font-semibold text-zinc-400 first-letter:uppercase">
+                      {item.label}
+                    </li>
+                  );
+                }
+                const { msg, mine, first, last } = item;
+                const pending = String(msg.id).startsWith('temp_');
+                const isNew = initialIds.current && !initialIds.current.has(String(msg.id));
+                return (
+                  <motion.li
+                    key={item.key}
+                    initial={isNew && !reduce ? { opacity: 0, y: 10, scale: 0.97 } : false}
+                    animate={{ opacity: pending ? 0.65 : 1, y: 0, scale: 1 }}
+                    transition={SPRING}
+                    className={`flex items-end gap-2 ${mine ? 'justify-end' : 'justify-start'} ${first ? 'mt-3' : 'mt-0.5'}`}
                   >
-                    {m.content}
-                  </div>
-                  <span className="text-[10px] text-zinc-400 mt-1 px-1 tabular-nums">
-                    {formatMsgTime(m.created_at)}
-                  </span>
-                </div>
-              );
-            })
+                    {!mine && (
+                      <span className="w-7 shrink-0">{last && <Avatar url={friend.avatar_url} name={friendName} size={28} />}</span>
+                    )}
+                    <div className={`max-w-[76%] flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
+                      <p
+                        className={`px-3.5 py-2 text-[15px] leading-snug whitespace-pre-wrap break-words ${bubbleShape(mine, first)} ${
+                          mine ? 'bg-gradient-to-b from-pro-cta to-pro-strong text-white' : 'bg-surface-3 border border-white/[0.06] text-zinc-100'
+                        }`}
+                      >
+                        {msg.content}
+                      </p>
+                      {last && (
+                        <span className="mt-1 px-1 text-[10.5px] text-zinc-500 tabular-nums">
+                          {pending ? 'A enviar' : timeLabel(msg.created_at)}
+                          {mine && msg.id === seenId && <span className="text-pro font-semibold"> · Visto</span>}
+                        </span>
+                      )}
+                    </div>
+                  </motion.li>
+                );
+              })}
+            </ol>
           )}
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Quick Replies Bar */}
-        <div className="px-4 py-1.5 flex items-center gap-1.5 border-t border-white/[0.04] bg-surface-2/30 overflow-x-auto no-scrollbar">
-          {QUICK_REACTIONS.map((phrase) => (
-            <button
-              key={phrase}
-              type="button"
-              disabled={sending}
-              onClick={() => handleSend(phrase)}
-              className="min-h-[44px] px-3.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-[12px] font-medium text-zinc-200 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer active:scale-95 shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {phrase}
-            </button>
-          ))}
         </div>
 
         {sendError && (
-          <p role="alert" className="px-4 py-1.5 text-[12px] text-rose-400 bg-rose-500/10 border-t border-rose-500/20">
+          <p role="alert" className="mx-3 mb-1 px-3 py-2 rounded-xl text-[12px] text-rose-300 bg-rose-500/10">
             {sendError}
           </p>
         )}
 
-        {/* Input Bar */}
-        <div className="p-3 bg-surface-2/60 border-t border-white/[0.08] flex items-center gap-2 pb-[calc(env(safe-area-inset-bottom,0px)+12px)]">
-          <input
-            type="text"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={`Mensagem para ${friendName}...`}
-            className="flex-1 min-h-[46px] px-4 rounded-2xl bg-surface border border-white/[0.08] text-base sm:text-[14px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
-          />
-          <motion.button
-            type="button"
-            whileTap={TAP}
-            onClick={() => handleSend()}
-            disabled={!inputText.trim() || sending}
-            className="w-12 h-[46px] rounded-2xl bg-primary text-app flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0 font-bold"
-            aria-label="Enviar mensagem"
-          >
-            <Send className="w-4 h-4" aria-hidden="true" />
-          </motion.button>
+        {/* Composer */}
+        <div className="shrink-0 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] border-t border-white/[0.06] bg-app">
+          <div className="flex items-end gap-2 rounded-[24px] bg-white/[0.06] border border-white/[0.08] focus-within:border-pro/50 pl-4 pr-1.5 py-1.5 transition-colors">
+            <label htmlFor="dm-input" className="sr-only">Mensagem para {friendName}</label>
+            <textarea
+              id="dm-input"
+              ref={inputRef}
+              rows={1}
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              onKeyDown={onKeyDown}
+              placeholder="Mensagem"
+              maxLength={1000}
+              className="flex-1 min-h-[34px] py-1.5 bg-transparent resize-none text-base sm:text-[15px] leading-snug text-white placeholder:text-zinc-500 focus:outline-none"
+            />
+            <motion.button
+              type="button"
+              whileTap={canSend ? { scale: 0.9 } : undefined}
+              onClick={() => handleSend()}
+              disabled={!canSend}
+              aria-label="Enviar mensagem"
+              className={`w-[34px] h-[34px] shrink-0 rounded-full flex items-center justify-center transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                canSend ? 'bg-gradient-to-b from-pro-cta to-pro-strong text-white' : 'bg-white/[0.08] text-zinc-500'
+              }`}
+            >
+              <ArrowUp className="w-[18px] h-[18px]" strokeWidth={2.5} aria-hidden="true" />
+            </motion.button>
+          </div>
         </div>
-      </motion.div>
-    </div>
+      </div>
+    </motion.div>
   );
 }
-

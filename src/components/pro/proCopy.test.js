@@ -1,13 +1,28 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { firstNameOf, goalPhrase, openingCopy, pillarsFor, ctaLabel, REASON_TITLES, PRO_PILLARS, COMPARISON_ROWS } from './proCopy.js';
+import { firstNameOf, goalPhrase, openingCopy, pillarsFor, ctaLabel, REASON_TITLES, PRO_PILLARS, PRO_CARD, FREE_CARD, plansHeadline, faqItems } from './proCopy.js';
 
 const allCopy = () => [
   ...Object.values(REASON_TITLES),
   ...PRO_PILLARS.flatMap((p) => [p.title, p.line]),
-  ...COMPARISON_ROWS.map((r) => r.label),
-  ...Object.values(openingCopy({ name: 'Ana', profile: { primaryGoal: 'strength' } }))
+  ...PRO_CARD.rows, PRO_CARD.tagline, PRO_CARD.footer,
+  ...FREE_CARD.rows.map((r) => r.label), FREE_CARD.tagline, FREE_CARD.footer,
+  ...Object.values(openingCopy({ name: 'Ana', profile: { primaryGoal: 'strength' } })),
+  ...Object.values(plansHeadline({ trialDays: 7, name: 'Ana' })),
+  ...['apple', 'web'].flatMap((store) => faqItems({ trialDays: 7, store }).flatMap((f) => [f.q, f.a]))
 ];
+
+describe('cena dos planos', () => {
+  it('topo e FAQ seguem o teste e a loja', () => {
+    assert.equal(plansHeadline({ trialDays: 7 }).eyebrow, '7 dias grátis no plano anual');
+    assert.equal(plansHeadline({}).eyebrow, 'AB Fitness PRO');
+    assert.equal(PRO_CARD.rows.length, FREE_CARD.rows.length);
+    assert.equal(plansHeadline({ name: 'Ana' }).title, 'Ana, deixa de estagnar na carga.');
+    assert.equal(faqItems({ trialDays: 0 })[0].id, 'cancel');
+    assert.match(faqItems({ trialDays: 7, store: 'apple' })[0].a, /No dia 5 avisamos-te/);
+    assert.equal(/avisamos/.test(faqItems({ trialDays: 7, store: 'web' })[0].a), false);
+  });
+});
 
 describe('copy do PRO', () => {
   it('personaliza nome e objetivo', () => {

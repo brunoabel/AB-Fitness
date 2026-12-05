@@ -52,11 +52,11 @@ export default function Navigation({ activeTab, onTabChange }) {
                 className="relative z-10 flex flex-col items-center gap-0.5"
               >
                 <Icon
-                  className={`w-[20px] h-[20px] ${isActive ? 'text-white' : 'text-zinc-400'}`}
-                  strokeWidth={1.75}
+                  className={`w-[20px] h-[20px] ${isActive ? 'text-pro' : 'text-zinc-400'}`}
+                  strokeWidth={isActive ? 2.1 : 1.75}
                   aria-hidden="true"
                 />
-                <span className={`text-[10px] font-medium leading-none tracking-tight ${isActive ? 'text-white' : 'text-zinc-400'}`}>
+                <span className={`text-[10px] font-medium leading-none tracking-tight ${isActive ? 'text-white font-semibold' : 'text-zinc-400'}`}>
                   {tab.label}
                 </span>
               </motion.span>

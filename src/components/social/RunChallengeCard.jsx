@@ -40,7 +40,7 @@ export default function RunChallengeCard({ challenge, myKm }) {
 
       <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
         <div
-          className={`h-full rounded-full transition-all duration-500 ${prog.next ? 'bg-white' : 'bg-emerald-400'}`}
+          className={`h-full rounded-full transition-all duration-500 ${prog.next ? 'bg-gradient-to-r from-pro-strong to-pro' : 'bg-emerald-400'}`}
           style={{ width: `${Math.max(prog.km > 0 ? 4 : 0, prog.pct)}%` }}
         />
       </div>

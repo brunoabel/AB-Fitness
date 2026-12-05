@@ -199,7 +199,7 @@ export default function ProExperience({ onClose, source = 'menu', initialScene =
                 {scene === 0 && <SceneCoachOpen copy={copy} />}
                 {scene === 1 && <SceneAdaptivePlan points={points} session={session} />}
                 {scene === 2 && <SceneAthleteCard cardProfile={cardProfile} metrics={metrics} isPro={isPro} />}
-                {scene === 3 && <ScenePlans offer={offer} isPro={isPro} onClose={close} onActivated={onClose} />}
+                {scene === 3 && <ScenePlans offer={offer} isPro={isPro} name={name} onClose={close} onActivated={onClose} />}
               </div>
             </motion.section>
           </AnimatePresence>

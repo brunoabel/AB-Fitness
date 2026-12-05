@@ -161,8 +161,8 @@ export default function ProfileDashboard({ history = [], postsCount = 0, renderP
                 }}
                 className="group w-full min-h-[52px] pl-3.5 flex items-center gap-3 text-left cursor-pointer touch-manipulation active:bg-white/[0.05] transition-colors"
               >
-                <span className="shrink-0 w-[30px] h-[30px] rounded-[9px] bg-surface-3 flex items-center justify-center">
-                  <Icon className="w-[17px] h-[17px] text-white" strokeWidth={1.9} aria-hidden="true" />
+                <span className="shrink-0 w-[30px] h-[30px] rounded-[9px] bg-pro/15 flex items-center justify-center">
+                  <Icon className="w-[17px] h-[17px] text-pro" strokeWidth={1.9} aria-hidden="true" />
                 </span>
                 <span
                   className={`flex-1 min-w-0 min-h-[52px] pr-3 flex items-center gap-2 ${

@@ -1,11 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
+import AnimatedPrice from './AnimatedPrice';
+import { EASE, SPRING } from './experience/motionSpec';
 import { startProCheckout, openBillingPortal } from '../../services/billingService';
 import { purchaseNativePlan, restoreNativePurchases } from '../../platform/nativePurchases.js';
 import { useAuth } from '../../context';
 import { triggerHaptic } from '../../utils/audio';
-import { billingTerms, monthlyEquivalent, trialTimeline } from '../../utils/priceDisplay';
+import { annualizedMonthly, billingTerms, monthlyEquivalent, perSessionPrice, trialTimeline } from '../../utils/priceDisplay';
 import { trackFunnel } from '../../services/funnelEvents';
 import { scheduleTrialReminder } from '../../platform/nativeNotifications.js';
 import { friendlyError } from '../ui/friendlyError';
@@ -19,11 +23,13 @@ const ACTIVATION_POLL_MS = 2000;
 
 /**
  * Bloco de compra partilhado pela apresentação (cena 4) e pela folha de upgrade.
- * Ordem (3.1.2): linha temporal do teste, planos com o preço faturado em destaque, CTA único, "Continuar grátis",
- * termos da renovação, Restaurar compras, Termos e Privacidade.
+ * Ordem (3.1.2): cartões Anual (faixa "Melhor valor", âncora riscada, custo por treino) e Mensal, com o valor
+ * faturado como maior texto de preço; CTA safira único; resumo da cobrança com transição numérica; "Continuar grátis";
+ * linha temporal do teste; termos da renovação; Restaurar compras; Termos e Privacidade.
  * `offer`: resultado de useProOffer(). `plan`: 'pro' | 'trainer'.
+ * `floatingCta`: mostra o CTA fixo no fundo do ecrã sempre que o CTA normal não está à vista (paywall longo).
  */
-export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default', showTimeline = true, onActivated, onContinueFree }) {
+export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default', showTimeline = true, floatingCta = false, onActivated, onContinueFree }) {
   const { user, refreshProfile, isPro, hasSubscription, trainerSubscriptionActive } = useAuth();
   const isTrainerPlan = plan === 'trainer';
   const planActivated = isTrainerPlan ? Boolean(trainerSubscriptionActive) : Boolean(isPro);
@@ -37,7 +43,21 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
   const [message, setMessage] = useState('');
   const [alreadySubscribed, setAlreadySubscribed] = useState(false);
   const [activating, setActivating] = useState(false);
+  const reduce = useReducedMotion();
+  const dotId = useId();
+  // Dias por semana do perfil para o "por treino" (sem perfil, a linha fica só com o equivalente mensal)
+  const sessionsPerWeek = useMemo(() => getLocalFitnessProfile()?.daysPerWeek, []);
+  const [ctaEl, setCtaEl] = useState(null);
+  const [ctaOffscreen, setCtaOffscreen] = useState(false);
   const onActivatedRef = useRef(onActivated);
+
+  // CTA flutuante: aparece quando o CTA normal sai do ecrã (abaixo ou acima), some quando volta a estar à vista
+  useEffect(() => {
+    if (!floatingCta || !ctaEl || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([entry]) => setCtaOffscreen(!entry.isIntersecting), { threshold: 0.6 });
+    io.observe(ctaEl);
+    return () => io.disconnect();
+  }, [floatingCta, ctaEl]);
   useEffect(() => {
     onActivatedRef.current = onActivated;
   }, [onActivated]);
@@ -158,58 +178,87 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
     );
   }
 
-  const options = isTrainerPlan
-    ? []
-    : [
-        { id: 'annual', label: 'Anual', p: plans.annual, per: 'por ano', sub: plans.annual ? `${monthlyEquivalent(plans.annual)}/mês` : '', badge: savings > 0 ? `Poupa ${savings}%` : null },
-        { id: 'monthly', label: 'Mensal', p: plans.monthly, per: 'por mês', sub: '', badge: null }
-      ].filter((o) => o.p?.priceString);
-
+  const monthlyEq = plans.annual ? monthlyEquivalent(plans.annual) : '';
+  const perSession = perSessionPrice(plans.annual, sessionsPerWeek);
   const unavailable = !webCheckout && !nativeReady;
+  const pickBilling = (id) => {
+    if (id === billing) return;
+    triggerHaptic(8);
+    setBilling(id);
+  };
+  // Cartões: o anual primeiro, com faixa, âncora riscada e custo por treino; o mensal simples ao lado serve de âncora
+  const cards = isTrainerPlan
+    ? plans.trainer?.priceString
+      ? [{ id: 'trainer', title: 'Personal Trainer', p: plans.trainer, per: 'por mês' }]
+      : []
+    : [
+        hasAnnual && {
+          id: 'annual',
+          title: 'Anual',
+          p: plans.annual,
+          per: 'por ano',
+          anchor: annualizedMonthly(plans.monthly, plans.annual),
+          detail: [monthlyEq && `${monthlyEq}/mês`, perSession && `${perSession} por treino`].filter(Boolean).join(' · '),
+          ribbon: savings > 0 ? `Melhor valor · Poupa ${savings}%` : 'Melhor valor'
+        },
+        plans.monthly?.priceString && { id: 'monthly', title: 'Mensal', p: plans.monthly, per: 'por mês' }
+      ].filter(Boolean);
+  const selectable = cards.length > 1;
+  const ctaText = activating ? 'A ativar o teu plano' : alreadySubscribed ? 'Gerir subscrição' : ctaLabel({ trialDays, isTrainer: isTrainerPlan });
 
   return (
     <div className="space-y-4">
-      {timeline.length > 0 && (
-        <ol className="relative pl-5 space-y-3" aria-label="Como funciona o teste grátis">
-          <span aria-hidden="true" className="absolute left-[5px] top-1.5 bottom-1.5 w-px bg-white/[0.12]" />
-          {timeline.map((step, i) => (
-            <li key={step.label} className="relative">
-              <span aria-hidden="true" className={`absolute -left-5 top-1 w-[11px] h-[11px] rounded-full border ${i === 0 ? 'bg-white border-white' : 'bg-app border-white/40'}`} />
-              <p className="text-[13px] leading-snug"><span className="font-semibold text-white">{step.label}:</span> <span className="text-zinc-300">{step.text}</span></p>
-            </li>
-          ))}
-        </ol>
-      )}
-
-      {options.length > 0 && (
-        <div role="radiogroup" aria-label="Periodicidade" className="space-y-2">
-          {options.map((opt) => {
-            const on = billing === opt.id;
+      {cards.length > 0 && (
+        <div role={selectable ? 'radiogroup' : undefined} aria-label={selectable ? 'Escolhe o plano' : undefined} className="space-y-3 pt-2">
+          {cards.map((c) => {
+            const on = !selectable || billing === c.id;
+            const Tag = selectable ? motion.button : motion.div;
             return (
-              <motion.button
-                key={opt.id}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => {
-                  triggerHaptic(8);
-                  setBilling(opt.id);
-                }}
-                className={`w-full min-h-[64px] rounded-2xl border px-4 py-3 text-left flex items-center justify-between gap-3 cursor-pointer transition-colors ${on ? 'bg-accent/70 border-accent-hover' : 'bg-white/[0.03] border-white/[0.08]'}`}
+              <Tag
+                key={c.id}
+                {...(selectable ? { type: 'button', role: 'radio', 'aria-checked': on, onClick: () => pickBilling(c.id), whileTap: { scale: 0.98 } } : {})}
+                className={`relative block w-full text-left rounded-2xl border px-4 pb-3.5 ${c.ribbon ? 'pt-5' : 'pt-3.5'} transition-[background-color,border-color,box-shadow] duration-300 ${selectable ? 'cursor-pointer' : ''} ${
+                  on ? 'border-pro bg-pro/[0.09] shadow-[0_14px_40px_-16px_var(--color-pro-glow)]' : 'border-white/[0.10] bg-white/[0.02]'
+                }`}
               >
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2">
-                    <span className="text-[13px] font-semibold text-zinc-200">{opt.label}</span>
-                    {opt.badge && <span className="text-[11px] font-semibold text-white bg-white/[0.12] rounded-full px-2 py-0.5">{opt.badge}</span>}
+                {/* Passagem de luz no cartão recomendado sempre que fica selecionado */}
+                {on && c.ribbon && !reduce && (
+                  <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
+                    <motion.span
+                      className="absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.10] to-transparent will-change-transform"
+                      initial={{ x: '-120%' }}
+                      animate={{ x: '420%' }}
+                      transition={{ duration: 1.1, delay: 0.2, ease: EASE }}
+                    />
                   </span>
-                  {opt.sub && <span className="block mt-0.5 text-[12px] text-zinc-400 tabular-nums">{opt.sub}</span>}
+                )}
+                {c.ribbon && (
+                  <span className="absolute -top-2.5 left-4 rounded-full bg-gradient-to-r from-pro-cta to-pro-strong px-2.5 py-[3px] text-[10.5px] font-bold uppercase tracking-wider text-white tabular-nums">
+                    {c.ribbon}
+                  </span>
+                )}
+                <span className="relative flex items-center gap-3">
+                  {selectable && (
+                    <span aria-hidden="true" className={`shrink-0 w-[22px] h-[22px] rounded-full border-2 inline-flex items-center justify-center transition-colors ${on ? 'border-pro' : 'border-white/25'}`}>
+                      {on && <motion.span layoutId={dotId} transition={SPRING} className="w-[10px] h-[10px] rounded-full bg-pro" />}
+                    </span>
+                  )}
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[16px] font-semibold text-white">{c.title}</span>
+                    {c.detail && <span className="block mt-0.5 text-[12px] text-zinc-300 tabular-nums">{c.detail}</span>}
+                  </span>
+                  <span className="shrink-0 text-right">
+                    {c.anchor && (
+                      <span className="block text-[12px] text-zinc-500 tabular-nums">
+                        <span className="sr-only">12 meses no mensal: </span>
+                        <s>{c.anchor}</s>
+                      </span>
+                    )}
+                    <span className="block font-display text-[24px] leading-tight font-bold text-white tabular-nums tracking-tight">{c.p.priceString}</span>
+                    <span className="block text-[11px] text-zinc-400">{c.per}</span>
+                  </span>
                 </span>
-                <span className="text-right shrink-0">
-                  <span className="block font-display text-[17px] font-bold text-white tabular-nums">{opt.p.priceString}</span>
-                  <span className="block text-[12px] text-zinc-400">{opt.per}</span>
-                </span>
-              </motion.button>
+              </Tag>
             );
           })}
         </div>
@@ -230,21 +279,86 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
         </p>
       ) : (
         <motion.button
+          ref={setCtaEl}
           type="button"
           whileTap={{ scale: 0.98 }}
           onClick={alreadySubscribed ? handleManage : handleBuy}
           disabled={busy || loading || (!webCheckout && !chosen)}
-          className="w-full min-h-[54px] inline-flex items-center justify-center gap-2 bg-primary text-app font-semibold text-[16px] rounded-full px-4 disabled:opacity-60 cursor-pointer"
+          className="relative overflow-hidden w-full min-h-[58px] inline-flex items-center justify-center gap-2 rounded-full px-4 bg-gradient-to-b from-pro-cta to-pro-strong text-white font-bold text-[17px] tracking-tight border border-white/15 shadow-[0_16px_40px_-14px_var(--color-pro-glow)] disabled:opacity-60 cursor-pointer"
         >
-          {(status === 'loading' || activating) && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-          {activating ? 'A ativar o teu plano' : alreadySubscribed ? 'Gerir subscrição' : ctaLabel({ trialDays, isTrainer: isTrainerPlan })}
+          {/* Passagem de luz periódica: o olhar volta ao CTA sem brilho permanente; desligada com movimento reduzido */}
+          {!reduce && !loading && !busy && chosen?.priceString && (
+            <motion.span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 w-1/4 -skew-x-12 pointer-events-none bg-gradient-to-r from-transparent via-white/30 to-transparent will-change-transform"
+              initial={{ x: '-150%' }}
+              animate={{ x: '550%' }}
+              transition={{ duration: 1.2, delay: 1.2, repeat: Infinity, repeatDelay: 3.2, ease: EASE }}
+            />
+          )}
+          {(status === 'loading' || activating) && <Loader2 className="relative w-4 h-4 animate-spin" aria-hidden="true" />}
+          <span className="relative">{ctaText}</span>
         </motion.button>
       )}
 
+      {floatingCta &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {ctaOffscreen && !unavailable && !alreadySubscribed && chosen?.priceString && (
+              <motion.div
+                key="floating-cta"
+                initial={reduce ? { opacity: 0 } : { y: '110%' }}
+                animate={reduce ? { opacity: 1 } : { y: 0 }}
+                exit={reduce ? { opacity: 0 } : { y: '110%' }}
+                transition={SPRING}
+                className="fixed inset-x-0 bottom-0 z-[96] px-6 pt-6 pb-[calc(env(safe-area-inset-bottom,0px)+14px)] bg-gradient-to-t from-app via-app/95 to-transparent pointer-events-none"
+              >
+                <div className="max-w-md mx-auto pointer-events-auto">
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.98 }}
+                    onClick={handleBuy}
+                    disabled={busy || loading}
+                    className="w-full min-h-[54px] inline-flex items-center justify-center gap-2 rounded-full px-4 bg-gradient-to-b from-pro-cta to-pro-strong text-white font-bold text-[16px] tracking-tight border border-white/15 shadow-[0_16px_40px_-14px_var(--color-pro-glow)] disabled:opacity-60 cursor-pointer"
+                  >
+                    {(status === 'loading' || activating) && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                    {ctaText}
+                  </motion.button>
+                  <p className="mt-1.5 text-center text-[11px] text-zinc-400 tabular-nums">
+                    {`${trialDays > 0 ? 'Sem cobrança hoje. Depois, ' : ''}${chosen.priceString} ${period === 'year' ? 'por ano' : 'por mês'}.`}
+                  </p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
+
+      {!unavailable && chosen?.priceString && !alreadySubscribed && (
+        <p className="-mt-1 text-[12px] text-zinc-300 text-center tabular-nums">
+          {trialDays > 0 ? 'Sem cobrança hoje. Depois, ' : ''}
+          <AnimatedPrice plan={chosen} className="font-semibold text-white" />
+          {` ${period === 'year' ? 'por ano' : 'por mês'}. Cancelas quando quiseres.`}
+        </p>
+      )}
+
       {onContinueFree && (
-        <button type="button" onClick={onContinueFree} className="w-full min-h-[44px] text-[14px] font-medium text-zinc-300 hover:text-white cursor-pointer">
+        <button type="button" onClick={onContinueFree} className="w-full min-h-[44px] text-[14px] font-medium text-zinc-400 hover:text-white cursor-pointer">
           Continuar grátis
         </button>
+      )}
+
+      {timeline.length > 0 && (
+        <ol className="relative pl-5 space-y-3 rounded-2xl" aria-label="Como funciona o teste grátis">
+          <span aria-hidden="true" className="absolute left-[5px] top-1.5 bottom-1.5 w-px bg-gradient-to-b from-pro to-white/[0.12]" />
+          {timeline.map((step, i) => (
+            <li key={step.label} className="relative">
+              <span aria-hidden="true" className={`absolute -left-5 top-1 w-[11px] h-[11px] rounded-full border ${i === 0 ? 'bg-pro border-pro' : 'bg-app border-white/40'}`} />
+              <p className="text-[13px] leading-snug"><span className="font-semibold text-white">{step.label}:</span> <span className="text-zinc-300">{step.text}</span></p>
+            </li>
+          ))}
+        </ol>
       )}
 
       {chosen?.priceString && (

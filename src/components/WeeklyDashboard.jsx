@@ -398,7 +398,7 @@ export default function WeeklyDashboard({
               >
                 <span
                   className={`text-[11px] font-semibold uppercase tracking-tight transition-colors ${
-                    isDaySelected ? 'text-white' : isDayToday ? 'text-zinc-200' : 'text-zinc-400 group-hover:text-zinc-200'
+                    isDaySelected ? 'text-pro' : isDayToday ? 'text-zinc-200' : 'text-zinc-400 group-hover:text-zinc-200'
                   }`}
                 >
                   {day.shortName}
@@ -407,25 +407,25 @@ export default function WeeklyDashboard({
                 <span
                   className={`w-9 h-9 rounded-full border flex items-center justify-center transition-[background-color,border-color,transform] duration-150 ease-out active:scale-95 ${
                     isDaySelected
-                      ? 'bg-white text-black border-white'
+                      ? 'bg-gradient-to-b from-pro-cta to-pro-strong text-white border-pro shadow-[0_8px_20px_-10px_var(--color-pro-glow)]'
                       : isDayToday
                         ? 'bg-white/[0.06] text-white border-white/25'
                         : 'bg-transparent text-zinc-500 border-white/[0.07] group-hover:border-white/[0.15]'
                   }`}
                 >
                   {isDone ? (
-                    <Check className={`w-4 h-4 stroke-[2.5] ${isDaySelected ? 'text-black' : 'text-emerald-400'}`} aria-hidden="true" />
+                    <Check className={`w-4 h-4 stroke-[2.5] ${isDaySelected ? 'text-white' : 'text-emerald-400'}`} aria-hidden="true" />
                   ) : day.isRestDay ? (
                     <span
                       className={`w-2.5 h-[2px] rounded-full ${
-                        isDaySelected ? 'bg-black/60' : 'bg-zinc-600'
+                        isDaySelected ? 'bg-white/70' : 'bg-zinc-600'
                       }`}
                     />
                   ) : (
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
                         isDaySelected
-                          ? 'bg-black'
+                          ? 'bg-white'
                           : isDayToday
                             ? 'bg-white/80'
                             : 'bg-zinc-600'
@@ -578,7 +578,7 @@ export default function WeeklyDashboard({
                   triggerHaptic(20);
                   startSelected();
                 }}
-                className="w-full min-h-[54px] py-3.5 px-6 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-[15px] flex items-center justify-center gap-2.5 cursor-pointer select-none"
+                className="w-full min-h-[54px] py-3.5 px-6 rounded-full glass-btn-pro font-bold text-[15px] flex items-center justify-center gap-2.5 cursor-pointer select-none"
               >
                 <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
                 <span>{isSelectedDayCompleted ? 'Rever treino' : 'Iniciar treino'}</span>

@@ -610,6 +610,42 @@ export async function listDirectMessages(currentUserId, friendId) {
   return { data: localMsgs, error: null };
 }
 
+/**
+ * Mensagens recentes de todas as conversas (minhas e para mim), mais recente primeiro, para a caixa de entrada.
+ * A RLS (friend_messages_select) já limita às conversas onde sou remetente ou destinatário.
+ */
+export async function listRecentMessages(currentUserId, limit = 300) {
+  if (!canUseSocial(currentUserId) || !UUID_RE.test(currentUserId)) return { data: [], error: null };
+  try {
+    const { data, error } = await supabase
+      .from('friend_messages')
+      .select('id, sender_id, receiver_id, content, created_at, read_at')
+      .or(`sender_id.eq.${currentUserId},receiver_id.eq.${currentUserId}`)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) return { data: [], error: error.message };
+    return { data: data || [], error: null };
+  } catch (err) {
+    return { data: [], error: err?.message || 'Falha ao carregar conversas.' };
+  }
+}
+
+/** Marca como lidas as mensagens do amigo para mim (a RLS só deixa o destinatário mexer em read_at). */
+export async function markConversationRead(currentUserId, friendId) {
+  if (!canUseSocial(currentUserId) || !UUID_RE.test(currentUserId) || !UUID_RE.test(friendId)) return { error: null };
+  try {
+    const { error } = await supabase
+      .from('friend_messages')
+      .update({ read_at: new Date().toISOString() })
+      .eq('sender_id', friendId)
+      .eq('receiver_id', currentUserId)
+      .is('read_at', null);
+    return { error: error?.message || null };
+  } catch (err) {
+    return { error: err?.message || 'Falha ao marcar como lida.' };
+  }
+}
+
 export async function sendDirectMessage(currentUserId, friendId, content, senderProfile = null) {
   const trimmed = (content || '').trim();
   if (!trimmed) return { data: null, error: 'Mensagem vazia' };

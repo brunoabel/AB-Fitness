@@ -65,6 +65,22 @@ export function savingsPct(monthly, annual) {
   return pct > 0 ? pct : 0;
 }
 
+/** "59,88 €": 12 meses do mensal, âncora riscada do anual (vazio se as moedas não coincidirem). */
+export function annualizedMonthly(monthly, annual) {
+  const m = Number(monthly?.price);
+  if (!(m > 0)) return '';
+  if (annual?.currencyCode && monthly.currencyCode && annual.currencyCode !== monthly.currencyCode) return '';
+  return formatMoney(Math.round(m * 12 * 100) / 100, monthly.currencyCode);
+}
+
+/** "0,16 €": custo do anual por treino, a partir dos dias por semana do perfil (arredondado para baixo). */
+export function perSessionPrice(annual, sessionsPerWeek) {
+  const a = Number(annual?.price);
+  const days = Math.round(Number(sessionsPerWeek));
+  if (!(a > 0) || !(days >= 1 && days <= 7)) return '';
+  return formatMoney(Math.floor((a / (days * 52)) * 100) / 100, annual.currencyCode);
+}
+
 /**
  * Texto legal do plano escolhido (3.1.2(c)).
  * @param {{ priceString: string, period: 'year'|'month', trialDays?: number, store?: 'apple'|'web' }} p

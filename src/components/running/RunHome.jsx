@@ -241,7 +241,7 @@ export default function RunHome({
                 }}
                 className={`min-h-[44px] px-4 rounded-full border text-xs font-semibold whitespace-nowrap transition-[background-color,border-color,color] duration-150 cursor-pointer ${
                   active
-                    ? 'bg-white border-white text-black'
+                    ? 'bg-pro/15 border-pro text-white'
                     : 'bg-transparent border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/[0.16]'
                 }`}
               >
@@ -283,7 +283,7 @@ export default function RunHome({
                     }}
                     className={`min-h-[44px] px-4 rounded-full border text-xs font-semibold whitespace-nowrap transition-[background-color,border-color,color] duration-150 cursor-pointer ${
                       active
-                        ? 'bg-accent/70 border-accent-hover text-white'
+                        ? 'bg-pro/15 border-pro text-white'
                         : 'bg-transparent border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/[0.16]'
                     }`}
                   >
@@ -326,7 +326,7 @@ export default function RunHome({
         <button
           type="button"
           onClick={handleRequestStartRun}
-          className="w-full min-h-[58px] py-4 px-6 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-base flex items-center justify-center gap-2.5 cursor-pointer"
+          className="w-full min-h-[58px] py-4 px-6 rounded-full glass-btn-pro font-bold text-base flex items-center justify-center gap-2.5 cursor-pointer"
         >
           <Play className="w-5 h-5 fill-current" aria-hidden="true" />
           <span>
