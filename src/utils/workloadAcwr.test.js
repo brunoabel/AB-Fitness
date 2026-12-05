@@ -101,3 +101,13 @@ describe('subjectiveReadiness — Prontidão Subjetiva Pré-Treino', () => {
     assert.equal(getSubjectiveReadinessToday({ today: day2, storage }), null);
   });
 });
+
+import { acwrTrend } from './workloadAcwr.js';
+import { test as trendTest } from 'node:test';
+import assertTrend from 'node:assert/strict';
+trendTest('tendência do ACWR tem um ponto por dia, do mais antigo para hoje', () => {
+  const t = acwrTrend({ workouts: [], runs: [], football: [], days: 28 });
+  assertTrend.equal(t.length, 28);
+  assertTrend.equal(t[0].daysAgo, 27);
+  assertTrend.equal(t[27].daysAgo, 0);
+});

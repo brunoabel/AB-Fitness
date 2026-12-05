@@ -9,6 +9,8 @@ import { KIND_LABEL, planFor } from '../../data/recoveryProtocols';
 import { HEAT_GRADIENT, STATUS_LABEL, sinceLabel } from './heat';
 import { triggerHaptic } from '../../utils/audio';
 import { isNativeApp } from '../../platform/native.js';
+import { useAuth } from '../../context';
+import { useProPaywall } from '../../hooks/useProPaywall';
 
 const ADVICE = {
   fatigued: 'Evita carga pesada neste grupo hoje. Alongar e libertar ajuda a circulação sem atrasar a recuperação.',
@@ -64,6 +66,8 @@ function Drill({ drill, open, onToggle }) {
 
 /** Folha do músculo tocado: estado de fadiga e o plano de recuperação (ou prevenção, se estiver fresco). */
 export default function RecoverySheet({ muscle, onClose }) {
+  const { hasProAccess } = useAuth();
+  const { openSheet } = useProPaywall();
   const { mode, drills } = planFor(muscle.id, muscle.fatigue);
   const [openId, setOpenId] = useState(null);
   const since = sinceLabel(muscle.lastTrainedAt);
@@ -78,7 +82,15 @@ export default function RecoverySheet({ muscle, onClose }) {
           </p>
           <p className="pb-1 text-right text-[13px] text-zinc-400">
             <span className="block text-body font-semibold text-white">{STATUS_LABEL[muscle.status]}</span>
-            {muscle.hoursToRecovered > 0 ? `Fresco em cerca de ${muscle.hoursToRecovered} h` : 'Pronto para treinar'}
+            {muscle.hoursToRecovered <= 0 ? (
+              'Pronto para treinar'
+            ) : hasProAccess ? (
+              `Fresco em cerca de ${muscle.hoursToRecovered} h`
+            ) : (
+              <button type="button" onClick={() => openSheet('recovery')} className="min-h-[44px] -my-3 text-[13px] text-zinc-300 underline underline-offset-2 cursor-pointer">
+                Quando fica fresco?
+              </button>
+            )}
           </p>
         </div>
         <p className="mt-1 text-[13px] text-zinc-400">de fadiga{since ? `, último estímulo ${since}` : ', sem carga nas últimas 72 h'}</p>

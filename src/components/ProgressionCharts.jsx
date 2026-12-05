@@ -12,7 +12,7 @@ import { getWorkoutHistory, getRunsHistory } from '../utils/storage';
 import { getCatalogEntry } from '../data/exerciseMedia';
 import { regionsForExercise, MUSCLE_REGIONS } from '../data/muscleRegions';
 import { parseSessionTime } from '../utils/muscleFatigue';
-import { computeWorkloadACWR } from '../utils/workloadAcwr';
+import { computeWorkloadACWR, acwrTrend } from '../utils/workloadAcwr';
 
 import { getFootballSessions } from '../utils/football';
 import { useAuth } from '../context';
@@ -127,6 +127,26 @@ export function computeWeeklyVolumeByMuscle(history = []) {
   return volumeMap;
 }
 
+/** Tendência do ACWR (28 dias) com a zona ótima 0,8 a 1,3. */
+function AcwrTrend({ points }) {
+  const W = 320;
+  const H = 70;
+  const y = (r) => H - 6 - (Math.min(2, Math.max(0, r)) / 2) * (H - 12);
+  const valid = points.map((p, i) => ({ ...p, x: (i / (points.length - 1)) * W })).filter((p) => p.ratio !== null);
+  if (valid.length < 2) return null;
+  const d = valid.map((p, i) => `${i ? 'L' : 'M'} ${p.x.toFixed(1)} ${y(p.ratio).toFixed(1)}`).join(' ');
+  return (
+    <figure className="pt-1">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={`Tendência da carga em 28 dias, hoje ${valid[valid.length - 1].ratio.toFixed(2).replace('.', ',')}`}>
+        <rect x="0" y={y(1.3)} width={W} height={y(0.8) - y(1.3)} fill="rgba(16,185,129,0.12)" />
+        <path d={d} fill="none" stroke="#ffffff" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />
+        <circle cx={valid[valid.length - 1].x} cy={y(valid[valid.length - 1].ratio)} r="3" fill="#ffffff" />
+      </svg>
+      <figcaption className="mt-1 flex justify-between text-[11px] text-zinc-500"><span>28 dias</span><span>Hoje</span></figcaption>
+    </figure>
+  );
+}
+
 export default function ProgressionCharts() {
   const isSimpleMode = isBeginnerProfile(getLocalFitnessProfile());
   const { hasProAccess } = useAuth();
@@ -143,6 +163,11 @@ export default function ProgressionCharts() {
   const progressionData = useMemo(() => buildRealProgression(visibleHistory), [visibleHistory]);
   const weeklyVolume = useMemo(() => computeWeeklyVolumeByMuscle(history), [history]);
   const acwr = useMemo(() => computeWorkloadACWR({ workouts: history, runs: runsHistory, football: getFootballSessions() }), [history, runsHistory]);
+  // Carga em detalhe (PRO): tendência do ACWR nos últimos 28 dias
+  const trend = useMemo(
+    () => (hasProAccess && acwr.ready ? acwrTrend({ workouts: history, runs: runsHistory, football: getFootballSessions() }) : null),
+    [hasProAccess, acwr.ready, history, runsHistory]
+  );
 
   const exerciseKeys = useMemo(() => Object.keys(progressionData), [progressionData]);
   const defaultExKey = useMemo(
@@ -525,6 +550,15 @@ export default function ProgressionCharts() {
               <span>Média semanal: <strong className="text-white">{acwr.chronicLoad}</strong></span>
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">{acwr.detail}</p>
+            {trend ? (
+              <AcwrTrend points={trend} />
+            ) : (
+              !hasProAccess && (
+                <button type="button" onClick={() => { triggerHaptic(8); openSheet('recovery'); }} className="min-h-[44px] text-[12px] font-semibold text-zinc-300 hover:text-white cursor-pointer">
+                  Ver a tendência de 28 dias
+                </button>
+              )
+            )}
           </div>
         ) : (
           <p className="text-xs text-zinc-400">{acwr.detail}</p>

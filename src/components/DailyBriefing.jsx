@@ -10,6 +10,9 @@ import { exerciseTargetsRegion } from '../data/muscleRegions';
 import { getWorkoutHistory, getRunsHistory } from '../utils/storage';
 import { computeWorkloadACWR } from '../utils/workloadAcwr';
 import { getFootballSessions } from '../utils/football';
+import { useProPaywall } from '../hooks/useProPaywall';
+import { getReadinessLog, readinessBaseline } from '../utils/readinessLog';
+import { HABIT_TAGS, getHabitJournal, habitImpact, habitInsightLine, habitsToday, saveHabitsToday } from '../utils/habitJournal';
 import {
   getSubjectiveReadinessToday,
   saveSubjectiveReadinessToday,
@@ -69,7 +72,13 @@ const OPTION_ACTIVE_STYLE = {
  * e guardrail ACWR (carga aguda vs crónica) num único veredito acionável.
  */
 export default function DailyBriefing({ todayWorkout }) {
-  const { user } = useAuth();
+  const { user, hasProAccess } = useAuth();
+  const { openSheet } = useProPaywall();
+  // Diário de hábitos (registo grátis) e linha de base de 30 dias (PRO)
+  const [habits, setHabits] = useState(() => habitsToday());
+  const [draftHabits, setDraftHabits] = useState(() => habitsToday() || []);
+  const baseline = useMemo(() => readinessBaseline(getReadinessLog()), []);
+  const insight = useMemo(() => habitImpact(getHabitJournal(), getReadinessLog())[0] || null, [habits]); // eslint-disable-line react-hooks/exhaustive-deps
   const fatigue = useMuscleRecovery();
   const [applied, setApplied] = useState(() => Boolean(getEaseModeToday()));
   const [subjective, setSubjective] = useState(() => getSubjectiveReadinessToday());
@@ -154,6 +163,8 @@ export default function DailyBriefing({ todayWorkout }) {
   const handleSaveCheckin = () => {
     triggerHaptic(12);
     const saved = saveSubjectiveReadinessToday(draftCheckin);
+    saveHabitsToday(draftHabits);
+    setHabits(draftHabits);
     setSubjective(saved);
     // Conta + treinador: envia agora ou fica em fila sem rede
     pushReadinessCheckin(user?.id, saved).catch(() => {});
@@ -183,6 +194,20 @@ export default function DailyBriefing({ todayWorkout }) {
       </div>
 
       <p className="text-[12px] text-zinc-400 leading-relaxed">{detail}</p>
+
+      {hasProAccess && baseline && combinedReadiness !== null && (
+        <p className="text-[12px] text-zinc-300 leading-relaxed tabular-nums">
+          A tua média de 30 dias é {baseline.mean}. Hoje estás {Math.abs(combinedReadiness - baseline.mean) < 3 ? 'na tua média' : `${Math.abs(combinedReadiness - baseline.mean)} pontos ${combinedReadiness < baseline.mean ? 'abaixo' : 'acima'}`}.
+        </p>
+      )}
+      {insight && (hasProAccess ? (
+        <p className="text-[12px] text-zinc-300 leading-relaxed">{habitInsightLine(insight)}</p>
+      ) : (
+        <button type="button" onClick={() => openSheet('readiness')} className="inline-flex items-center gap-1 min-h-[44px] -my-2 text-[12px] font-medium text-zinc-300 hover:text-white cursor-pointer">
+          O teu diário já mostra como os hábitos afetam o treino
+          <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      ))}
 
       {shouldEase && easeTargetId && (
         applied ? (
@@ -245,6 +270,28 @@ export default function DailyBriefing({ todayWorkout }) {
               </div>
             </div>
           ))}
+          <div className="space-y-1.5">
+            <span className="text-[12px] font-medium text-zinc-400">Hoje houve</span>
+            <div className="flex flex-wrap gap-1.5">
+              {HABIT_TAGS.map((t) => {
+                const on = draftHabits.includes(t.id);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      triggerHaptic(6);
+                      setDraftHabits((prev) => (prev.includes(t.id) ? prev.filter((x) => x !== t.id) : [...prev, t.id]));
+                    }}
+                    className={`min-h-[44px] px-3 rounded-full text-[12px] font-semibold border cursor-pointer transition-colors ${on ? 'bg-accent/70 text-white border-accent-hover' : 'bg-white/[0.04] text-zinc-400 border-white/[0.08] hover:text-white'}`}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <div className="flex items-center gap-2 pt-1">
             <button
               type="button"

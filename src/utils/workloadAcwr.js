@@ -163,3 +163,13 @@ export function computeWorkloadACWR({ workouts = [], runs = [], football = [], n
     detail
   };
 }
+
+/** Tendência do ACWR nos últimos `days` dias (PRO): [{ daysAgo, ratio|null, status }], do mais antigo para hoje. */
+export function acwrTrend({ workouts = [], runs = [], football = [], now = Date.now(), days = 28 } = {}) {
+  const out = [];
+  for (let i = days - 1; i >= 0; i -= 1) {
+    const r = computeWorkloadACWR({ workouts, runs, football, now: now - i * 86400000 });
+    out.push({ daysAgo: i, ratio: r.ready ? r.ratio : null, status: r.ready ? r.status : null });
+  }
+  return out;
+}
