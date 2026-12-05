@@ -58,6 +58,22 @@ const MAP_LAYERS = {
   }
 };
 
+// Última posição conhecida: centra o mapa onde o corredor costuma estar enquanto o GPS ainda não tem fix.
+const LAST_FIX_KEY = 'ab_fitness_last_fix_v1';
+function readLastFix() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LAST_FIX_KEY) || 'null');
+    return v && Number.isFinite(v.lat) && Number.isFinite(v.lng) ? [v.lat, v.lng] : null;
+  } catch {
+    return null;
+  }
+}
+function saveLastFix(lat, lng) {
+  try {
+    localStorage.setItem(LAST_FIX_KEY, JSON.stringify({ lat, lng, at: Date.now() }));
+  } catch {}
+}
+
 /** Calcula cor do segmento no Mapa de Ritmo (Pace Heatmap editorial) */
 function getSegmentPaceColor(p1, p2) {
   if (!p1 || !p2) return '#f59e0b';
@@ -100,6 +116,7 @@ function RunningMapComponent({
   const renderedSplitsCountRef = useRef(-1);
   const hasCenteredOnUserRef = useRef(false);
   const animFrameRef = useRef(null);
+  const lastFixSavedAtRef = useRef(0);
 
   const [isExpanded, setIsExpanded] = useState(false);
   const [autoFollow, setAutoFollow] = useState(true);
@@ -136,8 +153,8 @@ function RunningMapComponent({
       container._leaflet_id = null;
     }
 
-    // Coordenada inicial: última posição da rota, ou fix atual do GPS (warm-up), ou Lisboa como fallback
-    let initialPos = [38.7285, -9.1530];
+    // Coordenada inicial: última posição da rota, fix atual do GPS (warm-up), última posição guardada, ou Lisboa
+    let initialPos = readLastFix() || [38.7285, -9.1530];
     if (effectiveCoordinates.length > 0) {
       const last = effectiveCoordinates[effectiveCoordinates.length - 1];
       initialPos = [last.lat, last.lng];
@@ -224,9 +241,18 @@ function RunningMapComponent({
     if (typeof ResizeObserver !== 'undefined') {
       resizeObserver = new ResizeObserver((entries) => {
         for (const entry of entries) {
-          if (entry.contentRect.width > 0 && entry.contentRect.height > 0 && mapInstanceRef.current) {
+          const m = mapInstanceRef.current;
+          if (entry.contentRect.width > 0 && entry.contentRect.height > 0 && m) {
+            // Mapa criado escondido (botão Mapa no telemóvel): o Leaflet guardou tamanho 0 e, sem fix GPS
+            // para chamar setView, os azulejos ficavam presos ao canto. Recentra no centro pretendido.
+            const size = m.getSize();
+            const wasHidden = size.x === 0 || size.y === 0;
+            const center = wasHidden ? m.getCenter() : null;
             requestAnimationFrame(() => {
-              mapInstanceRef.current?.invalidateSize({ pan: false });
+              const mm = mapInstanceRef.current;
+              if (!mm) return;
+              mm.invalidateSize({ pan: false });
+              if (center) mm.setView(center, mm.getZoom(), { animate: false });
             });
           }
         }
@@ -600,6 +626,17 @@ function RunningMapComponent({
     }
   }, [effectiveCoordinates, coordsVersion, currentPosition, autoFollow, isLive, routeColor, paceHeatmapMode]);
 
+  // Guarda a última posição real (no máximo a cada 30 s) para o próximo arranque sem sinal
+  useEffect(() => {
+    if (!isLive) return;
+    const latest = coordinates && coordinates.length > 0 ? coordinates[coordinates.length - 1] : currentPosition;
+    if (!latest || !Number.isFinite(latest.lat) || !Number.isFinite(latest.lng)) return;
+    const now = Date.now();
+    if (now - lastFixSavedAtRef.current < 30000) return;
+    lastFixSavedAtRef.current = now;
+    saveLastFix(latest.lat, latest.lng);
+  }, [coordinates, coordsVersion, currentPosition, isLive]);
+
   // Atualizar Marcadores de KM (Splits) apenas quando a lista de splits muda
   useEffect(() => {
     const map = mapInstanceRef.current;
@@ -674,6 +711,8 @@ function RunningMapComponent({
     renderedSplitsCountRef.current = splits.length;
   }, [splits, effectiveCoordinates, isLive, routeColor]);
 
+  const hasFix = effectiveCoordinates.length > 0 || (currentPosition && typeof currentPosition.lat === 'number');
+
   // Recentralizar na posição atual
   const handleRecenter = () => {
     setAutoFollow(true);
@@ -715,8 +754,8 @@ function RunningMapComponent({
       {/* Badges Flutuantes do HUD (Topo Esquerdo) */}
       <div className="absolute top-3 left-3 z-10 flex items-center gap-2">
         <div className="flex items-center gap-1.5 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15 text-white text-[11px] font-bold shadow-md">
-          <span className={`w-2 h-2 rounded-full ${isLive ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
-          <span>{isLive ? 'GPS AO VIVO' : 'PERCURSO'}</span>
+          <span className={`w-2 h-2 rounded-full ${!isLive ? 'bg-zinc-500' : hasFix ? 'bg-emerald-400' : 'bg-white animate-pulse'}`} />
+          <span>{!isLive ? 'PERCURSO' : hasFix ? 'GPS AO VIVO' : 'A LOCALIZAR'}</span>
         </div>
 
         {/* Seletor de Camadas */}
