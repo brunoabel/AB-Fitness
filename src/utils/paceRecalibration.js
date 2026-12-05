@@ -4,7 +4,7 @@
  * Referência prática: o limiar anda perto do ritmo de prova de ~1 hora (Riegel a partir do 10 km).
  */
 import { computePersonalRecords } from './runRecords.js';
-import { parseSessionTime } from './muscleFatigue.js';
+import { parseSessionTime } from './sessionTime.js';
 import { riegel } from './forecasts.js';
 
 const DAY = 86400000;

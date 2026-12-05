@@ -12,6 +12,7 @@
  * Só entram sessões das últimas 72 h; depois disso a fadiga residual (<20%) já é "recuperado".
  */
 import { MUSCLE_REGIONS, REGION_BY_ID, regionsForExercise } from '../data/muscleRegions.js';
+import { parseSessionTime } from './sessionTime.js';
 import { getCatalogEntry } from '../data/exerciseMedia.js';
 import { getRunsHistory } from './storage.js';
 import { FOOTBALL_FATIGUE_TARGETS, SRPE_TO_STIMULUS, footballSessionTime, getFootballSessions, sessionRpeLoad } from './football.js';
@@ -65,20 +66,7 @@ export function buildState(rows, source) {
   return { muscles, readiness: Math.round(sum / MUSCLE_REGIONS.length), source, loading: false };
 }
 
-export function parseSessionTime(s) {
-  if (!s) return 0;
-  if (typeof s.timestamp === 'number' && Number.isFinite(s.timestamp)) return s.timestamp;
-  const iso = s.completedAt || s.created_at;
-  if (iso) {
-    const t = new Date(iso).getTime();
-    if (Number.isFinite(t)) return t;
-  }
-  if (s.date) {
-    const t = new Date(s.date).getTime();
-    if (Number.isFinite(t)) return t;
-  }
-  return 0;
-}
+export { parseSessionTime };
 
 const isHardSet = (set) => (set?.completed || set?.done) && set.type !== 'W' && Number(set.reps) > 0;
 

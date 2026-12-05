@@ -2,7 +2,7 @@
  * Relatório semanal na app (puro). Grátis: 3 números da semana. PRO: "o que fazer na próxima semana"
  * a partir do mesociclo, da carga (ACWR) e dos músculos com menos volume.
  */
-import { parseSessionTime } from './muscleFatigue.js';
+import { parseSessionTime } from './sessionTime.js';
 import { mesoWeekParams } from './mesocycleWeek.js';
 
 const DAY = 86400000;

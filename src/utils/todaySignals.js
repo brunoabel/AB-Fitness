@@ -2,7 +2,7 @@
  * Sinais do dia para "Hoje, ajustado" (puro): prontidão, corrida dura ontem, jogo ontem/amanhã e carga semanal.
  * Só usa dados que o atleta já registou; sem dados não inventa sinais.
  */
-import { parseSessionTime } from './muscleFatigue.js';
+import { parseSessionTime } from './sessionTime.js';
 
 const DAY = 86400000;
 
