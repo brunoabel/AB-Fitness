@@ -217,7 +217,7 @@ export default function Sidebar({
           <span className="flex-1 min-w-0">
             <span className="flex items-center gap-1.5 min-w-0">
               <span className="text-[13px] font-semibold text-white truncate">{fullName}</span>
-              {verified && <VerifiedBadge size={13} />}
+              {verified && <VerifiedBadge size={13} self />}
             </span>
             <span className="flex items-center gap-1.5 text-[11px] text-zinc-400 truncate mt-0.5">
               <span className="truncate">{username ? `@${username}` : rank.label}</span>

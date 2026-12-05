@@ -189,7 +189,7 @@ export default function AthleteCard({
             <h2 className="font-heading font-bold text-xl sm:text-2xl text-white tracking-[-0.02em] truncate">
               {name}
             </h2>
-            {isVerified && <VerifiedBadge size={compact ? 16 : 18} variant={isCeo ? 'gold' : 'pro'} />}
+            {isVerified && <VerifiedBadge size={compact ? 16 : 18} variant={isCeo ? 'gold' : undefined} profile={profile} />}
             {!isVerified && isPro && (
               <span className="shrink-0 px-1.5 py-0.5 rounded-md border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white">
                 PRO

@@ -131,7 +131,7 @@ export default function SquadLeaderboardView({
                 <div className="flex-1 min-w-0">
                   <p className="text-[15px] font-semibold text-white truncate flex items-center gap-1.5">
                     <span className="truncate">{displayName}</span>
-                    {isAthleteVerified(s) && <VerifiedBadge size={14} />}
+                    {isAthleteVerified(s) && <VerifiedBadge size={14} profile={s} />}
                   </p>
                   <p className="text-[13px] text-zinc-400 tabular-nums truncate mt-0.5">
                     {byKm

@@ -215,7 +215,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
             <div className="min-w-0">
               <p className="text-[13px] font-semibold text-white truncate flex items-center gap-1.5">
                 <span className="truncate">{athleteName}</span>
-                {verified && <VerifiedBadge size={13} />}
+                {verified && <VerifiedBadge size={13} self />}
               </p>
               <h2 id={titleId} className="text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-400">
                 Nova publicação no Clube

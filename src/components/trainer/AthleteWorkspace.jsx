@@ -343,7 +343,7 @@ export default function AthleteWorkspace({
                     <h2 className="font-heading text-[20px] font-bold tracking-tight text-white truncate">
                       {displayName}
                     </h2>
-                    {isAthleteVerified(context?.profile) && <VerifiedBadge size={16} />}
+                    {isAthleteVerified(context?.profile) && <VerifiedBadge size={16} profile={context?.profile} />}
                   </div>
                   <p className="text-[12px] text-zinc-400 truncate mt-0.5">
                     {fitnessLabels.summaryLine || 'Acompanhamento ativo'}
@@ -925,7 +925,7 @@ export default function AthleteWorkspace({
             </button>
             <h1 className="font-heading text-section font-semibold text-white truncate flex items-center gap-1.5">
               <span>{displayName}</span>
-              {isAthleteVerified(context?.profile) && <VerifiedBadge size={16} />}
+              {isAthleteVerified(context?.profile) && <VerifiedBadge size={16} profile={context?.profile} />}
             </h1>
           </div>
         </header>

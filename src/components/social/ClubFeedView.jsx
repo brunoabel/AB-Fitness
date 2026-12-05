@@ -52,7 +52,7 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
           <div className="flex-1 min-w-0">
             <p className="text-[14px] text-white truncate flex items-center gap-1.5 flex-wrap">
               <span className="font-semibold truncate">{name}</span>
-              {isAthleteVerified(item) && <VerifiedBadge size={14} />}
+              {isAthleteVerified(item) && <VerifiedBadge size={14} profile={item} />}
               {ceo && (
                 <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover text-[9px] font-bold uppercase tracking-wider">
                   <Crown className="w-2.5 h-2.5 text-white" aria-hidden="true" />
@@ -166,7 +166,7 @@ function FeedActivityHeader({ item, name, verb, onOpenChat, onModerate }) {
           <div className="flex-1 min-w-0">
             <p className="text-[14px] text-white truncate flex items-center gap-1.5">
               <span className="font-semibold truncate">{name}</span>
-              {isAthleteVerified(item) && <VerifiedBadge size={14} />}
+              {isAthleteVerified(item) && <VerifiedBadge size={14} profile={item} />}
               <span className="text-zinc-400 shrink-0">{verb}</span>
             </p>
             <p className="text-[12px] text-zinc-400 mt-0.5">{timeAgo(item.completed_at)}</p>

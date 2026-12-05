@@ -110,7 +110,7 @@ function SearchResultRow({ r, onAdd, onAccept }) {
       <div className="flex-1 min-w-0">
         <p className="text-[15px] font-semibold text-white truncate flex items-center gap-1.5">
           <span className="truncate">{r.full_name || `@${r.username}`}</span>
-          {isAthleteVerified(r) && <VerifiedBadge size={14} />}
+          {isAthleteVerified(r) && <VerifiedBadge size={14} profile={r} />}
         </p>
         <p className="text-[12px] text-zinc-400 truncate mt-0.5">
           {r.username ? `@${r.username}` : 'Sem @username'}

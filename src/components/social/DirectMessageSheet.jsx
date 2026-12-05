@@ -211,7 +211,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <h3 className="font-heading text-body font-bold text-white truncate">{friendName}</h3>
-                {isVerified && <VerifiedBadge size={14} />}
+                {isVerified && <VerifiedBadge size={14} profile={friend} />}
                 {isCeo && (
                   <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover text-[9px] font-bold uppercase">
                     <Crown className="w-2.5 h-2.5 text-white" aria-hidden="true" />
