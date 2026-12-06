@@ -73,10 +73,10 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
             return (
               <li key={p} className="space-y-2">
                 <span className="block h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
-                  <motion.span className="block h-full bg-white origin-left" initial={{ scaleX: reduce ? 1 : 0 }} animate={{ scaleX: done ? 1 : 0 }} transition={{ duration: PHASE_MS / 1000, ease: EASE }} />
+                  <motion.span className="block h-full bg-gradient-to-r from-pro-strong to-pro origin-left" initial={{ scaleX: reduce ? 1 : 0 }} animate={{ scaleX: done ? 1 : 0 }} transition={{ duration: PHASE_MS / 1000, ease: EASE }} />
                 </span>
                 <span className={`flex items-center gap-1 text-[10px] uppercase tracking-wide leading-tight truncate ${done ? 'text-zinc-300' : 'text-zinc-600'}`}>
-                  {done && <Check className="w-3 h-3 text-white shrink-0" strokeWidth={2.5} />}
+                  {done && <Check className="w-3 h-3 text-pro shrink-0" strokeWidth={2.5} />}
                   {p}
                 </span>
               </li>
@@ -125,7 +125,7 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
             onClick={onFinish}
             disabled={!ready}
             whileTap={{ scale: 0.98 }}
-            className="w-full min-h-[56px] rounded-2xl bg-primary hover:bg-primary-hover text-app font-bold text-body flex items-center justify-center gap-2 cursor-pointer disabled:bg-surface-2 disabled:text-zinc-500 disabled:cursor-wait transition-colors"
+            className={`w-full min-h-[56px] rounded-full font-bold text-body flex items-center justify-center gap-2 cursor-pointer disabled:cursor-wait ${ready ? 'glass-btn-pro' : 'bg-surface-2 text-zinc-500'}`}
           >
             {ready ? 'Iniciar protocolo' : 'A sintetizar'}
             {ready && <ArrowRight className="w-5 h-5" strokeWidth={2} />}

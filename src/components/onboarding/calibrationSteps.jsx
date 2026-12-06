@@ -23,15 +23,49 @@ export const splitSummaryOf = (p) => {
   return table[p.daysPerWeek];
 };
 
+const LIST = { hidden: {}, show: { transition: { staggerChildren: 0.04, delayChildren: 0.08 } } };
+const ITEM = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 320, damping: 32 } } };
+
 function CardList({ options, value, onSelect, meta }) {
   return (
-    <div role="radiogroup" className="space-y-2.5">
+    <motion.div role="radiogroup" className="space-y-2.5" variants={LIST} initial="hidden" animate="show">
       {options.map((o) => (
-        <OptionCard key={o.id} option={o} selected={value === o.id} onSelect={onSelect} meta={meta?.(o)} />
+        <motion.div key={o.id} variants={ITEM}>
+          <OptionCard option={o} selected={value === o.id} onSelect={onSelect} meta={meta?.(o)} />
+        </motion.div>
       ))}
-    </div>
+    </motion.div>
   );
 }
+
+/**
+ * O que o AB Coach diz a cada escolha. Só frases cobertas pelo motor (src/engine/prescription.js REP_TABLE,
+ * RIR_TABLE e START_SETS; bodyPortfolio; lesões e prioridades passadas ao gerador).
+ */
+const GOAL_COACH = {
+  hypertrophy: 'Compostos de 8 a 12 repetições, isolamento de 10 a 15 e descansos de 75 a 150 s.',
+  strength: 'Básicos pesados de 5 a 8 repetições com descanso até 3 minutos.',
+  fat_loss: 'Isolamento de 12 a 20 repetições e descansos curtos, de 60 a 120 s.',
+  conditioning: 'Compostos de 10 a 15 repetições e descansos de 45 a 90 s: treino denso.'
+};
+const LEVEL_COACH = {
+  beginner: 'Paras sempre 2 a 3 repetições antes da falha e começas com 2 a 3 séries por exercício.',
+  intermediate: 'Trabalhas a 1 ou 2 repetições da falha, com 3 séries por exercício.',
+  advanced: 'Vais até 1 repetição da falha e fazes 4 séries nos básicos pesados.'
+};
+const coachFor = {
+  goal: (p) => GOAL_COACH[p.primaryGoal] || null,
+  level: (p) => LEVEL_COACH[p.experienceLevel] || null,
+  weight: (p) => (Number(p.weightKg) > 0 ? 'Fica como primeiro registo do teu portfólio corporal.' : null),
+  restrictions: (p) => {
+    const inj = Array.isArray(p.injuries) ? p.injuries : [];
+    const pri = Array.isArray(p.priorityMuscles) ? p.priorityMuscles : [];
+    if (inj.length) return `Protejo ${inj.map((id) => labelOf(INJURIES, id).toLowerCase()).join(' e ')}: os exercícios que carregam essa zona saem do plano.`;
+    if (pri.length) return `Mais volume para ${pri.map((id) => labelOf(PRIORITY_MUSCLES, id).toLowerCase()).join(' e ')}.`;
+    return null;
+  }
+};
+export const coachLineFor = (stepId, profile) => coachFor[stepId]?.(profile) || null;
 
 function WeightControl({ profile, set, units, setUnits }) {
   const lbs = units.weight === 'lbs';
@@ -479,9 +513,9 @@ function ReviewControl({ profile, goTo }) {
 
 /** Um conceito por ecrã. `fields` define quando o CTA fica ativo. */
 export const CALIBRATION_STEPS = [
-  { id: 'goal', title: 'Qual é o teu objetivo principal?', sub: 'Define a carga, o volume e o descanso de cada sessão.', fields: ['primaryGoal'], render: (p) => <CardList options={GOALS} value={p.profile.primaryGoal} onSelect={(v) => p.set('primaryGoal', v)} /> },
-  { id: 'level', title: 'Qual é a tua experiência?', sub: 'Ajusta a complexidade dos exercícios e a progressão.', fields: ['experienceLevel'], render: (p) => <CardList options={LEVELS} value={p.profile.experienceLevel} onSelect={(v) => p.set('experienceLevel', v)} /> },
-  { id: 'gender', title: 'Como te identificas?', sub: 'Usado só para calibrar referências de carga.', fields: ['gender'], render: (p) => <CardList options={GENDERS} value={p.profile.gender} onSelect={(v) => p.set('gender', v)} /> },
+  { id: 'goal', autoAdvance: 1100, title: 'Qual é o teu objetivo principal?', sub: 'Define a carga, o volume e o descanso de cada sessão.', fields: ['primaryGoal'], render: (p) => <CardList options={GOALS} value={p.profile.primaryGoal} onSelect={(v) => p.set('primaryGoal', v)} /> },
+  { id: 'level', autoAdvance: 1100, title: 'Qual é a tua experiência?', sub: 'Ajusta a complexidade dos exercícios e a progressão.', fields: ['experienceLevel'], render: (p) => <CardList options={LEVELS} value={p.profile.experienceLevel} onSelect={(v) => p.set('experienceLevel', v)} /> },
+  { id: 'gender', autoAdvance: 380, title: 'Como te identificas?', sub: 'Usado só para calibrar referências de carga.', fields: ['gender'], render: (p) => <CardList options={GENDERS} value={p.profile.gender} onSelect={(v) => p.set('gender', v)} /> },
   { id: 'age', title: 'Qual é a tua idade?', sub: 'Influencia a recuperação entre sessões.', fields: ['age'], render: (p) => <PrecisionPicker label="Idade" unit="anos" value={p.profile.age} min={14} max={90} onChange={(v) => p.set('age', v)} /> },
   { id: 'weight', title: 'Qual é o teu peso?', sub: 'Ponto de partida do teu portfólio corporal.', fields: ['weightKg'], render: (p) => <WeightControl {...p} /> },
   { id: 'height', title: 'Qual é a tua altura?', sub: 'Completa a tua biometria base.', fields: ['heightCm'], render: (p) => <HeightControl {...p} /> },
