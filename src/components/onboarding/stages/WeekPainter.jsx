@@ -111,7 +111,7 @@ export default function WeekPainter({ profile, set, summary }) {
             <div key={w.index} className="flex flex-col items-center justify-end gap-2 h-full">
               <div className="relative w-full flex-1 flex items-end">
                 <motion.span
-                  className={`w-full rounded-[12px] ${on ? 'bg-gradient-to-t from-pro-strong to-pro shadow-[0_10px_24px_-10px_var(--color-pro-glow)]' : 'bg-white/[0.05]'}`}
+                  className={`w-full rounded-[12px] ${on ? 'bg-gradient-to-t from-pro-strong to-pro' : 'bg-white/[0.05]'}`}
                   initial={false}
                   animate={{ height: on ? '100%' : '22%' }}
                   transition={reduce ? { duration: 0 } : SPRING}

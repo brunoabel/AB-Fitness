@@ -37,7 +37,7 @@ function RestRing({ seconds }) {
       <span className="absolute inset-0 flex items-center justify-center leading-none">
         <AnimatedCount value={seconds || 0} format={(n) => (seconds ? `${n}s` : '-')} className="font-display text-[15px] font-bold text-white" />
       </span>
-      <span className="absolute -bottom-4 inset-x-0 text-center text-[9.5px] font-bold uppercase tracking-wider text-zinc-500">pausa</span>
+      <span className="absolute -bottom-4 inset-x-0 text-center text-[11px] font-bold uppercase tracking-wider text-zinc-500">pausa</span>
     </div>
   );
 }
@@ -46,7 +46,7 @@ function RestRing({ seconds }) {
  * Objetivo como assinatura de treino: o espectro de repetições (1 a 20) redesenha-se ao vivo com as faixas de
  * pesado, composto e isolamento do objetivo, e o anel enche até ao descanso real. Os cartões ficam na zona do polegar.
  */
-export default function GoalStage({ value, onSelect }) {
+export default function GoalStage({ value, onSelect, simple = false }) {
   const reduce = useReducedMotion();
   const sig = goalSignature(value);
   const span = REP_AXIS.max - REP_AXIS.min;
@@ -56,21 +56,21 @@ export default function GoalStage({ value, onSelect }) {
       <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-4 pt-4 pb-3" aria-live="polite">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Espectro de repetições</p>
-            <p className="mt-1 text-[13px] text-zinc-300">{sig ? 'O teu treino vai viver aqui.' : 'Toca num objetivo e vê o treino mudar.'}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">{simple ? 'Repetições por série' : 'Espectro de repetições'}</p>
+            {!sig && <p className="mt-1 text-[13px] text-zinc-300">Toca num objetivo e vê o treino mudar.</p>}
           </div>
           <RestRing seconds={sig?.compound.rest} />
         </div>
 
-        <div className="mt-6 space-y-2.5">
+        <div className="mt-5 space-y-2.5">
           {REP_CLASSES.map((cls, row) => {
             const band = sig ? repBand(sig[cls.id].min, sig[cls.id].max) : { left: 0, width: 100 };
             return (
               <div key={cls.id} className="flex items-center gap-3">
-                <span className="w-[74px] shrink-0 text-[12px] font-semibold text-zinc-400">{cls.label}</span>
+                <span className="w-[74px] shrink-0 text-[12px] font-semibold text-zinc-400">{simple ? cls.simple : cls.label}</span>
                 <span className="relative flex-1 h-[22px] rounded-full bg-white/[0.04] overflow-hidden">
                   <motion.span
-                    className={`absolute inset-y-0 rounded-full ${sig ? 'bg-gradient-to-r from-pro-strong to-pro shadow-[0_0_16px_var(--color-pro-glow)]' : 'bg-white/[0.05]'}`}
+                    className={`absolute inset-y-0 rounded-full ${sig ? 'bg-gradient-to-r from-pro-strong to-pro' : 'bg-white/[0.05]'}`}
                     initial={false}
                     animate={{ left: `${band.left}%`, width: `${Math.max(band.width, 4)}%` }}
                     transition={reduce ? { duration: 0 } : { ...SPRING, delay: row * 0.05 }}
@@ -86,10 +86,10 @@ export default function GoalStage({ value, onSelect }) {
 
         {/* Eixo das repetições, alinhado com as faixas */}
         <div className="mt-1.5 flex items-center gap-3" aria-hidden="true">
-          <span className="w-[74px] shrink-0 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">reps</span>
+          <span className="w-[74px] shrink-0 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">reps</span>
           <span className="relative flex-1 h-4">
             {AXIS_TICKS.map((n) => (
-              <span key={n} className="absolute text-[10px] tabular-nums text-zinc-500 -translate-x-1/2" style={{ left: `${((n - REP_AXIS.min) / span) * 100}%` }}>
+              <span key={n} className="absolute text-[11px] tabular-nums text-zinc-500 -translate-x-1/2" style={{ left: `${((n - REP_AXIS.min) / span) * 100}%` }}>
                 {n}
               </span>
             ))}
@@ -116,8 +116,8 @@ export default function GoalStage({ value, onSelect }) {
                 triggerHaptic(10);
                 onSelect(g.id);
               }}
-              className={`relative min-h-[96px] rounded-2xl border px-3.5 py-3 text-left flex flex-col justify-between cursor-pointer select-none transition-colors ${
-                on ? 'bg-pro/[0.10] border-pro shadow-[0_12px_30px_-14px_var(--color-pro-glow)]' : 'bg-surface-2 border-white/[0.07]'
+              className={`relative min-h-[84px] rounded-2xl border px-3.5 py-2.5 text-left flex flex-col justify-between cursor-pointer select-none transition-colors ${
+                on ? 'bg-pro/[0.10] border-pro' : 'bg-surface-2 border-white/[0.07]'
               }`}
             >
               <span className="flex items-center justify-between">

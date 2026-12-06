@@ -82,7 +82,7 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
                 <span className="block h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
                   <motion.span className="block h-full bg-gradient-to-r from-pro-strong to-pro origin-left" initial={{ scaleX: reduce ? 1 : 0 }} animate={{ scaleX: done ? 1 : 0 }} transition={{ duration: PHASE_MS / 1000, ease: EASE }} />
                 </span>
-                <span className={`flex items-center gap-1 text-[10px] uppercase tracking-wide leading-tight truncate ${done ? 'text-zinc-300' : 'text-zinc-600'}`}>
+                <span className={`flex items-center gap-1 text-[11px] uppercase tracking-wide leading-tight truncate ${done ? 'text-zinc-300' : 'text-zinc-500'}`}>
                   {done && <Check className="w-3 h-3 text-pro shrink-0" strokeWidth={2.5} />}
                   {p}
                 </span>
@@ -114,7 +114,7 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
                     animate={{ height: d.count ? `${30 + (d.count / maxCount) * 70}%` : '14%' }}
                     transition={{ type: 'spring', stiffness: 260, damping: 26, delay: 0.15 + i * 0.05 }}
                   />
-                  <span className={`text-[10px] font-bold ${d.count ? 'text-white' : 'text-zinc-600'}`}>{d.short}</span>
+                  <span className={`text-[11px] font-bold ${d.count ? 'text-white' : 'text-zinc-500'}`}>{d.short}</span>
                 </div>
               ))}
             </div>

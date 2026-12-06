@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  goalSignature, repBand, levelAt, positionForLevel, levelGrid, dialAngle, dialValue, paintDay,
-  sessionStats, catalogDots, availableCount, regionTarget, regionsFor, signatureValues, radarPoints, barbellLoad
+  goalSignature, repBand, levelAt, positionForLevel, levelGrid, paintDay,
+  sessionStats, catalogDots, availableCount, regionTarget, regionsFor, signatureValues, radarPoints
 } from './stageMath.js';
 
 describe('instrumentos do onboarding', () => {
@@ -23,11 +23,6 @@ describe('instrumentos do onboarding', () => {
     assert.deepEqual(levelGrid('beginner'), { sets: 3, rir: 3, compoundRir: 2 });
     assert.equal(levelGrid('advanced').sets, 4);
     assert.equal(levelGrid('x'), null);
-  });
-
-  it('mostrador: ida e volta entre valor e ângulo, extremos presos', () => {
-    for (const age of [14, 25, 52, 90]) assert.equal(dialValue(dialAngle(age, 14, 90), 14, 90), age);
-    assert.equal(dialValue(90, 14, 90), 14); // ponto morto em baixo, mais perto do início
   });
 
   it('pintar dias respeita mínimo e máximo', () => {
@@ -55,14 +50,6 @@ describe('instrumentos do onboarding', () => {
     assert.equal(availableCount(counts, 'gym'), 6);
   });
 
-  it('peso numa barra olímpica', () => {
-    assert.deepEqual(barbellLoad(80, 'kg'), { bar: 20, plates: [25, 5], remainder: 0 });
-    const r = barbellLoad(89.5, 'kg');
-    assert.equal(r.plates.reduce((a, b) => a + b, 0) * 2 + r.bar + r.remainder, 89.5);
-    assert.deepEqual(barbellLoad(225, 'lbs').plates, [45, 45]);
-    assert.deepEqual(barbellLoad(10, 'kg').plates, []);
-  });
-
   it('mapa corporal: região para prioridade ou dor', () => {
     assert.equal(regionTarget('peito', 'focus'), 'upper_chest');
     assert.equal(regionTarget('costas', 'pain'), 'lower_back');
@@ -75,6 +62,9 @@ describe('instrumentos do onboarding', () => {
     assert.equal(vals.length, 6);
     assert.ok(vals.every((v) => v.value >= 0 && v.value <= 1));
     assert.equal(vals.find((v) => v.id === 'load').value, 1);
+    assert.equal(vals.find((v) => v.id === 'load').display, '6 a 10 reps');
+    assert.equal(vals.find((v) => v.id === 'hybrid').display, 'Só ginásio');
+    assert.equal(vals.find((v) => v.id === 'experience').display, 'Avançado');
     const pts = radarPoints([1, 1, 1, 1, 1, 1], 50, 50, 40);
     assert.equal(Math.round(pts[0][1]), 10);
   });

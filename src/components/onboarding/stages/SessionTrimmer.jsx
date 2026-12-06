@@ -140,7 +140,7 @@ export default function SessionTrimmer({ value, onChange, preview }) {
           {/* Pega do fim da sessão */}
           <motion.span
             aria-hidden="true"
-            className="absolute top-1/2 -mt-[26px] -ml-[7px] w-[14px] h-[52px] rounded-full bg-white shadow-[0_0_18px_var(--color-pro-glow)] border-[3px] border-pro"
+            className="absolute top-1/2 -mt-[26px] -ml-[7px] w-[14px] h-[52px] rounded-full bg-white border-[3px] border-pro"
             initial={false}
             animate={{ left: `${fillPct}%`, opacity: current || dragPct != null ? 1 : 0.35 }}
             transition={dragPct != null || reduce ? { duration: 0 } : SPRING}
@@ -148,7 +148,7 @@ export default function SessionTrimmer({ value, onChange, preview }) {
         </div>
         <div className="relative h-5 mt-1.5" aria-hidden="true">
           {[0, ...MINUTES].map((m) => (
-            <span key={m} className={`absolute text-[10.5px] font-semibold tabular-nums -translate-x-1/2 ${m === current ? 'text-pro' : 'text-zinc-500'}`} style={{ left: `${pct(m)}%`, transform: m === 0 ? 'none' : m === 75 ? 'translateX(-100%)' : 'translateX(-50%)' }}>
+            <span key={m} className={`absolute text-[11px] font-semibold tabular-nums -translate-x-1/2 ${m === current ? 'text-pro' : 'text-zinc-500'}`} style={{ left: `${pct(m)}%`, transform: m === 0 ? 'none' : m === 75 ? 'translateX(-100%)' : 'translateX(-50%)' }}>
               {m === 0 ? '0' : m === 75 ? '75+' : `${m}`}
             </span>
           ))}
@@ -161,7 +161,7 @@ export default function SessionTrimmer({ value, onChange, preview }) {
           <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">O teu primeiro treino</p>
           <ol className="mt-2 space-y-1.5">
             <AnimatePresence initial={false}>
-              {stats.firstDay.map((e, i) => (
+              {stats.firstDay.slice(0, 4).map((e, i) => (
                 <motion.li
                   key={e.id}
                   layout
@@ -171,13 +171,14 @@ export default function SessionTrimmer({ value, onChange, preview }) {
                   transition={{ ...SPRING, delay: i * 0.02 }}
                   className="flex items-baseline gap-3 text-[13px]"
                 >
-                  <span className="w-5 shrink-0 text-right text-[11px] font-bold tabular-nums text-zinc-600">{i + 1}</span>
+                  <span className="w-5 shrink-0 text-right text-[11px] font-bold tabular-nums text-zinc-500">{i + 1}</span>
                   <span className="flex-1 min-w-0 truncate text-zinc-200">{e.name}</span>
                   <span className="shrink-0 tabular-nums text-pro font-semibold">{e.sets}×{e.reps}</span>
                 </motion.li>
               ))}
             </AnimatePresence>
           </ol>
+          {stats.firstDay.length > 4 && <p className="mt-1.5 pl-8 text-[12px] text-zinc-400">e mais {stats.firstDay.length - 4}</p>}
         </div>
       )}
 

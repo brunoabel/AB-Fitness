@@ -50,8 +50,7 @@ export default function CatalogMatrix({ counts, value, onSelect, children }) {
                 key={i}
                 className={`aspect-square rounded-full ${on ? 'bg-pro' : 'bg-white/[0.07]'}`}
                 style={{
-                  transition: reduce ? 'none' : `background-color 260ms ease ${Math.round(i * 0.9)}ms, box-shadow 260ms ease ${Math.round(i * 0.9)}ms`,
-                  boxShadow: on ? '0 0 6px var(--color-pro-glow)' : 'none'
+                  transition: reduce ? 'none' : `background-color 260ms ease ${Math.round(i * 0.9)}ms`
                 }}
               />
             );
@@ -78,7 +77,7 @@ export default function CatalogMatrix({ counts, value, onSelect, children }) {
                 onSelect(l.id);
               }}
               className={`min-h-[104px] rounded-2xl border px-2.5 py-3 flex flex-col items-center justify-center gap-2 text-center cursor-pointer select-none transition-colors ${
-                on ? 'bg-pro/[0.10] border-pro shadow-[0_12px_30px_-14px_var(--color-pro-glow)]' : 'bg-surface-2 border-white/[0.07]'
+                on ? 'bg-pro/[0.10] border-pro' : 'bg-surface-2 border-white/[0.07]'
               }`}
             >
               <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${on ? 'bg-gradient-to-b from-pro-cta to-pro-strong text-white' : 'bg-white/[0.05] text-zinc-300'}`}>

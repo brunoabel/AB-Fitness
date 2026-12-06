@@ -44,7 +44,7 @@ export function OptionCard({ option, selected, onSelect, meta }) {
         onSelect(option.id);
       }}
       className={`w-full min-h-[72px] flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border text-left transition-colors cursor-pointer select-none shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] ${
-        selected ? 'bg-pro/[0.10] border-pro shadow-[0_10px_30px_-14px_var(--color-pro-glow)]' : 'bg-surface-2 border-white/[0.07] hover:border-white/[0.14]'
+        selected ? 'bg-pro/[0.10] border-pro' : 'bg-surface-2 border-white/[0.07] hover:border-white/[0.14]'
       }`}
     >
       {Icon && (
@@ -167,7 +167,7 @@ export function PrecisionPicker({ value, min, max, step = 1, unit, onChange, lab
             );
           })}
         </div>
-        <span className="absolute left-1/2 -translate-x-1/2 top-2 bottom-2 w-[2px] rounded-full bg-pro shadow-[0_0_10px_var(--color-pro-glow)]" aria-hidden />
+        <span className="absolute left-1/2 -translate-x-1/2 top-2 bottom-2 w-[2px] rounded-full bg-pro" aria-hidden />
         <span className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-surface-2 to-transparent pointer-events-none" />
         <span className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-surface-2 to-transparent pointer-events-none" />
       </div>
@@ -230,7 +230,7 @@ export function CoachLine({ text }) {
           transition={{ type: 'spring', stiffness: 320, damping: 32 }}
           className="flex items-start gap-2.5 rounded-2xl border border-pro/30 bg-pro/[0.08] px-3.5 py-3 text-[13px] leading-snug text-zinc-200"
         >
-          <span className="mt-0.5 shrink-0 inline-flex items-center rounded-full bg-gradient-to-b from-pro-cta to-pro-strong px-1.5 py-[2px] text-[9.5px] font-bold uppercase tracking-wider text-white">Coach</span>
+          <span className="mt-0.5 shrink-0 inline-flex items-center rounded-full bg-gradient-to-b from-pro-cta to-pro-strong px-1.5 py-[2px] text-[11px] font-bold uppercase tracking-wider text-white">Coach</span>
           <span>{text}</span>
         </motion.p>
       )}

@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
-  AlertCircle, ArrowRight, CalendarDays, Check, ClipboardCheck, Crosshair, Hourglass, MapPin, Ruler, Target, Timer,
-  TrendingUp, Trophy, Upload, UserRound, Weight, X
+  AlertCircle, ArrowRight, CalendarDays, Check, Crosshair, MapPin, Ruler, Target, Timer, TrendingUp, Trophy, Upload, X
 } from 'lucide-react';
 import { CALIBRATION_STEPS } from './calibrationSteps';
 import CalibrationBackdrop from './stages/CalibrationBackdrop';
@@ -15,18 +14,14 @@ import { triggerHaptic } from '../../utils/audio';
 const EASE = [0.22, 1, 0.36, 1];
 const SPRING = { type: 'spring', stiffness: 320, damping: 32 };
 const TOPIC = {
-  goal: ['Objetivo', Target],
   level: ['Experiência', TrendingUp],
-  gender: ['Género', UserRound],
-  age: ['Idade', Hourglass],
-  weight: ['Peso', Weight],
-  height: ['Altura', Ruler],
+  goal: ['Objetivo', Target],
+  body: ['Biometria', Ruler],
   frequency: ['Dias', CalendarDays],
   sport: ['Desporto', Trophy],
   minutes: ['Tempo', Timer],
   location: ['Local', MapPin],
-  restrictions: ['Foco', Crosshair],
-  review: ['Revisão', ClipboardCheck]
+  restrictions: ['Foco', Crosshair]
 };
 const TOPICS = CALIBRATION_STEPS.map((s) => ({ id: s.id, label: TOPIC[s.id]?.[0] || s.title, Icon: TOPIC[s.id]?.[1] || Target }));
 const N = TOPICS.length;
@@ -190,7 +185,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
                 >
                   <motion.span
                     className={`w-full h-full rounded-full flex items-center justify-center border transition-colors duration-300 ${
-                      on ? 'bg-gradient-to-b from-pro-cta to-pro-strong border-white/20 text-white shadow-[0_0_18px_var(--color-pro-glow)]' : 'bg-surface-2 border-white/[0.08] text-zinc-600'
+                      on ? 'bg-gradient-to-b from-pro-cta to-pro-strong border-white/20 text-white shadow-[0_0_18px_var(--color-pro-glow)]' : 'bg-surface-2 border-white/[0.08] text-zinc-500'
                     }`}
                     initial={reduce ? false : { scale: 0, opacity: 0 }}
                     animate={{ scale: on || reduce ? 1 : 0.55, opacity: on || reduce ? 1 : 0.35 }}
@@ -276,10 +271,9 @@ export default function CoachIntro({ userName, onStart, onClose }) {
           </motion.p>
         </div>
 
-        <motion.div {...appear(1.85)} className="mt-5 grid grid-cols-3 divide-x divide-white/[0.08] rounded-2xl border border-white/[0.07] bg-surface-2/60 py-3">
+        <motion.div {...appear(1.85)} className="mt-5 grid grid-cols-2 divide-x divide-white/[0.08] rounded-2xl border border-white/[0.07] bg-surface-2/60 py-3">
           {[
             { n: N, label: 'perguntas' },
-            { n: 2, label: 'minutos' },
             { n: 1, label: 'plano ideal' }
           ].map((st, i) => (
             <div key={st.label} className="text-center">

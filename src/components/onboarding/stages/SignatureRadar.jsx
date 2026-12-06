@@ -6,6 +6,8 @@ const SIZE = 300;
 const C = SIZE / 2;
 const R = 104;
 const SPRING = { type: 'spring', stiffness: 120, damping: 20 };
+// Rótulos laterais ancorados para fora, para nunca tocarem nos vértices
+const anchorOf = (x) => (x < C - 20 ? 'end' : x > C + 20 ? 'start' : 'middle');
 const toStr = (pts) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
 /**
@@ -17,7 +19,7 @@ export default function SignatureRadar({ axes, ready }) {
   const reduce = useReducedMotion();
   const n = axes.length;
   const outer = radarPoints(Array(n).fill(1), C, C, R);
-  const labels = radarPoints(Array(n).fill(1.32), C, C, R);
+  const labels = radarPoints(Array(n).fill(1.22), C, C, R);
 
   // Recalibração: quando os valores mudam (plano pronto), o polígono desliza dos valores antigos para os novos
   const target = axes.map((a) => a.value);
@@ -38,7 +40,7 @@ export default function SignatureRadar({ axes, ready }) {
   const live = radarPoints(vals, C, C, R);
 
   return (
-    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full max-w-[320px] mx-auto h-auto overflow-visible" role="img" aria-label={`Assinatura do protocolo: ${axes.map((a) => `${a.label} ${Math.round(a.value * 100)}%`).join(', ')}`}>
+    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full max-w-[320px] mx-auto h-auto overflow-visible" role="img" aria-label={`Assinatura do protocolo: ${axes.map((a) => `${a.label} ${a.display}`).join(', ')}`}>
       <defs>
         <radialGradient id="sig-fill" cx="50%" cy="50%" r="50%">
           <stop offset="0%" style={{ stopColor: 'var(--color-pro)', stopOpacity: 0.55 }} />
@@ -96,11 +98,11 @@ export default function SignatureRadar({ axes, ready }) {
       {/* Rótulos e percentagens */}
       {labels.map(([x, y], i) => (
         <motion.g key={axes[i].id} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + i * 0.12 }}>
-          <text x={x} y={y - 6} textAnchor="middle" className="fill-zinc-400 text-[11px] font-semibold">
+          <text x={x} y={y - 6} textAnchor={anchorOf(x)} className="fill-zinc-400 text-[11px] font-semibold">
             {axes[i].label}
           </text>
-          <text x={x} y={y + 9} textAnchor="middle" className={`text-[12px] font-bold tabular-nums ${ready ? 'fill-white' : 'fill-zinc-600'}`}>
-            {ready ? `${Math.round(axes[i].value * 100)}` : '..'}
+          <text x={x} y={y + 9} textAnchor={anchorOf(x)} className={`text-[12px] font-bold tabular-nums ${ready ? 'fill-white' : 'fill-zinc-600'}`}>
+            {ready ? axes[i].display : '..'}
           </text>
         </motion.g>
       ))}

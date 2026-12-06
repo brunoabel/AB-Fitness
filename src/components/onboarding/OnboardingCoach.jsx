@@ -16,6 +16,7 @@ import { useProPaywall } from '../../hooks/useProPaywall';
 import { proPlanChanges } from '../../utils/planRegenerate';
 import { getBodyEntries, saveBodyEntry, todayISO } from '../../utils/bodyPortfolio';
 import { triggerHaptic } from '../../utils/audio';
+import { trackFunnel } from '../../services/funnelEvents';
 
 const MIN_BUILD_MS = 2500;
 const TOTAL = CALIBRATION_STEPS.length;
@@ -109,6 +110,19 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
     { enabled: !intro && !build, follow: 0.2 }
   );
 
+  // Funil: cada passo visto, a saída a meio e a conclusão (para saber onde as pessoas desistem)
+  useEffect(() => {
+    if (!intro && !build) trackFunnel('onboarding_step', { reason: current.id, index: step + 1, total: TOTAL });
+    // só quando o passo muda
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, intro]);
+  const close = onClose
+    ? () => {
+        trackFunnel('onboarding_exit', { reason: intro ? 'intro' : current.id });
+        onClose();
+      }
+    : undefined;
+
   const submit = async () => {
     // Mudar objetivo, local ou equipamento refaz o plano e é PRO (lesões e dias são sempre grátis)
     if (!hasProAccess && proPlanChanges(initialProfile.current, profile).length > 0) {
@@ -119,16 +133,20 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
     triggerHaptic([20, 40, 20]);
     setSubmitError(null);
     setBuild({ ready: false, plan: [], notes: [] });
+    // Género é opcional: sem escolha fica "Prefiro não dizer" (a base de dados exige um valor)
+    const finalProfile = profile.gender ? profile : { ...profile, gender: 'other' };
+    if (!profile.gender) dispatch({ type: 'set', field: 'gender', value: 'other' });
     const started = Date.now();
     try {
-      const { plan, notes } = buildPlanFromProfile(profile, planExtrasFromStorage());
-      if (getBodyEntries().length === 0 && Number(profile.weightKg) > 0) {
-        saveBodyEntry({ date: todayISO(), weight: Number(profile.weightKg) });
+      const { plan, notes } = buildPlanFromProfile(finalProfile, planExtrasFromStorage());
+      if (getBodyEntries().length === 0 && Number(finalProfile.weightKg) > 0) {
+        saveBodyEntry({ date: todayISO(), weight: Number(finalProfile.weightKg) });
       }
-      const result = await saveFitnessProfile(userId, profile);
+      const result = await saveFitnessProfile(userId, finalProfile);
       if (result.error) notes.push('Perfil guardado neste aparelho. A sincronização com a conta falhou e volta a ser tentada na próxima abertura.');
       await new Promise((r) => setTimeout(r, Math.max(0, MIN_BUILD_MS - (Date.now() - started))));
       setBuild({ ready: true, plan, notes });
+      trackFunnel('onboarding_done', { reason: finalProfile.primaryGoal, days: finalProfile.daysPerWeek });
     } catch {
       setBuild(null);
       setSubmitError('Não foi possível gerar o teu protocolo. Tenta novamente.');
@@ -146,7 +164,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
     <MotionConfig reducedMotion="user">
       <div className="fixed inset-0 z-[70] bg-app text-zinc-100 flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-label="Calibração do protocolo AB Coach">
         {intro ? (
-          <CoachIntro userName={userName} onClose={onClose} onStart={() => setIntro(false)} />
+          <CoachIntro userName={userName} onClose={close} onStart={() => setIntro(false)} />
         ) : build ? (
           <ProtocolPassport profile={profile} build={build} onFinish={() => onComplete({ plan: build.plan, profile, notes: build.notes })} />
         ) : (
@@ -161,15 +179,15 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
                   AB Coach · <span className="tabular-nums text-zinc-100">{pad(step + 1)}</span>
                   <span className="tabular-nums text-zinc-500"> / {pad(TOTAL)}</span>
                 </span>
-                {onClose ? (
-                  <button type="button" onClick={onClose} aria-label="Fechar" className="w-11 h-11 -mr-2.5 rounded-xl flex items-center justify-center text-zinc-500 hover:text-zinc-100 cursor-pointer">
+                {close ? (
+                  <button type="button" onClick={close} aria-label="Fechar" className="w-11 h-11 -mr-2.5 rounded-xl flex items-center justify-center text-zinc-500 hover:text-zinc-100 cursor-pointer">
                     <X className="w-5 h-5" strokeWidth={1.75} />
                   </button>
                 ) : <span className="w-11" />}
               </div>
               <div className="mt-1 h-[3px] rounded-full bg-white/[0.08] overflow-hidden" role="progressbar" aria-valuemin={1} aria-valuemax={TOTAL} aria-valuenow={step + 1}>
                 <motion.span
-                  className="block h-full rounded-full bg-gradient-to-r from-pro-strong to-pro origin-left shadow-[0_0_10px_var(--color-pro-glow)]"
+                  className="block h-full rounded-full bg-gradient-to-r from-pro-strong to-pro origin-left"
                   initial={false}
                   animate={{ scaleX: progress }}
                   transition={{ type: 'spring', stiffness: 160, damping: 24 }}
@@ -214,7 +232,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
                 whileTap={valid ? { scale: 0.98 } : undefined}
                 className={`max-w-md mx-auto w-full min-h-[56px] rounded-full font-bold text-body flex items-center justify-center cursor-pointer disabled:cursor-not-allowed ${valid ? 'glass-btn-pro' : 'bg-surface-2 text-zinc-500'}`}
               >
-                {isLast ? 'Gerar protocolo' : valid ? 'Continuar' : 'Escolhe uma opção'}
+                {isLast ? 'Gerar o meu plano' : valid ? 'Continuar' : 'Escolhe uma opção'}
               </motion.button>
             </footer>
           </>

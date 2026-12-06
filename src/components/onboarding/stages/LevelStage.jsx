@@ -111,7 +111,7 @@ export default function LevelStage({ value, onSelect }) {
           />
           <motion.span
             aria-hidden="true"
-            className="absolute top-1/2 w-7 h-7 -ml-3.5 -mt-3.5 rounded-full bg-white border-[3px] border-pro shadow-[0_0_18px_var(--color-pro-glow)]"
+            className="absolute top-1/2 w-7 h-7 -ml-3.5 -mt-3.5 rounded-full bg-white border-[3px] border-pro"
             initial={false}
             animate={{ left: `${shown * 100}%`, scale: dragging ? 1.18 : 1 }}
             transition={dragging || reduce ? { scale: SPRING, left: { duration: 0 } } : SPRING}
@@ -130,7 +130,7 @@ export default function LevelStage({ value, onSelect }) {
           {TIMELINE_MARKS.map((m) => (
             <span
               key={m.label}
-              className="absolute text-[10.5px] tabular-nums text-zinc-500 whitespace-nowrap"
+              className="absolute text-[11px] tabular-nums text-zinc-500 whitespace-nowrap"
               style={{ left: `${m.at * 100}%`, transform: m.at === 0 ? 'none' : m.at === 1 ? 'translateX(-100%)' : 'translateX(-50%)' }}
             >
               {m.label}
@@ -142,7 +142,7 @@ export default function LevelStage({ value, onSelect }) {
       {/* Grelha: séries iniciais nos básicos pesados, com as repetições de reserva vazadas */}
       <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-4 py-4" aria-live="polite">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Um básico pesado, para ti</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Um exercício pesado, para ti</p>
           {grid && (
             <p className="text-[12px] tabular-nums text-zinc-300">
               <span className="font-bold text-white">{grid.sets}</span> séries · reserva <span className="font-bold text-pro">{grid.rir}</span>
@@ -162,7 +162,7 @@ export default function LevelStage({ value, onSelect }) {
                   transition={SPRING}
                   className="flex items-center gap-1.5"
                 >
-                  <span className="w-12 shrink-0 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-500">Série {s + 1}</span>
+                  <span className="w-12 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Série {s + 1}</span>
                   {Array.from({ length: REPS_PER_SET }, (_, r) => {
                     const reserve = r >= REPS_PER_SET - grid.rir;
                     return (

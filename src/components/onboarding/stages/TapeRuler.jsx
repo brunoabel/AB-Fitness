@@ -205,13 +205,13 @@ export default function TapeRuler({
       {/* Agulha central e fade das pontas */}
       {vertical ? (
         <>
-          <span aria-hidden="true" className="absolute left-2 right-2 top-1/2 -translate-y-1/2 h-[2px] rounded-full bg-pro shadow-[0_0_12px_var(--color-pro-glow)]" />
+          <span aria-hidden="true" className="absolute left-2 right-2 top-1/2 -translate-y-1/2 h-[2px] rounded-full bg-pro" />
           <span aria-hidden="true" className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-surface-2 to-transparent pointer-events-none" />
           <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-surface-2 to-transparent pointer-events-none" />
         </>
       ) : (
         <>
-          <span aria-hidden="true" className="absolute top-2 bottom-2 left-1/2 -translate-x-1/2 w-[2px] rounded-full bg-pro shadow-[0_0_12px_var(--color-pro-glow)]" />
+          <span aria-hidden="true" className="absolute top-2 bottom-2 left-1/2 -translate-x-1/2 w-[2px] rounded-full bg-pro" />
           <span aria-hidden="true" className="absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-surface-2 to-transparent pointer-events-none" />
           <span aria-hidden="true" className="absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-surface-2 to-transparent pointer-events-none" />
         </>

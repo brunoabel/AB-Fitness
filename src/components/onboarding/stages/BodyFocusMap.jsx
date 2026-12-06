@@ -34,7 +34,6 @@ function Figure({ view, focusSet, painSet, mode, onRegion, reduce }) {
             key={id}
             onClick={tappable ? () => onRegion(id) : undefined}
             className={tappable ? 'cursor-pointer' : undefined}
-            style={{ filter: focus || pain ? `drop-shadow(0 0 14px ${pain ? 'var(--color-pain-glow)' : 'var(--color-pro-glow)'})` : undefined }}
           >
             {paths.map((d, i) => (
               <motion.path
@@ -124,7 +123,7 @@ export default function BodyFocusMap({ profile, set }) {
           {['front', 'back'].map((view) => (
             <div key={view} className="flex flex-col items-center">
               <Figure view={view} focusSet={focusSet} painSet={painSet} mode={mode} onRegion={onRegion} reduce={reduce} />
-              <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">{view === 'front' ? 'Frente' : 'Costas'}</span>
+              <span className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{view === 'front' ? 'Frente' : 'Costas'}</span>
             </div>
           ))}
         </div>

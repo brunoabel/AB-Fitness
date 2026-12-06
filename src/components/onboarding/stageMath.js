@@ -4,7 +4,6 @@
  * e o gerador de planos. Nada de números decorativos.
  */
 import { PRESCRIPTION_TABLES } from '../../engine/prescription.js';
-import { platesPerSide } from '../../utils/strengthMetrics.js';
 
 const { REP_TABLE, RIR_TABLE, START_SETS } = PRESCRIPTION_TABLES;
 
@@ -14,9 +13,9 @@ export const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 export const REP_AXIS = { min: 1, max: 20 };
 export const REP_CLASSES = [
-  { id: 'heavy', label: 'Pesado' },
-  { id: 'compound', label: 'Composto' },
-  { id: 'isolation', label: 'Isolamento' }
+  { id: 'heavy', label: 'Pesado', simple: 'Pesados' },
+  { id: 'compound', label: 'Composto', simple: 'Principais' },
+  { id: 'isolation', label: 'Isolamento', simple: 'Detalhe' }
 ];
 
 /** { heavy: { min, max, rest }, compound, isolation } para o objetivo (null sem objetivo). */
@@ -68,25 +67,6 @@ export function levelGrid(level) {
   return { sets: START_SETS[level].heavy, rir: RIR_TABLE[level].heavy, compoundRir: RIR_TABLE[level].compound };
 }
 
-/* ---------- Mostrador rotativo (idade) ---------- */
-
-export const DIAL_SWEEP = 300; // graus úteis do mostrador, abertos em baixo
-const DIAL_START = 90 + (360 - DIAL_SWEEP) / 2; // começa em baixo à esquerda (sentido horário)
-
-/** Ângulo do ponteiro (graus, 0 = direita, sentido horário) para um valor. */
-export function dialAngle(value, min, max) {
-  const t = (clamp(value, min, max) - min) / (max - min);
-  return DIAL_START + t * DIAL_SWEEP;
-}
-
-/** Valor a partir do ângulo do dedo (graus, como Math.atan2 em ecrã: y para baixo). Fora do arco fica no extremo mais próximo. */
-export function dialValue(angleDeg, min, max) {
-  let a = ((angleDeg % 360) + 360) % 360;
-  let rel = (a - DIAL_START + 360) % 360;
-  if (rel > DIAL_SWEEP) rel = rel - DIAL_SWEEP < (360 - DIAL_SWEEP) / 2 ? DIAL_SWEEP : 0;
-  return Math.round(min + (rel / DIAL_SWEEP) * (max - min));
-}
-
 /* ---------- Semana viva (frequência) ---------- */
 
 /**
@@ -110,13 +90,14 @@ export function paintDay(days, idx, on, { min = 2, max = 6 } = {}) {
 /** Médias por dia de treino de um plano gerado: exercícios e séries (arredondadas). */
 export function sessionStats(plan) {
   const days = (plan || []).filter((d) => Array.isArray(d.exercises) && d.exercises.length > 0);
-  if (!days.length) return { days: 0, exercises: 0, sets: 0, blocks: [], firstDay: [] };
+  if (!days.length) return { days: 0, exercises: 0, sets: 0, weeklySets: 0, blocks: [], firstDay: [] };
   const ex = days.reduce((s, d) => s + d.exercises.length, 0) / days.length;
   const sets = days.reduce((s, d) => s + d.exercises.reduce((a, e) => a + (Number(e.defaultSets) || 3), 0), 0) / days.length;
   // Blocos do primeiro dia de treino (largura proporcional às séries de cada exercício) e a lista desse treino
   const blocks = days[0].exercises.map((e, i) => ({ id: `${i}-${e.id || e.name || ''}`, sets: Number(e.defaultSets) || 3 }));
   const firstDay = days[0].exercises.map((e, i) => ({ id: `${i}-${e.id || e.name || ''}`, name: e.name || e.nome || 'Exercício', sets: Number(e.defaultSets) || 3, reps: e.suggestedReps || '' }));
-  return { days: days.length, exercises: Math.round(ex), sets: Math.round(sets), blocks, firstDay };
+  const weeklySets = days.reduce((s, d) => s + d.exercises.reduce((a, e) => a + (Number(e.defaultSets) || 3), 0), 0);
+  return { days: days.length, exercises: Math.round(ex), sets: Math.round(sets), weeklySets, blocks, firstDay };
 }
 
 /* ---------- Catálogo (local) ---------- */
@@ -178,24 +159,25 @@ export function regionsFor(ids, mode) {
 export const SIGNATURE_AXES = [
   { id: 'load', label: 'Carga' },
   { id: 'volume', label: 'Volume' },
-  { id: 'frequency', label: 'Frequência' },
-  { id: 'density', label: 'Densidade' },
-  { id: 'experience', label: 'Técnica' },
-  { id: 'hybrid', label: 'Híbrido' }
+  { id: 'frequency', label: 'Dias' },
+  { id: 'density', label: 'Pausas' },
+  { id: 'experience', label: 'Experiência' },
+  { id: 'hybrid', label: 'Desporto' }
 ];
+const LEVEL_LABEL = { beginner: 'Iniciante', intermediate: 'Intermédio', advanced: 'Avançado' };
 
 const GOAL_LOAD = { strength: 1, hypertrophy: 0.75, conditioning: 0.55, fat_loss: 0.5 };
 const LEVEL_SCORE = { beginner: 0.34, intermediate: 0.67, advanced: 1 };
 const SPORT_LOAD = { recreational: 0.45, moderate: 0.7, competitive: 1 };
 
 /**
- * Valores de 0 a 1 por eixo, tirados do perfil e do plano gerado:
- * carga (objetivo), volume (séries por semana, 140 = topo), frequência (dias / 6), densidade (descanso dos compostos),
- * técnica (experiência) e híbrido (dias de desporto x intensidade).
+ * Por eixo: `value` de 0 a 1 só para a forma do radar e `display` com o número real que se mostra
+ * (repetições dos compostos, séries por semana, dias, pausa em segundos, nível, dias de desporto).
+ * Nunca se mostram pontuações de 0 a 100: seriam precisão falsa.
  */
 export function signatureValues(profile, plan) {
   const stats = sessionStats(plan);
-  const weeklySets = stats.sets * stats.days;
+  const weeklySets = stats.weeklySets;
   const sig = goalSignature(profile?.primaryGoal) || goalSignature('hypertrophy');
   const rest = sig.compound.rest;
   const sportDays = profile?.hasSport ? (profile.sportDays || []).length : 0;
@@ -207,7 +189,16 @@ export function signatureValues(profile, plan) {
     experience: LEVEL_SCORE[profile?.experienceLevel] ?? 0.34,
     hybrid: sportDays ? clamp((sportDays / 4) * (SPORT_LOAD[profile.sportIntensity] ?? 0.6), 0.15, 1) : 0.08
   };
-  return SIGNATURE_AXES.map((a) => ({ ...a, value: Math.round(v[a.id] * 100) / 100 }));
+  const days = profile?.daysPerWeek || stats.days || 0;
+  const display = {
+    load: `${sig.compound.min} a ${sig.compound.max} reps`,
+    volume: weeklySets ? `${weeklySets} séries` : '-',
+    frequency: days ? `${days} ${days === 1 ? 'dia' : 'dias'}` : '-',
+    density: `${rest} s`,
+    experience: LEVEL_LABEL[profile?.experienceLevel] || '-',
+    hybrid: sportDays ? `${sportDays} ${sportDays === 1 ? 'dia' : 'dias'}` : 'Só ginásio'
+  };
+  return SIGNATURE_AXES.map((a) => ({ ...a, value: Math.round(v[a.id] * 100) / 100, display: display[a.id] }));
 }
 
 /** Pontos do polígono do radar (centro cx, cy; raio r) para valores 0 a 1, eixo 0 no topo. */
@@ -217,20 +208,4 @@ export function radarPoints(values, cx, cy, r) {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
     return [cx + Math.cos(a) * r * val, cy + Math.sin(a) * r * val];
   });
-}
-
-/* ---------- Peso numa barra olímpica (mesma calculadora de anilhas da app) ---------- */
-
-const LB_PLATES = [45, 35, 25, 10, 5, 2.5];
-
-/**
- * O peso do atleta carregado numa barra: barra de 20 kg (ou 45 lb) e anilhas por lado, com o que sobrar.
- * Usa platesPerSide (src/utils/strengthMetrics.js), a mesma lógica da calculadora de anilhas do treino.
- */
-export function barbellLoad(weight, unit = 'kg') {
-  const lbs = unit === 'lbs';
-  const bar = lbs ? 45 : 20;
-  const res = platesPerSide(weight, bar, lbs ? LB_PLATES : undefined);
-  if (!res) return { bar, plates: [], remainder: 0 };
-  return { bar, plates: res.plates, remainder: res.remainder };
 }

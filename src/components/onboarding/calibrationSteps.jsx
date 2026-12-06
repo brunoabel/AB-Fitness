@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Pencil } from 'lucide-react';
 import { OptionCard, Segmented, Chip, MicroLabel } from './controls';
 import {
-  GENDERS, GOALS, LEVELS, LOCATIONS, INJURIES, PRIORITY_MUSCLES,
-  TRAINING_DAYS, WEEK_DAYS, formatTrainingDays, SPLIT_SUMMARY, SPLIT_SUMMARY_SIMPLE, labelOf,
+  INJURIES, PRIORITY_MUSCLES,
+  TRAINING_DAYS, WEEK_DAYS, SPLIT_SUMMARY, SPLIT_SUMMARY_SIMPLE, labelOf,
   SPORTS, SPORT_INTENSITIES, SESSION_ORDERS, overlapSportDays, sportVerdict, isBeginnerProfile,
   HOME_EQUIPMENT, DEFAULT_HOME_EQUIPMENT
 } from './profileSchema';
@@ -13,19 +12,15 @@ import { buildPlanFromProfile } from '../../data/planFromProfile';
 import { sessionStats } from './stageMath';
 import GoalStage from './stages/GoalStage';
 import LevelStage from './stages/LevelStage';
-import AgeDial from './stages/AgeDial';
-import TapeRuler from './stages/TapeRuler';
-import HeightStage from './stages/HeightStage';
+import BodyStatsStage from './stages/BodyStatsStage';
 import WeekPainter from './stages/WeekPainter';
 import SportWeekMap from './stages/SportWeekMap';
 import SessionTrimmer, { useSessionPreview } from './stages/SessionTrimmer';
 import CatalogMatrix from './stages/CatalogMatrix';
 import BodyFocusMap from './stages/BodyFocusMap';
-import BarbellLoad from './stages/BarbellLoad';
 import { triggerHaptic } from '../../utils/audio';
 
 const SPRING = { type: 'spring', stiffness: 300, damping: 28 };
-const LB = 2.20462;
 const ARNOLD_SUMMARY = 'Peito+Costas / Ombros+Braços / Pernas × 2';
 
 /** Para quem é iniciante, troca a nomenclatura inglesa (Push/Pull/Legs, Upper/Lower) por português simples. */
@@ -35,25 +30,19 @@ export const splitSummaryOf = (p) => {
   return table[p.daysPerWeek];
 };
 
-const LIST = { hidden: {}, show: { transition: { staggerChildren: 0.04, delayChildren: 0.08 } } };
-const ITEM = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 320, damping: 32 } } };
-
-function CardList({ options, value, onSelect, meta }) {
-  return (
-    <motion.div role="radiogroup" className="space-y-2.5" variants={LIST} initial="hidden" animate="show">
-      {options.map((o) => (
-        <motion.div key={o.id} variants={ITEM}>
-          <OptionCard option={o} selected={value === o.id} onSelect={onSelect} meta={meta?.(o)} />
-        </motion.div>
-      ))}
-    </motion.div>
-  );
-}
-
 /**
  * O que o AB Coach diz a cada escolha. Só frases cobertas pelo motor (src/engine/prescription.js REP_TABLE,
  * RIR_TABLE e START_SETS; bodyPortfolio; lesões e prioridades passadas ao gerador).
  */
+const GOAL_COACH_SIMPLE = {
+  hypertrophy: 'Séries de 8 a 12 repetições nos exercícios principais, com pausas de 1 a 2 minutos.',
+  strength: 'Séries curtas e pesadas, de 5 a 8 repetições, com pausas até 3 minutos.',
+  fat_loss: 'Séries mais longas, até 20 repetições, com pausas curtas.',
+  conditioning: 'Treino rápido: séries de 10 a 15 repetições e pausas curtas.'
+};
+const LEVEL_COACH_SIMPLE = {
+  beginner: 'Paras sempre 2 a 3 repetições antes de não conseguires mais, e começas com 2 a 3 séries por exercício.'
+};
 const GOAL_COACH = {
   hypertrophy: 'Compostos de 8 a 12 repetições, isolamento de 10 a 15 e descansos de 75 a 150 s.',
   strength: 'Básicos pesados de 5 a 8 repetições com descanso até 3 minutos.',
@@ -66,9 +55,9 @@ const LEVEL_COACH = {
   advanced: 'Vais até 1 repetição da falha e fazes 4 séries nos básicos pesados.'
 };
 const coachFor = {
-  goal: (p) => GOAL_COACH[p.primaryGoal] || null,
-  level: (p) => LEVEL_COACH[p.experienceLevel] || null,
-  weight: (p) => (Number(p.weightKg) > 0 ? 'Fica como primeiro registo do teu portfólio corporal.' : null),
+  goal: (p) => (isBeginnerProfile(p) ? GOAL_COACH_SIMPLE : GOAL_COACH)[p.primaryGoal] || null,
+  level: (p) => LEVEL_COACH_SIMPLE[p.experienceLevel] || LEVEL_COACH[p.experienceLevel] || null,
+  body: (p) => (Number(p.weightKg) > 0 ? 'O peso fica como primeiro registo do teu portfólio corporal.' : null),
   restrictions: (p) => {
     const inj = Array.isArray(p.injuries) ? p.injuries : [];
     const pri = Array.isArray(p.priorityMuscles) ? p.priorityMuscles : [];
@@ -109,41 +98,6 @@ coachFor.location = (p) => {
 };
 
 export const coachLineFor = (stepId, profile) => coachFor[stepId]?.(profile) || null;
-
-function WeightStage({ profile, set, units, setUnits }) {
-  const lbs = units.weight === 'lbs';
-  const weightKg = Number.isFinite(Number(profile.weightKg)) ? Number(profile.weightKg) : 75;
-  const value = lbs ? Math.round(weightKg * LB) : Math.round(weightKg * 2) / 2;
-  return (
-    <div className="space-y-4">
-      <div className="flex items-end justify-between gap-3">
-        <p className="flex items-baseline gap-2">
-          <span className="font-display text-[64px] font-bold leading-none tracking-[-0.04em] tabular-nums text-white">{lbs ? value : value.toFixed(1).replace('.', ',')}</span>
-          <span className="text-[15px] font-semibold text-zinc-400">{units.weight}</span>
-        </p>
-        <div className="mb-1 w-[120px]">
-          <Segmented label="Unidade de peso" value={units.weight} onChange={(v) => setUnits({ ...units, weight: v })} options={[{ id: 'kg', label: 'kg' }, { id: 'lbs', label: 'lbs' }]} />
-        </div>
-      </div>
-      <TapeRuler
-        key={units.weight}
-        label="Peso corporal"
-        value={value}
-        min={lbs ? 77 : 35}
-        max={lbs ? 507 : 230}
-        step={lbs ? 1 : 0.5}
-        px={lbs ? 9 : 10}
-        majorEvery={10}
-        labelEvery={lbs ? 10 : 10}
-        formatLabel={(v) => String(Math.round(v))}
-        valueText={`${value} ${units.weight}`}
-        onChange={(v) => set('weightKg', lbs ? Math.round((v / LB) * 10) / 10 : v)}
-      />
-      <p className="text-center text-[12px] text-zinc-500">Arrasta ou lança a fita.</p>
-      <BarbellLoad weight={value} unit={units.weight} />
-    </div>
-  );
-}
 
 function FrequencyStage({ profile, set }) {
   return (
@@ -366,54 +320,11 @@ function SportScreeningControl({ profile, set }) {
   );
 }
 
-const listOf = (ids, opts, empty) => (Array.isArray(ids) && ids.length ? ids.map((id) => labelOf(opts, id)).join(', ') : empty);
-
-function ReviewControl({ profile, goTo }) {
-  const formattedDays = formatTrainingDays(profile.trainingDays);
-  const weightKg = Number.isFinite(Number(profile.weightKg)) ? Number(profile.weightKg) : 75;
-  const age = profile.age ?? 25;
-  const heightCm = profile.heightCm ?? 175;
-  const sportSummary = profile.hasSport
-    ? `${listOf(profile.sports, SPORTS, '-')} · ${formatTrainingDays(profile.sportDays) || '-'} · ${labelOf(SPORT_INTENSITIES, profile.sportIntensity)}`
-    : 'Foco exclusivo em musculação';
-  const rows = [
-    ['Objetivo', labelOf(GOALS, profile.primaryGoal), 'goal'],
-    ['Experiência', labelOf(LEVELS, profile.experienceLevel), 'level'],
-    ['Biometria', `${age} anos · ${weightKg.toLocaleString('pt-PT')} kg · ${heightCm} cm`, 'weight'],
-    ['Frequência', `${profile.daysPerWeek} dias · ${splitSummaryOf(profile)}`, 'frequency'],
-    ['Dias de treino', formattedDays || `${profile.daysPerWeek} dias`, 'frequency'],
-    ['Atleta híbrido', sportSummary, 'sport'],
-    ['Sessão', `${profile.sessionMinutes === 75 ? '75+' : profile.sessionMinutes} min`, 'minutes'],
-    ['Local', labelOf(LOCATIONS, profile.trainingLocation), 'location'],
-    ...(profile.trainingLocation && profile.trainingLocation !== 'gym' ? [['Equipamento', listOf(profile.equipment || [], HOME_EQUIPMENT, 'Nenhum'), 'location']] : []),
-    ['Restrições', listOf(profile.injuries, INJURIES, 'Nenhuma'), 'restrictions'],
-    ['Prioridade', listOf(profile.priorityMuscles, PRIORITY_MUSCLES, 'Equilibrado'), 'restrictions']
-  ];
-  return (
-    <ul className="rounded-2xl bg-surface-2 border border-white/[0.07] divide-y divide-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-      {rows.map(([label, value, id]) => (
-        <li key={label} className="flex items-center gap-3 pl-4 pr-1.5 py-1">
-          <div className="flex-1 min-w-0 py-2">
-            <MicroLabel>{label}</MicroLabel>
-            <span className="block text-body text-zinc-100 mt-0.5 tabular-nums">{value}</span>
-          </div>
-          <button type="button" onClick={() => goTo(id)} aria-label={`Editar ${label}`} className="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-zinc-400 hover:text-zinc-100 cursor-pointer">
-            <Pencil className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** Um conceito por ecrã. `fields` define quando o CTA fica ativo. */
 export const CALIBRATION_STEPS = [
-  { id: 'goal', title: 'Qual é o teu objetivo principal?', sub: 'Vê o teu treino mudar a cada escolha.', fields: ['primaryGoal'], render: (p) => <GoalStage value={p.profile.primaryGoal} onSelect={(v) => p.set('primaryGoal', v)} /> },
   { id: 'level', title: 'Há quanto tempo treinas?', sub: 'Arrasta pela linha do tempo.', fields: ['experienceLevel'], render: (p) => <LevelStage value={p.profile.experienceLevel} onSelect={(v) => p.set('experienceLevel', v)} /> },
-  { id: 'gender', autoAdvance: 380, title: 'Como te identificas?', sub: 'Usado só para calibrar referências de carga.', fields: ['gender'], render: (p) => <CardList options={GENDERS} value={p.profile.gender} onSelect={(v) => p.set('gender', v)} /> },
-  { id: 'age', title: 'Qual é a tua idade?', sub: 'Roda o mostrador com o dedo.', fields: ['age'], render: (p) => <AgeDial value={p.profile.age} min={14} max={90} onChange={(v) => p.set('age', v)} /> },
-  { id: 'weight', title: 'Qual é o teu peso?', sub: 'Ponto de partida do teu portfólio corporal.', fields: ['weightKg'], render: (p) => <WeightStage {...p} /> },
-  { id: 'height', title: 'Qual é a tua altura?', sub: 'Completa a tua biometria base.', fields: ['heightCm'], render: (p) => <HeightStage {...p} /> },
+  { id: 'goal', title: 'Qual é o teu objetivo principal?', sub: 'Vê o teu treino mudar a cada escolha.', fields: ['primaryGoal'], render: (p) => <GoalStage value={p.profile.primaryGoal} simple={isBeginnerProfile(p.profile)} onSelect={(v) => p.set('primaryGoal', v)} /> },
+  { id: 'body', title: 'A tua biometria', sub: 'Idade, peso e altura, com a mesma fita.', fields: ['age', 'weightKg', 'heightCm'], render: (p) => <BodyStatsStage {...p} /> },
   { id: 'frequency', title: 'Em que dias treinas?', sub: 'Arrasta o dedo pelos dias. O plano monta-se ao vivo.', fields: ['daysPerWeek'], render: (p) => <FrequencyStage {...p} /> },
   {
     id: 'sport',
@@ -428,6 +339,5 @@ export const CALIBRATION_STEPS = [
   },
   { id: 'minutes', title: 'Quanto tempo tens por sessão?', sub: 'Arrasta o fim da sessão e vê o que cabe.', fields: ['sessionMinutes'], render: (p) => <MinutesStage {...p} /> },
   { id: 'location', title: 'Onde vais treinar?', sub: 'Um ponto por exercício da base. Acende o que o teu local permite.', fields: ['trainingLocation'], render: (p) => <LocationStage {...p} /> },
-  { id: 'restrictions', title: 'Foco e zonas a proteger', sub: 'Toca no corpo: músculos a destacar ou zonas com dor.', fields: [], render: (p) => <BodyFocusMap {...p} /> },
-  { id: 'review', title: 'Confirma a calibração', sub: 'Toca no lápis para corrigir qualquer ponto.', fields: [], render: (p) => <ReviewControl {...p} /> }
+  { id: 'restrictions', title: 'Foco e zonas a proteger', sub: 'Toca no corpo: músculos a destacar ou zonas com dor. Opcional.', fields: [], render: (p) => <BodyFocusMap {...p} /> }
 ];

@@ -22,7 +22,7 @@ export default function SportWeekMap({ profile }) {
 
   const lane = (label, has, kind) => (
     <div className="flex items-center gap-2">
-      <span className="w-[58px] shrink-0 text-[10.5px] font-bold uppercase tracking-wider text-zinc-500">{label}</span>
+      <span className="w-[58px] shrink-0 text-[11px] font-bold uppercase tracking-wider text-zinc-500">{label}</span>
       <div className="flex-1 grid grid-cols-7 gap-1.5">
         {WEEK_DAYS.map((w) => {
           const on = has(w.index);
@@ -37,7 +37,7 @@ export default function SportWeekMap({ profile }) {
                 on ? (kind === 'gym' ? 'bg-gradient-to-b from-pro to-pro-strong' : 'bg-white') : 'bg-white/[0.05]'
               } ${on && both ? 'ring-2 ring-white/70 ring-offset-2 ring-offset-surface-2' : ''}`}
             >
-              {kind === 'sport' && md === w.index && <span className="text-[10px] font-black text-app">J</span>}
+              {kind === 'sport' && md === w.index && <span className="text-[11px] font-black text-app">J</span>}
               {kind === 'gym' && on && protectedDays.has(w.index) && <ShieldCheck className="w-3.5 h-3.5 text-white" strokeWidth={2.4} aria-label="Sem pernas pesadas" />}
             </motion.span>
           );
@@ -52,7 +52,7 @@ export default function SportWeekMap({ profile }) {
         <span className="w-[58px] shrink-0" />
         <div className="flex-1 grid grid-cols-7 gap-1.5">
           {WEEK_DAYS.map((w) => (
-            <span key={w.index} className="text-center text-[10.5px] font-bold text-zinc-500">{w.letter}</span>
+            <span key={w.index} className="text-center text-[11px] font-bold text-zinc-500">{w.letter}</span>
           ))}
         </div>
       </div>
