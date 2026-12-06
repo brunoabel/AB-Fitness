@@ -137,7 +137,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
 
       <div className="relative z-10 max-w-md mx-auto w-full px-5 pt-[calc(env(safe-area-inset-top,0px)+40px)] flex-1 flex flex-col">
         {/* Palco: o Coach no centro, o anel que conta as perguntas e a órbita dos 12 temas */}
-        <div className="relative mx-auto w-full max-w-[340px] aspect-square" role="img" aria-label={`O AB Coach com as ${N} perguntas da calibração à volta`}>
+        <div className="relative mx-auto w-full max-w-[316px] aspect-square" role="img" aria-label={`O AB Coach com as ${N} perguntas da calibração à volta`}>
           {ready && !reduce && (
             <motion.span
               aria-hidden="true"
@@ -247,7 +247,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
         </div>
 
         {/* Anúncio */}
-        <div className="mt-6 text-center">
+        <div className="mt-5 text-center">
           <motion.p {...appear(0.9, 8)} className="text-[14px] text-zinc-400">
             {firstName ? `Olá, ${firstName}. Sou o AB Coach.` : 'Olá. Sou o AB Coach.'}
           </motion.p>
@@ -272,7 +272,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
             </span>
           </h1>
           <motion.p {...appear(1.65)} className="mt-3 text-body text-zinc-300 leading-relaxed text-balance">
-            Com as tuas respostas monto o protocolo: carga, volume, dias e descanso.
+            Com as tuas respostas monto o teu plano de treino ideal e personalizado: carga, volume, dias e descanso.
           </motion.p>
         </div>
 
@@ -280,7 +280,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
           {[
             { n: N, label: 'perguntas' },
             { n: 2, label: 'minutos' },
-            { n: 1, label: 'protocolo' }
+            { n: 1, label: 'plano ideal' }
           ].map((st, i) => (
             <div key={st.label} className="text-center">
               <AnimatedCount value={st.n} from={reduce ? st.n : 0} duration={0.8 + i * 0.1} className="block font-display text-[28px] font-bold leading-none text-white" />
