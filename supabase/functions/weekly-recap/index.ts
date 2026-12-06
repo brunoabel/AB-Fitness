@@ -12,7 +12,9 @@ const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
 const SECRET = Deno.env.get("WEEKLY_RECAP_SECRET") ?? "";
 const FROM = Deno.env.get("RECAP_FROM") ?? "AB Fitness <no-reply@abfitness.app>";
 const APP_URL = "https://www.abfitness.app";
-const BATCH_LIMIT = 400;
+const BATCH_LIMIT = 100;
+const FETCH_TIMEOUT_MS = 8000;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Payload = {
   week_start: string;
@@ -31,6 +33,7 @@ type Payload = {
 const rest = (path: string, init: RequestInit = {}) =>
   fetch(`${SUPABASE_URL}${path}`, {
     ...init,
+    signal: init.signal ?? AbortSignal.timeout(FETCH_TIMEOUT_MS),
     headers: {
       apikey: SERVICE_KEY,
       Authorization: `Bearer ${SERVICE_KEY}`,
@@ -159,6 +162,7 @@ async function sendOne(profile: { id: string; full_name?: string | null }, dryRu
 
   const sendRes = await fetch("https://api.resend.com/emails", {
     method: "POST",
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: FROM,
@@ -192,7 +196,11 @@ Deno.serve(async (req: Request) => {
 
   const body = await req.json().catch(() => ({}));
   if (body?.dryRun && typeof body.userId === "string") {
-    const profRes = await rest(`/rest/v1/profiles?id=eq.${body.userId}&select=id,full_name`);
+    const targetUserId = body.userId.trim();
+    if (!UUID_RE.test(targetUserId)) {
+      return new Response(JSON.stringify({ error: "invalid_user_id" }), { status: 400, headers: { "Content-Type": "application/json" } });
+    }
+    const profRes = await rest(`/rest/v1/profiles?id=eq.${encodeURIComponent(targetUserId)}&select=id,full_name`);
     const [profile] = profRes.ok ? await profRes.json() : [];
     if (!profile) return new Response(JSON.stringify({ error: "not_found" }), { status: 404 });
     return new Response(JSON.stringify(await sendOne(profile, true)), { headers: { "Content-Type": "application/json" } });
@@ -207,10 +215,10 @@ Deno.serve(async (req: Request) => {
   const listRes = await rest(
     `/rest/v1/profiles?select=id,full_name&weekly_recap_opt_in=eq.true&or=(weekly_recap_last_sent_at.is.null,weekly_recap_last_sent_at.lt.${cutoff})&limit=${BATCH_LIMIT}`
   );
-  const profiles = listRes.ok ? await listRes.json() : [];
+  const profiles: { id: string; full_name?: string | null }[] = listRes.ok ? await listRes.json() : [];
   const results: { status: string }[] = [];
   for (const profile of profiles) {
-    // Sequencial: respeita o limite de envio do Resend
+    // Sequencial: o Resend limita pedidos por segundo; envios em paralelo davam 429
     results.push(await sendOne(profile).catch(() => ({ id: profile.id, status: "error" })));
   }
   const summary = results.reduce<Record<string, number>>((acc, r) => {

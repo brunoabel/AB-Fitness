@@ -1,8 +1,5 @@
 import { buildAthleteOgHtml, sanitizeUsername } from '../src/utils/ogAthleteHtml.js';
 
-const DEFAULT_SUPABASE_URL = 'https://tegdtjmglvrvgerrtivx.supabase.co';
-const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRlZ2R0am1nbHZydmdlcnJ0aXZ4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyMjI0MjMsImV4cCI6MjEwMTc5ODQyM30.9QCEIfHfhtRqfG3xrpHLYmb5-Zd-OonMp_IraT0rzk4';
-
 function extractUsername(req) {
   if (req?.query?.u) return sanitizeUsername(req.query.u);
   try {
@@ -15,8 +12,8 @@ function extractUsername(req) {
 
 async function fetchPublicAthletePass(username) {
   if (!username) return null;
-  const supabaseUrl = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).trim();
-  const anonKey = (process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY).trim();
+  const supabaseUrl = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '').trim();
+  const anonKey = (process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || '').trim();
   if (!supabaseUrl || !anonKey) return null;
 
   const controller = new AbortController();

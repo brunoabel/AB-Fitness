@@ -16,15 +16,24 @@ function platform() {
   }
 }
 
+function redactSensitive(value) {
+  if (typeof value !== 'string' || !value) return value;
+  return value
+    .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [redacted]')
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[jwt-redacted]')
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email-redacted]');
+}
+
 export function reportClientError(error, { scope = '', extraStack = '' } = {}) {
   try {
     if (!import.meta.env?.PROD) return;
     const raw = error?.message || (typeof error === 'string' ? error : '') || 'Erro desconhecido';
-    const message = `${scope ? `[${scope}] ` : ''}${String(raw)}`.slice(0, 500);
+    const message = redactSensitive(`${scope ? `[${scope}] ` : ''}${String(raw)}`).slice(0, 500);
     if (sent.has(message) || reports >= MAX_REPORTS_PER_SESSION) return;
     sent.add(message);
     reports += 1;
-    const stack = [error?.stack, extraStack].filter(Boolean).join('\n').slice(0, 4000) || null;
+    const stackRaw = [error?.stack, extraStack].filter(Boolean).join('\n');
+    const stack = stackRaw ? redactSensitive(stackRaw).slice(0, 4000) : null;
     import('../lib/supabase')
       .then(({ supabase }) =>
         supabase?.rpc('log_client_error', {

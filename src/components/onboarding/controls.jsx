@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { motion } from 'motion/react';
 import {
   Mars, Venus, CircleDashed, Dumbbell, Flame, Weight, HeartPulse, Sprout, TrendingUp, Trophy,
@@ -20,7 +21,7 @@ function IntensityBars({ level, active }) {
       {[1, 2, 3, 4].map((i) => (
         <span
           key={i}
-          className={`w-[4px] rounded-[1px] transition-colors ${i <= level ? (active ? 'bg-white' : 'bg-zinc-600') : 'bg-white/[0.08]'}`}
+          className={`w-[4px] rounded-[1px] transition-colors ${i <= level ? (active ? 'bg-pro' : 'bg-zinc-600') : 'bg-white/[0.08]'}`}
           style={{ height: `${4 + i * 3}px` }}
         />
       ))}
@@ -43,11 +44,11 @@ export function OptionCard({ option, selected, onSelect, meta }) {
         onSelect(option.id);
       }}
       className={`w-full min-h-[72px] flex items-center gap-3.5 px-4 py-3.5 rounded-2xl border text-left transition-colors cursor-pointer select-none shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] ${
-        selected ? 'bg-surface-3 border-accent-hover' : 'bg-surface-2 border-white/[0.07] hover:border-white/[0.14]'
+        selected ? 'bg-pro/[0.10] border-pro' : 'bg-surface-2 border-white/[0.07] hover:border-white/[0.14]'
       }`}
     >
       {Icon && (
-        <span className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center border ${selected ? 'bg-accent/70 border-accent-hover text-white' : 'bg-white/[0.04] border-white/[0.06] text-zinc-300'}`}>
+        <span className={`w-9 h-9 shrink-0 rounded-xl flex items-center justify-center border ${selected ? 'bg-gradient-to-b from-pro-cta to-pro-strong border-white/15 text-white' : 'bg-white/[0.04] border-white/[0.06] text-zinc-300'}`}>
           <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} />
         </span>
       )}
@@ -56,7 +57,7 @@ export function OptionCard({ option, selected, onSelect, meta }) {
         {option.hint && <span className="block text-[13px] leading-snug text-zinc-400 mt-0.5">{option.hint}</span>}
         {meta && <span className="block text-micro uppercase tracking-wider text-zinc-500 mt-1 tabular-nums">{meta}</span>}
       </span>
-      {option.intensity ? <IntensityBars level={option.intensity} active={selected} /> : selected && <Check className="w-4 h-4 text-white" strokeWidth={2.5} />}
+      {option.intensity ? <IntensityBars level={option.intensity} active={selected} /> : selected && <Check className="w-4 h-4 text-pro" strokeWidth={2.5} />}
     </motion.button>
   );
 }
@@ -77,9 +78,9 @@ export function Segmented({ options, value, onChange, label, size = 'md' }) {
               triggerHaptic(8);
               onChange(o.id);
             }}
-            className={`relative flex-1 rounded-xl font-semibold tabular-nums cursor-pointer select-none transition-colors ${size === 'lg' ? 'min-h-[56px] text-body' : 'min-h-[40px] text-[13px]'} ${on ? 'text-app' : 'text-zinc-300 hover:text-zinc-100'}`}
+            className={`relative flex-1 rounded-xl font-semibold tabular-nums cursor-pointer select-none transition-colors ${size === 'lg' ? 'min-h-[56px] text-body' : 'min-h-[40px] text-[13px]'} ${on ? 'text-white' : 'text-zinc-300 hover:text-zinc-100'}`}
           >
-            {on && <motion.span layoutId={`seg-${label}`} className="absolute inset-0 rounded-xl bg-primary" transition={SPRING} />}
+            {on && <motion.span layoutId={`seg-${label}`} className="absolute inset-0 rounded-xl bg-gradient-to-b from-pro-cta to-pro-strong" transition={SPRING} />}
             <span className="relative">{o.label}</span>
           </button>
         );
@@ -151,6 +152,7 @@ export function PrecisionPicker({ value, min, max, step = 1, unit, onChange, lab
         onPointerMove={onPointerMove}
         onPointerUp={end}
         onPointerCancel={end}
+        data-gesture-ignore
         className="relative h-16 rounded-2xl bg-surface-2 border border-white/[0.07] overflow-hidden touch-none cursor-ew-resize select-none shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
       >
         <div className="absolute inset-0 flex items-end justify-center">
@@ -165,7 +167,7 @@ export function PrecisionPicker({ value, min, max, step = 1, unit, onChange, lab
             );
           })}
         </div>
-        <span className="absolute left-1/2 -translate-x-1/2 top-2 bottom-2 w-[2px] rounded-full bg-white" aria-hidden />
+        <span className="absolute left-1/2 -translate-x-1/2 top-2 bottom-2 w-[2px] rounded-full bg-pro" aria-hidden />
         <span className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-surface-2 to-transparent pointer-events-none" />
         <span className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-surface-2 to-transparent pointer-events-none" />
       </div>
@@ -202,11 +204,36 @@ export function Chip({ label, selected, onToggle }) {
         onToggle();
       }}
       className={`min-h-[48px] px-4 rounded-2xl border text-[14px] font-semibold text-left flex items-center justify-between gap-2 cursor-pointer select-none transition-colors ${
-        selected ? 'bg-accent/70 text-white border-accent-hover' : 'bg-surface-2 text-zinc-200 border-white/[0.07] hover:border-white/[0.14]'
+        selected ? 'bg-pro/[0.12] text-white border-pro' : 'bg-surface-2 text-zinc-200 border-white/[0.07] hover:border-white/[0.14]'
       }`}
     >
       {label}
       {selected && <Check className="w-4 h-4 shrink-0" strokeWidth={2.5} />}
     </motion.button>
+  );
+}
+
+/**
+ * Resposta do AB Coach à escolha atual: uma linha técnica que muda com a opção (o que o motor vai fazer).
+ * Some quando não há nada verdadeiro a dizer.
+ */
+export function CoachLine({ text }) {
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {text && (
+        <motion.p
+          key={text}
+          role="status"
+          initial={{ opacity: 0, y: 6, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+          className="flex items-start gap-2.5 rounded-2xl border border-pro/30 bg-pro/[0.08] px-3.5 py-3 text-[13px] leading-snug text-zinc-200"
+        >
+          <span className="mt-0.5 shrink-0 inline-flex items-center rounded-full bg-gradient-to-b from-pro-cta to-pro-strong px-1.5 py-[2px] text-[11px] font-bold uppercase tracking-wider text-white">Coach</span>
+          <span>{text}</span>
+        </motion.p>
+      )}
+    </AnimatePresence>
   );
 }

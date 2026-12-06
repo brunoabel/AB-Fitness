@@ -80,6 +80,15 @@ describe('RevenueCat — direitos, webhook e pacotes nativos', () => {
 
     const testEvent = computeRevenueCatEntitlements({ type: 'TEST' }, { nowMs: now });
     assert.equal(testEvent.shouldApply, false);
+
+    // Entitlement desconhecido nunca pode conceder PRO por wildcard
+    const unknownEntitlement = computeRevenueCatEntitlements(
+      { type: 'INITIAL_PURCHASE', entitlement_ids: ['beta_badge'], expiration_at_ms: future },
+      { nowMs: now }
+    );
+    assert.equal(unknownEntitlement.shouldApply, true);
+    assert.equal(unknownEntitlement.isPro, false);
+    assert.equal(unknownEntitlement.trainerActive, false);
   });
 
   it('buildRevenueCatProfilePatch preserva PRO da Stripe na web e protege role manual', () => {

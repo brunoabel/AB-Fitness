@@ -111,7 +111,7 @@ export function computeRevenueCatEntitlements(
   const proId = typeof proEntitlementId === 'string' ? proEntitlementId.trim() : DEFAULT_PRO_ENTITLEMENT;
 
   const trainerActive = active && Boolean(trainerId) && entitlements.has(trainerId);
-  const isPro = active && (trainerActive || (Boolean(proId) && entitlements.has(proId)) || entitlements.size > 0);
+  const isPro = active && (trainerActive || (Boolean(proId) && entitlements.has(proId)));
   const trialing = active && String(event?.period_type || '').toUpperCase() === 'TRIAL';
 
   return { shouldApply: true, isPro, trainerActive, trialing, expiresAt };

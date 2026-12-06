@@ -92,20 +92,26 @@ export default async function handler(req, res) {
 
   const rawEventId = typeof event?.id === 'string' ? event.id.trim() : '';
   const dedupeId = rawEventId ? `rc:${rawEventId}` : '';
+  const eventTimestampMs = Number(event?.event_timestamp_ms);
+  const hasEventTimestamp = Number.isFinite(eventTimestampMs) && eventTimestampMs > 0;
+  let dedupeClaimed = false;
 
   try {
+    // Lock atómico de idempotência ANTES do processamento (evita corrida TOCTOU em retries simultâneos)
     if (dedupeId) {
-      const { data: existingEvent, error: checkErr } = await supabase
+      const { error: claimErr } = await supabase
         .from('stripe_webhook_events')
-        .select('event_id')
-        .eq('event_id', dedupeId)
-        .maybeSingle();
-      if (checkErr && checkErr.code !== '42P01' && checkErr.code !== 'PGRST205') {
-        console.error('Erro ao verificar idempotência RevenueCat:', checkErr);
-        return res.status(500).json({ error: 'Falha ao verificar evento' });
-      }
-      if (existingEvent) {
-        return res.status(200).json({ received: true, duplicate: true });
+        .insert({ event_id: dedupeId, event_type: `rc:${eventType || 'UNKNOWN'}` });
+      if (claimErr) {
+        if (claimErr.code === '23505') {
+          return res.status(200).json({ received: true, duplicate: true });
+        }
+        if (claimErr.code !== '42P01' && claimErr.code !== 'PGRST205') {
+          console.error('Erro ao registar idempotência RevenueCat:', claimErr);
+          return res.status(500).json({ error: 'Falha ao verificar evento' });
+        }
+      } else {
+        dedupeClaimed = true;
       }
     }
 
@@ -134,6 +140,12 @@ export default async function handler(req, res) {
       return res.status(200).json({ received: true, matched: false });
     }
 
+    // Proteção contra eventos fora de ordem (ex.: EXPIRATION atrasado chegando após RENEWAL mais recente)
+    const lastEventMs = Number(profile.revenuecat_last_event_ms);
+    if (hasEventTimestamp && Number.isFinite(lastEventMs) && lastEventMs > 0 && eventTimestampMs < lastEventMs) {
+      return res.status(200).json({ received: true, stale: true });
+    }
+
     let stripeEntitlements = null;
     if ((!rcEntitlements.isPro || !rcEntitlements.trainerActive) && profile.stripe_customer_id) {
       const subs = await listStripeSubscriptions(profile.stripe_customer_id).catch(() => null);
@@ -144,21 +156,23 @@ export default async function handler(req, res) {
 
     const vip = rcEntitlements.isPro && rcEntitlements.trainerActive ? null : await loadVipGrants(supabase, profile.id);
     const patch = buildRevenueCatProfilePatch(profile, rcEntitlements, { stripeEntitlements, vip });
+    if (hasEventTimestamp && Object.prototype.hasOwnProperty.call(profile, 'revenuecat_last_event_ms')) {
+      patch.revenuecat_last_event_ms = Math.trunc(eventTimestampMs);
+    }
     const { error: updateErr } = await supabase.from('profiles').update(patch).eq('id', profile.id);
     if (updateErr) throw new Error(`Falha ao atualizar perfil ${profile.id}: ${updateErr.message}`);
 
-    // Regista idempotência só depois de confirmar que o evento correspondeu a um perfil e foi aplicado
-    if (dedupeId) {
-      const { error: dedupeErr } = await supabase
-        .from('stripe_webhook_events')
-        .insert({ event_id: dedupeId, event_type: `rc:${eventType || 'UNKNOWN'}` });
-      if (dedupeErr && dedupeErr.code !== '23505' && dedupeErr.code !== '42P01' && dedupeErr.code !== 'PGRST205') {
-        console.warn('Falha ao gravar idempotência RevenueCat após aplicar perfil:', dedupeErr.message);
-      }
-    }
-
     return res.status(200).json({ received: true, applied: true });
   } catch (err) {
+    // Liberta a chave de idempotência em erro transitório para permitir retry seguro da RevenueCat
+    if (dedupeClaimed && dedupeId) {
+      // O construtor de pedidos do Supabase não tem .catch: um erro aqui não pode esconder o erro original
+      try {
+        await supabase.from('stripe_webhook_events').delete().eq('event_id', dedupeId);
+      } catch {
+        /* a RevenueCat volta a tentar; no pior caso o evento fica marcado como visto */
+      }
+    }
     console.error('Erro ao processar evento RevenueCat:', err);
     return res.status(500).json({ error: 'Falha ao processar webhook' });
   }

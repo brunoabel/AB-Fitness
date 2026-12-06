@@ -9,6 +9,8 @@ import { applyCors } from './_cors.js';
 import { fetchWithTimeout } from './_fetch.js';
 
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
+const PRICE_CACHE_TTL_MS = 10 * 60 * 1000;
+const priceBundleCache = new Map();
 const ALL_PRICES = {
   pro: process.env.STRIPE_PRO_PRICE_ID,
   proAnnual: process.env.STRIPE_PRO_ANNUAL_PRICE_ID,
@@ -43,6 +45,17 @@ export default async function handler(req, res) {
   const rawQueryCurrency = typeof req.query?.currency === 'string' ? req.query.currency.trim().toLowerCase() : '';
   const explicitCurrency = rawQueryCurrency === 'brl' || rawQueryCurrency === 'eur' ? rawQueryCurrency : null;
   const currency = explicitCurrency || resolveBillingCurrency(req.headers);
+  const cached = priceBundleCache.get(currency);
+  if (cached && cached.expiresAt > Date.now()) {
+    if (explicitCurrency) {
+      res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    } else {
+      res.setHeader('Cache-Control', 'private, max-age=300');
+      res.setHeader('Vary', 'x-vercel-ip-country, Accept-Language');
+    }
+    return res.status(200).json(cached.payload);
+  }
+
   const prices = selectRegionalPrices(currency, ALL_PRICES);
 
   const [proRes, proAnnualRes, trainerRes] = await Promise.all([
@@ -76,10 +89,14 @@ export default async function handler(req, res) {
     res.setHeader('Vary', 'x-vercel-ip-country, Accept-Language');
   }
 
-  return res.status(200).json({
+  const payload = {
     currency: proRes.price?.currency || trainerRes.price?.currency || currency,
     pro: proRes.price,
     proAnnual: proAnnualRes.price,
     trainer: trainerRes.price
-  });
+  };
+  if (!anyFailed && !allConfiguredFailed) {
+    priceBundleCache.set(currency, { payload, expiresAt: Date.now() + PRICE_CACHE_TTL_MS });
+  }
+  return res.status(200).json(payload);
 }
