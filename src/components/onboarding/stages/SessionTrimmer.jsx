@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { MINUTES, TRAINING_DAYS } from '../profileSchema';
 import { sessionStats } from '../stageMath';
 import { buildPlanFromProfile } from '../../../data/planFromProfile';
@@ -155,20 +155,32 @@ export default function SessionTrimmer({ value, onChange, preview }) {
         </div>
       </div>
 
-      <div role="radiogroup" aria-label="Minutos por sessão" className="grid grid-cols-3 gap-2">
-        {MINUTES.map((m) => (
-          <button
-            key={m}
-            type="button"
-            role="radio"
-            aria-checked={current === m}
-            onClick={() => pick(m)}
-            className={`min-h-[48px] rounded-2xl text-[15px] font-bold tabular-nums cursor-pointer transition-colors ${current === m ? 'bg-pro/15 text-white ring-1 ring-pro' : 'bg-surface-2 text-zinc-400 border border-white/[0.07]'}`}
-          >
-            {m === 75 ? '75+ min' : `${m} min`}
-          </button>
-        ))}
-      </div>
+      {/* O primeiro treino real para este tempo: os exercícios entram e saem com a duração */}
+      {stats?.firstDay?.length > 0 && (
+        <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-4 py-3.5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">O teu primeiro treino</p>
+          <ol className="mt-2 space-y-1.5">
+            <AnimatePresence initial={false}>
+              {stats.firstDay.map((e, i) => (
+                <motion.li
+                  key={e.id}
+                  layout
+                  initial={reduce ? { opacity: 0 } : { opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, x: 10 }}
+                  transition={{ ...SPRING, delay: i * 0.02 }}
+                  className="flex items-baseline gap-3 text-[13px]"
+                >
+                  <span className="w-5 shrink-0 text-right text-[11px] font-bold tabular-nums text-zinc-600">{i + 1}</span>
+                  <span className="flex-1 min-w-0 truncate text-zinc-200">{e.name}</span>
+                  <span className="shrink-0 tabular-nums text-pro font-semibold">{e.sets}×{e.reps}</span>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </ol>
+        </div>
+      )}
+
     </div>
   );
 }

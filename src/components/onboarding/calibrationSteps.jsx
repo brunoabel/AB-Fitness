@@ -21,6 +21,7 @@ import SportWeekMap from './stages/SportWeekMap';
 import SessionTrimmer, { useSessionPreview } from './stages/SessionTrimmer';
 import CatalogMatrix from './stages/CatalogMatrix';
 import BodyFocusMap from './stages/BodyFocusMap';
+import BarbellLoad from './stages/BarbellLoad';
 import { triggerHaptic } from '../../utils/audio';
 
 const SPRING = { type: 'spring', stiffness: 300, damping: 28 };
@@ -139,6 +140,7 @@ function WeightStage({ profile, set, units, setUnits }) {
         onChange={(v) => set('weightKg', lbs ? Math.round((v / LB) * 10) / 10 : v)}
       />
       <p className="text-center text-[12px] text-zinc-500">Arrasta ou lança a fita.</p>
+      <BarbellLoad weight={value} unit={units.weight} />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import ProtocolPassport from './ProtocolPassport';
 import CoachIntro from './CoachIntro';
 import { CALIBRATION_STEPS, coachLineFor } from './calibrationSteps';
 import { CoachLine } from './controls';
+import CalibrationBackdrop from './stages/CalibrationBackdrop';
 import { useHorizontalPager } from '../../hooks/useGestures';
 import { fieldsFilled, normalizeProfile } from './profileSchema';
 import { buildPlanFromProfile } from '../../data/planFromProfile';
@@ -150,7 +151,8 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
           <ProtocolPassport profile={profile} build={build} onFinish={() => onComplete({ plan: build.plan, profile, notes: build.notes })} />
         ) : (
           <>
-            <header className="shrink-0 px-4 pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-2 max-w-md mx-auto w-full">
+            <CalibrationBackdrop step={step} numeral={pad(step + 1)} />
+            <header className="relative z-10 shrink-0 px-4 pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-2 max-w-md mx-auto w-full">
               <div className="flex items-center justify-between h-11">
                 <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label="Etapa anterior" className="w-11 h-11 -ml-2.5 rounded-xl flex items-center justify-center text-zinc-400 hover:text-zinc-100 disabled:opacity-0 cursor-pointer">
                   <ChevronLeft className="w-5 h-5" strokeWidth={1.75} />
@@ -175,7 +177,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
               </div>
             </header>
 
-            <main ref={mainRef} className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain px-5">
+            <main ref={mainRef} className="relative z-10 flex-1 min-h-0 overflow-y-auto overscroll-contain px-5">
               <AnimatePresence mode="popLayout" custom={dir} initial={false}>
                 <motion.div
                   key={current.id}
@@ -191,7 +193,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
                     <motion.h1 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={STEP_SPRING} className="font-heading text-title-xl font-bold tracking-tight text-zinc-50 text-balance">{current.title}</motion.h1>
                     <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...STEP_SPRING, delay: 0.04 }} className="mt-2 text-body text-zinc-400">{current.sub}</motion.p>
                   </div>
-                  <div className="flex-1 flex flex-col justify-end pt-5 min-h-[60%] gap-4">
+                  <div className="flex-1 flex flex-col justify-center pt-6 gap-4">
                     {current.render({ profile, set, goTo, units, setUnits })}
                     <CoachLine text={coachLine} />
                   </div>
@@ -199,7 +201,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
               </AnimatePresence>
             </main>
 
-            <footer className="shrink-0 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+14px)] border-t border-white/[0.06]">
+            <footer className="relative z-10 shrink-0 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+14px)] bg-gradient-to-t from-app via-app/95 to-app/0">
               {submitError && (
                 <p className="max-w-md mx-auto mb-2.5 text-center text-[13px] text-rose-400" role="alert">
                   {submitError}

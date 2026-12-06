@@ -4,6 +4,7 @@
  * e o gerador de planos. Nada de números decorativos.
  */
 import { PRESCRIPTION_TABLES } from '../../engine/prescription.js';
+import { platesPerSide } from '../../utils/strengthMetrics.js';
 
 const { REP_TABLE, RIR_TABLE, START_SETS } = PRESCRIPTION_TABLES;
 
@@ -109,12 +110,13 @@ export function paintDay(days, idx, on, { min = 2, max = 6 } = {}) {
 /** Médias por dia de treino de um plano gerado: exercícios e séries (arredondadas). */
 export function sessionStats(plan) {
   const days = (plan || []).filter((d) => Array.isArray(d.exercises) && d.exercises.length > 0);
-  if (!days.length) return { days: 0, exercises: 0, sets: 0, blocks: [] };
+  if (!days.length) return { days: 0, exercises: 0, sets: 0, blocks: [], firstDay: [] };
   const ex = days.reduce((s, d) => s + d.exercises.length, 0) / days.length;
   const sets = days.reduce((s, d) => s + d.exercises.reduce((a, e) => a + (Number(e.defaultSets) || 3), 0), 0) / days.length;
-  // Blocos do primeiro dia de treino (largura proporcional às séries de cada exercício)
+  // Blocos do primeiro dia de treino (largura proporcional às séries de cada exercício) e a lista desse treino
   const blocks = days[0].exercises.map((e, i) => ({ id: `${i}-${e.id || e.name || ''}`, sets: Number(e.defaultSets) || 3 }));
-  return { days: days.length, exercises: Math.round(ex), sets: Math.round(sets), blocks };
+  const firstDay = days[0].exercises.map((e, i) => ({ id: `${i}-${e.id || e.name || ''}`, name: e.name || e.nome || 'Exercício', sets: Number(e.defaultSets) || 3, reps: e.suggestedReps || '' }));
+  return { days: days.length, exercises: Math.round(ex), sets: Math.round(sets), blocks, firstDay };
 }
 
 /* ---------- Catálogo (local) ---------- */
@@ -215,4 +217,20 @@ export function radarPoints(values, cx, cy, r) {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
     return [cx + Math.cos(a) * r * val, cy + Math.sin(a) * r * val];
   });
+}
+
+/* ---------- Peso numa barra olímpica (mesma calculadora de anilhas da app) ---------- */
+
+const LB_PLATES = [45, 35, 25, 10, 5, 2.5];
+
+/**
+ * O peso do atleta carregado numa barra: barra de 20 kg (ou 45 lb) e anilhas por lado, com o que sobrar.
+ * Usa platesPerSide (src/utils/strengthMetrics.js), a mesma lógica da calculadora de anilhas do treino.
+ */
+export function barbellLoad(weight, unit = 'kg') {
+  const lbs = unit === 'lbs';
+  const bar = lbs ? 45 : 20;
+  const res = platesPerSide(weight, bar, lbs ? LB_PLATES : undefined);
+  if (!res) return { bar, plates: [], remainder: 0 };
+  return { bar, plates: res.plates, remainder: res.remainder };
 }

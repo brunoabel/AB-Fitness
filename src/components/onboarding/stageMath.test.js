@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   goalSignature, repBand, levelAt, positionForLevel, levelGrid, dialAngle, dialValue, paintDay,
-  sessionStats, catalogDots, availableCount, regionTarget, regionsFor, signatureValues, radarPoints
+  sessionStats, catalogDots, availableCount, regionTarget, regionsFor, signatureValues, radarPoints, barbellLoad
 } from './stageMath.js';
 
 describe('instrumentos do onboarding', () => {
@@ -48,10 +48,19 @@ describe('instrumentos do onboarding', () => {
     assert.equal(s.exercises, 3);
     assert.equal(s.sets, 8);
     assert.equal(s.blocks.length, 2);
+    assert.equal(s.firstDay.length, 2);
     const counts = { gym: 3, home_minimal: 2, home_no_equip: 1 };
     assert.deepEqual(catalogDots(counts), ['home_no_equip', 'home_minimal', 'home_minimal', 'gym', 'gym', 'gym']);
     assert.equal(availableCount(counts, 'home_gym'), 3);
     assert.equal(availableCount(counts, 'gym'), 6);
+  });
+
+  it('peso numa barra olímpica', () => {
+    assert.deepEqual(barbellLoad(80, 'kg'), { bar: 20, plates: [25, 5], remainder: 0 });
+    const r = barbellLoad(89.5, 'kg');
+    assert.equal(r.plates.reduce((a, b) => a + b, 0) * 2 + r.bar + r.remainder, 89.5);
+    assert.deepEqual(barbellLoad(225, 'lbs').plates, [45, 45]);
+    assert.deepEqual(barbellLoad(10, 'kg').plates, []);
   });
 
   it('mapa corporal: região para prioridade ou dor', () => {
