@@ -127,7 +127,7 @@ export function usePullToDismiss(ref, y, onDismiss, { enabled = true } = {}) {
  * Arrastar para a direita para voltar (ecrãs inteiros como a conversa), de qualquer ponto sem scroll horizontal.
  * `x`: MotionValue aplicado ao ecrã.
  */
-export function useSwipeBack(ref, x, onBack, { enabled = true } = {}) {
+export function useSwipeBack(ref, x, onBack, { enabled = true, direction = 1 } = {}) {
   const cb = useRef(onBack);
   useEffect(() => {
     cb.current = onBack;
@@ -153,7 +153,7 @@ export function useSwipeBack(ref, x, onBack, { enabled = true } = {}) {
       if (!s.axis) {
         s.axis = decideAxis(dx, dy);
         if (!s.axis) return;
-        if (s.axis !== 'x' || dx <= 0) {
+        if (s.axis !== 'x' || dx * direction <= 0) {
           s = null;
           return;
         }
@@ -161,7 +161,7 @@ export function useSwipeBack(ref, x, onBack, { enabled = true } = {}) {
       }
       if (!s.active) return;
       e.preventDefault();
-      x.set(Math.max(0, dx));
+      x.set(direction > 0 ? Math.max(0, dx) : Math.min(0, dx));
       s.samples.push({ t: e.timeStamp, v: dx });
       if (s.samples.length > 8) s.samples.shift();
     };
@@ -170,10 +170,10 @@ export function useSwipeBack(ref, x, onBack, { enabled = true } = {}) {
         s = null;
         return;
       }
-      const d = x.get();
-      const v = velocityOf(s.samples);
+      const d = x.get() * direction;
+      const v = velocityOf(s.samples) * direction;
       s = null;
-      if (passes(d, v, { distance: Math.min(140, window.innerWidth * 0.33), velocity: 0.5 })) {
+      if (passes(d, v, { distance: Math.min(120, window.innerWidth * 0.3), velocity: 0.5 })) {
         triggerHaptic(8);
         cb.current?.();
       } else {
@@ -190,7 +190,7 @@ export function useSwipeBack(ref, x, onBack, { enabled = true } = {}) {
       root.removeEventListener('touchend', onEnd);
       root.removeEventListener('touchcancel', onEnd);
     };
-  }, [ref, x, enabled]);
+  }, [ref, x, enabled, direction]);
 }
 
 /**
@@ -353,4 +353,51 @@ export function usePullToRefresh(ref, pull, onRefresh, { enabled = true, thresho
       root.removeEventListener('touchcancel', onEnd);
     };
   }, [ref, pull, enabled, threshold]);
+}
+
+/**
+ * Arrastar a partir da borda esquerda do ecrã (abre o menu lateral). Dispara logo que a intenção é clara
+ * (12 px para a direita a partir dos primeiros 28 px), para a gaveta entrar com a mola enquanto o dedo ainda se move.
+ */
+export function useEdgeSwipe(onOpen, { enabled = true, edge = 28 } = {}) {
+  const cb = useRef(onOpen);
+  useEffect(() => {
+    cb.current = onOpen;
+  }, [onOpen]);
+  useEffect(() => {
+    if (!enabled || typeof document === 'undefined') return undefined;
+    let s = null;
+    const onStart = (e) => {
+      const t = e.touches[0];
+      if (e.touches.length !== 1 || t.clientX > edge || document.body.dataset.scrollLocked === '1' || isIgnored(e.target) || e.target.closest?.('nav')) {
+        s = null;
+        return;
+      }
+      e.__pagerClaimed = true;
+      s = { x: t.clientX, y: t.clientY };
+    };
+    const onMove = (e) => {
+      if (!s) return;
+      const t = e.touches[0];
+      const axis = decideAxis(t.clientX - s.x, t.clientY - s.y, 12);
+      if (!axis) return;
+      if (axis === 'x' && t.clientX > s.x) {
+        e.preventDefault();
+        triggerHaptic(8);
+        cb.current?.();
+      }
+      s = null;
+    };
+    const onEnd = () => {
+      s = null;
+    };
+    document.addEventListener('touchstart', onStart, { passive: true, capture: true });
+    document.addEventListener('touchmove', onMove, { passive: false, capture: true });
+    document.addEventListener('touchend', onEnd, { capture: true });
+    return () => {
+      document.removeEventListener('touchstart', onStart, { capture: true });
+      document.removeEventListener('touchmove', onMove, { capture: true });
+      document.removeEventListener('touchend', onEnd, { capture: true });
+    };
+  }, [enabled, edge]);
 }

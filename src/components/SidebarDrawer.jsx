@@ -1,6 +1,7 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { lockBodyScroll, unlockBodyScroll } from '../utils/scrollLock';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react';
+import { useSwipeBack } from '../hooks/useGestures';
 import {
   X,
   UserRound,
@@ -113,6 +114,10 @@ export default function SidebarDrawer({
 }) {
   const reducedMotion = useReducedMotion();
   const [deleting, setDeleting] = useState(false);
+  // Arrastar para a esquerda fecha a gaveta, a seguir o dedo
+  const asideRef = useRef(null);
+  const drawerX = useMotionValue(0);
+  useSwipeBack(asideRef, drawerX, onClose, { enabled: isOpen && !reducedMotion, direction: -1 });
   const [linkingTrainer, setLinkingTrainer] = useState(false);
   const [pausingPlan, setPausingPlan] = useState(false);
   const [confirmingLogout, setConfirmingLogout] = useState(false);
@@ -209,6 +214,8 @@ export default function SidebarDrawer({
           />
 
           <motion.aside
+            ref={asideRef}
+            style={{ x: drawerX }}
             className="relative h-full w-[88%] max-w-[368px] overflow-y-auto overscroll-contain bg-app/95 backdrop-blur-2xl backdrop-saturate-[180%] border-r border-white/[0.08] pt-[max(env(safe-area-inset-top,0px),16px)] pb-[max(env(safe-area-inset-bottom,0px),20px)] will-change-transform select-none"
             initial={{ x: '-100%' }}
             animate={{ x: 0 }}
