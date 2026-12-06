@@ -151,7 +151,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
           <ProtocolPassport profile={profile} build={build} onFinish={() => onComplete({ plan: build.plan, profile, notes: build.notes })} />
         ) : (
           <>
-            <CalibrationBackdrop step={step} numeral={pad(step + 1)} />
+            <CalibrationBackdrop step={step} />
             <header className="relative z-10 shrink-0 px-4 pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-2 max-w-md mx-auto w-full">
               <div className="flex items-center justify-between h-11">
                 <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label="Etapa anterior" className="w-11 h-11 -ml-2.5 rounded-xl flex items-center justify-center text-zinc-400 hover:text-zinc-100 disabled:opacity-0 cursor-pointer">

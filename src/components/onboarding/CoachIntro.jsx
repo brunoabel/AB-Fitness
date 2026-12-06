@@ -122,7 +122,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
 
   return (
     <div className="relative flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain">
-      <CalibrationBackdrop step={0} numeral="" />
+      <CalibrationBackdrop step={0} />
 
       {onClose && (
         <button

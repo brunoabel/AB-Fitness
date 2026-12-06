@@ -1,5 +1,5 @@
 import React from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 
 // Para onde a aura safira viaja em cada passo (centro da aura, em unidades do ecrã)
 const AURA_STOPS = [
@@ -15,10 +15,10 @@ const AURA_STOPS = [
 
 /**
  * Atmosfera da calibração, atrás de cada pergunta: grelha de laboratório que se dissolve, aura safira que viaja
- * de passo para passo, brilho marinho fixo em baixo e o número do passo gigante em contorno (estilo editorial).
+ * de passo para passo e brilho marinho fixo em baixo.
  * Só transform e opacity; estático com movimento reduzido.
  */
-export default function CalibrationBackdrop({ step, numeral }) {
+export default function CalibrationBackdrop({ step }) {
   const reduce = useReducedMotion();
   const p = AURA_STOPS[step % AURA_STOPS.length];
   const mask = 'radial-gradient(ellipse 95% 70% at 50% 28%, black 18%, transparent 78%)';
@@ -46,19 +46,6 @@ export default function CalibrationBackdrop({ step, numeral }) {
         style={{ background: 'radial-gradient(circle, var(--color-accent) 0%, transparent 64%)', opacity: 0.4 }}
       />
 
-      <AnimatePresence initial={false} mode="popLayout">
-        <motion.span
-          key={numeral}
-          className="absolute -right-2 top-[calc(env(safe-area-inset-top,0px)+64px)] font-display font-bold leading-none tracking-[-0.06em] tabular-nums text-transparent select-none"
-          style={{ fontSize: 'min(54vw, 236px)', WebkitTextStroke: '1.5px var(--color-pro)' }}
-          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 48 }}
-          animate={{ opacity: 0.17, y: 0 }}
-          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -48 }}
-          transition={{ type: 'spring', stiffness: 220, damping: 28 }}
-        >
-          {numeral}
-        </motion.span>
-      </AnimatePresence>
     </div>
   );
 }
