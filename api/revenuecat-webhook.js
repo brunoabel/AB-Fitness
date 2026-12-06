@@ -5,16 +5,14 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
-import { computeEntitlements } from '../src/utils/stripeEntitlements.js';
 import { fetchWithTimeout } from './_fetch.js';
-import { loadVipGrants } from './_vipGrants.js';
+import { applyRevenueCatToProfile } from './_revenuecatApply.js';
 import {
   DEFAULT_PRO_ENTITLEMENT,
   DEFAULT_TRAINER_ENTITLEMENT,
   verifyRevenueCatAuthHeader,
   extractRevenueCatUserId,
-  computeRevenueCatEntitlements,
-  buildRevenueCatProfilePatch
+  computeRevenueCatEntitlements
 } from '../src/utils/revenueCatEntitlements.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
@@ -22,12 +20,6 @@ const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const REVENUECAT_WEBHOOK_AUTH = process.env.REVENUECAT_WEBHOOK_AUTH;
 const PRO_ENTITLEMENT_ID = (process.env.REVENUECAT_PRO_ENTITLEMENT_ID || DEFAULT_PRO_ENTITLEMENT).trim();
 const TRAINER_ENTITLEMENT_ID = (process.env.REVENUECAT_TRAINER_ENTITLEMENT_ID || DEFAULT_TRAINER_ENTITLEMENT).trim();
-const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
-const STRIPE_TRAINER_PRICE_IDS = [
-  process.env.STRIPE_TRAINER_PRICE_ID,
-  process.env.STRIPE_TRAINER_BRL_PRICE_ID
-].filter((v) => typeof v === 'string' && v.trim() !== '').map((v) => v.trim());
-
 async function readRawBody(req) {
   if (typeof req.body === 'string') return req.body;
   if (Buffer.isBuffer(req.body)) return req.body.toString('utf8');
@@ -40,15 +32,6 @@ async function readRawBody(req) {
     return Buffer.concat(chunks).toString('utf8');
   }
   return '';
-}
-
-async function listStripeSubscriptions(customerId) {
-  if (!STRIPE_SECRET_KEY || !customerId) return null;
-  const url = `https://api.stripe.com/v1/subscriptions?customer=${encodeURIComponent(customerId)}&status=all&limit=100`;
-  const res = await fetchWithTimeout(url, { headers: { Authorization: `Bearer ${STRIPE_SECRET_KEY}` } });
-  if (!res.ok) return null;
-  const body = await res.json().catch(() => null);
-  return Array.isArray(body?.data) ? body.data : null;
 }
 
 export default async function handler(req, res) {
@@ -146,21 +129,10 @@ export default async function handler(req, res) {
       return res.status(200).json({ received: true, stale: true });
     }
 
-    let stripeEntitlements = null;
-    if ((!rcEntitlements.isPro || !rcEntitlements.trainerActive) && profile.stripe_customer_id) {
-      const subs = await listStripeSubscriptions(profile.stripe_customer_id).catch(() => null);
-      if (subs) {
-        stripeEntitlements = computeEntitlements(subs, STRIPE_TRAINER_PRICE_IDS);
-      }
-    }
-
-    const vip = rcEntitlements.isPro && rcEntitlements.trainerActive ? null : await loadVipGrants(supabase, profile.id);
-    const patch = buildRevenueCatProfilePatch(profile, rcEntitlements, { stripeEntitlements, vip });
-    if (hasEventTimestamp && Object.prototype.hasOwnProperty.call(profile, 'revenuecat_last_event_ms')) {
-      patch.revenuecat_last_event_ms = Math.trunc(eventTimestampMs);
-    }
-    const { error: updateErr } = await supabase.from('profiles').update(patch).eq('id', profile.id);
-    if (updateErr) throw new Error(`Falha ao atualizar perfil ${profile.id}: ${updateErr.message}`);
+    const extra = hasEventTimestamp && Object.prototype.hasOwnProperty.call(profile, 'revenuecat_last_event_ms')
+      ? { revenuecat_last_event_ms: Math.trunc(eventTimestampMs) }
+      : {};
+    await applyRevenueCatToProfile(supabase, profile, rcEntitlements, extra);
 
     return res.status(200).json({ received: true, applied: true });
   } catch (err) {

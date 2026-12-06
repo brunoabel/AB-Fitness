@@ -110,6 +110,25 @@ export async function hideNativeSplash() {
   } catch {}
 }
 
+/**
+ * Comportamento de app nativa dentro do WKWebView: o iOS ignora user-scalable=no desde o iOS 10, por isso a pinça
+ * (gesturestart) e o zoom com dois dedos ficam bloqueados aqui; a acessibilidade faz-se pelo tamanho de texto do sistema.
+ * A classe native-app tira também a seleção de texto e o menu de toque longo fora dos campos (CSS em index.css).
+ */
+function lockNativeGestures() {
+  document.documentElement.classList.add('native-app');
+  const stop = (e) => e.preventDefault();
+  document.addEventListener('gesturestart', stop, { passive: false });
+  document.addEventListener('gesturechange', stop, { passive: false });
+  document.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.touches.length > 1) e.preventDefault();
+    },
+    { passive: false }
+  );
+}
+
 export async function initNativeApp() {
   if (!isNativeApp()) return;
   const draftEndAt = getActiveDraft()?.restTimerState?.endAt;
@@ -117,6 +136,7 @@ export async function initNativeApp() {
     endRestLiveActivity({ immediate: true });
   }
   routeInternalLinksToSafari();
+  lockNativeGestures();
   const [{ App }, { StatusBar, Style }, { Keyboard }] = await Promise.all([
     import('@capacitor/app'),
     import('@capacitor/status-bar'),

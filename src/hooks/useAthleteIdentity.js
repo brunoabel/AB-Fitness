@@ -9,9 +9,9 @@ import { getLocalConnections } from '../services/wearables/wearableManager';
 function formatWearablesStatus() {
   const conns = getLocalConnections();
   const keys = Object.keys(conns || {});
-  if (keys.length > 1) return 'Whoop & Fitbit conectados';
-  if (keys.length === 1) return keys[0] === 'whoop' ? 'Whoop 4.0 conectado' : 'Fitbit conectado';
-  return 'Ligar Whoop & Fitbit';
+  if (keys.length > 1) return `${keys.length} dispositivos ligados`;
+  if (keys.length === 1) return keys[0] === 'whoop' ? 'WHOOP ligado' : 'Dispositivo ligado';
+  return 'Ligar wearables';
 }
 
 /**

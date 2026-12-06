@@ -163,3 +163,22 @@ describe('RevenueCat — direitos, webhook e pacotes nativos', () => {
     assert.equal(patch.app_store_trainer_active, false);
   });
 });
+
+describe('RevenueCat — confirmação direta pelo cliente', () => {
+  const now = Date.parse('2026-12-06T12:00:00Z');
+  it('pro ativo, em teste, e expirado', async () => {
+    const { entitlementsFromSubscriber } = await import('./revenueCatEntitlements.js');
+    const sub = {
+      entitlements: { pro: { expires_date: '2026-12-13T12:00:00Z', product_identifier: 'app.abfitness.pro.annual' } },
+      subscriptions: { 'app.abfitness.pro.annual': { period_type: 'trial' } }
+    };
+    const a = entitlementsFromSubscriber(sub, { nowMs: now });
+    assert.equal(a.isPro, true);
+    assert.equal(a.trialing, true);
+    assert.equal(a.trainerActive, false);
+    const b = entitlementsFromSubscriber({ entitlements: { pro: { expires_date: '2026-12-01T00:00:00Z' } } }, { nowMs: now });
+    assert.equal(b.isPro, false);
+    const c = entitlementsFromSubscriber({ entitlements: { beta: { expires_date: null } } }, { nowMs: now });
+    assert.equal(c.isPro, false);
+  });
+});

@@ -136,3 +136,32 @@ export function buildRevenueCatProfilePatch(
   }
   return patch;
 }
+
+/**
+ * Estado a partir do cliente da RevenueCat (GET /v1/subscribers/{id}), para a confirmação direta depois da compra.
+ * Um direito conta como ativo sem data de fim ou com fim no futuro; só `pro` e `trainer` dão acesso.
+ */
+export function entitlementsFromSubscriber(
+  subscriber,
+  { proEntitlementId = DEFAULT_PRO_ENTITLEMENT, trainerEntitlementId = DEFAULT_TRAINER_ENTITLEMENT, nowMs = Date.now() } = {}
+) {
+  const ents = subscriber?.entitlements && typeof subscriber.entitlements === 'object' ? subscriber.entitlements : {};
+  const subs = subscriber?.subscriptions && typeof subscriber.subscriptions === 'object' ? subscriber.subscriptions : {};
+  const activeOf = (id) => {
+    const e = ents[id];
+    if (!e) return null;
+    const end = e.expires_date ? Date.parse(e.expires_date) : Infinity;
+    return end > nowMs ? e : null;
+  };
+  const pro = activeOf(proEntitlementId);
+  const trainer = activeOf(trainerEntitlementId);
+  const main = trainer || pro;
+  const product = main?.product_identifier ? subs[main.product_identifier] : null;
+  return {
+    shouldApply: true,
+    isPro: Boolean(pro || trainer),
+    trainerActive: Boolean(trainer),
+    trialing: String(product?.period_type || '').toLowerCase() === 'trial',
+    expiresAt: main?.expires_date || null
+  };
+}

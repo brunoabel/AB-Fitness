@@ -92,7 +92,6 @@ export default function DailyBriefing({ todayWorkout }) {
     return computeReadinessIndex({
       apple_health: conns.apple_health ? bios.apple_health : null,
       whoop: conns.whoop ? bios.whoop : null,
-      fitbit: conns.fitbit ? bios.fitbit : null,
       strava: conns.strava ? bios.strava : null,
       garmin: conns.garmin ? bios.garmin : null
     });

@@ -21,11 +21,10 @@ const AURA_STOPS = [
 export default function CalibrationBackdrop({ step }) {
   const reduce = useReducedMotion();
   const p = AURA_STOPS[step % AURA_STOPS.length];
-  const mask = 'radial-gradient(ellipse 95% 70% at 50% 28%, black 18%, transparent 78%)';
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <svg className="absolute inset-0 w-full h-full" style={{ maskImage: mask, WebkitMaskImage: mask }}>
+      <svg className="absolute inset-x-0 top-0 w-full h-[70%]">
         <defs>
           <pattern id="calib-dots" width="22" height="22" patternUnits="userSpaceOnUse">
             <circle cx="1" cy="1" r="1" fill="white" fillOpacity="0.08" />
@@ -33,6 +32,7 @@ export default function CalibrationBackdrop({ step }) {
         </defs>
         <rect width="100%" height="100%" fill="url(#calib-dots)" />
       </svg>
+      <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 95% 70% at 50% 28%, transparent 30%, var(--color-app) 80%)' }} />
 
       <motion.div
         className="absolute -left-[270px] -top-[270px] w-[540px] h-[540px] rounded-full will-change-transform"
