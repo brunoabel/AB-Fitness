@@ -360,7 +360,7 @@ export default function SidebarDrawer({
                 <DrawerRow
                   icon={BookOpen}
                   label="Manuais do atleta"
-                  hint="Biomecânica dos 348 exercícios, execução e nutrição"
+                  hint="Biomecânica de mais de 500 exercícios, execução e nutrição"
                   onClick={run(onOpenGuide)}
                   isLast
                 />

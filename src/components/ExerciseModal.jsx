@@ -45,7 +45,7 @@ export default function ExerciseModal({ exercise, onClose }) {
   // Busca vídeo oficial verificado (garantia de zero mismatch)
   const verifiedVideo = hasExerciseVideo(exercise);
 
-  // Busca dados biomecânicos auditados e exatos dos 320 exercícios
+  // Busca dados biomecânicos auditados e exatos do catálogo completo de exercícios
   const bio = getBiomechanicsForExercise(exercise);
 
   // Textos de reserva (fases, passos, equipamento) quando a ficha biomecânica não os tem.
