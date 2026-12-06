@@ -53,7 +53,7 @@ const ORBIT_S = 90;
 
 /**
  * Abertura da calibração em motion graphics: o AB Coach aparece numa revelação circular, as 12 perguntas saem
- * dele como nós em órbita e acendem uma a uma (o anel à volta conta-as), e o título anuncia o interrogatório.
+ * dele como nós em órbita e acendem uma a uma (o anel à volta conta-as), e o título anuncia a avaliação inicial.
  * Acaba em repouso: a órbita roda devagar e o halo respira. Com movimento reduzido fica tudo montado e parado.
  */
 export default function CoachIntro({ userName, onStart, onClose }) {
@@ -117,7 +117,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
   };
 
   const appear = (delay, y = 14) => (reduce ? { initial: false } : { initial: { opacity: 0, y }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EASE, delay } });
-  const words = ['Vou', 'fazer-te', 'um'];
+  const words = ['Vou', 'fazer-te', 'uma'];
   const ticker = ready ? `${N} perguntas prontas` : `A preparar · ${TOPICS[lit]?.label || ''}`;
 
   return (
@@ -267,7 +267,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
                 animate={{ y: 0 }}
                 transition={{ ...SPRING, delay: 1.1 + words.length * 0.08 }}
               >
-                interrogatório.
+                avaliação inicial.
               </motion.span>
             </span>
           </h1>
@@ -317,7 +317,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
                 transition={{ duration: 1.2, delay: 2.6, repeat: Infinity, repeatDelay: 3.4, ease: EASE }}
               />
             )}
-            <span className="relative">Começar o interrogatório</span>
+            <span className="relative">Começar a avaliação inicial</span>
             <ArrowRight className="relative w-5 h-5" strokeWidth={2.2} aria-hidden="true" />
           </motion.button>
           <input ref={fileInputRef} type="file" accept=".csv,text/csv" onChange={handleImportCsv} className="sr-only" />
