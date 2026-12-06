@@ -1,6 +1,6 @@
 /**
  * Gerenciador Central de Wearables e Biometria do AB Fitness.
- * Orquestra conexões com Whoop e Fitbit, persistência na nuvem/local
+ * Orquestra conexões com Whoop, Strava, Garmin e Apple Saúde, persistência na nuvem/local
  * e cálculo do Índice de Prontidão Fisiológica com parecer do AB Coach.
  */
 
@@ -11,9 +11,7 @@ import {
   refreshWhoopToken
 } from './whoopService.js';
 import {
-  generateSimulatedFitbitData,
-  fetchLiveFitbitBiometrics,
-  refreshFitbitToken
+  generateSimulatedFitbitData
 } from './fitbitService.js';
 import {
   generateSimulatedStravaData,
@@ -338,12 +336,11 @@ export async function syncWearableData(userId, provider, options = {}) {
       try {
         const refreshMap = {
           whoop: refreshWhoopToken,
-          fitbit: refreshFitbitToken,
           strava: refreshStravaToken,
           garmin: refreshGarminToken
         };
-        const refreshFn = options.refreshFn || refreshMap[provider] || refreshFitbitToken;
-        const next = await refreshAndPersistConnection(userId, provider, conn, refreshFn);
+        const refreshFn = options.refreshFn || refreshMap[provider];
+        const next = refreshFn ? await refreshAndPersistConnection(userId, provider, conn, refreshFn) : null;
         if (next) {
           activeToken = next.access_token;
           Object.assign(conn, next);
@@ -357,12 +354,12 @@ export async function syncWearableData(userId, provider, options = {}) {
     try {
       const fetcherMap = {
         whoop: fetchLiveWhoopBiometrics,
-        fitbit: fetchLiveFitbitBiometrics,
         strava: fetchLiveStravaBiometrics,
         garmin: fetchLiveGarminBiometrics,
         apple_health: (_token, dateKey) => fetchLiveAppleHealthBiometrics(dateKey)
       };
-      const liveFetcher = options.liveFetcher || fetcherMap[provider] || fetchLiveFitbitBiometrics;
+      const liveFetcher = options.liveFetcher || fetcherMap[provider];
+      if (!liveFetcher) throw new Error(`Sem leitura para ${provider}`);
       const live = await liveFetcher(activeToken, today, { localSessions: readLocalSessionsForDedupe() });
       bioData = {
         ...live,

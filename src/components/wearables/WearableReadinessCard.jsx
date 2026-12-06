@@ -6,7 +6,7 @@ import {
   getLocalBiometrics,
   computeReadinessIndex
 } from '../../services/wearables/wearableManager';
-import { WhoopMark, FitbitMark, GarminMark, StravaMark, AppleHealthMark } from './WearableLogos';
+import { WhoopMark, GarminMark, StravaMark, AppleHealthMark } from './WearableLogos';
 
 const WearablesModal = lazy(() => import('./WearablesModal'));
 
@@ -14,7 +14,6 @@ function formatProviderName(providerUsed) {
   if (providerUsed === 'composite') return 'Fusão Multi-Sensor';
   if (providerUsed === 'apple_health') return 'Apple Health';
   if (providerUsed === 'whoop') return 'WHOOP';
-  if (providerUsed === 'fitbit') return 'Fitbit';
   if (providerUsed === 'strava') return 'Strava';
   if (providerUsed === 'garmin') return 'Garmin';
   return providerUsed;
@@ -22,7 +21,7 @@ function formatProviderName(providerUsed) {
 
 function readLocalWearableSnapshot() {
   const conns = getLocalConnections();
-  const activeProviders = ['apple_health', 'whoop', 'fitbit', 'garmin', 'strava'].filter((p) => Boolean(conns?.[p]));
+  const activeProviders = ['apple_health', 'whoop', 'garmin', 'strava'].filter((p) => Boolean(conns?.[p]));
   if (activeProviders.length === 0) {
     return { hasAny: false, readiness: null, activeProviders: [] };
   }
@@ -33,7 +32,6 @@ function readLocalWearableSnapshot() {
     readiness: computeReadinessIndex({
       apple_health: conns.apple_health ? bios.apple_health : null,
       whoop: conns.whoop ? bios.whoop : null,
-      fitbit: conns.fitbit ? bios.fitbit : null,
       strava: conns.strava ? bios.strava : null,
       garmin: conns.garmin ? bios.garmin : null
     })
@@ -112,7 +110,6 @@ export default function WearableReadinessCard({ onOpenWearables, compact = false
             <div className="flex items-center gap-1 shrink-0">
               <WhoopMark size={22} className="rounded-md" />
               <GarminMark size={22} className="rounded-md" />
-              <FitbitMark size={22} className="rounded-md" />
               <StravaMark size={22} className="rounded-md" />
             </div>
             <div className="min-w-0">
@@ -174,9 +171,6 @@ export default function WearableReadinessCard({ onOpenWearables, compact = false
                   )}
                   {(readiness.providerUsed === 'garmin' || (readiness.providerUsed === 'composite' && activeProviders.includes('garmin'))) && (
                     <GarminMark size={15} className="rounded-[4px]" />
-                  )}
-                  {(readiness.providerUsed === 'fitbit' || (readiness.providerUsed === 'composite' && activeProviders.includes('fitbit'))) && (
-                    <FitbitMark size={15} className="rounded-[4px]" />
                   )}
                   {(readiness.providerUsed === 'strava' || (readiness.providerUsed === 'composite' && activeProviders.includes('strava'))) && (
                     <StravaMark size={15} className="rounded-[4px]" />

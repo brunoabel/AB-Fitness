@@ -4,8 +4,9 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
 import AnimatedPrice from './AnimatedPrice';
+import ProWelcome from './ProWelcome';
 import { EASE, SPRING } from './experience/motionSpec';
-import { startProCheckout, openBillingPortal } from '../../services/billingService';
+import { startProCheckout, openBillingPortal, syncNativePurchase } from '../../services/billingService';
 import { purchaseNativePlan, restoreNativePurchases } from '../../platform/nativePurchases.js';
 import { useAuth } from '../../context';
 import { triggerHaptic } from '../../utils/audio';
@@ -43,6 +44,9 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
   const [message, setMessage] = useState('');
   const [alreadySubscribed, setAlreadySubscribed] = useState(false);
   const [activating, setActivating] = useState(false);
+  // Depois de uma compra (não de um restauro) o PRO ativo abre a celebração antes de fechar o paywall
+  const [celebrate, setCelebrate] = useState(false);
+  const celebrateOnActivate = useRef(false);
   const reduce = useReducedMotion();
   const dotId = useId();
   // Dias por semana do perfil para o "por treino" (sem perfil, a linha fica só com o equivalente mensal)
@@ -67,13 +71,19 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
     if (!activating) return undefined;
     if (planActivated) {
       triggerHaptic([10, 40, 10]);
-      onActivatedRef.current?.();
+      if (celebrateOnActivate.current) {
+        celebrateOnActivate.current = false;
+        setActivating(false);
+        setCelebrate(true);
+      } else {
+        onActivatedRef.current?.();
+      }
       return undefined;
     }
     let tries = 0;
     const timer = setInterval(() => {
       tries += 1;
-      refreshProfile?.();
+      syncNativePurchase().finally(() => refreshProfile?.());
       if (tries >= ACTIVATION_POLLS) {
         clearInterval(timer);
         setActivating(false);
@@ -110,7 +120,10 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
     if (res.purchased && res.isPro) {
       trackFunnel(trialDays > 0 ? 'trial_start' : 'purchase', { reason, plan: chosenKey });
       if (trialDays > 0) scheduleTrialReminder({ trialDays, priceString: chosen?.priceString });
+      // Confirma já no servidor (não depende do webhook); o polling abaixo fica como segunda via
+      await syncNativePurchase();
       refreshProfile?.();
+      celebrateOnActivate.current = !isTrainerPlan;
       setActivating(true);
       return;
     }
@@ -126,6 +139,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
     setRestoreStatus('idle');
     if (res.restored && res.isPro) {
       trackFunnel('restore', { reason });
+      await syncNativePurchase();
       refreshProfile?.();
       setMessage('Compras restauradas com sucesso.');
       setActivating(true);
@@ -155,6 +169,18 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       <a href="/privacidade" className="min-h-[44px] inline-flex items-center hover:text-zinc-200 underline underline-offset-2">Política de Privacidade</a>
     </div>
   );
+
+  if (celebrate) {
+    return (
+      <ProWelcome
+        name={user?.user_metadata?.full_name}
+        onDone={() => {
+          setCelebrate(false);
+          onActivatedRef.current?.();
+        }}
+      />
+    );
+  }
 
   if (proActive) {
     const canManage = !webCheckout || hasSubscription;

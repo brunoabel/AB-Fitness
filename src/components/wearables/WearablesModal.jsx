@@ -30,10 +30,9 @@ import {
   setAppleHealthCoachConsent
 } from '../../services/wearables/appleHealthService';
 import { buildWhoopAuthUrl, getWhoopClientId } from '../../services/wearables/whoopService';
-import { buildFitbitAuthUrl, getFitbitClientId } from '../../services/wearables/fitbitService';
 import { buildStravaAuthUrl, getStravaClientId } from '../../services/wearables/stravaService';
 import { buildGarminAuthUrl, getGarminClientId } from '../../services/wearables/garminService';
-import { WhoopMark, FitbitMark, StravaMark, GarminMark, AppleHealthMark } from './WearableLogos';
+import { WhoopMark, StravaMark, GarminMark, AppleHealthMark } from './WearableLogos';
 
 import { publicOrigin, isNativeApp } from '../../platform/native.js';
 import { friendlyError } from '../ui/friendlyError';
@@ -43,7 +42,6 @@ function formatProviderName(providerUsed) {
   if (providerUsed === 'composite') return 'Fusão Multi-Sensor';
   if (providerUsed === 'apple_health') return 'Apple Health';
   if (providerUsed === 'whoop') return 'WHOOP';
-  if (providerUsed === 'fitbit') return 'Fitbit';
   if (providerUsed === 'strava') return 'Strava';
   if (providerUsed === 'garmin') return 'Garmin';
   return providerUsed;
@@ -135,7 +133,7 @@ export default function WearablesModal({ isOpen, onClose }) {
     // Na app iOS o login do fornecedor abre no Safari e o regresso não volta à app (o estado do OAuth fica na
     // webview). A ligação é guardada na conta, por isso faz-se no site e aparece aqui.
     if (isNativeApp()) {
-      const names = { whoop: 'WHOOP', fitbit: 'Fitbit', strava: 'Strava', garmin: 'Garmin' };
+      const names = { whoop: 'WHOOP', strava: 'Strava', garmin: 'Garmin' };
       setNativeOauthNotice(
         `Para ligar ${names[provider] || 'este dispositivo'}, entra em www.abfitness.app com esta conta e liga-o em Wearables. A ligação aparece aqui automaticamente.`
       );
@@ -144,7 +142,6 @@ export default function WearablesModal({ isOpen, onClose }) {
     const redirectUri = `${publicOrigin()}/auth/callback/wearable`;
     const builders = {
       whoop: buildWhoopAuthUrl,
-      fitbit: buildFitbitAuthUrl,
       strava: buildStravaAuthUrl,
       garmin: buildGarminAuthUrl
     };
@@ -209,19 +206,16 @@ export default function WearablesModal({ isOpen, onClose }) {
 
   const appleConn = connections.apple_health;
   const whoopConn = connections.whoop;
-  const fitbitConn = connections.fitbit;
   const stravaConn = connections.strava;
   const garminConn = connections.garmin;
   const appleBio = biometrics.apple_health;
   const whoopBio = biometrics.whoop;
-  const fitbitBio = biometrics.fitbit;
   const stravaBio = biometrics.strava;
   const garminBio = biometrics.garmin;
 
   const readiness = computeReadinessIndex({
     apple_health: appleConn ? appleBio : null,
     whoop: whoopConn ? whoopBio : null,
-    fitbit: fitbitConn ? fitbitBio : null,
     strava: stravaConn ? stravaBio : null,
     garmin: garminConn ? garminBio : null
   });
@@ -263,7 +257,7 @@ export default function WearablesModal({ isOpen, onClose }) {
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1 shrink-0">
                   <WhoopMark size={26} className="rounded-lg" />
-                  <FitbitMark size={26} className="rounded-lg" />
+                  <AppleHealthMark size={26} className="rounded-lg" />
                 </div>
                 <div>
                   <h2 className="font-heading text-section font-semibold text-white tracking-tight">
@@ -592,118 +586,6 @@ export default function WearablesModal({ isOpen, onClose }) {
               </div>
               )}
 
-              {/* Card FITBIT */}
-              {(!nativeApp || Boolean(fitbitConn || getFitbitClientId())) && (
-              <div className="rounded-2xl bg-white/[0.025] border border-white/[0.08] p-4 transition-all">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <FitbitMark size={40} />
-                    <div>
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="font-heading text-[15px] font-semibold text-white tracking-tight">
-                          Fitbit
-                          <span className="text-[12px] font-normal text-zinc-400 ml-1">by Google</span>
-                        </h3>
-                        {fitbitConn ? (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                            {fitbitConn.status === 'simulated' ? 'Simulado' : 'Conectado'}
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-zinc-400 font-medium">Desconectado</span>
-                        )}
-                      </div>
-                      <p className="text-[12px] text-zinc-400">
-                        FC em repouso, sono, passos e queima calórica
-                      </p>
-                    </div>
-                  </div>
-
-                  {fitbitConn && (
-                    <button
-                      type="button"
-                      onClick={() => handleSync('fitbit')}
-                      disabled={syncingProvider === 'fitbit'}
-                      aria-label="Sincronizar Fitbit"
-                      className="min-w-[44px] min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
-                      title="Sincronizar agora"
-                    >
-                      <RefreshCw
-                        className={`w-4 h-4 ${syncingProvider === 'fitbit' ? 'animate-spin text-white' : ''}`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  )}
-                </div>
-
-                {/* Métricas Fitbit */}
-                {fitbitConn && fitbitBio && (
-                  fitbitBio.is_stale || (fitbitBio.resting_hr_bpm == null && fitbitBio.sleep_score == null) ? (
-                    <p className="mt-4 pt-3.5 border-t border-white/[0.06] text-[12px] text-zinc-400">
-                      Sem dados recentes da Fitbit. Toca em sincronizar para tentar de novo.
-                    </p>
-                  ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 mt-4 pt-3.5 border-t border-white/[0.06]">
-                      <MetricBadge
-                        icon={HeartPulse}
-                        label="FC Repouso"
-                        value={fitbitBio.resting_hr_bpm ?? '--'}
-                        sub={fitbitBio.resting_hr_bpm != null ? 'bpm' : undefined}
-                      />
-                      <MetricBadge
-                        icon={Moon}
-                        label="Score Sono"
-                        value={fitbitBio.sleep_score != null ? `${fitbitBio.sleep_score}/100` : '--'}
-                      />
-                      <MetricBadge
-                        icon={Flame}
-                        label="Calorias"
-                        value={fitbitBio.calories_burned ?? '--'}
-                        sub={fitbitBio.calories_burned != null ? 'kcal' : undefined}
-                      />
-                      <MetricBadge
-                        icon={Activity}
-                        label="Passos"
-                        value={fitbitBio.steps != null ? fitbitBio.steps.toLocaleString('pt-PT') : '--'}
-                      />
-                    </div>
-                  )
-                )}
-
-                {/* Ações Fitbit */}
-                <div className="mt-4 space-y-2">
-                  {!fitbitConn ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => handleConnectOfficial('fitbit')}
-                        disabled={!getFitbitClientId()}
-                        className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-default"
-                        title={getFitbitClientId() ? undefined : 'Requer Client ID Fitbit'}
-                      >
-                        <Link2 className="w-4 h-4" aria-hidden="true" />
-                        Conectar com Fitbit
-                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                      {!getFitbitClientId() && (
-                        <p className="text-[11px] text-zinc-400">
-                          Ligação indisponível neste momento.
-                        </p>
-                      )}
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleDisconnect('fitbit')}
-                      className="w-full min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
-                    >
-                      Desconectar Fitbit
-                    </button>
-                  )}
-                </div>
-              </div>
-              )}
-
               {/* Card GARMIN CONNECT */}
               {(!nativeApp || Boolean(garminConn || getGarminClientId())) && (
               <div className="rounded-2xl bg-white/[0.025] border border-white/[0.08] p-4 transition-all">
@@ -923,7 +805,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                 O AB Fitness lê apenas dados fisiológicos necessários para calibrar a recuperação muscular. Nenhuma informação médica pessoal é partilhada com terceiros.
               </p>
               <p className="text-[11px] text-zinc-400 leading-relaxed">
-                Conexão direta via APIs oficiais OAuth 2.0. WHOOP®, Fitbit®, Garmin® e Strava® são marcas registadas dos respetivos proprietários.
+                Conexão direta via APIs oficiais OAuth 2.0. WHOOP®, Garmin® e Strava® são marcas registadas dos respetivos proprietários.
               </p>
             </div>
           </motion.div>

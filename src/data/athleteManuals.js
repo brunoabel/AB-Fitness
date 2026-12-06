@@ -89,8 +89,8 @@ export const ATHLETE_MANUALS = {
       },
       {
         day: 'Faixa de Repetições Eficaz',
-        focus: '8 a 12 repetições hipertróficas',
-        detail: 'Trabalhando com RIR 1-2 (parando a 1 ou 2 repetições antes da falha mecânica total).'
+        focus: '8 a 12 repetições nos compostos',
+        detail: '10 a 15 no isolamento e 6 a 10 nos básicos pesados, parando 1 a 3 repetições antes da falha conforme o teu nível.'
       },
       {
         day: 'Tempo sob Tensão (TUT)',
@@ -99,8 +99,8 @@ export const ATHLETE_MANUALS = {
       },
       {
         day: 'Descanso entre Séries',
-        focus: '90 a 120 segundos',
-        detail: 'Estudos comprovam que descansar menos de 60 segundos reduz a carga utilizável e diminui o ganho de massa.'
+        focus: '75 a 150 segundos',
+        detail: '120 s nos compostos, 75 s no isolamento e 150 s nos básicos pesados. Descansar pouco de mais reduz a carga utilizável.'
       }
     ],
 
@@ -130,7 +130,7 @@ export const ATHLETE_MANUALS = {
     recoveryRoutine: [
       'Sono inegociável de 8 horas: sem descanso adequado, o cortisol sobe e bloqueia o anabolismo muscular.',
       'Refeição noturna com proteína de absorção gradual (ovos, queijo cottage ou iogurte natural) para sustentar a síntese noturna.',
-      'Deload estratégico a cada 6 a 8 semanas: redução de 40% do volume para recuperar ligamentos e tendões.'
+      'Deload na 5.ª semana de cada mesociclo: menos carga e mais repetições de reserva para recuperar articulações e tendões.'
     ]
   },
 
@@ -149,11 +149,11 @@ export const ATHLETE_MANUALS = {
       {
         day: 'Musculação com Carga Alta',
         focus: 'Manter a força nos exercícios básicos',
-        detail: 'Supino, Agachamento, Puxadas e RDL com 8 a 10 reps pesadas. O músculo preservado mantém o metabolismo acelerado.'
+        detail: 'Supino, Agachamento, Puxadas e RDL com 8 a 12 repetições (6 a 10 nos básicos pesados). O músculo preservado mantém o metabolismo acelerado.'
       },
       {
         day: 'Intervalos Moderados',
-        focus: '60 a 75 segundos de descanso',
+        focus: '60 a 120 segundos de descanso',
         detail: 'Mantém a densidade do treino e estimula um maior gasto energético intra e pós-treino (efeito EPOC).'
       },
       {
@@ -198,6 +198,59 @@ export const ATHLETE_MANUALS = {
     ]
   },
 
+  // 3b. MANUAL DE CONDICIONAMENTO (objetivo "Condicionamento" da avaliação inicial)
+  conditioning: {
+    id: 'conditioning',
+    title: 'Manual de Condicionamento',
+    tag: 'Fôlego & Resistência',
+    icon: 'HeartPulse',
+    subtitle: 'Treino denso, pausas curtas e capacidade de repetir esforços sem perder técnica.',
+    accent: 'sky',
+    badgeColor: 'bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300 border-sky-200 dark:border-sky-800',
+    philosophy: 'Condicionamento é conseguir fazer mais trabalho no mesmo tempo e recuperar depressa entre esforços. Por isso o plano usa mais repetições e pausas curtas, sem abdicar da técnica nem da carga.',
+
+    weeklySplit: [
+      {
+        day: 'Repetições por série',
+        focus: '10 a 15 nos compostos',
+        detail: '12 a 20 no isolamento e 8 a 12 nos básicos pesados.'
+      },
+      {
+        day: 'Pausas curtas',
+        focus: '45 a 90 segundos',
+        detail: '75 s nos compostos, 45 s no isolamento e 90 s nos básicos: a densidade é o estímulo.'
+      },
+      {
+        day: 'Corrida e cardio',
+        focus: 'Zona 2 nos dias leves',
+        detail: 'Ritmo em que consegues falar. Constrói a base aeróbia sem roubar recuperação à musculação.'
+      }
+    ],
+
+    nutritionStrategy: {
+      calories: 'Manutenção: o objetivo é rendimento, não mudar o peso.',
+      protein: '1.6g a 2.0g por kg de peso corporal para recuperar entre sessões densas.',
+      carbs: 'Moderados a altos nos dias de treino (3g a 5g/kg): são o combustível dos esforços repetidos.',
+      hydration: '35 a 45 ml de água por kg de peso corporal ao dia, mais nos dias de calor ou de corrida.'
+    },
+
+    injuryPrevention: [
+      {
+        name: 'Técnica antes da velocidade',
+        solution: 'Com pausas curtas a fadiga chega cedo: se a técnica falhar, para a série antes do fim.'
+      },
+      {
+        name: 'Progressão de volume gradual',
+        solution: 'A app vigia a carga semanal (ACWR): evita saltos grandes de uma semana para a outra.'
+      }
+    ],
+
+    recoveryRoutine: [
+      'Sono de 7 a 9 horas: é quando o corpo consolida a adaptação aeróbia e muscular.',
+      'Um dia leve ou de descanso entre sessões densas da mesma zona do corpo.'
+    ]
+  },
+
   // 4. MANUAL DE FORÇA PURA & CARGAS PESADAS
   strength: {
     id: 'strength',
@@ -212,22 +265,22 @@ export const ATHLETE_MANUALS = {
     weeklySplit: [
       {
         day: 'Exercícios Compostos Principais',
-        focus: '3 a 6 repetições por série',
+        focus: '5 a 8 repetições nos básicos',
         detail: 'Foco total no Supino, Agachamento, RDL/Terra e Puxadas pesadas com amplitude rigorosa.'
       },
       {
         day: 'Descanso Longo entre Séries',
-        focus: '2 a 4 minutos de pausa',
+        focus: 'Até 3 minutos de pausa',
         detail: 'Tempo biológico necessário para restaurar 98% dos estoques intracelulares de fosfocreatina (PCr).'
       },
       {
         day: 'Controle de RPE / RIR',
-        focus: 'Trabalhar em RPE 8 a 9',
+        focus: '1 a 3 repetições de reserva',
         detail: 'Nunca treine até a falha concêntrica absoluta em todas as séries; preserve o sistema nervoso central.'
       },
       {
         day: 'Acessórios de Suporte',
-        focus: '8 a 10 reps nos isolados',
+        focus: '10 a 15 reps nos isolados',
         detail: 'Tríceps, manguito rotador, panturrilhas e abdómen para blindar os pontos de vulnerabilidade mecânica.'
       }
     ],

@@ -145,7 +145,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
 
           {/* Órbita (roda devagar) com os raios e os nós */}
           <motion.div
-            className="absolute inset-0"
+            className="absolute inset-0 will-change-transform"
             animate={reduce ? undefined : { rotate: 360 }}
             transition={reduce ? undefined : { duration: ORBIT_S, repeat: Infinity, ease: 'linear' }}
           >
@@ -185,7 +185,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
                 >
                   <motion.span
                     className={`w-full h-full rounded-full flex items-center justify-center border transition-colors duration-300 ${
-                      on ? 'bg-gradient-to-b from-pro-cta to-pro-strong border-white/20 text-white shadow-[0_0_18px_var(--color-pro-glow)]' : 'bg-surface-2 border-white/[0.08] text-zinc-500'
+                      on ? 'bg-gradient-to-b from-pro-cta to-pro-strong border-white/20 text-white' : 'bg-surface-2 border-white/[0.08] text-zinc-500'
                     }`}
                     initial={reduce ? false : { scale: 0, opacity: 0 }}
                     animate={{ scale: on || reduce ? 1 : 0.55, opacity: on || reduce ? 1 : 0.35 }}
@@ -211,7 +211,6 @@ export default function CoachIntro({ userName, onStart, onClose }) {
                   strokeWidth="5"
                   strokeLinecap="round"
                   className={`transition-colors duration-300 ${on ? 'stroke-pro' : 'stroke-white/[0.08]'}`}
-                  style={on ? { filter: 'drop-shadow(0 0 6px var(--color-pro-glow))' } : undefined}
                 />
               );
             })}

@@ -74,7 +74,6 @@ import AssignedProgramsCard from './components/trainer/AssignedProgramsCard';
 import Sidebar from './components/Sidebar';
 import { connectWearable } from './services/wearables/wearableManager';
 import { exchangeWhoopCodeForToken } from './services/wearables/whoopService';
-import { exchangeFitbitCodeForToken } from './services/wearables/fitbitService';
 import { exchangeStravaCodeForToken } from './services/wearables/stravaService';
 import { exchangeGarminCodeForToken } from './services/wearables/garminService';
 
@@ -480,7 +479,7 @@ function AppContent() {
 
   const wearableCallbackHandledRef = useRef(false);
 
-  // Trata o retorno do fluxo OAuth de wearables (ex.: Whoop, Fitbit, Strava ou Garmin)
+  // Trata o retorno do fluxo OAuth de wearables (Whoop, Strava ou Garmin)
   useEffect(() => {
     if (typeof window === 'undefined' || loading || wearableCallbackHandledRef.current) return;
     const path = window.location.pathname;
@@ -490,18 +489,15 @@ function AppContent() {
       const code = params.get('code');
       const returnedState = params.get('state');
       const expectedWhoopState = sessionStorage.getItem('whoop_oauth_state');
-      const expectedFitbitState = sessionStorage.getItem('fitbit_oauth_state');
       const expectedStravaState = sessionStorage.getItem('strava_oauth_state');
       const expectedGarminState = sessionStorage.getItem('garmin_oauth_state');
       sessionStorage.removeItem('whoop_oauth_state');
-      sessionStorage.removeItem('fitbit_oauth_state');
       sessionStorage.removeItem('strava_oauth_state');
       sessionStorage.removeItem('garmin_oauth_state');
       const redirectUri = `${publicOrigin()}/auth/callback/wearable`;
 
       const callbackMap = [
         { provider: 'whoop', state: expectedWhoopState, exchange: exchangeWhoopCodeForToken },
-        { provider: 'fitbit', state: expectedFitbitState, exchange: exchangeFitbitCodeForToken },
         { provider: 'strava', state: expectedStravaState, exchange: exchangeStravaCodeForToken },
         { provider: 'garmin', state: expectedGarminState, exchange: exchangeGarminCodeForToken }
       ];

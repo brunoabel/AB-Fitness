@@ -4,7 +4,6 @@ import {
   Zap,
   Dumbbell,
   Flame,
-  ShieldCheck,
   Activity,
   Droplets,
   Moon,
@@ -15,19 +14,20 @@ import {
   ChevronRight,
   Layers,
   HeartPulse,
-  Star,
   ListFilter,
   ArrowLeft
 } from 'lucide-react';
 import { ATHLETE_MANUALS } from '../data/athleteManuals';
-import { getSavedUserProfile, saveUserProfileLocal } from '../utils/storage';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { sound, triggerHaptic } from '../utils/audio';
+import { goalSignature, levelGrid } from './onboarding/stageMath';
+import { LEVELS, labelOf } from './onboarding/profileSchema';
 
 export default function AthleteManualModal({ onClose }) {
   // Carregar perfil inicial do atleta
-  const [userProfile, setUserProfile] = useState(() => getSavedUserProfile() || {});
-  const currentSavedGoal = userProfile?.goal || 'athlete';
+  // Objetivo e nível vêm da avaliação inicial (perfil de treino), a mesma fonte do gerador de planos
+  const [fitness] = useState(() => getLocalFitnessProfile() || {});
+  const currentSavedGoal = fitness?.primaryGoal || 'hypertrophy';
   
   const [activeManualKey, setActiveManualKey] = useState(currentSavedGoal);
   const [calcWeight, setCalcWeight] = useState(() => {
@@ -35,7 +35,6 @@ export default function AthleteManualModal({ onClose }) {
     return Number.isFinite(w) && w >= 35 && w <= 220 ? w : 70;
   });
   const [showIndexSheet, setShowIndexSheet] = useState(false);
-  const [justSavedGoal, setJustSavedGoal] = useState(false);
 
   const contentScrollRef = useRef(null);
   const tabsContainerRef = useRef(null);
@@ -43,46 +42,22 @@ export default function AthleteManualModal({ onClose }) {
 
   // Lista ordenada de manuais
   const tabOptions = [
-    {
-      key: 'athlete',
-      label: 'Atleta / Futebol',
-      shortLabel: 'Atleta',
-      icon: Zap,
-      tag: 'Futebol & Alta Performance'
-    },
-    {
-      key: 'hypertrophy',
-      label: 'Ganhar Peso & Hipertrofia',
-      shortLabel: 'Hipertrofia',
-      icon: Dumbbell,
-      tag: 'Hipertrofia & Massa'
-    },
-    {
-      key: 'fat_loss',
-      label: 'Emagrecimento & Definição',
-      shortLabel: 'Definição',
-      icon: Flame,
-      tag: 'Perda de Gordura'
-    },
-    {
-      key: 'strength',
-      label: 'Força Pura & Cargas',
-      shortLabel: 'Força Pura',
-      icon: Activity,
-      tag: 'Cargas Pesadas'
-    },
-    {
-      key: 'health',
-      label: 'Saúde & Longevidade',
-      shortLabel: 'Longevidade',
-      icon: ShieldCheck,
-      tag: 'Postura & Articulações'
-    }
+    { key: 'hypertrophy', label: 'Hipertrofia', shortLabel: 'Hipertrofia', icon: Dumbbell, tag: 'Massa muscular' },
+    { key: 'strength', label: 'Força', shortLabel: 'Força', icon: Activity, tag: 'Cargas máximas' },
+    { key: 'fat_loss', label: 'Recomposição', shortLabel: 'Recomposição', icon: Flame, tag: 'Perder gordura, manter músculo' },
+    { key: 'conditioning', label: 'Condicionamento', shortLabel: 'Condicionamento', icon: HeartPulse, tag: 'Fôlego e resistência' },
+    { key: 'athlete', label: 'Modo Futebol', shortLabel: 'Futebol', icon: Zap, tag: 'Futebol e alta performance' }
   ];
+
 
   const currentIndex = tabOptions.findIndex((t) => t.key === activeManualKey);
   const manual = ATHLETE_MANUALS[activeManualKey] || ATHLETE_MANUALS.athlete;
-  const isCurrentGoal = userProfile?.goal === activeManualKey;
+  const isCurrentGoal = currentSavedGoal === activeManualKey;
+  // Números do plano para este objetivo (no Futebol usa o objetivo do perfil) e o nível da pessoa
+  const planGoal = activeManualKey === 'athlete' ? currentSavedGoal : activeManualKey;
+  const sig = goalSignature(planGoal) || goalSignature('hypertrophy');
+  const level = fitness?.experienceLevel || 'intermediate';
+  const grid = levelGrid(level);
 
   // Auto-scroll da barra de abas para manter a aba ativa no centro
   useEffect(() => {
@@ -159,15 +134,6 @@ export default function AthleteManualModal({ onClose }) {
     }
   };
 
-  const handleAdoptGoal = () => {
-    const updated = { ...userProfile, goal: activeManualKey };
-    saveUserProfileLocal(updated);
-    setUserProfile(updated);
-    setJustSavedGoal(true);
-    triggerHaptic(20);
-    sound.playSuccess();
-    setTimeout(() => setJustSavedGoal(false), 2400);
-  };
 
   // Cálculos dinâmicos
   const getProteinTarget = () => {
@@ -180,7 +146,7 @@ export default function AthleteManualModal({ onClose }) {
         return Math.round(calcWeight * 1.9);
       case 'strength':
         return Math.round(calcWeight * 2.0);
-      case 'health':
+      case 'conditioning':
       default:
         return Math.round(calcWeight * 1.7);
     }
@@ -282,7 +248,7 @@ export default function AthleteManualModal({ onClose }) {
             {tabOptions.map((tab) => {
               const Icon = tab.icon;
               const isSelected = activeManualKey === tab.key;
-              const isUserCurrentGoal = userProfile?.goal === tab.key;
+              const isUserCurrentGoal = currentSavedGoal === tab.key;
 
               return (
                 <button
@@ -300,7 +266,7 @@ export default function AthleteManualModal({ onClose }) {
                   {isUserCurrentGoal && (
                     <span 
                       className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-emerald-400'}`} 
-                      title="O Seu Perfil Atual"
+                      title="O teu objetivo"
                     />
                   )}
                 </button>
@@ -378,7 +344,7 @@ export default function AthleteManualModal({ onClose }) {
               {isCurrentGoal && (
                 <span className="text-[11px] text-emerald-400 font-bold flex items-center gap-1 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
                   <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                  O Seu Perfil Atual
+                  O teu objetivo
                 </span>
               )}
             </div>
@@ -444,6 +410,37 @@ export default function AthleteManualModal({ onClose }) {
                 </span>
               </div>
             </div>
+          </div>
+
+          {/* Números reais do plano (src/engine/prescription.js): nunca ficam desatualizados */}
+          <div id="sec-plan" className="py-5 space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider">
+              <Dumbbell className="w-4 h-4 text-pro" aria-hidden="true" />
+              <span>Como o teu plano treina</span>
+            </div>
+            <div className="divide-y divide-white/[0.06] text-xs">
+              {[
+                ['Pesados', sig.heavy],
+                ['Principais', sig.compound],
+                ['Detalhe', sig.isolation]
+              ].map(([label, r]) => (
+                <div key={label} className="py-2.5 first:pt-0 flex items-baseline justify-between gap-3">
+                  <strong className="text-white font-bold">{label}</strong>
+                  <span className="text-zinc-300 tabular-nums">{r.min} a {r.max} repetições · pausa {r.rest} s</span>
+                </div>
+              ))}
+              {grid && (
+                <div className="py-2.5 flex items-baseline justify-between gap-3">
+                  <strong className="text-white font-bold">Reserva e séries</strong>
+                  <span className="text-zinc-300 tabular-nums">{grid.compoundRir === grid.rir ? grid.rir : `${Math.min(grid.compoundRir, grid.rir)} a ${Math.max(grid.compoundRir, grid.rir)}`} reps de reserva · {grid.sets} séries nos pesados</span>
+                </div>
+              )}
+              <div className="py-2.5 flex items-baseline justify-between gap-3">
+                <strong className="text-white font-bold">Mesociclo</strong>
+                <span className="text-zinc-300">4 semanas a subir, a 5.ª de deload</span>
+              </div>
+            </div>
+            <p className="text-[11px] text-zinc-400">Valores para o nível {labelOf(LEVELS, level).toLowerCase()}, os mesmos que o gerador usa no teu plano.</p>
           </div>
 
           {/* Estrutura & Divisão do Treino */}
@@ -550,27 +547,16 @@ export default function AthleteManualModal({ onClose }) {
             <span className="hidden xs:inline">Anterior</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleAdoptGoal}
-            className={`flex-1 min-h-[44px] py-2.5 px-4 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-colors active:scale-95 cursor-pointer border ${
-              isCurrentGoal || justSavedGoal
-                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' 
-                : 'bg-accent text-white hover:bg-accent-hover border-accent-hover font-bold'
-            }`}
-          >
-            {isCurrentGoal || justSavedGoal ? (
+          <p className="flex-1 min-h-[44px] px-2 flex items-center justify-center gap-1.5 text-center text-[12px] font-semibold text-zinc-400">
+            {isCurrentGoal ? (
               <>
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 stroke-[2.5]" aria-hidden="true" />
-                <span>O Meu Objetivo Atual</span>
+                <CheckCircle2 className="w-4 h-4 text-pro shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                <span className="text-white">O teu objetivo</span>
               </>
             ) : (
-              <>
-                <Star className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
-                <span>Adotar como Meu Objetivo</span>
-              </>
+              <span>Mudas o objetivo em Ajustar plano</span>
             )}
-          </button>
+          </p>
 
           <button
             type="button"
@@ -619,7 +605,7 @@ export default function AthleteManualModal({ onClose }) {
                   const Icon = opt.icon;
                   const manualData = ATHLETE_MANUALS[opt.key];
                   const isSelected = activeManualKey === opt.key;
-                  const isUserCurrent = userProfile?.goal === opt.key;
+                  const isUserCurrent = currentSavedGoal === opt.key;
 
                   return (
                     <button

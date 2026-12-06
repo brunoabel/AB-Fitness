@@ -241,6 +241,19 @@
     overflow-x: clip;
   }
 
+  /* Na app nativa: sem pinça (só deslizar), sem seleção de texto nem menu de toque longo fora dos campos */
+  html.native-app,
+  html.native-app body {
+    touch-action: pan-x pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html.native-app img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+
   /* Permitir seleção e digitação suave em campos de texto */
   input, select, textarea {
     font-size: 16px; /* Previne auto-zoom no iOS mantendo flexibilidade de classes */

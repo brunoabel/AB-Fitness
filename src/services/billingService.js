@@ -54,6 +54,27 @@ export async function openBillingPortal() {
   }
 }
 
+/**
+ * Confirma no servidor uma compra ou restauro da App Store (api/revenuecat-sync.js): o PRO fica no perfil na hora,
+ * sem esperar pelo webhook da RevenueCat. Devolve { isPro, trainerActive } ou { error }.
+ */
+export async function syncNativePurchase() {
+  const { token, error } = await getAccessToken();
+  if (!token) return { error };
+  try {
+    const res = await fetch(apiUrl('/api/revenuecat-sync'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: '{}'
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return { error: body.error || 'Não foi possível confirmar a compra.' };
+    return { isPro: Boolean(body.isPro), trainerActive: Boolean(body.trainerActive), error: null };
+  } catch {
+    return { error: 'Sem ligação ao servidor.' };
+  }
+}
+
 let pricesPromise = null;
 
 /**
