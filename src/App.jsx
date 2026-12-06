@@ -83,7 +83,7 @@ import { endRestLiveActivity } from './platform/nativeLiveActivity.js';
 import { cancelRestEndNotification } from './platform/nativeNotifications.js';
 import { ProPaywallProvider } from './context/ProPaywallProvider';
 import { useProPaywall } from './hooks/useProPaywall';
-import { useHorizontalPager } from './hooks/useGestures';
+import { useEdgeSwipe, useHorizontalPager } from './hooks/useGestures';
 import { hasSeenOnce, markSeenOnce } from './utils/paywallCadence';
 
 const PRO_INTRO_KEY = 'pro_intro_v1';
@@ -655,6 +655,7 @@ function AppContent() {
   // Modo do separador Treino: plano da semana ou treinos personalizados
   const [trainMode, setTrainMode] = useState('plan');
 
+  const TAB_ORDER = ['dashboard', 'running', 'social', 'profile'];
   const handleTabChange = (tab) => {
     // Destinos antigos: Criar vive agora dentro de Treino e o Histórico dentro do Perfil
     if (tab === 'custom-workouts') {
@@ -682,14 +683,41 @@ function AppContent() {
   useHorizontalPager(
     tabPagerRef,
     (dir) => {
-      const order = ['dashboard', 'running', 'social', 'profile'];
-      const next = order[order.indexOf(activeTab) + dir];
-      if (!next) return false;
+      const next = TAB_ORDER[TAB_ORDER.indexOf(activeTab) + dir];
+      if (!next) {
+        // Antes do primeiro separador fica o menu lateral (como no Instagram)
+        if (dir < 0) {
+          setIsSidebarOpen(true);
+          return true;
+        }
+        return false;
+      }
       handleTabChange(next);
       return true;
     },
     { enabled: currentView === 'dashboard' && !(runInProgress && activeTab === 'running') }
   );
+
+  // Borda esquerda abre o menu lateral em qualquer separador
+  useEdgeSwipe(() => setIsSidebarOpen(true), { enabled: currentView === 'dashboard' && !isSidebarOpen && !(runInProgress && activeTab === 'running') });
+
+  // Troca de separador com entrada do lado certo (Web Animations: só transform e opacity)
+  const prevTabRef = useRef(activeTab);
+  useEffect(() => {
+    const prev = prevTabRef.current;
+    prevTabRef.current = activeTab;
+    const el = tabPagerRef.current;
+    if (!el || prev === activeTab || typeof el.animate !== 'function') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const dir = TAB_ORDER.indexOf(activeTab) > TAB_ORDER.indexOf(prev) ? 1 : -1;
+    el.animate(
+      [
+        { transform: `translate3d(${dir * 28}px,0,0)`, opacity: 0.4 },
+        { transform: 'translate3d(0,0,0)', opacity: 1 }
+      ],
+      { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
+  }, [activeTab]);
 
   // Callback ao finalizar questionário de personalização de treinos
   const handleOnboardingComplete = (customizedPlan) => {
