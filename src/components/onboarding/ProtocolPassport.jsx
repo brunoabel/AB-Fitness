@@ -62,10 +62,10 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
         <div className="flex items-center gap-3">
           <CoachAvatar size={40} alt="AB Coach" />
           <motion.p key={ready ? 'r' : 'b'} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }} className="text-body text-zinc-300">
-            {ready ? 'O teu protocolo está pronto. Bora começar.' : 'Estou a ler as tuas respostas e a montar a semana.'}
+            {ready ? 'O teu plano está pronto. Bora começar.' : 'Estou a ler as tuas respostas e a montar a semana.'}
           </motion.p>
         </div>
-        <MicroLabel className="mt-6">{ready ? 'Assinatura do protocolo' : 'A calibrar'}</MicroLabel>
+        <MicroLabel className="mt-6">{ready ? 'Assinatura do teu plano' : 'A calibrar'}</MicroLabel>
         <h2 className="mt-2 font-heading text-title-xl font-bold tracking-tight text-zinc-50">
           {ready ? `${labelOf(GOALS, profile.primaryGoal)} · ${labelOf(LEVELS, profile.experienceLevel)}` : 'A tua assinatura de atleta'}
         </h2>
@@ -163,7 +163,7 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
             whileTap={{ scale: 0.98 }}
             className={`w-full min-h-[56px] rounded-full font-bold text-body flex items-center justify-center gap-2 cursor-pointer disabled:cursor-wait ${ready ? 'glass-btn-pro' : 'bg-surface-2 text-zinc-500'}`}
           >
-            {ready ? 'Iniciar protocolo' : 'A sintetizar'}
+            {ready ? 'Começar o plano' : 'A sintetizar'}
             {ready && <ArrowRight className="w-5 h-5" strokeWidth={2} />}
           </motion.button>
         </div>

@@ -149,7 +149,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
       trackFunnel('onboarding_done', { reason: finalProfile.primaryGoal, days: finalProfile.daysPerWeek });
     } catch {
       setBuild(null);
-      setSubmitError('Não foi possível gerar o teu protocolo. Tenta novamente.');
+      setSubmitError('Não foi possível gerar o teu plano. Tenta novamente.');
     }
   };
 
@@ -162,7 +162,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="fixed inset-0 z-[70] bg-app text-zinc-100 flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-label="Calibração do protocolo AB Coach">
+      <div className="fixed inset-0 z-[70] bg-app text-zinc-100 flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-label="Avaliação inicial do AB Coach">
         {intro ? (
           <CoachIntro userName={userName} onClose={close} onStart={() => setIntro(false)} />
         ) : build ? (

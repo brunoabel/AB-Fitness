@@ -16,7 +16,7 @@ const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPA
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 
-async function listAllStoragePaths(adminSupabase, bucket, prefix, { skipNames = [] } = {}) {
+async function listAllStoragePaths(adminSupabase, bucket, prefix, { skipNames = [], recursive = false, maxDepth = 4 } = {}) {
   const skip = new Set(skipNames);
   const paths = [];
   const limit = 100;
@@ -28,7 +28,16 @@ async function listAllStoragePaths(adminSupabase, bucket, prefix, { skipNames = 
     for (const item of data) {
       if (!item?.name || skip.has(item.name)) continue;
       // Pastas virtuais não têm id no list()
-      if (item.id === null && item.metadata === null) continue;
+      if (item.id === null && item.metadata === null) {
+        if (recursive && maxDepth > 0) {
+          const nested = await listAllStoragePaths(adminSupabase, bucket, `${prefix}/${item.name}`, {
+            recursive: true,
+            maxDepth: maxDepth - 1
+          });
+          paths.push(...nested);
+        }
+        continue;
+      }
       paths.push(`${prefix}/${item.name}`);
     }
     if (data.length < limit) break;
@@ -130,6 +139,7 @@ export default async function handler(req, res) {
   }
 
   if (!deleteAccount) {
+    if (customerId) await detachDeletedStripeCustomer(user.id);
     return res.status(200).json(customerId ? { deleted: true } : { deleted: false, reason: 'sem_cliente_stripe' });
   }
 
@@ -137,28 +147,32 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Configuração do servidor incompleta para eliminar a conta.' });
   }
 
-  // Elimina primeiro os dados relacionais e o utilizador em auth.users; só depois apaga as fotos do Storage
-  const { error: rpcErr } = await authedSupabase.rpc('delete_user_account_and_data', { p_confirm: 'ELIMINAR' });
-  if (rpcErr) {
-    console.error('Erro no RPC delete_user_account_and_data:', rpcErr.message);
+  const adminSupabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false },
+    global: { fetch: fetchWithTimeout }
+  });
+
+  // Elimina primeiro o utilizador em auth.users (ON DELETE CASCADE limpa todas as tabelas relacionais);
+  // só depois apaga as fotografias no Storage (incluindo assessment-photos privadas).
+  const { error: deleteUserErr } = await adminSupabase.auth.admin.deleteUser(user.id);
+  if (deleteUserErr) {
+    console.error('Erro ao eliminar auth.users via admin API:', deleteUserErr.message);
     // O cliente Stripe já foi apagado: a conta que fica não pode apontar para ele (o checkout seguinte falharia)
     if (customerId) await detachDeletedStripeCustomer(user.id);
-    return res.status(500).json({ error: rpcErr.message || 'Não foi possível eliminar a conta.' });
+    return res.status(500).json({ error: 'Não foi possível eliminar a conta neste momento. Tenta novamente.' });
   }
 
   let storageCleaned = 0;
   try {
-    const adminSupabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-      auth: { persistSession: false },
-      global: { fetch: fetchWithTimeout }
-    });
-    const [avatarPaths, legacyPostPaths, postPaths] = await Promise.all([
+    const [avatarPaths, legacyPostPaths, postPaths, assessmentPhotoPaths] = await Promise.all([
       listAllStoragePaths(adminSupabase, 'avatars', user.id, { skipNames: ['posts'] }),
       listAllStoragePaths(adminSupabase, 'avatars', `${user.id}/posts`),
-      listAllStoragePaths(adminSupabase, 'posts', user.id)
+      listAllStoragePaths(adminSupabase, 'posts', user.id),
+      listAllStoragePaths(adminSupabase, 'assessment-photos', user.id, { recursive: true })
     ]);
     storageCleaned += await removeStorageInBatches(adminSupabase, 'avatars', [...avatarPaths, ...legacyPostPaths]);
     storageCleaned += await removeStorageInBatches(adminSupabase, 'posts', postPaths);
+    storageCleaned += await removeStorageInBatches(adminSupabase, 'assessment-photos', assessmentPhotoPaths);
   } catch (err) {
     console.warn('Falha parcial ao limpar Storage após eliminação de conta:', err?.message || err);
   }

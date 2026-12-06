@@ -97,6 +97,10 @@ function getSegmentPaceColor(p1, p2) {
   return '#f43f5e';                      // > 7'00"/km (Lento/Subida - Coral)
 }
 
+function sanitizeHexColor(raw, fallback = '#ffffff') {
+  return typeof raw === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(raw.trim()) ? raw.trim() : fallback;
+}
+
 function RunningMapComponent({ 
   coordinates = [], 
   coordsVersion = 0,
@@ -107,6 +111,7 @@ function RunningMapComponent({
   height = '240px',
   routeColor = '#ffffff' // Branco: cor de ativo/progresso da marca AB Fitness
 }) {
+  const safeRouteColor = sanitizeHexColor(routeColor);
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const tileLayerRef = useRef(null);
@@ -230,7 +235,7 @@ function RunningMapComponent({
 
     // 2. Linha Principal (laranja de sinal)
     const corePolyline = L.polyline([], {
-      color: routeColor,
+      color: safeRouteColor,
       weight: 5,
       opacity: 0.98,
       lineJoin: 'round',
@@ -480,7 +485,7 @@ function RunningMapComponent({
                 <div style="
                   position: absolute;
                   inset: -8px;
-                  background-color: ${routeColor};
+                  background-color: ${safeRouteColor};
                   opacity: 0.35;
                   border-radius: 50%;
                   animation: ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
@@ -489,10 +494,10 @@ function RunningMapComponent({
                   position: relative;
                   width: 22px;
                   height: 22px;
-                  background-color: ${routeColor};
+                  background-color: ${safeRouteColor};
                   border: 3px solid #ffffff;
                   border-radius: 50%;
-                  box-shadow: 0 0 16px ${routeColor};
+                  box-shadow: 0 0 16px ${safeRouteColor};
                 "></div>
               </div>
             `,
@@ -535,7 +540,7 @@ function RunningMapComponent({
       casingPolylineRef.current?.setLatLngs(latLngs);
       if (corePolylineRef.current) {
         corePolylineRef.current.setLatLngs(latLngs);
-        corePolylineRef.current.setStyle({ color: routeColor });
+        corePolylineRef.current.setStyle({ color: safeRouteColor });
       }
     }
     renderedCoordsCountRef.current = effectiveCoordinates.length;
@@ -583,7 +588,7 @@ function RunningMapComponent({
               <div style="
                 position: absolute;
                 inset: -8px;
-                background-color: ${routeColor};
+                background-color: ${safeRouteColor};
                 opacity: 0.35;
                 border-radius: 50%;
                 animation: ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
@@ -592,10 +597,10 @@ function RunningMapComponent({
                 position: relative;
                 width: 22px;
                 height: 22px;
-                background-color: ${routeColor};
+                background-color: ${safeRouteColor};
                 border: 3px solid #ffffff;
                 border-radius: 50%;
-                box-shadow: 0 0 16px ${routeColor};
+                box-shadow: 0 0 16px ${safeRouteColor};
               "></div>
             </div>
           `,
@@ -613,10 +618,10 @@ function RunningMapComponent({
         if (!accuracyCircleRef.current) {
           accuracyCircleRef.current = L.circle(latestPos, {
             radius: accRadius,
-            color: routeColor,
+            color: safeRouteColor,
             weight: 1,
             opacity: 0.35,
-            fillColor: routeColor,
+            fillColor: safeRouteColor,
             fillOpacity: 0.1
           }).addTo(map);
         } else {
@@ -720,10 +725,10 @@ function RunningMapComponent({
       clearPaceHeatmap();
       renderedHeatmapModeRef.current = false;
       if (corePolylineRef.current) {
-        corePolylineRef.current.setStyle({ opacity: 0.98, color: routeColor });
+        corePolylineRef.current.setStyle({ opacity: 0.98, color: safeRouteColor });
       }
     }
-  }, [effectiveCoordinates, coordsVersion, currentPosition, autoFollow, isLive, routeColor, paceHeatmapMode]);
+  }, [effectiveCoordinates, coordsVersion, currentPosition, autoFollow, isLive, safeRouteColor, paceHeatmapMode]);
 
   // Guarda a última posição real (no máximo a cada 30 s) para o próximo arranque sem sinal
   useEffect(() => {
@@ -775,6 +780,9 @@ function RunningMapComponent({
       }
 
       if (typeof splitLat === 'number' && typeof splitLng === 'number') {
+        const kmNum = Number(s.km);
+        const kmLabel = Number.isFinite(kmNum) ? String(Math.max(0, Math.floor(kmNum))) : '';
+        const paceLabel = String(s.pace || s.paceStr || '').slice(0, 24);
         const splitIcon = L.divIcon({
           className: 'custom-split-marker',
           html: `
@@ -786,29 +794,31 @@ function RunningMapComponent({
               height: 22px;
               background-color: #000000;
               color: #ffffff;
-              border: 2px solid ${routeColor};
+              border: 2px solid ${safeRouteColor};
               border-radius: 50%;
               font-family: ui-monospace, monospace;
               font-size: 11px;
               font-weight: 900;
               box-shadow: 0 2px 8px rgba(0,0,0,0.8);
             ">
-              ${s.km}
+              ${kmLabel}
             </div>
           `,
           iconSize: [22, 22],
           iconAnchor: [11, 11]
         });
 
+        const tooltipEl = document.createElement('span');
+        tooltipEl.textContent = paceLabel ? `KM ${kmLabel} • ${paceLabel}` : `KM ${kmLabel}`;
         const m = L.marker([splitLat, splitLng], { icon: splitIcon })
-          .bindTooltip(`KM ${s.km} • ${s.pace || s.paceStr}`, { direction: 'top', offset: [0, -10] })
+          .bindTooltip(tooltipEl, { direction: 'top', offset: [0, -10] })
           .addTo(map);
         splitMarkersRef.current.push(m);
       }
     });
 
     renderedSplitsCountRef.current = splits.length;
-  }, [splits, effectiveCoordinates, isLive, routeColor]);
+  }, [splits, effectiveCoordinates, isLive, safeRouteColor]);
 
   const hasFix = effectiveCoordinates.length > 0 || (currentPosition && typeof currentPosition.lat === 'number');
 

@@ -59,7 +59,9 @@ export function AuthProvider({ children }) {
         trialEndsAt: data?.trial_ends_at || null,
         isTrialActive: Boolean(data?.trial_ends_at && new Date(data.trial_ends_at).getTime() > Date.now()),
         trialDaysLeft: data?.trial_ends_at ? Math.ceil((new Date(data.trial_ends_at).getTime() - Date.now()) / 86400000) : null,
-        hasActiveTrainer: Boolean(!trainerRes?.error && Array.isArray(trainerRes?.data) && trainerRes.data.length > 0)
+        hasActiveTrainer: Boolean(!trainerRes?.error && Array.isArray(trainerRes?.data) && trainerRes.data.length > 0),
+        suspendedAt: data?.suspended_at || null,
+        suspendedReason: data?.suspended_reason || null
       });
       // Fuso do aparelho no perfil: o servidor agrupa streak e estatísticas por dia local
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -345,6 +347,8 @@ export function AuthProvider({ children }) {
   const hasActiveTrainer = Boolean(ownState.hasActiveTrainer);
   const hasSubscription = Boolean(ownState.hasSubscription);
   const trainerSubscriptionActive = Boolean(ownState.trainerSubscriptionActive);
+  const isSuspended = Boolean(ownState.suspendedAt);
+  const suspendedReason = ownState.suspendedReason || null;
 
   const value = {
     user,
@@ -362,6 +366,8 @@ export function AuthProvider({ children }) {
     hasActiveTrainer,
     hasSubscription,
     trainerSubscriptionActive,
+    isSuspended,
+    suspendedReason,
     refreshProfile,
     isConfigured: configured,
     signInWithEmail,
@@ -379,6 +385,32 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={value}>
       {children}
+      {isSuspended && user && !isGuest && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 p-6 text-center"
+        >
+          <div className="max-w-sm space-y-4 rounded-2xl border border-white/10 bg-zinc-950 p-6">
+            <h2 className="text-lg font-bold text-white">Conta suspensa</h2>
+            <p className="text-sm text-zinc-400">
+              A tua conta encontra-se temporariamente suspensa pela moderação da AB Fitness.
+            </p>
+            {suspendedReason && (
+              <p className="rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-200">
+                Motivo: {suspendedReason}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={() => signOut()}
+              className="w-full min-h-[44px] rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-black cursor-pointer"
+            >
+              Terminar sessão
+            </button>
+          </div>
+        </div>
+      )}
       {passwordRecovery && user && (
         <Suspense fallback={null}>
           <PasswordRecoverySheet />

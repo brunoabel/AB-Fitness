@@ -123,6 +123,8 @@ const ProfileView = lazy(lazyImports.profile);
 const ActiveWorkout = lazy(lazyImports.workout);
 const ExerciseModal = lazy(lazyImports.exerciseModal);
 const SidebarDrawer = lazy(lazyImports.sidebarDrawer);
+// Ordem dos separadores para os gestos de deslizar e a direção da transição
+const TAB_ORDER = ['dashboard', 'running', 'social', 'profile'];
 
 const exerciseIdsKey = (w) => (Array.isArray(w?.exercises) ? w.exercises.map((e) => e?.id).join('|') : '');
 
@@ -655,7 +657,6 @@ function AppContent() {
   // Modo do separador Treino: plano da semana ou treinos personalizados
   const [trainMode, setTrainMode] = useState('plan');
 
-  const TAB_ORDER = ['dashboard', 'running', 'social', 'profile'];
   const handleTabChange = (tab) => {
     // Destinos antigos: Criar vive agora dentro de Treino e o Histórico dentro do Perfil
     if (tab === 'custom-workouts') {

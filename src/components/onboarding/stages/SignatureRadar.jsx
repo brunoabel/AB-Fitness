@@ -11,7 +11,7 @@ const anchorOf = (x) => (x < C - 20 ? 'end' : x > C + 20 ? 'start' : 'middle');
 const toStr = (pts) => pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
 /**
- * Assinatura do protocolo: radar de 6 eixos desenhado a partir das respostas. Os eixos acendem em sequência,
+ * Assinatura do teu plano: radar de 6 eixos desenhado a partir das respostas. Os eixos acendem em sequência,
  * o polígono cresce do centro e, quando o plano real fica pronto, assenta nos valores finais (calibração visível).
  * `axes`: signatureValues(). `ready`: plano gerado.
  */
@@ -40,7 +40,7 @@ export default function SignatureRadar({ axes, ready }) {
   const live = radarPoints(vals, C, C, R);
 
   return (
-    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full max-w-[320px] mx-auto h-auto overflow-visible" role="img" aria-label={`Assinatura do protocolo: ${axes.map((a) => `${a.label} ${a.display}`).join(', ')}`}>
+    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-full max-w-[320px] mx-auto h-auto overflow-visible" role="img" aria-label={`Assinatura do teu plano: ${axes.map((a) => `${a.label} ${a.display}`).join(', ')}`}>
       <defs>
         <radialGradient id="sig-fill" cx="50%" cy="50%" r="50%">
           <stop offset="0%" style={{ stopColor: 'var(--color-pro)', stopOpacity: 0.55 }} />
