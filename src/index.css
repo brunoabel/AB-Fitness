@@ -83,6 +83,10 @@
   --color-pro-strong: #2a55d4;
   --color-pro-glow: rgba(76, 125, 245, 0.45);
 
+  /* Dor ou lesão marcada no mapa corporal (rosa = perigo, exceção já usada na app) */
+  --color-pain: #fb7185;
+  --color-pain-glow: rgba(251, 113, 133, 0.55);
+
   /* Picos e recordes pessoais */
   --color-pr: #ffffff;
 

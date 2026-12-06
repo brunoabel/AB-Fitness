@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { AlertCircle, Check, Upload, X } from 'lucide-react';
 import { CALIBRATION_STEPS } from './calibrationSteps';
 import { parseCompetitorWorkoutsCsv } from '../../utils/dataPortability';
@@ -13,6 +13,7 @@ const rise = (delay) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1
 /** O AB Coach apresenta-se antes da calibração (primeiro contacto depois de criar conta). */
 export default function CoachIntro({ userName, onStart, onClose }) {
   const fileInputRef = useRef(null);
+  const reduce = useReducedMotion();
   const [importStatus, setImportStatus] = useState(null);
 
   const handleImportCsv = async (e) => {
@@ -64,6 +65,14 @@ export default function CoachIntro({ userName, onStart, onClose }) {
           transition={{ duration: 0.6, ease: EASE }}
         />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-app to-transparent" />
+        {/* Uma passagem de leitura sobre a foto: o Coach começa a calibrar */}
+        {!reduce && <motion.div
+          aria-hidden
+          className="absolute inset-x-0 h-16 bg-gradient-to-b from-transparent via-pro/25 to-transparent border-b border-pro/60 pointer-events-none"
+          initial={{ top: '-15%', opacity: 0 }}
+          animate={{ top: '100%', opacity: [0, 1, 1, 0] }}
+          transition={{ duration: 1.6, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        />}
         {onClose && (
           <button type="button" onClick={onClose} aria-label="Fechar" className="absolute right-3 top-[calc(env(safe-area-inset-top,0px)+10px)] w-11 h-11 rounded-xl flex items-center justify-center text-zinc-300 hover:text-white bg-black/40 cursor-pointer">
             <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
@@ -100,7 +109,7 @@ export default function CoachIntro({ userName, onStart, onClose }) {
             onClick={onStart}
             whileTap={{ scale: 0.98 }}
             autoFocus
-            className="w-full min-h-[56px] rounded-2xl bg-primary hover:bg-primary-hover text-app font-bold text-body cursor-pointer transition-colors"
+            className="w-full min-h-[56px] rounded-full glass-btn-pro font-bold text-body cursor-pointer"
           >
             Vamos começar
           </motion.button>

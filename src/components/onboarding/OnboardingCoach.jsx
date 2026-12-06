@@ -191,7 +191,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
                     <motion.h1 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={STEP_SPRING} className="font-heading text-title-xl font-bold tracking-tight text-zinc-50 text-balance">{current.title}</motion.h1>
                     <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...STEP_SPRING, delay: 0.04 }} className="mt-2 text-body text-zinc-400">{current.sub}</motion.p>
                   </div>
-                  <div className="flex-1 flex flex-col justify-end pt-8 min-h-[60%] gap-4">
+                  <div className="flex-1 flex flex-col justify-end pt-5 min-h-[60%] gap-4">
                     {current.render({ profile, set, goTo, units, setUnits })}
                     <CoachLine text={coachLine} />
                   </div>

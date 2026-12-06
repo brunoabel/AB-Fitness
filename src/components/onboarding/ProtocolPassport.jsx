@@ -5,16 +5,20 @@ import { ArrowRight, Check } from 'lucide-react';
 import { MicroLabel } from './controls';
 import CoachAvatar from '../coach/CoachAvatar';
 import { splitSummaryOf } from './calibrationSteps';
-import { GOALS, LEVELS, LOCATIONS, PRIORITY_MUSCLES, formatTrainingDays, labelOf } from './profileSchema';
+import { GOALS, LEVELS, LOCATIONS, PRIORITY_MUSCLES, WEEK_DAYS, formatTrainingDays, labelOf } from './profileSchema';
+import { signatureValues } from './stageMath';
+import SignatureRadar from './stages/SignatureRadar';
+import AnimatedCount from './stages/AnimatedCount';
 
 const EASE = [0.22, 1, 0.36, 1];
-const PHASES = ['Biometria', 'Equipamento', 'Volume', 'Divisão'];
+const PHASES = ['Biometria', 'Local', 'Volume', 'Divisão'];
 const PHASE_MS = 520;
 
 const SkeletonLine = ({ w = 'w-24' }) => <Skeleton className={`h-5 ${w} rounded-md bg-surface-3 ml-auto`} />;
 
 /**
- * Geração do protocolo: telemetria de síntese (~2.5 s) e passaporte biométrico do atleta.
+ * Geração do protocolo: a assinatura do atleta (radar de 6 eixos) desenha-se enquanto o plano é gerado (~2.5 s),
+ * recalibra com o plano real e resolve-se na semana verdadeira, com os números a contar.
  * `build` = { ready, plan, notes }.
  */
 export default function ProtocolPassport({ profile, build, onFinish }) {
@@ -39,6 +43,9 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
     ? priorityMuscles.map((m) => labelOf(PRIORITY_MUSCLES, m)).join(' · ')
     : 'Equilibrado';
 
+  const axes = signatureValues(profile, ready ? build.plan : []);
+  const week = (build.plan || []).slice(0, 7).map((d, i) => ({ short: WEEK_DAYS[i]?.short, count: Array.isArray(d.exercises) ? d.exercises.length : 0 }));
+  const maxCount = Math.max(1, ...week.map((d) => d.count));
   const formattedDays = formatTrainingDays(profile.trainingDays);
   const rows = [
     ['Divisão', splitSummaryOf(profile)],
@@ -52,20 +59,20 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
   return (
     <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-[calc(env(safe-area-inset-top,0px)+28px)] pb-[calc(env(safe-area-inset-bottom,0px)+20px)]" aria-live="polite">
       <div className="max-w-md mx-auto w-full flex flex-col min-h-full">
-        {ready ? (
-          <motion.div className="flex items-center gap-3" initial={reduce ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}>
-            <CoachAvatar size={44} alt="AB Coach" />
-            <p className="text-body text-zinc-300">O teu protocolo está pronto. Bora começar.</p>
-          </motion.div>
-        ) : (
-          <div className="relative -mx-5 -mt-7 aspect-[16/9] overflow-hidden">
-            <img src="/coach/ab-coach-thinking.jpg" alt="AB Coach a analisar os teus dados" width={800} height={447} decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_35%]" />
-            <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-app to-transparent" />
-            <p className="absolute left-5 bottom-3 text-body text-zinc-200">Estou a analisar os teus dados…</p>
-          </div>
-        )}
-        <MicroLabel className="mt-5">{ready ? 'Protocolo gerado' : 'A gerar protocolo'}</MicroLabel>
-        <h2 className="mt-2 font-heading text-title-xl font-bold tracking-tight text-zinc-50">Passaporte biométrico do atleta</h2>
+        <div className="flex items-center gap-3">
+          <CoachAvatar size={40} alt="AB Coach" />
+          <motion.p key={ready ? 'r' : 'b'} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }} className="text-body text-zinc-300">
+            {ready ? 'O teu protocolo está pronto. Bora começar.' : 'Estou a ler as tuas respostas e a montar a semana.'}
+          </motion.p>
+        </div>
+        <MicroLabel className="mt-6">{ready ? 'Assinatura do protocolo' : 'A calibrar'}</MicroLabel>
+        <h2 className="mt-2 font-heading text-title-xl font-bold tracking-tight text-zinc-50">
+          {ready ? `${labelOf(GOALS, profile.primaryGoal)} · ${labelOf(LEVELS, profile.experienceLevel)}` : 'A tua assinatura de atleta'}
+        </h2>
+
+        <div className="mt-4">
+          <SignatureRadar axes={axes} ready={ready} />
+        </div>
 
         <ol className="mt-6 grid grid-cols-4 gap-1.5" aria-label="Fases da síntese">
           {PHASES.map((p, i) => {
@@ -84,11 +91,40 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
           })}
         </ol>
 
+        {ready && (
+          <motion.section initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE }} className="mt-6" aria-label="A tua semana">
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: 'dias por semana', value: trainingDays.length },
+                { label: 'séries por semana', value: weeklySets },
+                { label: 'exercícios', value: exerciseCount }
+              ].map((st) => (
+                <div key={st.label} className="rounded-2xl bg-surface-2 border border-white/[0.07] px-3 py-3">
+                  <AnimatedCount value={st.value} from={0} duration={0.9} className="block font-display text-[30px] font-bold leading-none tracking-[-0.03em] text-white" />
+                  <span className="mt-1 block text-[11px] leading-tight text-zinc-400">{st.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 grid grid-cols-7 gap-1.5 h-[92px] rounded-2xl bg-surface-2/70 border border-white/[0.07] px-2 pt-2 pb-1.5">
+              {week.map((d, i) => (
+                <div key={i} className="flex flex-col items-center justify-end gap-1 h-full">
+                  <motion.span
+                    className={`w-full rounded-[8px] ${d.count ? 'bg-gradient-to-t from-pro-strong to-pro' : 'bg-white/[0.05]'}`}
+                    initial={reduce ? false : { height: 0 }}
+                    animate={{ height: d.count ? `${30 + (d.count / maxCount) * 70}%` : '14%' }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 26, delay: 0.15 + i * 0.05 }}
+                  />
+                  <span className={`text-[10px] font-bold ${d.count ? 'text-white' : 'text-zinc-600'}`}>{d.short}</span>
+                </div>
+              ))}
+            </div>
+          </motion.section>
+        )}
+
         <section className="mt-6 rounded-2xl bg-surface-2 border border-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] overflow-hidden">
           <div className="px-4 py-4 border-b border-white/[0.06]">
-            <MicroLabel>Atleta</MicroLabel>
-            <p className="mt-1 font-heading text-section font-semibold text-zinc-100">{labelOf(GOALS, profile.primaryGoal)} · {labelOf(LEVELS, profile.experienceLevel)}</p>
-            <p className="mt-0.5 text-[13px] text-zinc-400 tabular-nums">{age} anos · {weightKg.toLocaleString('pt-PT')} kg · {heightCm} cm</p>
+            <MicroLabel>Biometria</MicroLabel>
+            <p className="mt-1 text-body text-zinc-100 tabular-nums">{age} anos · {weightKg.toLocaleString('pt-PT')} kg · {heightCm} cm</p>
           </div>
           <dl className="divide-y divide-white/[0.06]">
             {rows.map(([k, v], i) => (
