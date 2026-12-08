@@ -162,7 +162,8 @@ function TabFallback() {
 
 function AppContent() {
   const { user, isGuest, loading, isTrainer, isAdmin, isCeo, isPro, hasProAccess, hasActiveTrainer, refreshProfile } = useAuth();
-  const { openExperience } = useProPaywall();
+  const { openExperience, celebrate } = useProPaywall();
+  const celebratedRef = useRef(false);
   const checkoutPollRef = useRef(null);
   // Regresso do Stripe Checkout (?pro_success / ?pro_cancel definidos em api/stripe-checkout.js)
   const [checkoutNotice, setCheckoutNotice] = useState(() => {
@@ -194,7 +195,12 @@ function AppContent() {
       clearInterval(checkoutPollRef.current);
       checkoutPollRef.current = null;
     }
-  }, [checkoutNotice, isPro]);
+    // Regresso do Stripe com o PRO ativo: celebração (uma vez)
+    if (checkoutNotice === 'success' && isPro && !isTrainer && !celebratedRef.current) {
+      celebratedRef.current = true;
+      celebrate(user?.user_metadata?.full_name);
+    }
+  }, [checkoutNotice, isPro, isTrainer, celebrate, user]);
   // Abertura cinematográfica só na primeira abertura da sessão
   const [showSplash, setShowSplash] = useState(() => {
     try {

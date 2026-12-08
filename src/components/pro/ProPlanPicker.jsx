@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
 import AnimatedPrice from './AnimatedPrice';
-import ProWelcome from './ProWelcome';
+import { useProPaywall } from '../../hooks/useProPaywall';
 import { EASE, SPRING } from './experience/motionSpec';
 import { startProCheckout, openBillingPortal, syncNativePurchase } from '../../services/billingService';
 import { purchaseNativePlan, restoreNativePurchases } from '../../platform/nativePurchases.js';
@@ -45,8 +45,8 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
   const [alreadySubscribed, setAlreadySubscribed] = useState(false);
   const [activating, setActivating] = useState(false);
   // Depois de uma compra (não de um restauro) o PRO ativo abre a celebração antes de fechar o paywall
-  const [celebrate, setCelebrate] = useState(false);
   const celebrateOnActivate = useRef(false);
+  const { celebrate } = useProPaywall();
   const reduce = useReducedMotion();
   const dotId = useId();
   // Dias por semana do perfil para o "por treino" (sem perfil, a linha fica só com o equivalente mensal)
@@ -74,7 +74,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       if (celebrateOnActivate.current) {
         celebrateOnActivate.current = false;
         setActivating(false);
-        setCelebrate(true);
+        celebrate(user?.user_metadata?.full_name);
       } else {
         onActivatedRef.current?.();
       }
@@ -91,7 +91,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       }
     }, ACTIVATION_POLL_MS);
     return () => clearInterval(timer);
-  }, [activating, planActivated, refreshProfile]);
+  }, [activating, planActivated, refreshProfile, celebrate, user]);
 
   const hasAnnual = !isTrainerPlan && Boolean(plans.annual?.priceString);
   const chosenKey = isTrainerPlan ? 'trainer' : hasAnnual && billing === 'annual' ? 'pro_annual' : 'pro';
@@ -123,7 +123,12 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       // Confirma já no servidor (não depende do webhook); o polling abaixo fica como segunda via
       await syncNativePurchase();
       refreshProfile?.();
-      celebrateOnActivate.current = !isTrainerPlan;
+      if (!isTrainerPlan) {
+        // Direto no provider: sobrevive à troca de vista do paywall quando o PRO ativa
+        triggerHaptic([10, 40, 10]);
+        celebrate(user?.user_metadata?.full_name);
+        return;
+      }
       setActivating(true);
       return;
     }
@@ -169,18 +174,6 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       <a href="/privacidade" className="min-h-[44px] inline-flex items-center hover:text-zinc-200 underline underline-offset-2">Política de Privacidade</a>
     </div>
   );
-
-  if (celebrate) {
-    return (
-      <ProWelcome
-        name={user?.user_metadata?.full_name}
-        onDone={() => {
-          setCelebrate(false);
-          onActivatedRef.current?.();
-        }}
-      />
-    );
-  }
 
   if (proActive) {
     const canManage = !webCheckout || hasSubscription;
