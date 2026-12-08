@@ -31,6 +31,22 @@ export function computeStreak(completedDays = [], schedule = [], runsHistory = [
   return streak;
 }
 
+/**
+ * Estado de hoje para a chama: 'done' (já treinou hoje), 'rest' (descanso agendado ou dia protegido) ou
+ * 'pending' (dia de treino ainda por fazer). A contagem não cai antes do fim do dia, mas a chama em 'pending'
+ * mostra que a sequência ainda não está garantida.
+ */
+export function streakTodayState(completedDays = [], schedule = [], runsHistory = [], today = new Date(), { shieldedDays = getShieldedDays(), footballDates = footballSessionDates() } = {}) {
+  const key = iso(today);
+  const trainedToday =
+    completedDays.some((c) => c?.date === key) ||
+    runsHistory.some((r) => toLocalDateKey(r?.date) === key) ||
+    footballDates.includes(key);
+  if (trainedToday) return 'done';
+  const restToday = schedule.some((d) => d?.isRestDay && d.dayId === today.getDay());
+  return restToday || shieldedDays.includes(key) ? 'rest' : 'pending';
+}
+
 /** Treinos feitos nesta semana (segunda a domingo) e meta = dias de treino do plano. */
 export function weekProgress(completedDays = [], schedule = [], today = new Date()) {
   const monday = new Date(today);

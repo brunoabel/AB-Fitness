@@ -5,7 +5,9 @@ import CoachAvatar from './coach/CoachAvatar';
 import { triggerHaptic } from '../utils/audio';
 import { useAuth } from '../context';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { computeStreak, weekProgress } from '../utils/streak';
+import { computeStreak, streakTodayState, weekProgress } from '../utils/streak';
+import { applyWeekReschedule, readWeekReschedule } from '../utils/weekReschedule';
+import { useToday } from '../hooks/useToday';
 import { getShieldedDays, shieldStatus } from '../utils/streakShield';
 import { localDateKey } from '../utils/dateKey.js';
 import { getRunsHistory } from '../utils/storage';
@@ -76,14 +78,19 @@ export default function Header({
   const { user, isPro } = useAuth();
   const identity = useProfileIdentity(user);
 
-  // Sequência consolidada: musculação (completedDays) + corrida — um corredor também mantém o streak
-  const streak = useMemo(() => computeStreak(completedDays, schedule, getRunsHistory()), [completedDays, schedule]);
-  const week = useMemo(() => weekProgress(completedDays, schedule), [completedDays, schedule]);
+  const now = useToday();
+  // Mesmo plano que o painel mostra (com as trocas de dia desta semana), para a chama e o painel concordarem
+  const weekSchedule = useMemo(() => applyWeekReschedule(schedule, readWeekReschedule(now).moves), [schedule, now]);
+  // Sequência consolidada: musculação (completedDays) + corrida; recalcula quando o dia muda
+  const streak = useMemo(() => computeStreak(completedDays, weekSchedule, getRunsHistory(), now), [completedDays, weekSchedule, now]);
+  const todayState = useMemo(() => streakTodayState(completedDays, weekSchedule, getRunsHistory(), now), [completedDays, weekSchedule, now]);
+  // Chama acesa só com o dia garantido (treinou ou é descanso); por fazer, fica apagada com o número mantido
+  const flameLit = streak > 0 && todayState !== 'pending';
+  const week = useMemo(() => weekProgress(completedDays, schedule, now), [completedDays, schedule, now]);
   const shield = shieldStatus({ shieldedDays: getShieldedDays(), canShield: Boolean(isPro) });
 
   const tabKey = currentView === 'admin' ? 'admin' : activeTab;
   const isHome = tabKey === 'dashboard';
-  const [now, setNow] = useState(() => new Date());
   const [showStreakPopover, setShowStreakPopover] = useState(false);
 
   useEffect(() => {
@@ -94,16 +101,6 @@ export default function Header({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [showStreakPopover]);
-
-  useEffect(() => {
-    const syncClock = () => {
-      if (document.visibilityState === 'visible') {
-        setNow(new Date());
-      }
-    };
-    document.addEventListener('visibilitychange', syncClock);
-    return () => document.removeEventListener('visibilitychange', syncClock);
-  }, []);
 
   const greetingText = useMemo(() => {
     const todayIso = localDateKey(now); // formato gravado por markDayCompleted
@@ -174,7 +171,7 @@ export default function Header({
             >
               <Flame
                 className={`w-3.5 h-3.5 transition-transform ${
-                  streak > 0
+                  flameLit
                     ? 'text-white fill-white'
                     : 'text-zinc-400'
                 }`}
@@ -208,14 +205,14 @@ export default function Header({
               <div className="flex items-center gap-2.5">
                 <span
                   className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ${
-                    streak > 0
+                    flameLit
                       ? 'bg-white/[0.08] border-white/[0.14]'
                       : 'bg-white/[0.04] border-white/[0.08]'
                   }`}
                 >
                   <Flame
                     className={`w-4 h-4 ${
-                      streak > 0
+                      flameLit
                         ? 'text-white fill-white'
                         : 'text-zinc-400'
                     }`}
@@ -230,13 +227,15 @@ export default function Header({
                       : 'Sem sequência ativa'}
                   </p>
                   <p className="text-[11px] text-zinc-400 mt-0.5">
-                    {streak > 0 ? 'Chama acesa' : 'Acende hoje'}
+                    {flameLit ? 'Chama acesa' : streak > 0 ? 'Em risco: treina hoje' : 'Acende hoje'}
                   </p>
                 </div>
               </div>
 
               <p className="text-[12px] text-zinc-300 leading-relaxed">
-                {streak > 0
+                {streak > 0 && todayState === 'pending'
+                  ? 'Hoje é dia de treino e ainda não treinaste. Conclui um treino ou corrida até à meia-noite para manter a sequência.'
+                  : streak > 0
                   ? 'Continua assim, estás a ir muito bem! Os teus dias de descanso programados protegem a sequência.'
                   : 'Conclui um treino ou corrida hoje para acender a chama e iniciar a tua sequência.'}
               </p>

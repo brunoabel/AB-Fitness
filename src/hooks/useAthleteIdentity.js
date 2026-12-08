@@ -5,6 +5,7 @@ import { getAthleteRank, isAthleteVerified, isAthleteCeo, isAthletePro } from '.
 import { computeStreak } from '../utils/streak';
 import { getCompletedDays, getRunsHistory, getWorkoutHistory } from '../utils/storage';
 import { getLocalConnections } from '../services/wearables/wearableManager';
+import { useToday } from './useToday';
 
 function formatWearablesStatus() {
   const conns = getLocalConnections();
@@ -55,10 +56,11 @@ export function useAthleteIdentity({
   const verified = isAthleteVerified(profile || { full_name: fullName }, user, isAdmin);
   const synced = isConfigured && !isGuest;
 
+  const today = useToday();
   const streak = useMemo(() => {
     const days = completedDays ?? getCompletedDays();
-    return computeStreak(days, schedule, getRunsHistory());
-  }, [completedDays, schedule]);
+    return computeStreak(days, schedule, getRunsHistory(), today);
+  }, [completedDays, schedule, today]);
 
   const rank = useMemo(() => {
     const total = (getWorkoutHistory()?.length || 0) + (getRunsHistory()?.length || 0);
