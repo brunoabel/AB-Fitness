@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr.js';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
@@ -77,10 +78,10 @@ export function deriveActiveToday({
         volume_week_kg: null,
         activeAt: ts,
         activityLabel: item._type === 'photo'
-          ? 'Publicou foto'
+          ? tr('social:helpers.publicouFoto')
           : item._type === 'run'
-            ? `Correu ${(Number(item.distance_km) || 0).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km`
-            : (item.workout_title || 'Treino concluído')
+            ? tr('social:helpers.correuKm', { km: (Number(item.distance_km) || 0).toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 1 }) })
+            : (item.workout_title || tr('social:helpers.treinoConcluido'))
       });
     }
   }
@@ -107,7 +108,7 @@ export function deriveActiveToday({
       byId.set(id, {
         ...s,
         activeAt: ts,
-        activityLabel: 'Treinou hoje'
+        activityLabel: tr('social:helpers.treinouHoje')
       });
     }
   }

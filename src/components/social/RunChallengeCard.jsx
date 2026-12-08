@@ -6,6 +6,7 @@ import {
   fmtKm1,
   monthLabel
 } from '../../utils/runChallenge';
+import { tr } from '../../i18n/tr.js';
 
 /**
  * Desafio mensal de km do Clube: o meu progresso até ao próximo nível, os amigos que mais correram
@@ -22,19 +23,19 @@ export default function RunChallengeCard({ challenge, myKm }) {
   const month = monthLabel(now);
 
   return (
-    <section aria-label={`Desafio de ${month}`} className="space-y-3">
+    <section aria-label={tr('social:runChallenge.desafioDe', { month: month })} className="space-y-3">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-medium text-zinc-400">Desafio de {month}</p>
+          <p className="text-xs font-medium text-zinc-400">{tr('social:runChallenge.desafioDe', { month })}</p>
           <p className="mt-0.5 flex items-baseline gap-1.5">
             <span className="font-display text-4xl font-bold text-white tabular-nums tracking-[-0.03em]">
-              {prog.km.toLocaleString('pt-PT', { maximumFractionDigits: 1 })}
+              {prog.km.toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 1 })}
             </span>
-            <span className="text-base font-medium text-zinc-400">km</span>
+            <span className="text-base font-medium text-zinc-400">{tr('social:runChallenge.km')}</span>
           </p>
         </div>
         <p className="text-xs text-zinc-400 tabular-nums text-right pb-1">
-          {prog.next ? `Próximo nível ${prog.next} km` : 'Todos os níveis'}
+          {prog.next ? tr('social:runChallenge.proximoNivelKm', { next: prog.next }) : tr('social:runChallenge.todosOsNiveis')}
         </p>
       </div>
 
@@ -46,14 +47,14 @@ export default function RunChallengeCard({ challenge, myKm }) {
       </div>
       <p className="text-xs text-zinc-400">
         {prog.next
-          ? `Faltam ${fmtKm1(prog.remaining)} para ${prog.next} km.${prog.tier ? ` Nível ${prog.tier} km feito.` : ''}`
-          : `Nível ${prog.tier} km feito. Tudo o resto é bónus.`}
+          ? tr('social:runChallenge.faltamParaKm', { km1: fmtKm1(prog.remaining), next: prog.next, value: prog.tier ? tr('social:runChallenge.nivelKmFeito', { tier: prog.tier }) : '' })
+          : tr('social:runChallenge.nivelKmFeitoTudo', { tier: prog.tier })}
       </p>
 
       {friends.length > 0 && (
         <ol className="divide-y divide-white/[0.05] border-y border-white/[0.06]">
           {friends.slice(0, 5).map((f, i) => {
-            const name = f.full_name || (f.username ? `@${f.username}` : 'Atleta');
+            const name = f.full_name || (f.username ? `@${f.username}` : tr('social:common.atleta'));
             return (
               <li key={f.friend_id} className="flex items-center gap-3 py-2.5">
                 <span className="w-5 text-center font-display text-sm font-semibold text-zinc-400 tabular-nums">{i + 1}</span>
@@ -68,8 +69,7 @@ export default function RunChallengeCard({ challenge, myKm }) {
 
       {showCommunity && (
         <p className="text-xs text-zinc-400 tabular-nums">
-          A comunidade AB correu {Number(challenge.community_km).toLocaleString('pt-PT')} km em {month}, com{' '}
-          {Number(challenge.community_athletes).toLocaleString('pt-PT')} atletas.
+          {tr('social:runChallenge.aComunidadeAbCorreu', { value: Number(challenge.community_km).toLocaleString(tr('common:localeTag')), month, value2: Number(challenge.community_athletes).toLocaleString(tr('common:localeTag')) })}
         </p>
       )}
     </section>

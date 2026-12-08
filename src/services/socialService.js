@@ -7,39 +7,43 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 import { publicOrigin } from '../platform/native.js';
 import { validateCleanText } from '../utils/contentFilter.js';
+import { tr } from '../i18n/tr.js';
 const GUEST_ID = 'guest-local-user';
 export const canUseSocial = (userId) => Boolean(isSupabaseConfigured() && supabase && userId && userId !== GUEST_ID);
 
 export const USERNAME_RE = /^[a-z0-9_.]{3,20}$/;
 export const BIO_MAX = 160;
 export const ATHLETE_TAGS = ['Hipertrofia', 'Força', 'Híbrido', 'Powerlifting', 'Recomposição', 'Corrida'];
+// O valor guardado na base de dados fica em português; só o texto mostrado muda de idioma
+const ATHLETE_TAG_KEYS = { Hipertrofia: 'hipertrofia', Força: 'forca', Híbrido: 'hibrido', Powerlifting: 'powerlifting', Recomposição: 'recomposicao', Corrida: 'corrida' };
+export const athleteTagLabel = (tag) => (ATHLETE_TAG_KEYS[tag] ? tr(`social:tags.${ATHLETE_TAG_KEYS[tag]}`) : tag);
 export const COVER_STYLES = [
-  { id: 'midnight', label: 'Midnight', className: 'bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900' },
-  { id: 'carbon', label: 'Carbono', className: 'bg-[radial-gradient(#3f3f46_1px,transparent_1px)] [background-size:8px_8px] bg-zinc-950' },
-  { id: 'abyss', label: 'Abismo', className: 'bg-gradient-to-r from-slate-950 via-accent-strong/60 to-slate-950' },
-  { id: 'gold', label: 'Ouro 24K', className: 'bg-gradient-to-r from-amber-950 via-yellow-700/50 to-amber-900 border-amber-500/30', badge: 'PRO' },
-  { id: 'titanium', label: 'Titânio', className: 'bg-gradient-to-r from-neutral-800 via-stone-700 to-neutral-900 border-white/20', badge: 'PRO' },
-  { id: 'cyberpunk', label: 'Pulso Elétrico', className: 'bg-gradient-to-r from-slate-950 via-accent/90 to-accent-strong border-accent-hover/40', badge: 'PRO' },
-  { id: 'aurora', label: 'Aurora', className: 'bg-gradient-to-r from-emerald-950 via-emerald-900/70 to-slate-950 border-emerald-500/30', badge: 'PRO' },
-  { id: 'crimson', label: 'Crimson', className: 'bg-gradient-to-r from-rose-950 via-red-950/80 to-zinc-950 border-rose-500/25', badge: 'PRO' },
-  { id: 'emerald', label: 'Esmeralda Real', className: 'bg-gradient-to-r from-emerald-950 via-emerald-800/60 to-emerald-950 border-emerald-400/30', badge: 'PRO' },
-  { id: 'amethyst', label: 'Ametista Real', className: 'bg-gradient-to-r from-violet-950 via-violet-900/60 to-zinc-950 border-violet-500/30', badge: 'PRO' },
-  { id: 'sunset', label: 'Solar Flare', className: 'bg-gradient-to-r from-amber-950 via-amber-600/60 to-amber-900 border-amber-400/30', badge: 'PRO' },
-  { id: 'electric_blue', label: 'Azul Elétrico', className: 'bg-gradient-to-r from-surface-2 via-accent-hover/70 to-surface-3 border-accent-hover/30', badge: 'PRO' },
-  { id: 'magma', label: 'Magma Vulcânico', className: 'bg-gradient-to-r from-red-950 via-rose-700/60 to-red-900 border-rose-500/30', badge: 'PRO' },
-  { id: 'monochrome_luxury', label: 'Platina Stealth', className: 'bg-gradient-to-r from-zinc-950 via-zinc-700/40 to-black border-zinc-500/30', badge: 'PRO' }
+  { id: 'midnight', label: tr('social:service.midnight'), className: 'bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900' },
+  { id: 'carbon', label: tr('social:service.carbono'), className: 'bg-[radial-gradient(#3f3f46_1px,transparent_1px)] [background-size:8px_8px] bg-zinc-950' },
+  { id: 'abyss', label: tr('social:service.abismo'), className: 'bg-gradient-to-r from-slate-950 via-accent-strong/60 to-slate-950' },
+  { id: 'gold', label: tr('social:service.ouro24k'), className: 'bg-gradient-to-r from-amber-950 via-yellow-700/50 to-amber-900 border-amber-500/30', badge: tr('social:service.pro') },
+  { id: 'titanium', label: tr('social:service.titanio'), className: 'bg-gradient-to-r from-neutral-800 via-stone-700 to-neutral-900 border-white/20', badge: tr('social:service.pro') },
+  { id: 'cyberpunk', label: tr('social:service.pulsoEletrico'), className: 'bg-gradient-to-r from-slate-950 via-accent/90 to-accent-strong border-accent-hover/40', badge: tr('social:service.pro') },
+  { id: 'aurora', label: tr('social:service.aurora'), className: 'bg-gradient-to-r from-emerald-950 via-emerald-900/70 to-slate-950 border-emerald-500/30', badge: tr('social:service.pro') },
+  { id: 'crimson', label: tr('social:service.crimson'), className: 'bg-gradient-to-r from-rose-950 via-red-950/80 to-zinc-950 border-rose-500/25', badge: tr('social:service.pro') },
+  { id: 'emerald', label: tr('social:service.esmeraldaReal'), className: 'bg-gradient-to-r from-emerald-950 via-emerald-800/60 to-emerald-950 border-emerald-400/30', badge: tr('social:service.pro') },
+  { id: 'amethyst', label: tr('social:service.ametistaReal'), className: 'bg-gradient-to-r from-violet-950 via-violet-900/60 to-zinc-950 border-violet-500/30', badge: tr('social:service.pro') },
+  { id: 'sunset', label: tr('social:service.solarFlare'), className: 'bg-gradient-to-r from-amber-950 via-amber-600/60 to-amber-900 border-amber-400/30', badge: tr('social:service.pro') },
+  { id: 'electric_blue', label: tr('social:service.azulEletrico'), className: 'bg-gradient-to-r from-surface-2 via-accent-hover/70 to-surface-3 border-accent-hover/30', badge: tr('social:service.pro') },
+  { id: 'magma', label: tr('social:service.magmaVulcanico'), className: 'bg-gradient-to-r from-red-950 via-rose-700/60 to-red-900 border-rose-500/30', badge: tr('social:service.pro') },
+  { id: 'monochrome_luxury', label: tr('social:service.platinaStealth'), className: 'bg-gradient-to-r from-zinc-950 via-zinc-700/40 to-black border-zinc-500/30', badge: tr('social:service.pro') }
 ];
 export const FEATURED_STATS = [
-  { id: 'total_workouts', label: 'Total de treinos' },
-  { id: 'streak', label: 'Streak atual' },
-  { id: 'monthly_volume', label: 'Volume mensal' }
+  { id: 'total_workouts', label: tr('social:service.totalDeTreinos') },
+  { id: 'streak', label: tr('social:service.streakAtual') },
+  { id: 'monthly_volume', label: tr('social:service.volumeMensal') }
 ];
 export const PRIVACY_FIELDS = [
-  { id: 'public_profile', label: 'Perfil encontrável', hint: 'Outros atletas podem encontrar-te pela pesquisa' },
-  { id: 'show_history', label: 'Histórico de treinos', hint: 'Amigos veem os treinos que concluis no feed' },
-  { id: 'show_weights', label: 'Cargas e volume', hint: 'Amigos veem kg exatos e volume total' },
-  { id: 'show_streak', label: 'Streak', hint: 'Amigos veem os dias seguidos de treino' },
-  { id: 'show_biometrics', label: 'Biometria', hint: 'Peso e medidas visíveis no teu perfil' }
+  { id: 'public_profile', label: tr('social:service.perfilEncontravel'), hint: tr('social:service.outrosAtletasPodemEncontrar') },
+  { id: 'show_history', label: tr('social:service.historicoDeTreinos'), hint: tr('social:service.amigosVeemOsTreinos') },
+  { id: 'show_weights', label: tr('social:service.cargasEVolume'), hint: tr('social:service.amigosVeemKgExatos') },
+  { id: 'show_streak', label: tr('social:service.streak'), hint: tr('social:service.amigosVeemOsDias') },
+  { id: 'show_biometrics', label: tr('social:service.biometria'), hint: tr('social:service.pesoEMedidasVisiveis') }
 ];
 export const DEFAULT_PRIVACY = { public_profile: true, show_history: true, show_weights: true, show_streak: true, show_biometrics: false };
 
@@ -48,7 +52,7 @@ const PROFILE_COLUMNS = 'id, username, full_name, avatar_url, cover_style, bio, 
 const fail = (error) => ({ data: null, error: error?.message || String(error) });
 
 export async function getMyProfile(userId) {
-  if (!canUseSocial(userId)) return { data: null, error: 'Sem sessão' };
+  if (!canUseSocial(userId)) return { data: null, error: tr('social:service.semSessao') };
   const { data, error } = await supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle();
   if (error) return fail(error);
   if (data) {
@@ -72,7 +76,7 @@ export async function getMyProfile(userId) {
     const seed = {
       id: userId,
       email: u.email || '',
-      full_name: u.user_metadata?.full_name || u.email?.split('@')[0] || 'Atleta'
+      full_name: u.user_metadata?.full_name || u.email?.split('@')[0] || tr('social:common.atleta')
     };
     const { data: created, error: insertErr } = await supabase
       .from('profiles')
@@ -99,16 +103,16 @@ export async function getMyProfile(userId) {
 }
 
 export async function updateMyProfile(userId, patch) {
-  if (!canUseSocial(userId)) return fail('Sem sessão');
+  if (!canUseSocial(userId)) return fail(tr('social:service.semSessao'));
   const allowed = ['username', 'full_name', 'avatar_url', 'cover_style', 'bio', 'athlete_tag', 'home_gym', 'featured_stat', 'privacy_settings'];
   const row = Object.fromEntries(Object.entries(patch).filter(([k]) => allowed.includes(k)));
   if (row.username) row.username = row.username.trim().toLowerCase();
 
   const cleanChecks = [
-    row.username ? validateCleanText(row.username, { isUsername: true, label: 'O nome de utilizador' }) : { ok: true },
-    row.full_name ? validateCleanText(row.full_name, { label: 'O nome' }) : { ok: true },
-    row.bio ? validateCleanText(row.bio, { label: 'A biografia' }) : { ok: true },
-    row.home_gym ? validateCleanText(row.home_gym, { label: 'O ginásio' }) : { ok: true }
+    row.username ? validateCleanText(row.username, { isUsername: true, label: tr('social:service.oNomeDeUtilizador') }) : { ok: true },
+    row.full_name ? validateCleanText(row.full_name, { label: tr('social:service.oNome') }) : { ok: true },
+    row.bio ? validateCleanText(row.bio, { label: tr('social:service.aBiografia') }) : { ok: true },
+    row.home_gym ? validateCleanText(row.home_gym, { label: tr('social:service.oGinasio') }) : { ok: true }
   ];
   const failedClean = cleanChecks.find((c) => !c.ok);
   if (failedClean) return fail(failedClean.error);
@@ -148,7 +152,7 @@ export async function updateMyProfile(userId, patch) {
     }
   }
 
-  if (error) return fail(error.code === '23505' ? 'Esse @username já está em uso.' : error);
+  if (error) return fail(error.code === '23505' ? tr('social:service.esseUsernameJaEsta') : error);
 
   if (data && desiredCoverStyle) {
     data.cover_style = desiredCoverStyle;
@@ -187,7 +191,7 @@ export async function compressAvatar(file, max = 500) {
 }
 
 export async function uploadAvatar(userId, blob) {
-  if (!canUseSocial(userId)) return fail('Sem sessão');
+  if (!canUseSocial(userId)) return fail(tr('social:service.semSessao'));
   const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
   const path = `${userId}/avatar-${Date.now()}.${ext}`;
   const { error } = await supabase.storage.from('avatars').upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false });
@@ -209,7 +213,7 @@ export async function listFriendships() {
 
 export async function sendFriendRequest(userId, addresseeId) {
   const { error } = await supabase.from('friendships').insert({ requester_id: userId, addressee_id: addresseeId });
-  if (error) return fail(error.code === '23505' ? 'Já existe um pedido entre vocês.' : error);
+  if (error) return fail(error.code === '23505' ? tr('social:service.jaExisteUmPedido') : error);
   return { data: true, error: null };
 }
 
@@ -295,7 +299,7 @@ export function clearPendingInviteUsername() {
 }
 
 export async function getPublicAthletePass(username) {
-  if (!isSupabaseConfigured() || !supabase) return { data: null, error: 'Sem ligação' };
+  if (!isSupabaseConfigured() || !supabase) return { data: null, error: tr('social:service.semLigacao') };
   const clean = String(username || '').trim().replace(/^@+/, '').toLowerCase();
   if (clean.length < 3) return { data: null, error: null };
   const { data, error } = await supabase.rpc('get_public_athlete_pass', { p_username: clean });
@@ -306,7 +310,7 @@ export async function getPublicAthletePass(username) {
 export async function shareAthleteLink(username) {
   const url = athleteLink(username);
   const clean = String(username || '').trim().replace(/^@+/, '');
-  const payload = { title: 'AB Fitness', text: `Treina comigo no AB Fitness: @${clean}`, url };
+  const payload = { title: tr('social:service.abFitness'), text: tr('social:service.treinaComigoNoAb', { clean: clean }), url };
   try {
     if (navigator.share) {
       await navigator.share(payload);
@@ -368,7 +372,7 @@ export async function uploadPostPhoto(userId, blob) {
     const { data } = supabase.storage.from('posts').getPublicUrl(postPath);
     return { data: data.publicUrl, error: null };
   } catch (err) {
-    return { data: null, error: err?.message || 'Não foi possível enviar a fotografia.' };
+    return { data: null, error: err?.message || tr('social:service.naoFoiPossivelEnviar') };
   }
 }
 
@@ -413,7 +417,7 @@ function parsePostStorageLocation(imageUrl, userId) {
 }
 
 export async function createAthletePost(userId, { imageUrl, caption = '', profile = null }) {
-  const cleanCaption = validateCleanText(caption, { label: 'A legenda' });
+  const cleanCaption = validateCleanText(caption, { label: tr('social:service.aLegenda') });
   if (!cleanCaption.ok) return { data: null, error: cleanCaption.error };
 
   const newPost = {
@@ -421,7 +425,7 @@ export async function createAthletePost(userId, { imageUrl, caption = '', profil
     user_id: userId,
     image_url: imageUrl,
     caption: (caption || '').trim(),
-    full_name: profile?.full_name || 'Atleta AB',
+    full_name: profile?.full_name || tr('profile:card.atletaAb'),
     username: profile?.username || null,
     avatar_url: profile?.avatar_url || null,
     is_verified: Boolean(profile?.is_verified),
@@ -454,9 +458,9 @@ export async function createAthletePost(userId, { imageUrl, caption = '', profil
       // O servidor recusou: não fingir sucesso (a foto ficaria só neste aparelho, invisível para os amigos)
       saveLocalPosts(getLocalPosts().filter((p) => p.id !== newPost.id));
       if (err?.code === '22023' || err?.code === '42501') {
-        return { data: null, error: err.message || 'Conteúdo ou conta não autorizados para publicar.' };
+        return { data: null, error: err.message || tr('social:service.conteudoOuContaNao') };
       }
-      return { data: null, error: 'Não foi possível publicar a foto. Verifica a ligação e tenta de novo.' };
+      return { data: null, error: tr('social:service.naoFoiPossivelPublicar') };
     }
   }
 
@@ -465,7 +469,7 @@ export async function createAthletePost(userId, { imageUrl, caption = '', profil
 
 /** Apaga uma publicação do próprio autor (BD, ficheiro no Storage e cópia local). */
 export async function deleteAthletePost(userId, postId, imageUrl = null) {
-  if (!userId || !postId) return { error: 'Publicação inválida.' };
+  if (!userId || !postId) return { error: tr('social:service.publicacaoInvalida') };
 
   const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (canUseSocial(userId) && uuidRe.test(String(postId))) {
@@ -475,7 +479,7 @@ export async function deleteAthletePost(userId, postId, imageUrl = null) {
       .eq('id', postId)
       .eq('user_id', userId);
     if (error) {
-      return { error: error.message || 'Não foi possível apagar a publicação.' };
+      return { error: error.message || tr('social:service.naoFoiPossivelApagar') };
     }
 
     const loc = parsePostStorageLocation(imageUrl, userId);
@@ -603,7 +607,7 @@ export async function listDirectMessages(currentUserId, friendId) {
       }
       if (error) return { data: localMsgs, error: error.message };
     } catch (err) {
-      return { data: localMsgs, error: err?.message || 'Falha ao carregar mensagens.' };
+      return { data: localMsgs, error: err?.message || tr('social:service.falhaAoCarregarMensagens') };
     }
   }
 
@@ -626,7 +630,7 @@ export async function listRecentMessages(currentUserId, limit = 300) {
     if (error) return { data: [], error: error.message };
     return { data: data || [], error: null };
   } catch (err) {
-    return { data: [], error: err?.message || 'Falha ao carregar conversas.' };
+    return { data: [], error: err?.message || tr('social:service.falhaAoCarregarConversas') };
   }
 }
 
@@ -642,14 +646,14 @@ export async function markConversationRead(currentUserId, friendId) {
       .is('read_at', null);
     return { error: error?.message || null };
   } catch (err) {
-    return { error: err?.message || 'Falha ao marcar como lida.' };
+    return { error: err?.message || tr('social:service.falhaAoMarcarComoLida') };
   }
 }
 
 export async function sendDirectMessage(currentUserId, friendId, content, senderProfile = null) {
   const trimmed = (content || '').trim();
-  if (!trimmed) return { data: null, error: 'Mensagem vazia' };
-  const cleanCheck = validateCleanText(trimmed, { label: 'A mensagem' });
+  if (!trimmed) return { data: null, error: tr('social:service.mensagemVazia') };
+  const cleanCheck = validateCleanText(trimmed, { label: tr('social:service.aMensagem') });
   if (!cleanCheck.ok) return { data: null, error: cleanCheck.error };
   const key = getDmKey(currentUserId, friendId);
 
@@ -665,11 +669,11 @@ export async function sendDirectMessage(currentUserId, friendId, content, sender
         .select('id, sender_id, receiver_id, content, created_at, read_at')
         .single();
       if (error || !data) {
-        return { data: null, error: error?.message || 'Não foi possível enviar a mensagem.' };
+        return { data: null, error: error?.message || tr('social:service.naoFoiPossivelEnviar2') };
       }
       const savedMsg = {
         ...data,
-        sender_name: senderProfile?.full_name || 'Eu'
+        sender_name: senderProfile?.full_name || tr('social:common.eu')
       };
       try {
         const raw = localStorage.getItem(key);
@@ -680,7 +684,7 @@ export async function sendDirectMessage(currentUserId, friendId, content, sender
       } catch {}
       return { data: savedMsg, error: null };
     } catch (err) {
-      return { data: null, error: err?.message || 'Erro de ligação ao enviar mensagem.' };
+      return { data: null, error: err?.message || tr('social:service.erroDeLigacaoAo') };
     }
   }
 
@@ -690,7 +694,7 @@ export async function sendDirectMessage(currentUserId, friendId, content, sender
     receiver_id: friendId,
     content: trimmed,
     created_at: new Date().toISOString(),
-    sender_name: senderProfile?.full_name || 'Eu'
+    sender_name: senderProfile?.full_name || tr('social:common.eu')
   };
   try {
     const raw = localStorage.getItem(key);

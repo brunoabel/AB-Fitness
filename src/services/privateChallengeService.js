@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr.js';
 /** Desafios privados entre amigos (RPCs da migration 20261223). Criar é PRO; entrar com o código é grátis. */
 async function client() {
   const { supabase } = await import('../lib/supabase');
@@ -21,7 +22,7 @@ export async function createPrivateChallenge({ title, metric, days }) {
     if (error) return { error: error.hint === 'pro_required' ? 'pro_required' : error.message };
     return { data };
   } catch (err) {
-    return { error: err?.message || 'Não foi possível criar o desafio.' };
+    return { error: err?.message || tr('social:challengeService.naoFoiPossivelCriar') };
   }
 }
 
@@ -31,6 +32,6 @@ export async function joinPrivateChallenge(code) {
     const { data, error } = await sb.rpc('join_private_challenge', { p_code: code });
     return error ? { error: error.message } : { data };
   } catch (err) {
-    return { error: err?.message || 'Não foi possível entrar no desafio.' };
+    return { error: err?.message || tr('social:challengeService.naoFoiPossivelEntrar') };
   }
 }

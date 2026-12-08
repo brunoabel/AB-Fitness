@@ -3,6 +3,7 @@ import { Avatar } from './ui';
 import { listMyBlocks, unblockUser } from '../../services/moderationService';
 import { triggerHaptic } from '../../utils/audio';
 import { friendlyError } from '../ui/friendlyError';
+import { tr } from '../../i18n/tr.js';
 
 /** "Pessoas bloqueadas" com Desbloquear (a folha de moderação promete "Podes desbloquear mais tarde"). */
 export default function BlockedUsersList({ userId }) {
@@ -16,12 +17,12 @@ export default function BlockedUsersList({ userId }) {
       .then(({ data, error: err }) => {
         if (!alive) return;
         setItems(data || []);
-        setError(err ? friendlyError(err, 'Não foi possível carregar a lista de bloqueios.') : '');
+        setError(err ? friendlyError(err, tr('social:blocked.naoFoiPossivelCarregar')) : '');
       })
       .catch((err) => {
         if (!alive) return;
         setItems([]);
-        setError(friendlyError(err, 'Não foi possível carregar a lista de bloqueios.'));
+        setError(friendlyError(err, tr('social:blocked.naoFoiPossivelCarregar')));
       });
     return () => {
       alive = false;
@@ -35,7 +36,7 @@ export default function BlockedUsersList({ userId }) {
     const { error: err } = await unblockUser(userId, blockedId);
     setBusyId(null);
     if (err) {
-      setError(friendlyError(err, 'Não foi possível desbloquear agora. Tenta de novo.'));
+      setError(friendlyError(err, tr('social:blocked.naoFoiPossivelDesbloquear')));
       return;
     }
     setItems((list) => (list || []).filter((b) => b.blocked_id !== blockedId));
@@ -45,13 +46,13 @@ export default function BlockedUsersList({ userId }) {
 
   return (
     <div>
-      <span className="block mb-2 text-[12px] font-medium uppercase tracking-[0.1em] text-zinc-400">Pessoas bloqueadas</span>
+      <span className="block mb-2 text-[12px] font-medium uppercase tracking-[0.1em] text-zinc-400">{tr('social:blocked.pessoasBloqueadas')}</span>
       {items.length === 0 ? (
-        <p className="text-[13px] text-zinc-400">Não bloqueaste ninguém.</p>
+        <p className="text-[13px] text-zinc-400">{tr('social:blocked.naoBloqueasteNinguem')}</p>
       ) : (
         <ul className="border-y border-white/[0.06] divide-y divide-white/[0.06]">
           {items.map((b) => {
-            const name = b.full_name || (b.username ? `@${b.username}` : 'Atleta');
+            const name = b.full_name || (b.username ? `@${b.username}` : tr('social:common.atleta'));
             return (
               <li key={b.blocked_id} className="flex items-center gap-3 py-2.5">
                 <Avatar url={b.avatar_url} name={name} size={36} />
@@ -62,7 +63,7 @@ export default function BlockedUsersList({ userId }) {
                   disabled={busyId === b.blocked_id}
                   className="min-h-[44px] px-3 rounded-full text-[13px] font-medium text-zinc-300 hover:text-white cursor-pointer disabled:opacity-50"
                 >
-                  {busyId === b.blocked_id ? 'A desbloquear...' : 'Desbloquear'}
+                  {busyId === b.blocked_id ? tr('social:blocked.aDesbloquear') : tr('social:blocked.desbloquear')}
                 </button>
               </li>
             );

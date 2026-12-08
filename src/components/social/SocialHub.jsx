@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { useHorizontalPager, usePullToRefresh } from '../../hooks/useGestures';
 import { Users, Flame, Camera, MessageCircle, UserPlus, Loader2 } from 'lucide-react';
@@ -44,6 +45,7 @@ import { triggerHaptic } from '../../utils/audio';
 
 import { loadBlockedIds, withoutBlocked } from '../../services/moderationService';
 import { friendlyError } from '../ui/friendlyError';
+import { tr } from '../../i18n/tr.js';
 function readAddParam() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -54,9 +56,9 @@ function readAddParam() {
 }
 
 const SEGMENTS = [
-  { id: 'feed', label: 'Feed' },
-  { id: 'ranking', label: 'Ranking' },
-  { id: 'challenges', label: 'Desafios' }
+  { id: 'feed', label: tr('social:hub.feed') },
+  { id: 'ranking', label: tr('social:hub.ranking') },
+  { id: 'challenges', label: tr('social:hub.desafios') }
 ];
 
 /**
@@ -153,9 +155,9 @@ export default function SocialHub({ onNavigateTab }) {
       });
       setFeed(merged);
       const rawErr = f.error || s.error || fd.error || '';
-      return rawErr ? friendlyError(rawErr, 'Não foi possível carregar o clube agora.') : '';
+      return rawErr ? friendlyError(rawErr, tr('social:hub.naoFoiPossivelCarregar')) : '';
     } catch (err) {
-      return friendlyError(err, 'Não foi possível carregar o clube agora.');
+      return friendlyError(err, tr('social:hub.naoFoiPossivelCarregar'));
     }
   }, []);
 
@@ -168,11 +170,11 @@ export default function SocialHub({ onNavigateTab }) {
       ]);
       setProfile(p?.data || null);
       const errMsg = p?.error
-        ? friendlyError(p.error, 'Não foi possível carregar o clube agora.')
+        ? friendlyError(p.error, tr('social:hub.naoFoiPossivelCarregar'))
         : socialErr;
       setLoadError(errMsg);
     } catch (err) {
-      setLoadError(friendlyError(err, 'Não foi possível carregar o clube agora.'));
+      setLoadError(friendlyError(err, tr('social:hub.naoFoiPossivelCarregar')));
     } finally {
       setLoaded(true);
       setRetryingLoad(false);
@@ -191,13 +193,13 @@ export default function SocialHub({ onNavigateTab }) {
         if (!alive) return;
         setProfile(p?.data || null);
         const errMsg = p?.error
-          ? friendlyError(p.error, 'Não foi possível carregar o clube agora.')
+          ? friendlyError(p.error, tr('social:hub.naoFoiPossivelCarregar'))
           : socialErr;
         setLoadError(errMsg);
         setLoaded(true);
       } catch (err) {
         if (!alive) return;
-        setLoadError(friendlyError(err, 'Não foi possível carregar o clube agora.'));
+        setLoadError(friendlyError(err, tr('social:hub.naoFoiPossivelCarregar')));
         setLoaded(true);
       }
     })();
@@ -269,14 +271,14 @@ export default function SocialHub({ onNavigateTab }) {
         : list.filter((x) => x.friendship_id !== f.friendship_id)
     );
     const { error } = await respondFriendRequest(f.friendship_id, accept);
-    if (error) flash(friendlyError(error, 'Não foi possível atualizar o pedido.'));
+    if (error) flash(friendlyError(error, tr('social:hub.naoFoiPossivelAtualizar')));
     refreshSocial();
   };
 
   const add = async (r) => {
     triggerHaptic(10);
     const { error } = await sendFriendRequest(userId, r.id);
-    if (error) flash(friendlyError(error, 'Não foi possível enviar o pedido.'));
+    if (error) flash(friendlyError(error, tr('social:hub.naoFoiPossivelEnviar')));
     refreshSocial();
   };
 
@@ -307,7 +309,7 @@ export default function SocialHub({ onNavigateTab }) {
       const { data, error } = await toggleRunRespect(item.run_id);
       if (error) {
         setFeed((list) => list.map(flipRun));
-        flash(friendlyError(error, 'Não foi possível registar o respect.'));
+        flash(friendlyError(error, tr('social:hub.naoFoiPossivelRegistar')));
       } else {
         setFeed((list) => list.map((x) => (x._type === 'run' && x.run_id === item.run_id ? { ...x, respect_count: data } : x)));
       }
@@ -323,7 +325,7 @@ export default function SocialHub({ onNavigateTab }) {
     const { data, error } = await toggleRespect(item.session_id);
     if (error) {
       setFeed((list) => list.map(flip));
-      flash(friendlyError(error, 'Não foi possível registar o respect.'));
+      flash(friendlyError(error, tr('social:hub.naoFoiPossivelRegistar')));
     } else {
       setFeed((list) => list.map((x) => (x.session_id === item.session_id ? { ...x, respect_count: data } : x)));
     }
@@ -336,8 +338,8 @@ export default function SocialHub({ onNavigateTab }) {
       return;
     }
     const r = await shareAthleteLink(profile.username);
-    if (r === 'copied') flash('Link do teu perfil copiado');
-    if (r === 'failed') flash('Não foi possível partilhar o link');
+    if (r === 'copied') flash(tr('social:hub.linkDoTeuPerfil'));
+    if (r === 'failed') flash(tr('social:hub.naoFoiPossivelPartilhar'));
   };
 
   if (!enabled) {
@@ -347,10 +349,10 @@ export default function SocialHub({ onNavigateTab }) {
           <Users className="w-6 h-6" strokeWidth={1.75} />
         </span>
         <h1 className="mt-5 font-heading text-title-xl font-bold tracking-tight text-white">
-          Treina com os teus amigos
+          {tr('social:hub.treinaComOsTeus')}
         </h1>
         <p className="mt-2.5 text-body text-zinc-400 max-w-sm mx-auto leading-relaxed">
-          Cria uma conta para teres perfil de atleta, entrar no clube semanal e comparar a evolução com o teu grupo.
+          {tr('social:hub.criaUmaContaPara')}
         </p>
         {/* Sem saída o ecrã era um beco: o convidado vai direto ao ecrã de registo */}
         {isGuest && (
@@ -359,7 +361,7 @@ export default function SocialHub({ onNavigateTab }) {
             onClick={() => signOut()}
             className="mt-7 w-full max-w-xs mx-auto min-h-[52px] inline-flex items-center justify-center rounded-full bg-primary text-app font-semibold text-[15px] cursor-pointer"
           >
-            Criar conta grátis
+            {tr('social:hub.criarContaGratis')}
           </button>
         )}
       </section>
@@ -367,7 +369,7 @@ export default function SocialHub({ onNavigateTab }) {
   }
 
   return (
-    <section ref={rootRef} className="relative max-w-xl mx-auto w-full px-4 sm:px-6 pt-3 pb-28 space-y-6" aria-label="Amigos">
+    <section ref={rootRef} className="relative max-w-xl mx-auto w-full px-4 sm:px-6 pt-3 pb-28 space-y-6" aria-label={tr('social:hub.amigos')}>
       {/* Indicador do puxar para atualizar */}
       <motion.div aria-hidden="true" style={{ height: pull, opacity: pullOpacity }} className="mb-0 flex items-end justify-center overflow-hidden">
         <motion.span style={{ rotate: pullRotate }} className="mb-2 w-8 h-8 rounded-full bg-pro/15 flex items-center justify-center text-pro">
@@ -378,9 +380,9 @@ export default function SocialHub({ onNavigateTab }) {
       <header className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-[-0.025em] leading-none">Amigos</h1>
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-[-0.025em] leading-none">{tr('social:hub.amigos')}</h1>
             <p className="mt-1.5 text-[12px] text-zinc-400 tabular-nums">
-              AB Athletic Club · <span className="text-pro font-semibold">{friendCount}</span> {friendCount === 1 ? 'atleta' : 'atletas'}
+              <Trans i18nKey="social:hub.abAthleticClubC0" values={{ friendCount, value: friendCount === 1 ? tr('social:hub.atleta') : tr('social:hub.atletas') }} components={{ c0: <span className="text-pro font-semibold" /> }} />
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -391,7 +393,7 @@ export default function SocialHub({ onNavigateTab }) {
                 triggerHaptic(8);
                 setInboxOpen(true);
               }}
-              aria-label={unreadTotal > 0 ? `Mensagens, ${unreadTotal} por ler` : 'Mensagens'}
+              aria-label={unreadTotal > 0 ? tr('social:hub.mensagensPorLer', { unreadTotal: unreadTotal }) : tr('social:hub.mensagens')}
               className="relative w-11 h-11 rounded-full bg-white/[0.06] border border-white/[0.10] flex items-center justify-center text-white cursor-pointer"
             >
               <MessageCircle className="w-[19px] h-[19px]" strokeWidth={1.9} aria-hidden="true" />
@@ -408,7 +410,7 @@ export default function SocialHub({ onNavigateTab }) {
                 triggerHaptic(8);
                 setAddOpen(true);
               }}
-              aria-label="Adicionar amigos"
+              aria-label={tr('social:hub.adicionarAmigos')}
               className="w-11 h-11 rounded-full bg-gradient-to-b from-pro-cta to-pro-strong border border-white/15 flex items-center justify-center text-white shadow-[0_10px_24px_-10px_var(--color-pro-glow)] cursor-pointer"
             >
               <UserPlus className="w-[19px] h-[19px]" strokeWidth={2.1} aria-hidden="true" />
@@ -425,7 +427,7 @@ export default function SocialHub({ onNavigateTab }) {
               onClick={loadAll}
               className="min-h-[44px] px-3.5 rounded-full bg-primary text-app text-xs font-semibold shrink-0 cursor-pointer disabled:opacity-60"
             >
-              {retryingLoad ? 'A tentar...' : 'Tentar de novo'}
+              {retryingLoad ? tr('social:hub.aTentar') : tr('social:hub.tentarDeNovo')}
             </button>
           </div>
         )}
@@ -449,7 +451,7 @@ export default function SocialHub({ onNavigateTab }) {
             setInviteRequested(false);
             flash(error);
           } else {
-            flash(`Pedido enviado a @${invitePass.username}`);
+            flash(tr('social:common.pedidoEnviadoA', { username: invitePass.username }));
           }
           refreshSocial();
         }}
@@ -474,7 +476,7 @@ export default function SocialHub({ onNavigateTab }) {
       />
 
       {/* Separadores: um assunto de cada vez em vez de uma pilha longa */}
-      <div role="tablist" aria-label="Secções do clube" className="grid grid-cols-3 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
+      <div role="tablist" aria-label={tr('social:hub.seccoesDoClube')} className="grid grid-cols-3 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
         {SEGMENTS.map((seg) => {
           const on = segment === seg.id;
           return (
@@ -520,11 +522,11 @@ export default function SocialHub({ onNavigateTab }) {
             {loaded && activeToday.length > 0 && (
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400 mb-3">
-                  Ativos nas últimas 24h
+                  {tr('social:hub.ativosNasUltimas24h')}
                 </p>
                 <div className="flex items-start gap-4 overflow-x-auto pb-1 -mx-4 px-4">
                   {activeToday.map((athlete) => {
-                    const firstName = (athlete.full_name || `@${athlete.username}` || 'Atleta').trim().split(/\s+/)[0];
+                    const firstName = (athlete.full_name || `@${athlete.username}` || tr('social:common.atleta')).trim().split(/\s+/)[0];
                     const existingSummary = summary.find((s) => s.friend_id === athlete.friend_id);
                     const friendship = friendships.find((f) => f.friend_id === athlete.friend_id);
                     const openProfileAction = () => {
@@ -603,7 +605,7 @@ export default function SocialHub({ onNavigateTab }) {
                   return;
                 }
                 setFeed((prev) => prev.filter((p) => !(p._type === 'photo' && p.id === item.id)));
-                setNotice('Publicação apagada.');
+                setNotice(tr('social:hub.publicacaoApagada'));
                 setTimeout(() => setNotice(''), 2000);
               }}
             />
@@ -641,8 +643,8 @@ export default function SocialHub({ onNavigateTab }) {
           triggerHaptic(10);
           setNewPostOpen(true);
         }}
-        aria-label="Publicar foto ou evolução no clube"
-        title="Nova publicação"
+        aria-label={tr('social:hub.publicarFotoOuEvolucao')}
+        title={tr('social:hub.novaPublicacao')}
         className="fixed right-5 sm:right-6 bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] lg:bottom-8 z-30 w-[52px] h-[52px] rounded-full backdrop-blur-2xl backdrop-saturate-[200%] bg-zinc-900/55 hover:bg-zinc-800/65 border border-white/[0.2] shadow-[0_12px_32px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.32),inset_0_-1px_0.5px_rgba(255,255,255,0.06)] flex items-center justify-center text-white cursor-pointer touch-manipulation transition-colors"
       >
         <Camera className="w-[22px] h-[22px]" strokeWidth={1.85} aria-hidden="true" />
@@ -764,7 +766,7 @@ export default function SocialHub({ onNavigateTab }) {
               setAddOpen(false);
               setSegment('challenges');
               setChallengeReload((n) => n + 1);
-              flash('Entraste no desafio');
+              flash(tr('social:common.entrasteNoDesafio'));
             }}
             onClose={() => setAddOpen(false)}
           />
@@ -779,7 +781,7 @@ export default function SocialHub({ onNavigateTab }) {
             userId={userId}
             profile={profile}
             onPostCreated={() => {
-              flash('Foto publicada no feed e perfil com sucesso!');
+              flash(tr('social:hub.fotoPublicadaNoFeed'));
               refreshSocial();
             }}
           />

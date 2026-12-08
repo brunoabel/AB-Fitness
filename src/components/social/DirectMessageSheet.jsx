@@ -12,8 +12,9 @@ import { triggerHaptic } from '../../utils/audio';
 import { useOverlay } from '../../hooks/useOverlay';
 import { buildThread, lastSeenMineId, timeLabel } from '../../utils/chatThread';
 import { friendlyError } from '../ui/friendlyError';
+import { tr } from '../../i18n/tr.js';
 
-const QUICK_REPLIES = ['Bom treino!', 'Bora treinar?', 'Novo PR!', 'Foco total'];
+const QUICK_REPLIES = ['social:dm.bomTreino', 'social:dm.boraTreinar', 'social:dm.novoPr', 'social:dm.focoTotal'];
 const MAX_INPUT_PX = 120;
 
 function createOptimisticDm(currentUserId, friendId, content) {
@@ -52,7 +53,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
   }, [onRead]);
 
   const friendId = friend?.friend_id || friend?.id;
-  const friendName = friend?.full_name || (friend?.username ? `@${friend.username}` : 'Amigo');
+  const friendName = friend?.full_name || (friend?.username ? `@${friend.username}` : tr('social:common.amigo'));
   const firstName = (friend?.full_name || '').trim().split(/\s+/)[0] || friendName;
   const isCeo = isAthleteCeo(friend);
   const isVerified = isAthleteVerified(friend);
@@ -96,7 +97,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
       .then(({ data, error }) => {
         if (!alive) return;
         if (error && !(data || []).length) {
-          setLoadError(friendlyError(error, 'Não foi possível carregar as mensagens.'));
+          setLoadError(friendlyError(error, tr('social:dm.naoFoiPossivelCarregar')));
         } else {
           const list = data || [];
           initialIds.current = new Set(list.map((m) => String(m.id)));
@@ -107,7 +108,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
       })
       .catch((err) => {
         if (!alive) return;
-        setLoadError(friendlyError(err, 'Não foi possível carregar as mensagens.'));
+        setLoadError(friendlyError(err, tr('social:dm.naoFoiPossivelCarregar')));
         setLoading(false);
       });
 
@@ -181,14 +182,14 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
       if (error || !data) {
         setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
         if (!textToSend) setInputText(text);
-        setSendError(friendlyError(error, 'Não foi possível enviar a mensagem. Tenta de novo.'));
+        setSendError(friendlyError(error, tr('social:dm.naoFoiPossivelEnviar')));
         return;
       }
       setMessages((prev) => prev.map((m) => (m.id === optimistic.id ? data : m)));
     } catch (err) {
       setMessages((prev) => prev.filter((m) => m.id !== optimistic.id));
       if (!textToSend) setInputText(text);
-      setSendError(friendlyError(err, 'Não foi possível enviar a mensagem. Tenta de novo.'));
+      setSendError(friendlyError(err, tr('social:dm.naoFoiPossivelEnviar')));
     } finally {
       setSending(false);
       inputRef.current?.focus();
@@ -213,7 +214,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
       className="fixed inset-0 z-[85] bg-app flex flex-col sm:items-center shadow-[-24px_0_48px_rgba(0,0,0,0.6)]"
       role="dialog"
       aria-modal="true"
-      aria-label={`Conversa com ${friendName}`}
+      aria-label={tr('social:dm.conversaCom', { friendName: friendName })}
       initial={reduce ? { opacity: 0 } : { x: '100%' }}
       animate={reduce ? { opacity: 1 } : { x: 0 }}
       exit={reduce ? { opacity: 0 } : { x: '100%' }}
@@ -222,7 +223,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
       <div className="relative w-full sm:max-w-lg flex-1 min-h-0 flex flex-col">
         {/* Cabeçalho: voltar, quem é, ••• */}
         <header className="shrink-0 flex items-center gap-2 px-2 pt-[calc(env(safe-area-inset-top,0px)+6px)] pb-2.5 border-b border-white/[0.06] bg-app/90 backdrop-blur-xl">
-          <button type="button" onClick={onClose} aria-label="Voltar" className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-pro hover:bg-white/[0.06] cursor-pointer">
+          <button type="button" onClick={onClose} aria-label={tr('social:dm.voltar')} className="w-11 h-11 shrink-0 rounded-full flex items-center justify-center text-pro hover:bg-white/[0.06] cursor-pointer">
             <ChevronLeft className="w-6 h-6" strokeWidth={2.2} aria-hidden="true" />
           </button>
           <Avatar url={friend.avatar_url} name={friendName} size={38} />
@@ -233,15 +234,15 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
               {isCeo && (
                 <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover text-[9px] font-bold uppercase shrink-0">
                   <Crown className="w-2.5 h-2.5" aria-hidden="true" />
-                  CEO
+                  {tr('social:dm.ceo')}
                 </span>
               )}
             </p>
-            <p className="text-[12px] text-zinc-400 truncate">{friend.username ? `@${friend.username}` : 'Amigo no AB Fitness'}</p>
+            <p className="text-[12px] text-zinc-400 truncate">{friend.username ? `@${friend.username}` : tr('social:dm.amigoNoAbFitness')}</p>
           </div>
           {onModerate && (
             <div className="relative shrink-0">
-              <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-label="Mais opções" aria-expanded={menuOpen} className="w-11 h-11 rounded-full flex items-center justify-center text-zinc-300 hover:bg-white/[0.06] cursor-pointer">
+              <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-label={tr('social:dm.maisOpcoes')} aria-expanded={menuOpen} className="w-11 h-11 rounded-full flex items-center justify-center text-zinc-300 hover:bg-white/[0.06] cursor-pointer">
                 <MoreHorizontal className="w-5 h-5" aria-hidden="true" />
               </button>
               <AnimatePresence>
@@ -262,7 +263,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
                       className="w-full min-h-[44px] px-3 rounded-xl flex items-center gap-2.5 text-[14px] font-medium text-rose-300 hover:bg-white/[0.06] cursor-pointer"
                     >
                       <Flag className="w-4 h-4" aria-hidden="true" />
-                      Denunciar ou bloquear
+                      {tr('social:dm.denunciarOuBloquear')}
                     </button>
                   </motion.div>
                 )}
@@ -275,22 +276,22 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
         <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 pt-3 pb-2" onClick={() => menuOpen && setMenuOpen(false)}>
           {loading ? (
             <div className="p-2">
-              <SkeletonList rows={4} label="A carregar mensagens" />
+              <SkeletonList rows={4} label={tr('social:dm.aCarregarMensagens')} />
             </div>
           ) : loadError && messages.length === 0 ? (
             <div role="alert" className="h-full flex flex-col items-center justify-center text-center p-6 gap-3">
               <p className="text-sm text-zinc-300">{loadError}</p>
               <button type="button" onClick={() => setReloadTick((n) => n + 1)} className="min-h-[44px] px-5 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer">
-                Tentar de novo
+                {tr('social:dm.tentarDeNovo')}
               </button>
             </div>
           ) : messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-6 pb-6">
               <Avatar url={friend.avatar_url} name={friendName} size={76} />
-              <p className="mt-4 font-heading text-[20px] font-bold text-white">Diz olá a {firstName}</p>
-              <p className="mt-1 text-[13px] text-zinc-400 max-w-xs">Combina o próximo treino ou manda força para o PR.</p>
+              <p className="mt-4 font-heading text-[20px] font-bold text-white">{tr('social:dm.dizOlaA', { firstName })}</p>
+              <p className="mt-1 text-[13px] text-zinc-400 max-w-xs">{tr('social:dm.combinaOProximoTreino')}</p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
-                {QUICK_REPLIES.map((phrase) => (
+                {QUICK_REPLIES.map((k) => tr(k)).map((phrase) => (
                   <motion.button
                     key={phrase}
                     type="button"
@@ -305,7 +306,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
               </div>
             </div>
           ) : (
-            <ol aria-label="Mensagens" className="flex flex-col">
+            <ol aria-label={tr('social:dm.mensagens')} className="flex flex-col">
               {thread.map((item) => {
                 if (item.type === 'day') {
                   return (
@@ -338,8 +339,8 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
                       </p>
                       {last && (
                         <span className="mt-1 px-1 text-[10.5px] text-zinc-500 tabular-nums">
-                          {pending ? 'A enviar' : timeLabel(msg.created_at)}
-                          {mine && msg.id === seenId && <span className="text-pro font-semibold"> · Visto</span>}
+                          {pending ? tr('social:dm.aEnviar') : timeLabel(msg.created_at)}
+                          {mine && msg.id === seenId && <span className="text-pro font-semibold"> {tr('social:dm.visto')}</span>}
                         </span>
                       )}
                     </div>
@@ -359,7 +360,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
         {/* Composer */}
         <div className="shrink-0 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] border-t border-white/[0.06] bg-app">
           <div className="flex items-end gap-2 rounded-[24px] bg-white/[0.06] border border-white/[0.08] focus-within:border-pro/50 pl-4 pr-1.5 py-1.5 transition-colors">
-            <label htmlFor="dm-input" className="sr-only">Mensagem para {friendName}</label>
+            <label htmlFor="dm-input" className="sr-only">{tr('social:dm.mensagemPara', { friendName })}</label>
             <textarea
               id="dm-input"
               ref={inputRef}
@@ -367,7 +368,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder="Mensagem"
+              placeholder={tr('social:dm.mensagem')}
               maxLength={1000}
               className="flex-1 min-h-[34px] py-1.5 bg-transparent resize-none text-base sm:text-[15px] leading-snug text-white placeholder:text-zinc-500 focus:outline-none"
             />
@@ -376,7 +377,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
               whileTap={canSend ? { scale: 0.9 } : undefined}
               onClick={() => handleSend()}
               disabled={!canSend}
-              aria-label="Enviar mensagem"
+              aria-label={tr('social:dm.enviarMensagem')}
               className={`w-[34px] h-[34px] shrink-0 rounded-full flex items-center justify-center transition-colors cursor-pointer disabled:cursor-not-allowed ${
                 canSend ? 'bg-gradient-to-b from-pro-cta to-pro-strong text-white' : 'bg-white/[0.08] text-zinc-500'
               }`}

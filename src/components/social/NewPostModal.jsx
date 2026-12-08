@@ -9,9 +9,10 @@ import { isAthleteVerified } from '../../utils/userVerification';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { Avatar, SPRING } from './ui';
 import { friendlyError } from '../ui/friendlyError';
+import { tr } from '../../i18n/tr.js';
 
 const MAX_CAPTION_LENGTH = 300;
-const QUICK_CAPTIONS = ['Treino concluído', 'Novo PR', 'Check-in do dia', 'Cardio feito'];
+const QUICK_CAPTIONS = ['social:newPost.treinoConcluido', 'social:newPost.novoPr', 'social:newPost.checkInDoDia', 'social:newPost.cardioFeito'];
 
 function revokePreviewUrl(url) {
   if (typeof url === 'string' && url.startsWith('blob:')) {
@@ -61,13 +62,13 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
 
   if (!isOpen) return null;
 
-  const athleteName = profile?.full_name || (profile?.username ? `@${profile.username}` : 'Atleta AB');
+  const athleteName = profile?.full_name || (profile?.username ? `@${profile.username}` : tr('profile:card.atletaAb'));
   const verified = isAthleteVerified(profile);
 
   const processFile = async (file) => {
     if (!file) return;
     if (file.type && !file.type.startsWith('image/')) {
-      setError('Seleciona um ficheiro de imagem válido.');
+      setError(tr('social:newPost.selecionaUmFicheiroDe'));
       return;
     }
 
@@ -81,12 +82,12 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
 
     try {
       const blob = await compressPostPhoto(file, 1280);
-      if (!blob) throw new Error('Falha ao otimizar');
+      if (!blob) throw new Error(tr('social:newPost.falhaAoOtimizar'));
       setPhotoBlob(blob);
     } catch {
       setPhotoPreview(null);
       setPhotoBlob(null);
-      setError('Não foi possível processar esta imagem. Tenta outra foto.');
+      setError(tr('social:newPost.naoFoiPossivelProcessar'));
     } finally {
       setIsCompressing(false);
     }
@@ -137,10 +138,10 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
   const handlePost = async () => {
     if (isCompressing || isSubmitting) return;
     if (!photoBlob) {
-      setError('Escolhe uma foto da galeria ou tira uma com a câmara.');
+      setError(tr('social:newPost.escolheUmaFotoDa'));
       return;
     }
-    const cleanCheck = validateCleanText(caption, { label: 'A legenda' });
+    const cleanCheck = validateCleanText(caption, { label: tr('social:newPost.aLegenda') });
     if (!cleanCheck.ok) {
       setError(cleanCheck.error);
       return;
@@ -153,7 +154,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
     try {
       const uploadRes = await uploadPostPhoto(userId, photoBlob);
       const imageUrl = uploadRes.data;
-      if (!imageUrl) throw new Error('Não foi possível carregar a imagem.');
+      if (!imageUrl) throw new Error(tr('social:newPost.naoFoiPossivelCarregar'));
 
       const { data, error: postErr } = await createAthletePost(userId, {
         imageUrl,
@@ -171,7 +172,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
       setError('');
       onClose();
     } catch (err) {
-      setError(friendlyError(err, 'Não foi possível publicar a foto. Tenta de novo.'));
+      setError(friendlyError(err, tr('social:newPost.naoFoiPossivelPublicar')));
     } finally {
       setIsSubmitting(false);
     }
@@ -217,7 +218,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                 {verified && <VerifiedBadge size={13} self />}
               </p>
               <h2 id={titleId} className="text-[11px] font-medium uppercase tracking-[0.12em] text-zinc-400">
-                Nova publicação no Clube
+                {tr('social:newPost.novaPublicacaoNoClube')}
               </h2>
             </div>
           </div>
@@ -226,7 +227,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
             type="button"
             onClick={handleClose}
             disabled={isSubmitting}
-            aria-label="Fechar janela de publicação"
+            aria-label={tr('social:newPost.fecharJanelaDePublicacao')}
             className="min-w-[44px] min-h-[44px] -mr-2 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer touch-manipulation transition-colors disabled:opacity-40"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -257,7 +258,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
             <div className="relative w-full aspect-[4/5] sm:aspect-[4/3] max-h-[46dvh] bg-zinc-950 overflow-hidden">
               <img
                 src={photoPreview}
-                alt="Pré-visualização da publicação"
+                alt={tr('social:newPost.preVisualizacaoDaPublicacao')}
                 className="w-full h-full object-cover"
               />
               <div
@@ -269,7 +270,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                 type="button"
                 onClick={clearPhoto}
                 disabled={isSubmitting}
-                aria-label="Remover foto selecionada"
+                aria-label={tr('social:newPost.removerFotoSelecionada')}
                 className="absolute top-3 right-3 min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer touch-manipulation disabled:opacity-40"
               >
                 <span className="w-9 h-9 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white flex items-center justify-center hover:bg-black/85 transition-colors">
@@ -282,7 +283,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                   {isCompressing && (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[12px] font-medium text-zinc-200">
                       <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                      <span>A preparar...</span>
+                      <span>{tr('social:newPost.aPreparar')}</span>
                     </span>
                   )}
                 </div>
@@ -295,7 +296,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                     className="min-h-[44px] px-3.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer touch-manipulation transition-colors disabled:opacity-40"
                   >
                     <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Galeria</span>
+                    <span>{tr('social:newPost.galeria')}</span>
                   </button>
                   <button
                     type="button"
@@ -304,7 +305,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                     className="min-h-[44px] px-3 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-[12px] font-medium text-zinc-200 inline-flex items-center gap-1.5 cursor-pointer touch-manipulation transition-colors disabled:opacity-40"
                   >
                     <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Câmara</span>
+                    <span>{tr('social:newPost.camara')}</span>
                   </button>
                 </div>
               </div>
@@ -328,10 +329,10 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
               </div>
 
               <h3 className="font-heading text-[20px] font-bold text-white tracking-tight">
-                Partilha o teu momento
+                {tr('social:newPost.partilhaOTeuMomento')}
               </h3>
               <p className="text-[13px] text-zinc-400 mt-1 max-w-[280px] leading-relaxed">
-                Treino concluído, check-in no ginásio ou a tua evolução física.
+                {tr('social:newPost.treinoConcluidoCheckIn')}
               </p>
 
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 w-full">
@@ -343,7 +344,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                   className="min-h-[48px] px-6 rounded-full bg-primary text-app hover:bg-primary-hover font-heading font-bold text-[14px] inline-flex items-center justify-center gap-2 cursor-pointer touch-manipulation transition-colors"
                 >
                   <ImageIcon className="w-4 h-4" strokeWidth={2.1} />
-                  <span>Escolher da Galeria</span>
+                  <span>{tr('social:newPost.escolherDaGaleria')}</span>
                 </motion.button>
 
                 <motion.button
@@ -354,7 +355,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
                   className="min-h-[48px] px-5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.1] text-white font-semibold text-[14px] inline-flex items-center justify-center gap-2 cursor-pointer touch-manipulation transition-colors"
                 >
                   <Camera className="w-4 h-4" strokeWidth={1.8} />
-                  <span>Tirar Foto</span>
+                  <span>{tr('social:newPost.tirarFoto')}</span>
                 </motion.button>
               </div>
             </div>
@@ -363,7 +364,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
           {/* Borderless Editorial Caption Flow */}
           <div className="border-t border-white/[0.06]">
             <label htmlFor={captionId} className="sr-only">
-              Legenda da publicação
+              {tr('social:newPost.legendaDaPublicacao')}
             </label>
             <textarea
               id={captionId}
@@ -371,13 +372,13 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
               value={caption}
               onChange={(e) => setCaption(e.target.value.slice(0, MAX_CAPTION_LENGTH))}
               rows={3}
-              placeholder="Legenda opcional: conta como foi a sessão, novo recorde ou sensação de hoje..."
+              placeholder={tr('social:newPost.legendaOpcionalContaComo')}
               className="w-full bg-transparent px-5 pt-4 pb-2 text-base leading-relaxed text-white placeholder:text-zinc-500 focus:outline-none resize-none"
             />
 
             <div className="px-5 pb-4 pt-1 flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                {QUICK_CAPTIONS.map((tag) => (
+                {QUICK_CAPTIONS.map((k) => tr(k)).map((tag) => (
                   <button
                     key={tag}
                     type="button"
@@ -418,19 +419,19 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
             {isSubmitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>A publicar no Clube...</span>
+                <span>{tr('social:newPost.aPublicarNoClube')}</span>
               </>
             ) : isCompressing ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>A preparar foto...</span>
+                <span>{tr('social:newPost.aPrepararFoto')}</span>
               </>
             ) : !photoPreview ? (
-              <span>Escolhe uma foto para publicar</span>
+              <span>{tr('social:newPost.escolheUmaFotoPara')}</span>
             ) : (
               <>
                 <Check className="w-4 h-4" strokeWidth={2.5} />
-                <span>Publicar no Clube</span>
+                <span>{tr('social:newPost.publicarNoClube')}</span>
               </>
             )}
           </motion.button>

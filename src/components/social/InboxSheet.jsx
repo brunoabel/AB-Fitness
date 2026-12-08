@@ -6,6 +6,7 @@ import VerifiedBadge from '../ui/VerifiedBadge';
 import { isAthleteVerified } from '../../utils/userVerification';
 import { inboxTime } from '../../utils/chatThread';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 /**
  * Caixa de entrada das conversas diretas (padrão Instagram/WhatsApp): amigos para começar uma conversa em cima,
@@ -21,26 +22,26 @@ export default function InboxSheet({ conversations, friends, onOpenChat, onClose
   };
 
   return (
-    <Sheet title="Mensagens" onClose={onClose}>
+    <Sheet title={tr('social:inbox.mensagens')} onClose={onClose}>
       {friends.length === 0 ? (
         <div className="py-12 text-center">
           <span className="mx-auto w-14 h-14 rounded-full bg-pro/15 flex items-center justify-center text-pro">
             <MessageCircle className="w-6 h-6" strokeWidth={1.9} aria-hidden="true" />
           </span>
-          <p className="mt-4 font-heading text-[18px] font-bold text-white">Ainda sem amigos para conversar</p>
-          <p className="mt-1 text-[13px] text-zinc-400">Adiciona o teu parceiro de treino e combinem a próxima sessão.</p>
+          <p className="mt-4 font-heading text-[18px] font-bold text-white">{tr('social:inbox.aindaSemAmigosPara')}</p>
+          <p className="mt-1 text-[13px] text-zinc-400">{tr('social:inbox.adicionaOTeuParceiro')}</p>
           <button type="button" onClick={onAddFriends} className="mt-5 min-h-[46px] px-5 rounded-full bg-gradient-to-b from-pro-cta to-pro-strong text-white text-[14px] font-bold cursor-pointer">
-            Adicionar amigos
+            {tr('social:inbox.adicionarAmigos')}
           </button>
         </div>
       ) : (
         <div className="space-y-5 pt-1">
           {starters.length > 0 && (
-            <section aria-label="Começar uma conversa">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Começa uma conversa</h3>
+            <section aria-label={tr('social:inbox.comecarUmaConversa')}>
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">{tr('social:inbox.comecaUmaConversa')}</h3>
               <div className="mt-2 -mx-5 px-5 flex gap-4 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {starters.map((f) => {
-                  const name = (f.full_name || f.username || 'Atleta').trim().split(/\s+/)[0];
+                  const name = (f.full_name || f.username || tr('social:common.atleta')).trim().split(/\s+/)[0];
                   return (
                     <motion.button key={f.friend_id} type="button" whileTap={{ scale: 0.94 }} onClick={() => open(f)} className="shrink-0 w-[60px] flex flex-col items-center gap-1.5 cursor-pointer">
                       <Avatar url={f.avatar_url} name={f.full_name || f.username} size={52} />
@@ -53,9 +54,9 @@ export default function InboxSheet({ conversations, friends, onOpenChat, onClose
           )}
 
           {conversations.length > 0 ? (
-            <ul aria-label="Conversas" className="-mx-2">
+            <ul aria-label={tr('social:inbox.conversas')} className="-mx-2">
               {conversations.map(({ friend, last, mine, unread }) => {
-                const name = friend.full_name || (friend.username ? `@${friend.username}` : 'Atleta');
+                const name = friend.full_name || (friend.username ? `@${friend.username}` : tr('social:common.atleta'));
                 return (
                   <li key={friend.friend_id}>
                     <button type="button" onClick={() => open(friend)} className="w-full min-h-[64px] px-2 py-2 rounded-2xl flex items-center gap-3 text-left hover:bg-white/[0.04] active:bg-white/[0.06] cursor-pointer">
@@ -66,7 +67,7 @@ export default function InboxSheet({ conversations, friends, onOpenChat, onClose
                           {isAthleteVerified(friend) && <VerifiedBadge size={13} profile={friend} />}
                         </span>
                         <span className={`block truncate text-[13px] mt-0.5 ${unread ? 'text-white font-medium' : 'text-zinc-400'}`}>
-                          {mine ? 'Tu: ' : ''}
+                          {mine ? tr('social:inbox.tu') : ''}
                           {last.content}
                         </span>
                       </span>
@@ -86,7 +87,7 @@ export default function InboxSheet({ conversations, friends, onOpenChat, onClose
               })}
             </ul>
           ) : (
-            <p className="py-6 text-center text-[13px] text-zinc-400">Ainda não tens conversas. Toca num amigo acima para começar.</p>
+            <p className="py-6 text-center text-[13px] text-zinc-400">{tr('social:inbox.aindaNaoTensConversas')}</p>
           )}
         </div>
       )}

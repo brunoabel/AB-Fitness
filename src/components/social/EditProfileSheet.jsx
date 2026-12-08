@@ -5,12 +5,13 @@ import AthleteCard from './AthleteCard';
 import BlockedUsersList from './BlockedUsersList';
 import { Sheet, Switch, SPRING, TAP } from './ui';
 import {
-  ATHLETE_TAGS, BIO_MAX, PRIVACY_FIELDS, USERNAME_RE,
+  ATHLETE_TAGS, athleteTagLabel, BIO_MAX, PRIVACY_FIELDS, USERNAME_RE,
   compressAvatar, isUsernameAvailable, updateMyProfile, uploadAvatar
 } from '../../services/socialService';
 import { validateCleanText } from '../../utils/contentFilter';
 import { triggerHaptic } from '../../utils/audio';
 import { friendlyError } from '../ui/friendlyError';
+import { tr } from '../../i18n/tr.js';
 
 const Label = ({ children, aside, htmlFor }) => (
   <div className="flex items-baseline justify-between mb-2">
@@ -91,7 +92,7 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
       triggerHaptic([10, 30, 10]);
     } catch (err) {
       setAvatarPreview(null);
-      setError(friendlyError(err, 'A foto não foi enviada. Tenta de novo.'));
+      setError(friendlyError(err, tr('social:editProfile.aFotoNaoFoi')));
     } finally {
       setUploading(false);
     }
@@ -102,10 +103,10 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
   const save = async () => {
     if (blocked) return;
     const checks = [
-      validateCleanText(draft.username, { isUsername: true, label: 'O nome de utilizador' }),
-      validateCleanText(draft.full_name, { label: 'O nome' }),
-      validateCleanText(draft.bio, { label: 'A biografia' }),
-      validateCleanText(draft.home_gym, { label: 'O ginásio' })
+      validateCleanText(draft.username, { isUsername: true, label: tr('social:editProfile.oNomeDeUtilizador') }),
+      validateCleanText(draft.full_name, { label: tr('social:editProfile.oNome') }),
+      validateCleanText(draft.bio, { label: tr('social:editProfile.aBiografia') }),
+      validateCleanText(draft.home_gym, { label: tr('social:editProfile.oGinasio') })
     ];
     const failed = checks.find((c) => !c.ok);
     if (failed) return setError(failed.error);
@@ -119,7 +120,7 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
       home_gym: (draft.home_gym || '').trim() || null
     });
     setSaving(false);
-    if (saveErr) return setError(friendlyError(saveErr, 'Não foi possível guardar o perfil. Tenta de novo.'));
+    if (saveErr) return setError(friendlyError(saveErr, tr('social:editProfile.naoFoiPossivelGuardar')));
     triggerHaptic([12, 40, 12]);
     onSaved(data);
   };
@@ -130,12 +131,12 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
     taken: <XIcon className="w-4 h-4 text-red-400" strokeWidth={2.5} />,
     invalid: <XIcon className="w-4 h-4 text-red-400" strokeWidth={2.5} />
   }[status];
-  const statusText = { ok: 'Disponível', taken: 'Já está em uso', invalid: '3 a 20 caracteres: letras minúsculas, números, _ ou .' }[status];
+  const statusText = { ok: tr('social:editProfile.disponivel'), taken: tr('social:editProfile.jaEstaEmUso'), invalid: tr('social:editProfile.t3A20Caracteres') }[status];
 
   return (
     <Sheet
       onClose={onClose}
-      title="Editar perfil"
+      title={tr('social:editProfile.editarPerfil')}
       footer={
         <motion.button
           type="button"
@@ -144,7 +145,7 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
           whileTap={blocked ? undefined : { scale: 0.98 }}
           className="w-full min-h-[52px] rounded-full bg-primary text-app hover:bg-primary-hover font-heading font-bold text-[15px] cursor-pointer touch-manipulation disabled:bg-white/[0.08] disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
         >
-          {saving ? 'A guardar…' : 'Guardar perfil'}
+          {saving ? tr('social:editProfile.aGuardar') : tr('social:editProfile.guardarPerfil')}
         </motion.button>
       }
     >
@@ -156,7 +157,7 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
-            aria-label="Alterar foto de perfil"
+            aria-label={tr('social:editProfile.alterarFotoDePerfil')}
             className="absolute left-[64px] top-[82px] w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
           >
             <span className="w-9 h-9 rounded-full bg-primary text-app flex items-center justify-center border-2 border-app">
@@ -164,11 +165,11 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
             </span>
           </button>
           <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickAvatar} />
-          <p className="mt-2 text-center text-[12px] text-zinc-400">Arrasta o dedo no cartão para o inclinar · toca no ↻ para ver o verso</p>
+          <p className="mt-2 text-center text-[12px] text-zinc-400">{tr('social:editProfile.arrastaODedoNo')}</p>
         </div>
 
         <div>
-          <Label htmlFor="ep-username" aside={statusText && <span className={`text-[12px] ${status === 'ok' ? 'text-emerald-400' : 'text-red-400'}`}>{statusText}</span>}>@username</Label>
+          <Label htmlFor="ep-username" aside={statusText && <span className={`text-[12px] ${status === 'ok' ? 'text-emerald-400' : 'text-red-400'}`}>{statusText}</span>}>{tr('social:editProfile.username')}</Label>
           <div className="relative">
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-base">@</span>
             <input
@@ -187,38 +188,38 @@ export default function EditProfileSheet({ userId, profile, stats, onClose, onSa
         </div>
 
         <div>
-          <Label htmlFor="ep-name">Nome de exibição</Label>
-          <input id="ep-name" value={draft.full_name || ''} onChange={(e) => set('full_name', e.target.value)} maxLength={40} className={inputCls} placeholder="O teu nome" />
+          <Label htmlFor="ep-name">{tr('social:editProfile.nomeDeExibicao')}</Label>
+          <input id="ep-name" value={draft.full_name || ''} onChange={(e) => set('full_name', e.target.value)} maxLength={40} className={inputCls} placeholder={tr('social:editProfile.oTeuNome')} />
         </div>
 
         <div>
-          <Label htmlFor="ep-bio" aside={<span className={`text-[12px] tabular-nums ${BIO_MAX - (draft.bio || '').length <= 20 ? 'text-white' : 'text-zinc-400'}`}>{BIO_MAX - (draft.bio || '').length}</span>}>Bio</Label>
+          <Label htmlFor="ep-bio" aside={<span className={`text-[12px] tabular-nums ${BIO_MAX - (draft.bio || '').length <= 20 ? 'text-white' : 'text-zinc-400'}`}>{BIO_MAX - (draft.bio || '').length}</span>}>{tr('social:editProfile.bio')}</Label>
           <textarea
             id="ep-bio"
             value={draft.bio || ''}
             onChange={(e) => set('bio', e.target.value.slice(0, BIO_MAX))}
             rows={3}
             className={`${inputCls} py-3 resize-none leading-relaxed`}
-            placeholder="O que te move no treino?"
+            placeholder={tr('social:editProfile.oQueTeMove')}
           />
         </div>
 
         <div>
-          <Label htmlFor="ep-gym">Ginásio</Label>
-          <input id="ep-gym" value={draft.home_gym || ''} onChange={(e) => set('home_gym', e.target.value)} maxLength={40} className={inputCls} placeholder="Onde treinas" />
+          <Label htmlFor="ep-gym">{tr('social:editProfile.ginasio')}</Label>
+          <input id="ep-gym" value={draft.home_gym || ''} onChange={(e) => set('home_gym', e.target.value)} maxLength={40} className={inputCls} placeholder={tr('social:editProfile.ondeTreinas')} />
         </div>
 
         <div>
-          <Label>Foco do atleta</Label>
+          <Label>{tr('social:editProfile.focoDoAtleta')}</Label>
           <div className="flex flex-wrap gap-2">
             {ATHLETE_TAGS.map((t) => (
-              <Chip key={t} selected={draft.athlete_tag === t} onClick={() => set('athlete_tag', draft.athlete_tag === t ? null : t)}>{t}</Chip>
+              <Chip key={t} selected={draft.athlete_tag === t} onClick={() => set('athlete_tag', draft.athlete_tag === t ? null : t)}>{athleteTagLabel(t)}</Chip>
             ))}
           </div>
         </div>
 
         <div>
-          <Label>Privacidade</Label>
+          <Label>{tr('social:editProfile.privacidade')}</Label>
           <ul className="border-y border-white/[0.06] divide-y divide-white/[0.06]">
             {PRIVACY_FIELDS.map((p) => (
               <li key={p.id} className="flex items-center gap-4 py-3.5">

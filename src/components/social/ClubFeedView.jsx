@@ -8,6 +8,7 @@ import { isAthleteCeo, isAthleteVerified } from '../../utils/userVerification';
 import { triggerHaptic } from '../../utils/audio';
 import { formatDuration, formatPace } from '../../utils/runningService';
 import { buildRoutePath } from '../../utils/routePreview';
+import { tr } from '../../i18n/tr.js';
 
 function RespectActionBar({ count, respected, athleteName, onRespect, reducedMotion }) {
   return (
@@ -15,7 +16,7 @@ function RespectActionBar({ count, respected, athleteName, onRespect, reducedMot
       <span className="text-[12px] text-zinc-400 tabular-nums">
         {count > 0
           ? `${count} ${count === 1 ? 'respect' : 'respects'}`
-          : 'Sê o primeiro a reconhecer'}
+          : tr('social:feed.seOPrimeiroA')}
       </span>
 
       <motion.button
@@ -23,7 +24,7 @@ function RespectActionBar({ count, respected, athleteName, onRespect, reducedMot
         whileTap={reducedMotion ? undefined : { scale: 0.92 }}
         transition={SPRING}
         aria-pressed={respected}
-        aria-label={`Dar respect a ${athleteName}`}
+        aria-label={tr('social:feed.darRespectA', { athleteName: athleteName })}
         onClick={onRespect}
         className={`min-h-[44px] px-4 rounded-full inline-flex items-center gap-2 text-[13px] font-bold tabular-nums cursor-pointer touch-manipulation transition-colors border ${
           respected
@@ -40,7 +41,7 @@ function RespectActionBar({ count, respected, athleteName, onRespect, reducedMot
         >
           <HandMetal className="w-4 h-4" strokeWidth={respected ? 2.1 : 1.75} aria-hidden="true" />
         </motion.span>
-        <span>Respect</span>
+        <span>{tr('social:feed.respect')}</span>
         {count > 0 && <span className="font-display text-[15px] leading-none">{count}</span>}
       </motion.button>
     </div>
@@ -48,7 +49,7 @@ function RespectActionBar({ count, respected, athleteName, onRespect, reducedMot
 }
 
 function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, reducedMotion }) {
-  const name = item.full_name || (item.username ? `@${item.username}` : 'Atleta');
+  const name = item.full_name || (item.username ? `@${item.username}` : tr('social:common.atleta'));
   const ceo = isAthleteCeo(item);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -64,7 +65,7 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
               {ceo && (
                 <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover text-[9px] font-bold uppercase tracking-wider">
                   <Crown className="w-2.5 h-2.5 text-white" aria-hidden="true" />
-                  CEO
+                  {tr('social:feed.ceo')}
                 </span>
               )}
             </p>
@@ -77,7 +78,7 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
             <button
               type="button"
               onClick={onOpenChat}
-              aria-label={`Conversar com ${name}`}
+              aria-label={tr('social:feed.conversarCom', { name: name })}
               className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
             >
               <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
@@ -90,7 +91,7 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
                 triggerHaptic(8);
                 onModerate();
               }}
-              aria-label={`Denunciar ou bloquear ${name}`}
+              aria-label={tr('social:feed.denunciarOuBloquear', { name: name })}
               className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-500 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
             >
               <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
@@ -104,7 +105,7 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
                   onClick={() => setConfirmDelete(false)}
                   className="min-h-[44px] px-3 rounded-full border border-white/[0.12] text-zinc-300 text-xs font-semibold cursor-pointer"
                 >
-                  Cancelar
+                  {tr('social:feed.cancelar')}
                 </button>
                 <button
                   type="button"
@@ -115,7 +116,7 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
                   }}
                   className="min-h-[44px] px-3.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold cursor-pointer"
                 >
-                  Apagar publicação
+                  {tr('social:feed.apagarPublicacao')}
                 </button>
               </div>
             ) : (
@@ -125,8 +126,8 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
                   triggerHaptic(8);
                   setConfirmDelete(true);
                 }}
-                aria-label="Apagar publicação"
-                title="Apagar publicação"
+                aria-label={tr('social:feed.apagarPublicacao')}
+                title={tr('social:feed.apagarPublicacao')}
                 className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-rose-500/15 flex items-center justify-center text-zinc-500 hover:text-rose-300 cursor-pointer touch-manipulation transition-colors shrink-0"
               >
                 <Trash2 className="w-[17px] h-[17px]" strokeWidth={1.75} aria-hidden="true" />
@@ -140,7 +141,7 @@ function FeedPhotoEntry({ item, onRespect, onOpenChat, onModerate, onDelete, red
         <div className="relative aspect-[4/5] sm:aspect-[4/3] max-h-[540px] w-full rounded-2xl overflow-hidden bg-zinc-950">
           <img
             src={item.image_url}
-            alt={item.caption || 'Foto do atleta'}
+            alt={item.caption || tr('social:feed.fotoDoAtleta')}
             loading="lazy"
             decoding="async"
             className="w-full h-full object-cover"
@@ -186,7 +187,7 @@ function FeedActivityHeader({ item, name, verb, onOpenChat, onModerate }) {
             <button
               type="button"
               onClick={onOpenChat}
-              aria-label={`Conversar com ${name}`}
+              aria-label={tr('social:feed.conversarCom', { name: name })}
               className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
             >
               <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
@@ -199,7 +200,7 @@ function FeedActivityHeader({ item, name, verb, onOpenChat, onModerate }) {
                 triggerHaptic(8);
                 onModerate();
               }}
-              aria-label={`Denunciar ou bloquear ${name}`}
+              aria-label={tr('social:feed.denunciarOuBloquear', { name: name })}
               className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-500 hover:text-white cursor-pointer touch-manipulation transition-colors shrink-0"
             >
               <MoreHorizontal className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
@@ -216,7 +217,7 @@ function RouteSketch({ route }) {
   if (!d) return null;
   return (
     <div className="mt-4 rounded-2xl bg-surface-2 border border-white/[0.06] overflow-hidden">
-      <svg viewBox="0 0 100 56" className="w-full h-auto block" role="img" aria-label="Forma do percurso">
+      <svg viewBox="0 0 100 56" className="w-full h-auto block" role="img" aria-label={tr('social:feed.formaDoPercurso')}>
         <path d={d} fill="none" stroke="currentColor" className="text-white" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
@@ -224,7 +225,7 @@ function RouteSketch({ route }) {
 }
 
 function FeedRunEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }) {
-  const name = item.full_name || (item.username ? `@${item.username}` : 'Atleta');
+  const name = item.full_name || (item.username ? `@${item.username}` : tr('social:common.atleta'));
   const km = Number(item.distance_km) || 0;
 
   return (
@@ -233,21 +234,21 @@ function FeedRunEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }
 
       <div className="mt-3.5 flex items-baseline gap-1.5">
         <span className="font-display text-[44px] leading-none font-bold tracking-[-0.03em] text-white tabular-nums">
-          {km.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          {km.toLocaleString(tr('common:localeTag'), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </span>
-        <span className="text-[15px] font-medium text-zinc-400">km</span>
+        <span className="text-[15px] font-medium text-zinc-400">{tr('social:feed.km')}</span>
       </div>
 
       <dl className="mt-3.5 flex items-center gap-6">
         <div>
-          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Ritmo</dt>
+          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">{tr('social:feed.ritmo')}</dt>
           <dd className="mt-1 font-display text-[19px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
             {formatPace(Number(item.avg_pace_seconds) || (km > 0 ? item.duration_seconds / km : 0))}
           </dd>
         </div>
         <div className="w-px h-8 bg-white/[0.08]" aria-hidden="true" />
         <div>
-          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Tempo</dt>
+          <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">{tr('social:feed.tempo')}</dt>
           <dd className="mt-1 font-display text-[19px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
             {formatDuration(item.duration_seconds)}
           </dd>
@@ -256,7 +257,7 @@ function FeedRunEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }
           <>
             <div className="w-px h-8 bg-white/[0.08]" aria-hidden="true" />
             <div>
-              <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Subida</dt>
+              <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">{tr('social:feed.subida')}</dt>
               <dd className="mt-1 font-display text-[19px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
                 {Math.round(item.elevation_gain_m)} m
               </dd>
@@ -279,20 +280,20 @@ function FeedRunEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }
 }
 
 function FeedWorkoutEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }) {
-  const name = item.full_name || (item.username ? `@${item.username}` : 'Atleta');
+  const name = item.full_name || (item.username ? `@${item.username}` : tr('social:common.atleta'));
 
   return (
     <article className="py-6 first:pt-4">
       <FeedActivityHeader item={item} name={name} verb="concluiu um treino" onOpenChat={onOpenChat} onModerate={onModerate} />
 
       <h3 className="mt-3.5 font-heading text-[21px] font-bold tracking-tight text-white">
-        {item.workout_title || 'Sessão de Treino'}
+        {item.workout_title || tr('social:feed.sessaoDeTreino')}
       </h3>
 
       <dl className="mt-3.5 flex items-center gap-6">
         <div>
           <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
-            Duração
+            {tr('social:feed.duracao')}
           </dt>
           <dd className="mt-1 font-display text-[23px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
             {fmtDuration(item.duration_seconds)}
@@ -303,7 +304,7 @@ function FeedWorkoutEntry({ item, onRespect, onOpenChat, onModerate, reducedMoti
 
         <div>
           <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-400">
-            Volume
+            {tr('social:feed.volume')}
           </dt>
           <dd className="mt-1 font-display text-[23px] leading-none font-semibold tracking-[-0.02em] text-white tabular-nums">
             {fmtKg(item.volume_kg)}
@@ -345,7 +346,7 @@ export default function ClubFeedView({
     <div>
       {!loaded ? (
         <div className="pt-2">
-          <SkeletonList rows={3} label="A carregar atividade do clube" />
+          <SkeletonList rows={3} label={tr('social:feed.aCarregarAtividadeDo')} />
         </div>
       ) : feed.length === 0 ? (
         <div className="py-14 px-4 text-center">
@@ -353,10 +354,10 @@ export default function ClubFeedView({
             <Activity className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <h3 className="mt-4 font-heading text-[18px] font-bold text-white">
-            O feed do clube está pronto
+            {tr('social:feed.oFeedDoClube')}
           </h3>
           <p className="mt-1.5 text-[14px] text-zinc-400 max-w-xs mx-auto">
-            Conclui um treino, partilha uma corrida ou publica uma foto para inspirar o teu grupo.
+            {tr('social:feed.concluiUmTreinoPartilha')}
           </p>
           <button
             type="button"
@@ -367,7 +368,7 @@ export default function ClubFeedView({
             className="mt-5 min-h-[44px] px-5 rounded-full bg-white text-black text-[13px] font-bold inline-flex items-center gap-2 hover:bg-zinc-200 transition-colors cursor-pointer touch-manipulation"
           >
             <Camera className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-            Publicar primeira foto
+            {tr('social:feed.publicarPrimeiraFoto')}
           </button>
         </div>
       ) : (

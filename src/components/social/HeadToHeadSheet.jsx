@@ -6,14 +6,15 @@ import { Skeleton } from '../ui/Skeleton';
 import { getHeadToHead, removeFriendship } from '../../services/socialService';
 import { friendlyError } from '../ui/friendlyError';
 import ConfirmSheet from '../ui/ConfirmSheet';
+import { tr } from '../../i18n/tr.js';
 
 const METRICS = [
-  { id: 'workouts', label: 'Treinos', fmt: fmtInt },
-  { id: 'active_days', label: 'Dias ativos', fmt: fmtInt },
-  { id: 'streak', label: 'Streak', fmt: (v) => (v == null ? 'Privado' : `${fmtInt(v)} d`) },
-  { id: 'volume_kg', label: 'Volume', fmt: fmtKg },
+  { id: 'workouts', label: tr('social:h2h.treinos'), fmt: fmtInt },
+  { id: 'active_days', label: tr('social:h2h.diasAtivos'), fmt: fmtInt },
+  { id: 'streak', label: tr('social:h2h.streak'), fmt: (v) => (v == null ? tr('common:time.privado') : `${fmtInt(v)} d`) },
+  { id: 'volume_kg', label: tr('social:h2h.volume'), fmt: fmtKg },
   // Só corridas partilhadas com o Clube contam (get_head_to_head)
-  { id: 'run_km', label: 'Corrida', fmt: (v) => `${(Number(v) || 0).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km` }
+  { id: 'run_km', label: tr('social:h2h.corrida'), fmt: (v) => `${(Number(v) || 0).toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 1 })} km` }
 ];
 
 /** Barra horizontal animada com scaleX (GPU). */
@@ -43,7 +44,7 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
             days,
             tick: reloadTick,
             data,
-            error: error ? friendlyError(error, 'Não foi possível carregar o comparativo.') : ''
+            error: error ? friendlyError(error, tr('social:h2h.naoFoiPossivelCarregar')) : ''
           });
         }
       })
@@ -53,7 +54,7 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
             days,
             tick: reloadTick,
             data: null,
-            error: friendlyError(err, 'Não foi possível carregar o comparativo.')
+            error: friendlyError(err, tr('social:h2h.naoFoiPossivelCarregar'))
           });
         }
       });
@@ -64,11 +65,11 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
 
   const loading = result.days !== days || result.tick !== reloadTick;
   const { data, error } = result;
-  const name = friend.full_name || (friend.username ? `@${friend.username}` : 'Atleta');
+  const name = friend.full_name || (friend.username ? `@${friend.username}` : tr('social:common.atleta'));
   const subLabel = [friend.username ? `@${friend.username}` : null, friend.athlete_tag || null].filter(Boolean).join(' · ');
 
   return (
-    <Sheet onClose={onClose} title="Head-to-head" label={`Comparativo com ${name}`}>
+    <Sheet onClose={onClose} title={tr('social:h2h.headToHead')} label={tr('social:h2h.comparativoCom', { name: name })}>
       <div className="space-y-5 pt-1">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3 min-w-0">
@@ -88,12 +89,12 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
               className="min-h-[44px] px-3.5 rounded-xl bg-accent border border-accent-hover text-white text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shadow-sm"
             >
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
-              Conversar
+              {tr('social:h2h.conversar')}
             </button>
           )}
         </div>
 
-        <div role="radiogroup" aria-label="Período" className="flex p-1 gap-1 rounded-2xl bg-surface-2 border border-white/[0.08]">
+        <div role="radiogroup" aria-label={tr('social:h2h.periodo')} className="flex p-1 gap-1 rounded-2xl bg-surface-2 border border-white/[0.08]">
           {[7, 30].map((d) => (
             <button
               key={d}
@@ -104,14 +105,14 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
               className={`relative flex-1 min-h-[44px] rounded-xl text-[13px] font-semibold tabular-nums cursor-pointer ${days === d ? 'text-app' : 'text-zinc-300'}`}
             >
               {days === d && <motion.span layoutId="h2h-period" className="absolute inset-0 rounded-xl bg-primary" transition={SPRING} />}
-              <span className="relative">Últimos {d} dias</span>
+              <span className="relative">{tr('social:h2h.ultimosDias', { d })}</span>
             </button>
           ))}
         </div>
 
         <div className="flex items-center gap-4 text-[12px] text-zinc-400">
-          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-white" />Tu</span>
-          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-accent-hover" />{friend.full_name?.split(' ')[0] || 'Amigo'}</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-white" />{tr('social:h2h.tu')}</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-accent-hover" />{friend.full_name?.split(' ')[0] || tr('social:h2h.amigo')}</span>
         </div>
 
         {error ? (
@@ -122,7 +123,7 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
               onClick={() => setReloadTick((n) => n + 1)}
               className="min-h-[44px] px-3.5 rounded-full bg-primary text-app text-xs font-semibold shrink-0 cursor-pointer"
             >
-              Tentar de novo
+              {tr('social:h2h.tentarDeNovo')}
             </button>
           </div>
         ) : (
@@ -139,7 +140,7 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
                       <Skeleton className="h-4 w-24 rounded-md" />
                     ) : (
                       <span className="text-body font-semibold text-white tabular-nums">
-                        {m.fmt(mine)} <span className="text-zinc-400 font-normal">vs</span> {m.fmt(theirs)}
+                        {m.fmt(mine)} <span className="text-zinc-400 font-normal">{tr('social:h2h.vs')}</span> {m.fmt(theirs)}
                       </span>
                     )}
                   </div>
@@ -159,7 +160,7 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
             onClick={onModerate}
             className="w-full min-h-[48px] rounded-2xl text-[14px] font-semibold text-zinc-400 hover:text-white cursor-pointer"
           >
-            Denunciar ou bloquear
+            {tr('social:h2h.denunciarOuBloquear')}
           </button>
         )}
         <button
@@ -167,14 +168,14 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
           onClick={() => setConfirmRemove(true)}
           className="w-full min-h-[48px] rounded-2xl text-[14px] font-semibold text-zinc-400 hover:text-red-400 cursor-pointer"
         >
-          Remover amigo
+          {tr('social:h2h.removerAmigo')}
         </button>
       </div>
       <AnimatePresence>
         {confirmRemove && (
           <ConfirmSheet
-            title={`Remover ${name} dos teus amigos?`}
-            confirmLabel="Remover"
+            title={tr('social:h2h.removerDosTeusAmigos', { name: name })}
+            confirmLabel={tr('social:h2h.remover')}
             onCancel={() => setConfirmRemove(false)}
             onConfirm={async () => {
               setConfirmRemove(false);

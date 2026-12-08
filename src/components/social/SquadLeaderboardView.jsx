@@ -7,8 +7,9 @@ import { SkeletonList } from '../ui/Skeleton';
 import { isAthleteVerified } from '../../utils/userVerification';
 import { sortWeeklySquad, sortWeeklySquadByKm, squadHasRunKm } from '../../utils/clubHelpers';
 
-const fmtKm = (v) => `${(Number(v) || 0).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km`;
+const fmtKm = (v) => `${(Number(v) || 0).toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 1 })} km`;
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 function rankColor(index) {
   if (index === 0) return 'text-pro font-black';
@@ -39,7 +40,7 @@ export default function SquadLeaderboardView({
   if (!loaded) {
     return (
       <div className="pt-4">
-        <SkeletonList rows={3} label="A carregar classificação do squad" />
+        <SkeletonList rows={3} label={tr('social:leaderboard.aCarregarClassificacaoDo')} />
       </div>
     );
   }
@@ -51,10 +52,10 @@ export default function SquadLeaderboardView({
           <Users className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
         </span>
         <h3 className="mt-4 font-heading text-[18px] font-bold text-white">
-          Constrói o teu círculo de treino
+          {tr('social:leaderboard.constroiOTeuCirculo')}
         </h3>
         <p className="mt-1.5 text-[14px] text-zinc-400 max-w-xs mx-auto">
-          Procura atletas por @username ou partilha o teu convite para comparar evolução e treinar em conjunto.
+          {tr('social:leaderboard.procuraAtletasPorUsername')}
         </p>
         {onShareInvite && (
           <button
@@ -66,7 +67,7 @@ export default function SquadLeaderboardView({
             className="mt-5 min-h-[44px] px-5 rounded-full glass-btn-pro text-[13px] font-bold inline-flex items-center gap-2 cursor-pointer touch-manipulation"
           >
             <Share2 className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-            Convidar amigos
+            {tr('social:leaderboard.convidarAmigos')}
           </button>
         )}
       </div>
@@ -76,10 +77,10 @@ export default function SquadLeaderboardView({
   return (
     <div className="pt-1">
       {hasRunKm && (
-        <div role="radiogroup" aria-label="Classificar por" className="flex gap-1 mb-2">
+        <div role="radiogroup" aria-label={tr('social:leaderboard.classificarPor')} className="flex gap-1 mb-2">
           {[
-            { id: 'workouts', label: 'Treinos' },
-            { id: 'run_km', label: 'Corrida' }
+            { id: 'workouts', label: tr('social:leaderboard.treinos') },
+            { id: 'run_km', label: tr('social:leaderboard.corrida') }
           ].map((opt) => {
             const active = (opt.id === 'run_km') === byKm;
             return (
@@ -106,7 +107,7 @@ export default function SquadLeaderboardView({
         {ranked.map((s, index) => {
           const f = friendships.find((x) => x.friend_id === s.friend_id) || {};
           const friendPayload = { ...s, friendship_id: f.friendship_id };
-          const displayName = s.full_name || (s.username ? `@${s.username}` : 'Atleta');
+          const displayName = s.full_name || (s.username ? `@${s.username}` : tr('social:common.atleta'));
 
           return (
             <li key={s.friend_id} className="flex items-center gap-2.5 py-2.5 group">
@@ -155,8 +156,8 @@ export default function SquadLeaderboardView({
                     triggerHaptic(10);
                     onOpenChat(friendPayload);
                   }}
-                  aria-label={`Conversar com ${displayName}`}
-                  title={`Conversar com ${displayName}`}
+                  aria-label={tr('social:leaderboard.conversarCom', { displayName: displayName })}
+                  title={tr('social:leaderboard.conversarCom', { displayName: displayName })}
                   className="min-w-[44px] min-h-[44px] rounded-full hover:bg-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation transition-colors"
                 >
                   <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
@@ -167,7 +168,7 @@ export default function SquadLeaderboardView({
                     triggerHaptic(8);
                     onOpenH2H(friendPayload);
                   }}
-                  aria-label={`Comparar com ${displayName}`}
+                  aria-label={tr('social:leaderboard.compararCom', { displayName: displayName })}
                   className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-400 group-hover:text-zinc-200 cursor-pointer touch-manipulation transition-colors"
                 >
                   <ChevronRight className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />

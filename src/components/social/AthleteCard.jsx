@@ -5,7 +5,7 @@ import { Crown, Share, ShieldCheck, RotateCw, Link2, Check, SlidersHorizontal } 
 import { fmtInt, fmtKg } from './ui';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { getAthleteRank, isAthleteVerified, isAthleteCeo, isAthletePro } from '../../utils/userVerification';
-import { FEATURED_STATS, athleteLink } from '../../services/socialService';
+import { FEATURED_STATS, athleteLink, athleteTagLabel } from '../../services/socialService';
 import { sanitizeUsername } from '../../utils/athletePassCard';
 import { buildCardMetrics, getCardTheme, themeBackground } from '../../utils/profileCard';
 import { triggerHaptic } from '../../utils/audio';
@@ -277,7 +277,7 @@ export default function AthleteCard({
 
           {(profile?.athlete_tag || profile?.home_gym) && (
             <div className="space-y-1">
-              {profile?.athlete_tag && <p className="text-sm font-semibold text-white">{profile.athlete_tag}</p>}
+              {profile?.athlete_tag && <p className="text-sm font-semibold text-white">{athleteTagLabel(profile.athlete_tag)}</p>}
               {profile?.home_gym && <p className="text-xs text-zinc-400">{profile.home_gym}</p>}
             </div>
           )}

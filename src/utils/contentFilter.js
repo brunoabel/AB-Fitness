@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr.js';
 /**
  * Filtro leve de conteúdo ofensivo para legendas, biografia, username e mensagens diretas.
  * Normaliza acentos/maiúsculas e evita falsos positivos em palavras normais de português e fitness.
@@ -64,7 +65,7 @@ export function validateCleanText(text, { isUsername = false, label = 'O texto' 
   if (containsOffensiveContent(text, { isUsername })) {
     return {
       ok: false,
-      error: `${label} contém linguagem imprópria não permitida na comunidade AB Fitness.`
+      error: tr('social:filter.contemLinguagemImpropriaNao', { label: label })
     };
   }
   return { ok: true, error: null };
