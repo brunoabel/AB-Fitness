@@ -84,9 +84,6 @@ import { ProPaywallProvider } from './context/ProPaywallProvider';
 import ConfirmSheet from './components/ui/ConfirmSheet';
 import { useProPaywall } from './hooks/useProPaywall';
 import { useEdgeSwipe, useHorizontalPager } from './hooks/useGestures';
-import { hasSeenOnce, markSeenOnce } from './utils/paywallCadence';
-
-const PRO_INTRO_KEY = 'pro_intro_v1';
 // Ecrãs secundários em chunks separados: a primeira abertura do app fica mais leve.
 // Depois do arranque são pré-carregados em segundo plano, para ficarem em cache (offline).
 const lazyImports = {
@@ -162,8 +159,8 @@ function TabFallback() {
 
 
 function AppContent() {
-  const { user, isGuest, loading, isTrainer, isAdmin, isCeo, isPro, hasProAccess, hasActiveTrainer, refreshProfile } = useAuth();
-  const { openExperience, celebrate } = useProPaywall();
+  const { user, isGuest, loading, isTrainer, isAdmin, isCeo, isPro, hasActiveTrainer, refreshProfile } = useAuth();
+  const { celebrate } = useProPaywall();
   const celebratedRef = useRef(false);
   const checkoutPollRef = useRef(null);
   // Regresso do Stripe Checkout (?pro_success / ?pro_cancel definidos em api/stripe-checkout.js)
@@ -1097,11 +1094,7 @@ function AppContent() {
               setCurrentView('dashboard');
               setActiveTab('dashboard');
               window.scrollTo({ top: 0 });
-              // Gatilho 1: logo a seguir ao plano feito, a apresentação do PRO uma única vez (só com conta e sem PRO)
-              if (!isGuest && !hasProAccess && !hasSeenOnce(PRO_INTRO_KEY)) {
-                markSeenOnce(PRO_INTRO_KEY);
-                setTimeout(() => openExperience({ source: 'onboarding' }), 450);
-              }
+              // Sem PRO aqui: ainda não treinou. O convite aparece no fim do 1.º treino (CelebrationModal)
             }}
           />
           </Suspense>

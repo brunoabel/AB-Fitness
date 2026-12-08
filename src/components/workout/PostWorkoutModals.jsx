@@ -18,6 +18,7 @@ export default function PostWorkoutModals({
   completedWorkingSetsCount,
   finalDurationMinutes,
   newlyUnlockedBadge,
+  nextSession,
   onClearBadge,
   onClearStreak,
   onCloseCelebration,
@@ -77,6 +78,7 @@ export default function PostWorkoutModals({
               totalVolumeKg={totalVolumeKg}
               unlockedBadge={newlyUnlockedBadge}
               newPRs={sessionNewPRs}
+              nextSession={nextSession}
               insights={sessionFacts}
               coachNarrative={coachNarrative}
               onClose={onCloseCelebration}

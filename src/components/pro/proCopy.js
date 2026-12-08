@@ -57,7 +57,7 @@ export const FREE_KEEPS = 'Continua grátis: registo, plano semanal e Clube.';
  */
 export const PRO_CARD = {
   title: 'PRO',
-  tagline: 'Registas. O PRO decide o resto.',
+  tagline: 'Carga, deload e ajustes do dia.',
   rows: [
     'Treino ajustado à tua prontidão',
     'Platô apanhado em 3 sessões',
@@ -71,7 +71,7 @@ export const PRO_CARD = {
 
 export const FREE_CARD = {
   title: 'Grátis',
-  tagline: 'Registas. O resto adivinhas tu.',
+  tagline: 'Registas e decides tu.',
   rows: [
     { label: 'Ajuste do dia manual: menos 1 série', kind: 'limit' },
     { label: 'Platô sem aviso', kind: 'no' },
@@ -87,7 +87,9 @@ export const FREE_CARD = {
 export function plansHeadline({ trialDays = 0, name = '' } = {}) {
   return {
     eyebrow: trialDays > 0 ? `${trialDays} dias grátis no plano anual` : 'AB Fitness PRO',
-    title: name ? `${name}, deixa de estagnar na carga.` : 'Deixa de estagnar na carga.',
+    // A promessa única do PRO, a mesma na apresentação, na folha e na loja
+    // Espaço fixo em "O PRO": o "O" nunca fica sozinho no fim da linha
+    title: name ? `${name}, o grátis regista. O\u00a0PRO decide.` : 'O grátis regista. O\u00a0PRO decide.',
     // Segunda linha em safira, fechada pelo ícone do Selo PRO: pertença e estatuto além do resultado
     belong: 'Evolui como membro PRO.'
   };
@@ -120,7 +122,7 @@ export function faqItems({ trialDays = 0, store = 'apple' } = {}) {
   items.push({
     id: 'why',
     q: 'O grátis já regista tudo. Porque pagar?',
-    a: 'O grátis regista. O PRO decide: quanto subir na carga, quando fazer deload e o que mudar no treino quando dormiste mal, correste ontem ou tens dores.'
+    a: 'O PRO decide por ti quanto subir na carga, quando fazer deload e o que mudar no treino quando dormiste mal, correste ontem ou tens dores.'
   });
   items.push({
     id: 'downgrade',
@@ -132,7 +134,7 @@ export function faqItems({ trialDays = 0, store = 'apple' } = {}) {
 
 /** Títulos da folha por contexto. */
 export const REASON_TITLES = {
-  default: 'Treina com um plano que se ajusta a ti',
+  default: 'O grátis regista. O\u00a0PRO decide.',
   mesocycles: 'O teu mesociclo está pronto',
   plan_adjusted: 'O teu plano pede um ajuste',
   today_adjusted: 'O teu treino de hoje, ajustado',

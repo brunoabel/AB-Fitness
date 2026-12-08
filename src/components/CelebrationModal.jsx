@@ -6,6 +6,9 @@ import { sound, triggerHaptic } from '../utils/audio';
 import { buildWorkoutResultCard, shareWorkoutResultCard } from '../utils/workoutResultCard';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { isBeginnerProfile } from './onboarding/profileSchema';
+import { useAuth } from '../context';
+import { useProPaywall } from '../hooks/useProPaywall';
+import { PRO_INTRO_KEY, hasSeenOnce, markSeenOnce } from '../utils/paywallCadence';
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 
@@ -28,6 +31,7 @@ export default function CelebrationModal({
   newPRs = [],
   insights = null,
   coachNarrative = null,
+  nextSession = [],
   onClose
 }) {
   const reduce = useReducedMotion();
@@ -42,6 +46,14 @@ export default function CelebrationModal({
   const heroCounterRef = useRef(null);
 
   const hasPRs = Array.isArray(newPRs) && newPRs.length > 0;
+  const hasNext = Array.isArray(nextSession) && nextSession.length > 0;
+  const { user, isGuest, hasProAccess } = useAuth();
+  const { openExperience } = useProPaywall();
+  // Convite para o PRO uma única vez, no fim de um treino (com conta e sem PRO): o valor já se sentiu
+  const [proInvite] = useState(() => hasNext && Boolean(user) && !isGuest && !hasProAccess && !hasSeenOnce(PRO_INTRO_KEY));
+  useEffect(() => {
+    if (proInvite) markSeenOnce(PRO_INTRO_KEY);
+  }, [proInvite]);
 
   const workoutSubtitle = (workout?.title && workout?.name && workout.title !== workout.name)
     ? `${workout.title} · ${workout.name}`
@@ -170,7 +182,7 @@ export default function CelebrationModal({
   };
 
   const hasHighlights = Boolean(!coachNarrative && insights?.highlights && insights.highlights.length > 0);
-  const hasCallouts = hasPRs || Boolean(coachNarrative) || hasHighlights;
+  const hasCallouts = hasPRs || Boolean(coachNarrative) || hasHighlights || hasNext;
 
   return (
     <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
@@ -349,6 +361,38 @@ export default function CelebrationModal({
                     <span>{h.text}</span>
                   </div>
                 ))}
+              </div>
+            )}
+
+            {hasNext && (
+              <div className="border-l-2 border-white/15 pl-3.5 text-left space-y-1">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
+                  Próximo treino
+                </span>
+                {nextSession.map((n) => (
+                  <p key={n.id} className="flex items-baseline justify-between gap-3 text-[13px] leading-snug">
+                    <span className="text-zinc-200 truncate">{n.name}</span>
+                    <span className="shrink-0 tabular-nums text-white font-medium">
+                      {n.label}
+                      <span className="ml-1.5 text-zinc-400 font-normal">{n.delta}</span>
+                    </span>
+                  </p>
+                ))}
+                {proInvite && (
+                  <p className="pt-1 text-[12px] text-zinc-400 leading-snug">
+                    O PRO ajusta isto à semana do mesociclo e ao teu dia, e avisa quando estagnas.{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic(8);
+                        openExperience({ source: 'post_workout' });
+                      }}
+                      className="tap-44 font-semibold text-white underline underline-offset-2 decoration-white/30 cursor-pointer"
+                    >
+                      Ver como funciona
+                    </button>
+                  </p>
+                )}
               </div>
             )}
           </motion.div>

@@ -77,7 +77,10 @@ export function pickTrigger(active, ctx = {}) {
   return SOFT_TRIGGERS.find((t) => set.has(t) && canShowTrigger(t, ctx)) || null;
 }
 
-/** Momentos únicos (ex.: apresentação do PRO depois do onboarding). */
+/** Convite único para a apresentação do PRO (hoje no fim do 1.º treino; antes era no fim do onboarding). */
+export const PRO_INTRO_KEY = 'pro_intro_v1';
+
+/** Momentos únicos (ex.: o convite para a apresentação do PRO). */
 export function hasSeenOnce(key, storage = defaultStorage()) {
   return Boolean(readState(storage).once[key]);
 }

@@ -17,7 +17,7 @@ describe('cena dos planos', () => {
     assert.equal(plansHeadline({ trialDays: 7 }).eyebrow, '7 dias grátis no plano anual');
     assert.equal(plansHeadline({}).eyebrow, 'AB Fitness PRO');
     assert.equal(PRO_CARD.rows.length, FREE_CARD.rows.length);
-    assert.equal(plansHeadline({ name: 'Ana' }).title, 'Ana, deixa de estagnar na carga.');
+    assert.equal(plansHeadline({ name: 'Ana' }).title, 'Ana, o grátis regista. O\u00a0PRO decide.');
     assert.equal(faqItems({ trialDays: 0 })[0].id, 'cancel');
     assert.match(faqItems({ trialDays: 7, store: 'apple' })[0].a, /No dia 5 avisamos-te/);
     assert.equal(/avisamos/.test(faqItems({ trialDays: 7, store: 'web' })[0].a), false);
