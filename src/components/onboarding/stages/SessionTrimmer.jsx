@@ -5,6 +5,7 @@ import { sessionStats } from '../stageMath';
 import { buildPlanFromProfile } from '../../../data/planFromProfile';
 import { triggerHaptic } from '../../../utils/audio';
 import AnimatedCount from './AnimatedCount';
+import { tr } from '../../../i18n/tr.js';
 
 const SPRING = { type: 'spring', stiffness: 320, damping: 32 };
 const SCALE_MAX = 75;
@@ -76,9 +77,9 @@ export default function SessionTrimmer({ value, onChange, preview }) {
         </p>
         {stats && (
           <p className="pb-1.5 text-right text-[12px] leading-tight text-zinc-400">
-            <AnimatedCount value={stats.exercises} className="font-display text-[20px] font-bold text-white" /> exercícios
+            <AnimatedCount value={stats.exercises} className="font-display text-[20px] font-bold text-white" /> {tr('onboarding:trimmer.exercises')}
             <br />
-            <AnimatedCount value={stats.sets} className="font-bold text-pro" /> séries por sessão
+            <AnimatedCount value={stats.sets} className="font-bold text-pro" /> {tr('onboarding:trimmer.setsPerSession')}
           </p>
         )}
       </div>
@@ -89,11 +90,11 @@ export default function SessionTrimmer({ value, onChange, preview }) {
           ref={trackRef}
           role="slider"
           tabIndex={0}
-          aria-label="Minutos por sessão"
+          aria-label={tr('onboarding:trimmer.aria')}
           aria-valuemin={MINUTES[0]}
           aria-valuemax={MINUTES[MINUTES.length - 1]}
           aria-valuenow={current || MINUTES[0]}
-          aria-valuetext={current ? `${current} minutos` : 'Por escolher'}
+          aria-valuetext={current ? tr('onboarding:trimmer.minutes', { count: current }) : tr('onboarding:unset')}
           data-gesture-ignore
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -158,7 +159,7 @@ export default function SessionTrimmer({ value, onChange, preview }) {
       {/* O primeiro treino real para este tempo: os exercícios entram e saem com a duração */}
       {stats?.firstDay?.length > 0 && (
         <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-4 py-3.5">
-          <p className="text-[12px] font-medium text-zinc-500">O teu primeiro treino</p>
+          <p className="text-[12px] font-medium text-zinc-500">{tr('onboarding:trimmer.firstWorkout')}</p>
           <ol className="mt-2 space-y-1.5">
             <AnimatePresence initial={false}>
               {stats.firstDay.slice(0, 4).map((e, i) => (
@@ -178,7 +179,7 @@ export default function SessionTrimmer({ value, onChange, preview }) {
               ))}
             </AnimatePresence>
           </ol>
-          {stats.firstDay.length > 4 && <p className="mt-1.5 pl-8 text-[12px] text-zinc-400">e mais {stats.firstDay.length - 4}</p>}
+          {stats.firstDay.length > 4 && <p className="mt-1.5 pl-8 text-[12px] text-zinc-400">{tr('onboarding:trimmer.andMore', { count: stats.firstDay.length - 4 })}</p>}
         </div>
       )}
 

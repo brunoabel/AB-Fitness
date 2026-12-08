@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from 'i18next';
 import { useAuth } from '../context';
 import { triggerHaptic } from '../utils/audio';
 import { friendlyError } from './ui/friendlyError';
@@ -8,16 +10,17 @@ const CODE_LENGTH = 8;
 function codeErrorMessage(err) {
   const msg = (err?.message || '').toLowerCase();
   if (err?.status === 429 || msg.includes('rate limit')) {
-    return 'Demasiadas tentativas. Espera um minuto e tenta de novo.';
+    return i18n.t('auth:code.tooMany');
   }
   if (err?.code === 'otp_expired' || msg.includes('expired') || msg.includes('invalid')) {
-    return 'Código inválido ou expirado. Usa os 8 dígitos do e-mail mais recente ou pede um novo.';
+    return i18n.t('auth:code.invalid');
   }
-  return friendlyError(err, 'Não foi possível confirmar o código.');
+  return friendlyError(err, i18n.t('auth:code.failed'));
 }
 
 // Confirmação do registo pelo código de 8 dígitos do e-mail: não depende do link, que no iPhone abre no Safari e não na app
 export default function SignupCodeForm({ email, onVerified }) {
+  const { t } = useTranslation('auth');
   const { verifySignupCode } = useAuth();
   const [code, setCode] = useState('');
   const [verifying, setVerifying] = useState(false);
@@ -56,7 +59,7 @@ export default function SignupCodeForm({ email, onVerified }) {
       className="space-y-2.5 text-left"
     >
       <label htmlFor="signup-code" className="block text-[11px] font-semibold text-zinc-400">
-        Código de 8 dígitos do e-mail
+        {t('code.label')}
       </label>
       <input
         id="signup-code"
@@ -81,7 +84,7 @@ export default function SignupCodeForm({ email, onVerified }) {
         disabled={code.length !== CODE_LENGTH || verifying}
         className="glass-btn-primary bg-primary text-app w-full min-h-[46px] rounded-full text-[13px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
       >
-        {verifying ? 'A confirmar...' : 'Confirmar e entrar'}
+        {verifying ? t('code.confirming') : t('code.confirm')}
       </button>
     </form>
   );

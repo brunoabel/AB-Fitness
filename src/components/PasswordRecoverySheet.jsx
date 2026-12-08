@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Loader2, Lock } from 'lucide-react';
 import { ModalBackdrop, ModalPanel } from './ui/Modal';
 import { friendlyError } from './ui/friendlyError';
@@ -10,6 +11,7 @@ import { triggerHaptic } from '../utils/audio';
  * Montado pelo AuthProvider quando o Supabase sinaliza PASSWORD_RECOVERY (ou o link traz type=recovery).
  */
 export default function PasswordRecoverySheet() {
+  const { t } = useTranslation('auth');
   const { updatePassword, cancelPasswordRecovery } = useAuth();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -21,11 +23,11 @@ export default function PasswordRecoverySheet() {
     e.preventDefault();
     setError('');
     if (password.length < 8) {
-      setError('A palavra-passe precisa de pelo menos 8 caracteres.');
+      setError(t('recovery.tooShort'));
       return;
     }
     if (password !== confirm) {
-      setError('As palavras-passe não coincidem.');
+      setError(t('recovery.mismatch'));
       return;
     }
     triggerHaptic(12);
@@ -34,7 +36,7 @@ export default function PasswordRecoverySheet() {
       await updatePassword(password);
       setDone(true);
     } catch (err) {
-      setError(friendlyError(err, 'Não foi possível guardar a nova palavra-passe. Pede um novo link.'));
+      setError(friendlyError(err, t('recovery.failed')));
     } finally {
       setBusy(false);
     }
@@ -49,25 +51,25 @@ export default function PasswordRecoverySheet() {
         className="w-full sm:max-w-md bg-surface border border-white/[0.08] rounded-t-3xl sm:rounded-3xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-5"
         onClick={(e) => e.stopPropagation()}
         swipeToDismiss={false}
-        ariaLabel="Definir nova palavra-passe"
+        ariaLabel={t('recovery.aria')}
       >
         {done ? (
           <div className="space-y-4">
-            <h2 className="font-heading text-lg font-bold text-white">Palavra-passe atualizada</h2>
-            <p className="text-sm text-zinc-400">Já podes usar a nova palavra-passe para entrar no site e na app.</p>
+            <h2 className="font-heading text-lg font-bold text-white">{t('recovery.doneTitle')}</h2>
+            <p className="text-sm text-zinc-400">{t('recovery.doneBody')}</p>
             <button
               type="button"
               onClick={cancelPasswordRecovery}
               className="w-full min-h-[48px] rounded-full bg-primary text-app font-bold text-sm cursor-pointer"
             >
-              Continuar
+              {t('recovery.continue')}
             </button>
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4">
             <div className="space-y-1">
-              <h2 className="font-heading text-lg font-bold text-white">Nova palavra-passe</h2>
-              <p className="text-sm text-zinc-400">Escolhe uma palavra-passe com pelo menos 8 caracteres.</p>
+              <h2 className="font-heading text-lg font-bold text-white">{t('recovery.title')}</h2>
+              <p className="text-sm text-zinc-400">{t('recovery.hint')}</p>
             </div>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" aria-hidden="true" />
@@ -75,11 +77,11 @@ export default function PasswordRecoverySheet() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Nova palavra-passe"
+                placeholder={t('recovery.newPassword')}
                 autoComplete="new-password"
                 minLength={8}
                 className={inputClass}
-                aria-label="Nova palavra-passe"
+                aria-label={t('recovery.newPassword')}
               />
             </div>
             <div className="relative">
@@ -88,11 +90,11 @@ export default function PasswordRecoverySheet() {
                 type="password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                placeholder="Repetir palavra-passe"
+                placeholder={t('recovery.repeatPassword')}
                 autoComplete="new-password"
                 minLength={8}
                 className={inputClass}
-                aria-label="Repetir palavra-passe"
+                aria-label={t('recovery.repeatPassword')}
               />
             </div>
             {error && (
@@ -106,14 +108,14 @@ export default function PasswordRecoverySheet() {
               className="w-full min-h-[48px] rounded-full bg-primary text-app font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-              Guardar palavra-passe
+              {t('recovery.save')}
             </button>
             <button
               type="button"
               onClick={cancelPasswordRecovery}
               className="w-full min-h-[44px] text-[13px] text-zinc-400 hover:text-white cursor-pointer"
             >
-              Agora não
+              {t('recovery.notNow')}
             </button>
           </form>
         )}

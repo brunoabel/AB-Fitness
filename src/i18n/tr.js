@@ -1,0 +1,35 @@
+import i18n from 'i18next';
+
+/**
+ * Tradução fora de componentes React (listas, mensagens de serviços). Lê o idioma atual na hora da chamada.
+ * Importa só o i18next (sem import.meta.glob), por isso módulos testados em node podem usá-lo.
+ */
+export const tr = (key, options) => i18n.t(key, options);
+
+// Sem i18n iniciado (testes em node) fica o literal PT-PT do código
+const lazy = (key, original) => () => (i18n.isInitialized ? i18n.t(key, { defaultValue: original }) : original);
+
+/**
+ * Torna campos de texto de uma lista de opções em getters traduzidos: `<prefix>.<id>.<campo>`.
+ * O objeto continua igual para quem o lê (option.label), mas o texto segue o idioma atual.
+ * O literal que já lá estava (PT-PT) fica como reserva.
+ * A chave usa `id` ou, sem ele, `index`.
+ */
+export function localized(prefix, items, fields = ['label']) {
+  for (const item of items) {
+    const id = item.id ?? item.index;
+    for (const field of fields) {
+      if (!(field in item)) continue;
+      Object.defineProperty(item, field, { get: lazy(`${prefix}.${id}.${field}`, item[field]), enumerable: true, configurable: true });
+    }
+  }
+  return items;
+}
+
+/** O mesmo para um mapa simples { chave: texto }: `<prefix>.<chave>`. */
+export function localizedMap(prefix, map) {
+  for (const key of Object.keys(map)) {
+    Object.defineProperty(map, key, { get: lazy(`${prefix}.${key}`, map[key]), enumerable: true, configurable: true });
+  }
+  return map;
+}

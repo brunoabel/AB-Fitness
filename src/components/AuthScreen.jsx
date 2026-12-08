@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { AnimatePresence, animate, motion, useReducedMotion } from 'motion/react';
 import { BARBELL_VIEWBOX, BAR_FILL, PLATES, SHAFT, SLEEVE, STOP, mirrorX } from './boot/barbell';
 import { useAuth } from '../context';
@@ -80,6 +81,7 @@ function BarbellMark({ introFrom }) {
 
 // hideGuest: no convite de PT o vínculo exige conta, por isso o modo convidado não aparece
 export default function AuthScreen({ hideGuest = false, introFrom = null }) {
+  const { t } = useTranslation('auth');
   const reduceMotion = useReducedMotion();
   // Vindo da abertura, o texto e os botões sobem com a barra, um pouco atrás dela
   const rise = (delay) =>
@@ -136,7 +138,7 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
       await (which === 'apple' ? signInWithApple() : signInWithGoogle());
     } catch (err) {
       if (!isAuthCanceled(err)) {
-        setSocialError(friendlyError(err, `Não foi possível entrar com ${which === 'apple' ? 'a Apple' : 'o Google'}. Tenta de novo.`));
+        setSocialError(friendlyError(err, t(which === 'apple' ? 'social.appleFailed' : 'social.googleFailed')));
       }
     } finally {
       setSocialBusy(null);
@@ -150,15 +152,15 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
     setSuccessMessage('');
     triggerHaptic(10);
     if (!email.trim()) {
-      setErrorMessage('Escreve o teu email para receberes o link.');
+      setErrorMessage(t('errors.emailForReset'));
       return;
     }
     setResetting(true);
     try {
       await requestPasswordReset(email);
-      setSuccessMessage(`Enviámos um link para repor a palavra-passe para ${email.trim()}. Abre-o neste aparelho.`);
+      setSuccessMessage(t('reset.sent', { email: email.trim() }));
     } catch (err) {
-      setErrorMessage(friendlyError(err, 'Não foi possível enviar o link. Tenta de novo.'));
+      setErrorMessage(friendlyError(err, t('reset.failed')));
     } finally {
       setResetting(false);
     }
@@ -174,18 +176,18 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
     triggerHaptic(15);
 
     if (!email || !password) {
-      setErrorMessage('Escreve o email e a palavra-passe.');
+      setErrorMessage(t('errors.missingFields'));
       return;
     }
 
     if (mode === 'register' && password.length < 8) {
-      setErrorMessage('A palavra-passe precisa de ter no mínimo 8 caracteres.');
+      setErrorMessage(t('errors.passwordShort'));
       return;
     }
 
     if (mode === 'register' && !(consent.terms && consent.health)) {
       setConsentTried(true);
-      setErrorMessage('Para criar conta, aceita os termos e o consentimento para dados de saúde.');
+      setErrorMessage(t('errors.consentRequired'));
       return;
     }
 
@@ -197,24 +199,24 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
       } else {
         const res = await signUpWithEmail(email, password, fullName, consent);
         if (res?.session) {
-          setSuccessMessage('Conta criada. A entrar...');
+          setSuccessMessage(t('signup.createdSignedIn'));
         } else {
           setPendingConfirmationEmail(email.trim());
-          setSuccessMessage('Conta criada. Enviámos um código de 8 dígitos para o teu email.');
+          setSuccessMessage(t('signup.createdCodeSent'));
         }
       }
     } catch (err) {
       console.error(err);
       const msg = err.message || '';
       if (msg.includes('Invalid login credentials')) {
-        setErrorMessage('Email ou palavra-passe incorretos.');
+        setErrorMessage(t('errors.invalidCredentials'));
       } else if (msg.includes('User already registered')) {
-        setErrorMessage('Este email já tem conta. Toca em Entrar.');
+        setErrorMessage(t('errors.alreadyRegistered'));
       } else if (msg.toLowerCase().includes('email not confirmed') || err.code === 'email_not_confirmed') {
         setPendingConfirmationEmail(email.trim());
-        setErrorMessage('O teu email ainda não foi confirmado. Usa o código que enviámos ou reenvia-o.');
+        setErrorMessage(t('errors.notConfirmed'));
       } else {
-        setErrorMessage(friendlyError(err, 'Não foi possível autenticar. Tenta de novo.'));
+        setErrorMessage(friendlyError(err, t('errors.authFailed')));
       }
     } finally {
       setLoading(false);
@@ -224,7 +226,7 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
   const handleResendConfirmation = async () => {
     const targetEmail = (pendingConfirmationEmail || email).trim();
     if (!targetEmail) {
-      setErrorMessage('Indique o e-mail para o qual pretende reenviar a confirmação.');
+      setErrorMessage(t('resend.missingEmail'));
       return;
     }
     setResending(true);
@@ -233,14 +235,14 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
     triggerHaptic(15);
     try {
       await resendConfirmationEmail(targetEmail);
-      setResendSuccess(`E-mail de confirmação reenviado para ${targetEmail}. Verifique a caixa de entrada (e a pasta de spam).`);
+      setResendSuccess(t('resend.sent', { email: targetEmail }));
     } catch (err) {
       console.error(err);
       const msg = err.message || '';
       if (msg.toLowerCase().includes('rate limit') || err.status === 429) {
-        setErrorMessage('Aguarde cerca de 60 segundos antes de pedir um novo envio.');
+        setErrorMessage(t('resend.wait'));
       } else {
-        setErrorMessage(friendlyError(err, 'Não foi possível reenviar o e-mail de confirmação.'));
+        setErrorMessage(friendlyError(err, t('resend.failed')));
       }
     } finally {
       setResending(false);
@@ -293,7 +295,7 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
       <div className="flex-1 flex flex-col justify-center gap-6 min-h-[230px]">
         <BarbellMark introFrom={introFrom} />
         <motion.h1 {...rise(0.06)} className="px-6 font-heading text-[34px] leading-[1.1] font-bold tracking-[-0.025em] max-w-[420px]">
-          Treina com um plano que se ajusta a ti.
+          {t('headline')}
         </motion.h1>
       </div>
 
@@ -303,7 +305,7 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
           <p role="alert" className="text-[13px] leading-snug text-rose-400 text-center">{socialError}</p>
         )}
         {hasSocial && !online && (
-          <p role="status" className="text-[13px] leading-snug text-zinc-400 text-center">Sem ligação. Para entrar com uma conta precisas de internet.</p>
+          <p role="status" className="text-[13px] leading-snug text-zinc-400 text-center">{t('offline.social')}</p>
         )}
         {/* Apple primeiro (guideline 4.8), com o mesmo peso do Google */}
         {providers.apple && (
@@ -315,7 +317,7 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
             className="w-full min-h-[54px] rounded-full bg-white text-black font-semibold text-[16px] cursor-pointer active:scale-[0.98] transition-transform disabled:opacity-50 inline-flex items-center justify-center gap-2.5"
           >
             <AppleLogo />
-            {socialBusy === 'apple' ? 'A entrar' : 'Continuar com a Apple'}
+            {socialBusy === 'apple' ? t('social.signingIn') : t('social.apple')}
           </button>
         )}
         {providers.google && (
@@ -327,7 +329,7 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
             className={providers.apple ? darkBtn : darkBtn.replace('bg-surface-2 border border-white/[0.12] text-white', 'bg-white text-black')}
           >
             <GoogleLogo />
-            {socialBusy === 'google' ? 'A entrar' : 'Continuar com o Google'}
+            {socialBusy === 'google' ? t('social.signingIn') : t('social.google')}
           </button>
         )}
         <button
@@ -336,7 +338,7 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
           disabled={Boolean(socialBusy)}
           className={hasSocial ? darkBtn : 'w-full min-h-[54px] rounded-full bg-primary text-app font-semibold text-[16px] glass-btn-primary cursor-pointer active:scale-[0.98] transition-transform'}
         >
-          Continuar com email
+          {t('social.email')}
         </button>
         {!hideGuest && (
           <button
@@ -344,13 +346,18 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
             onClick={handleGuestAccess}
             className="w-full min-h-[44px] text-[15px] font-medium text-zinc-300 hover:text-white cursor-pointer"
           >
-            Entrar sem conta
+            {t('guest')}
           </button>
         )}
         <p className="mt-1 text-center text-[12px] leading-relaxed text-zinc-500">
-          Ao continuar aceitas os{' '}
-          <a href="/termos" className="text-zinc-400 underline underline-offset-2 decoration-white/25">Termos</a> e a{' '}
-          <a href="/privacidade" className="text-zinc-400 underline underline-offset-2 decoration-white/25">Política de Privacidade</a>.
+          <Trans
+            t={t}
+            i18nKey="legalLine"
+            components={{
+              terms: <a href="/termos" className="text-zinc-400 underline underline-offset-2 decoration-white/25" />,
+              privacy: <a href="/privacidade" className="text-zinc-400 underline underline-offset-2 decoration-white/25" />
+            }}
+          />
         </p>
       </motion.div>
 
@@ -359,14 +366,14 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
           <ModalBackdrop key="email-sheet" className="fixed inset-0 z-[80] bg-black/60 flex items-end justify-center" onClick={() => setSheetOpen(false)}>
             <ModalPanel
               onClose={() => setSheetOpen(false)}
-              ariaLabel={mode === 'login' ? 'Entrar com email' : 'Criar conta'}
+              ariaLabel={mode === 'login' ? t('sheet.loginAria') : t('sheet.register')}
               className="w-full sm:max-w-md bg-surface border-t border-white/[0.08] rounded-t-[28px] px-6 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[92dvh] overflow-y-auto overscroll-contain"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mx-auto mb-5 h-[5px] w-9 rounded-full bg-white/20" aria-hidden="true" />
 
-              <div role="tablist" aria-label="Conta" className="grid grid-cols-2 p-[3px] rounded-full bg-app border border-white/[0.08] mb-5">
-                {[['login', 'Entrar'], ['register', 'Criar conta']].map(([id, label]) => (
+              <div role="tablist" aria-label={t('sheet.tabsAria')} className="grid grid-cols-2 p-[3px] rounded-full bg-app border border-white/[0.08] mb-5">
+                {[['login', t('sheet.login')], ['register', t('sheet.register')]].map(([id, label]) => (
                   <button
                     key={id}
                     type="button"
@@ -384,14 +391,14 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
 
               {!online && (
                 <p role="status" className="mb-4 text-[13px] leading-relaxed text-zinc-300 border-l-2 border-white/30 pl-3">
-                  Sem ligação. Para entrar com email precisas de internet{hideGuest ? '.' : '; podes entrar sem conta e ligar a conta depois.'}
+                  {hideGuest ? t('offline.email') : t('offline.emailGuest')}
                 </p>
               )}
               {pendingConfirmationEmail ? (
                 <div className="space-y-3">
                   {messages}
                   <p className="text-[14px] leading-relaxed text-zinc-300">
-                    Enviámos um código para <strong className="text-white font-semibold">{pendingConfirmationEmail}</strong>. Escreve-o abaixo ou abre a ligação do email.
+                    <Trans t={t} i18nKey="signup.codeSentTo" values={{ email: pendingConfirmationEmail }} components={{ strong: <strong className="text-white font-semibold" /> }} />
                   </p>
                   <SignupCodeForm
                     email={pendingConfirmationEmail}
@@ -399,7 +406,7 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
                       setPendingConfirmationEmail('');
                       setErrorMessage('');
                       setResendSuccess('');
-                      setSuccessMessage('Email confirmado. A entrar...');
+                      setSuccessMessage(t('signup.confirmed'));
                     }}
                   />
                   <button
@@ -408,7 +415,7 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
                     disabled={resending}
                     className="w-full min-h-[44px] text-[14px] font-medium text-zinc-300 hover:text-white cursor-pointer disabled:opacity-60"
                   >
-                    {resending ? 'A reenviar...' : 'Reenviar o email'}
+                    {resending ? t('resend.sending') : t('resend.action')}
                   </button>
                 </div>
               ) : (
@@ -418,8 +425,8 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Nome"
-                      aria-label="Nome"
+                      placeholder={t('fields.name')}
+                      aria-label={t('fields.name')}
                       autoComplete="name"
                       className={field}
                     />
@@ -428,8 +435,8 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email"
-                    aria-label="Email"
+                    placeholder={t('fields.email')}
+                    aria-label={t('fields.email')}
                     autoComplete="email"
                     inputMode="email"
                     enterKeyHint="next"
@@ -442,8 +449,8 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={mode === 'register' ? 'Palavra-passe (mínimo 8 caracteres)' : 'Palavra-passe'}
-                    aria-label="Palavra-passe"
+                    placeholder={mode === 'register' ? t('fields.passwordNew') : t('fields.password')}
+                    aria-label={t('fields.password')}
                     autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                     minLength={mode === 'register' ? 8 : undefined}
                     enterKeyHint="go"
@@ -464,7 +471,7 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
                     className="w-full min-h-[54px] mt-1.5 rounded-full bg-primary text-app font-semibold text-[16px] inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-transform disabled:opacity-60"
                   >
                     {loading && <span className="w-4 h-4 border-2 border-zinc-400 border-t-app rounded-full animate-spin" aria-hidden="true" />}
-                    {loading ? (mode === 'login' ? 'A entrar...' : 'A criar conta...') : mode === 'login' ? 'Entrar' : 'Criar conta'}
+                    {loading ? (mode === 'login' ? t('sheet.loggingIn') : t('sheet.registering')) : mode === 'login' ? t('sheet.login') : t('sheet.register')}
                   </button>
 
                   {mode === 'login' && (
@@ -474,15 +481,15 @@ export default function AuthScreen({ hideGuest = false, introFrom = null }) {
                       disabled={resetting || !online}
                       className="min-h-[44px] text-[14px] font-medium text-zinc-300 hover:text-white cursor-pointer disabled:opacity-60"
                     >
-                      {resetting ? 'A enviar...' : 'Esqueci-me da palavra-passe'}
+                      {resetting ? t('reset.sending') : t('reset.action')}
                     </button>
                   )}
                 </form>
               )}
 
               <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-zinc-500">
-                <a href="/aviso-medico" className="min-h-[32px] inline-flex items-center underline underline-offset-2 decoration-white/20">Aviso médico</a>
-                <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" className="min-h-[32px] inline-flex items-center underline underline-offset-2 decoration-white/20">Livro de Reclamações</a>
+                <a href="/aviso-medico" className="min-h-[32px] inline-flex items-center underline underline-offset-2 decoration-white/20">{t('footer.medical')}</a>
+                <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" className="min-h-[32px] inline-flex items-center underline underline-offset-2 decoration-white/20">{t('footer.complaints')}</a>
               </p>
             </ModalPanel>
           </ModalBackdrop>

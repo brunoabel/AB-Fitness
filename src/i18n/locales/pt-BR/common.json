@@ -1,0 +1,11 @@
+{
+  "bootFailed": "Não foi possível abrir o AB Fitness.",
+  "retry": "Tentar de novo",
+  "errors": {
+    "generic": "Algo deu errado. Tente de novo.",
+    "offline": "Sem conexão com a internet. Verifique sua rede e tente de novo.",
+    "timeout": "A conexão demorou demais. Tente de novo."
+  },
+  "localeTag": "pt-BR",
+  "guestName": "Atleta Convidado"
+}

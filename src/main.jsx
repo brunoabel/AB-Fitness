@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
+import i18n from './i18n/index.js';
 import { isNativeApp } from './platform/native.js';
 import { initNativeApp, hideNativeSplash } from './platform/nativeBoot.js';
 import { installGlobalErrorReporting, reportClientError } from './utils/errorReporter.js';
@@ -60,10 +61,10 @@ page
     const box = document.createElement('div');
     box.style.cssText = 'min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#000;color:#e4e4e7;font-family:system-ui,sans-serif;text-align:center';
     const msg = document.createElement('p');
-    msg.textContent = 'Não foi possível abrir o AB Fitness.';
+    msg.textContent = i18n.t('common:bootFailed');
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = 'Tentar de novo';
+    btn.textContent = i18n.t('common:retry');
     btn.style.cssText = 'min-height:48px;padding:0 24px;border-radius:999px;border:0;background:#fff;color:#000;font-weight:700;font-size:15px';
     btn.addEventListener('click', () => window.location.reload());
     box.append(msg, btn);

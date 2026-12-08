@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ShieldCheck } from 'lucide-react';
 import { WEEK_DAYS, overlapSportDays } from '../profileSchema';
 import { FOOTBALL_SPORT_ID } from '../../../utils/football';
+import { tr } from '../../../i18n/tr.js';
 
 const SPRING = { type: 'spring', stiffness: 320, damping: 32 };
 const INTENSITY_OPACITY = { recreational: 0.45, moderate: 0.7, competitive: 1 };
@@ -38,7 +39,7 @@ export default function SportWeekMap({ profile }) {
               } ${on && both ? 'ring-2 ring-white/70 ring-offset-2 ring-offset-surface-2' : ''}`}
             >
               {kind === 'sport' && md === w.index && <span className="text-[11px] font-black text-app">J</span>}
-              {kind === 'gym' && on && protectedDays.has(w.index) && <ShieldCheck className="w-3.5 h-3.5 text-white" strokeWidth={2.4} aria-label="Sem pernas pesadas" />}
+              {kind === 'gym' && on && protectedDays.has(w.index) && <ShieldCheck className="w-3.5 h-3.5 text-white" strokeWidth={2.4} aria-label={tr('onboarding:weekMap.noHeavyLegs')} />}
             </motion.span>
           );
         })}
@@ -47,7 +48,7 @@ export default function SportWeekMap({ profile }) {
   );
 
   return (
-    <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-3.5 pt-3.5 pb-3 space-y-2" role="img" aria-label="Mapa da semana: ginásio e desporto">
+    <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-3.5 pt-3.5 pb-3 space-y-2" role="img" aria-label={tr('onboarding:weekMap.aria')}>
       <div className="flex items-center gap-2">
         <span className="w-[58px] shrink-0" />
         <div className="flex-1 grid grid-cols-7 gap-1.5">
@@ -56,11 +57,11 @@ export default function SportWeekMap({ profile }) {
           ))}
         </div>
       </div>
-      {lane('Ginásio', (i) => gym.has(i), 'gym')}
-      {lane('Desporto', (i) => sport.has(i), 'sport')}
+      {lane(tr('onboarding:weekMap.gym'), (i) => gym.has(i), 'gym')}
+      {lane(tr('onboarding:weekMap.sport'), (i) => sport.has(i), 'sport')}
       <p className="pt-1 text-[11px] text-zinc-500">
-        {overlap.size > 0 ? `${overlap.size} ${overlap.size === 1 ? 'dia partilhado' : 'dias partilhados'}, marcados com anel.` : profile.hasSport ? 'Sem dias partilhados.' : 'Só ginásio, por agora.'}
-        {md != null && ' J: jogo. Escudo: sem pernas pesadas.'}
+        {overlap.size > 0 ? tr('onboarding:weekMap.shared', { count: overlap.size }) : profile.hasSport ? tr('onboarding:weekMap.noShared') : tr('onboarding:weekMap.gymOnly')}
+        {md != null && ` ${tr('onboarding:weekMap.legend')}`}
       </p>
     </div>
   );

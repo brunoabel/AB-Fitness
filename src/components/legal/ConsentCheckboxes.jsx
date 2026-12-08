@@ -1,4 +1,5 @@
 import React from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Check } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 
@@ -36,25 +37,31 @@ function Box({ id, checked, onChange, invalid, children }) {
  * `value` = { terms: boolean, health: boolean }.
  */
 export default function ConsentCheckboxes({ value, onChange, showErrors = false }) {
+  const { t } = useTranslation('auth');
   const set = (key) => (checked) => onChange({ ...value, [key]: checked });
 
   return (
     <fieldset className="space-y-2.5">
-      <legend className="sr-only">Consentimentos obrigatórios para criar conta</legend>
+      <legend className="sr-only">{t('consent.legend')}</legend>
 
       <Box id="consent-terms" checked={value.terms} onChange={set('terms')} invalid={showErrors && !value.terms}>
-        Li e aceito os{' '}
-        <a href="/termos" target="_blank" rel="noopener noreferrer" className={link} onClick={(e) => e.stopPropagation()}>Termos e Condições</a>, a{' '}
-        <a href="/privacidade" target="_blank" rel="noopener noreferrer" className={link} onClick={(e) => e.stopPropagation()}>Política de Privacidade</a> e o{' '}
-        <a href="/aviso-medico" target="_blank" rel="noopener noreferrer" className={link} onClick={(e) => e.stopPropagation()}>Aviso Médico e de IA</a>. Confirmo que tenho 16 anos ou mais (ou autorização do meu responsável legal, se tiver 14 ou 15).
+        <Trans
+          t={t}
+          i18nKey="consent.terms"
+          components={{
+            terms: <a href="/termos" target="_blank" rel="noopener noreferrer" className={link} onClick={(e) => e.stopPropagation()} />,
+            privacy: <a href="/privacidade" target="_blank" rel="noopener noreferrer" className={link} onClick={(e) => e.stopPropagation()} />,
+            medical: <a href="/aviso-medico" target="_blank" rel="noopener noreferrer" className={link} onClick={(e) => e.stopPropagation()} />
+          }}
+        />
       </Box>
 
       <Box id="consent-health" checked={value.health} onChange={set('health')} invalid={showErrors && !value.health}>
-        <strong className="font-semibold text-white">Consinto expressamente</strong> que a Bruno Abel Studio trate os meus dados de saúde e biométricos (peso, altura, idade, lesões, check-ins e fadiga muscular) para calcular a progressão, o mapa de recuperação e as sugestões do AB Coach. Posso retirar este consentimento a qualquer momento, eliminando a conta. Sem ele, posso usar o modo convidado, sem conta.
+        <Trans t={t} i18nKey="consent.health" components={{ strong: <strong className="font-semibold text-white" /> }} />
       </Box>
 
       {showErrors && (!value.terms || !value.health) && (
-        <p role="alert" className="text-[13px] text-zinc-100 px-1">Para criar conta, aceite as duas opções acima.</p>
+        <p role="alert" className="text-[13px] text-zinc-100 px-1">{t('consent.required')}</p>
       )}
     </fieldset>
   );

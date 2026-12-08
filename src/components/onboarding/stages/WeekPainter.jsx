@@ -5,6 +5,7 @@ import { paintDay } from '../stageMath';
 import { buildPlanFromProfile } from '../../../data/planFromProfile';
 import { triggerHaptic } from '../../../utils/audio';
 import AnimatedCount from './AnimatedCount';
+import { tr } from '../../../i18n/tr.js';
 
 const SPRING = { type: 'spring', stiffness: 320, damping: 32 };
 const MIN = Math.min(...DAYS);
@@ -87,7 +88,7 @@ export default function WeekPainter({ profile, set, summary }) {
       <div className="flex items-end justify-between gap-3">
         <p className="flex items-baseline gap-2">
           <AnimatedCount value={count} className="font-display text-[56px] font-bold leading-none tracking-[-0.04em] text-white" />
-          <span className="text-[15px] font-semibold text-zinc-400">{count === 1 ? 'dia' : 'dias'} por semana</span>
+          <span className="text-[15px] font-semibold text-zinc-400">{tr('onboarding:weekPainter.daysPerWeek', { count })}</span>
         </p>
         {count >= MIN && <span className="pb-1.5 text-[12px] font-semibold text-pro text-right max-w-[48%] leading-tight">{summary({ ...profile, daysPerWeek: count })}</span>}
       </div>
@@ -96,7 +97,7 @@ export default function WeekPainter({ profile, set, summary }) {
       <div
         ref={ref}
         role="group"
-        aria-label="Dias de treino: arrasta ou toca para pintar"
+        aria-label={tr('onboarding:weekPainter.aria')}
         data-gesture-ignore
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -130,7 +131,7 @@ export default function WeekPainter({ profile, set, summary }) {
                   )}
                 </AnimatePresence>
               </div>
-              <span className={`text-[11px] font-bold ${on ? 'text-white' : 'text-zinc-500'}`} aria-label={`${w.name}: ${on ? 'treino' : 'descanso'}`}>
+              <span className={`text-[11px] font-bold ${on ? 'text-white' : 'text-zinc-500'}`} aria-label={`${w.name}: ${on ? tr('onboarding:weekPainter.train') : tr('onboarding:weekPainter.rest')}`}>
                 {w.short}
               </span>
             </div>
@@ -139,8 +140,8 @@ export default function WeekPainter({ profile, set, summary }) {
       </div>
 
       {/* Atalhos de frequência */}
-      <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Atalho: dias por semana">
-        <span className="text-[12px] font-medium text-zinc-500 mr-1">Ou escolhe</span>
+      <div className="flex items-center gap-1.5" role="radiogroup" aria-label={tr('onboarding:weekPainter.shortcutAria')}>
+        <span className="text-[12px] font-medium text-zinc-500 mr-1">{tr('onboarding:weekPainter.orPick')}</span>
         {DAYS.map((d) => (
           <button
             key={d}
@@ -181,7 +182,7 @@ export default function WeekPainter({ profile, set, summary }) {
             </AnimatePresence>
           </ul>
         ) : (
-          <p className="text-[13px] text-zinc-400">{count === 1 ? 'Mais um dia, no mínimo 2.' : ''}</p>
+          <p className="text-[13px] text-zinc-400">{count === 1 ? tr('onboarding:weekPainter.minTwo') : ''}</p>
         )}
       </div>
     </div>

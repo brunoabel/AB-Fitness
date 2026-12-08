@@ -1,0 +1,512 @@
+{
+  "of": "of",
+  "close": "Close",
+  "previousStep": "Previous step",
+  "continue": "Continue",
+  "chooseOption": "Choose an option",
+  "generatePlan": "Build my plan",
+  "dialogAria": "AB Coach initial assessment",
+  "planFailed": "Couldn't build your plan. Try again.",
+  "syncFailedNote": "Profile saved on this device. Syncing with your account failed and will be retried next time you open the app.",
+  "minutesOver75": "75+",
+  "unset": "Not chosen",
+  "more": "Plus",
+  "less": "Minus",
+  "range": "{{min}} to {{max}}",
+  "intro": {
+    "hello": "Hi. I'm AB Coach.",
+    "helloName": "Hi, {{name}}. I'm AB Coach.",
+    "title_one": "{{word}} question. Then, your plan.",
+    "title_other": "{{word}} questions. Then, your plan.",
+    "countWords": {
+      "6": "Six",
+      "7": "Seven",
+      "8": "Eight",
+      "9": "Nine",
+      "10": "Ten"
+    },
+    "body": "Load, volume, days and rest come from your answers.",
+    "listAria": "What I'll ask",
+    "start": "Start",
+    "topics": {
+      "level": "Experience",
+      "goal": "Goal",
+      "body": "Body",
+      "frequency": "Days",
+      "sport": "Other sport",
+      "minutes": "Time",
+      "location": "Place",
+      "restrictions": "Areas to protect"
+    },
+    "import": {
+      "action": "Import history from Hevy or Strong",
+      "duplicates_one": "The workout in this file was already saved.",
+      "duplicates_other": "The {{count}} workouts in this file were already saved.",
+      "none": "No new workouts found in the file.",
+      "done_one": "{{count}} workout ({{sets}} sets) imported from {{source}}. We'll use your weights from now on.",
+      "done_other": "{{count}} workouts ({{sets}} sets) imported from {{source}}. We'll use your weights from now on.",
+      "failed": "Couldn't read the selected CSV file."
+    }
+  },
+  "steps": {
+    "level": {
+      "title": "How long have you been training?",
+      "sub": "Tap or drag along the line."
+    },
+    "goal": {
+      "title": "What's your main goal?",
+      "sub": "It changes the reps and rest in your workouts."
+    },
+    "body": {
+      "title": "Age, weight and height",
+      "sub": "Tap a value and drag the tape."
+    },
+    "frequency": {
+      "title": "Which days do you train?",
+      "sub": "Tap or drag across the days."
+    },
+    "sport": {
+      "title": "Do you play another sport?",
+      "sub": "So lifting doesn't eat into your sport's recovery."
+    },
+    "minutes": {
+      "title": "How much time do you have per session?",
+      "sub": "Drag the end of the session and see what fits."
+    },
+    "location": {
+      "title": "Where will you train?",
+      "sub": "Each dot is an exercise you can do there."
+    },
+    "restrictions": {
+      "title": "Focus and areas to protect",
+      "sub": "Tap the body: muscles to prioritise or areas with pain. Optional."
+    }
+  },
+  "genders": {
+    "male": {
+      "label": "Male"
+    },
+    "female": {
+      "label": "Female"
+    },
+    "other": {
+      "label": "Prefer not to say"
+    }
+  },
+  "goals": {
+    "hypertrophy": {
+      "label": "Muscle",
+      "hint": "Muscle mass and training volume"
+    },
+    "strength": {
+      "label": "Strength",
+      "hint": "Max loads on the big lifts"
+    },
+    "fat_loss": {
+      "label": "Recomp",
+      "hint": "Lose fat and keep muscle"
+    },
+    "conditioning": {
+      "label": "Conditioning",
+      "hint": "Endurance, density and stamina"
+    }
+  },
+  "levels": {
+    "beginner": {
+      "label": "Beginner",
+      "hint": "Less than 6 months of consistent training"
+    },
+    "intermediate": {
+      "label": "Intermediate",
+      "hint": "6 months to 2 years"
+    },
+    "advanced": {
+      "label": "Advanced",
+      "hint": "Over 2 years, solid technique"
+    }
+  },
+  "locations": {
+    "gym": {
+      "label": "Full gym",
+      "hint": "Machines, barbells, cables and dumbbells"
+    },
+    "home_gym": {
+      "label": "Home with equipment",
+      "hint": "Dumbbells, bands and a pull-up bar"
+    },
+    "bodyweight": {
+      "label": "Bodyweight only",
+      "hint": "Calisthenics, no equipment"
+    }
+  },
+  "weekDays": {
+    "0": {
+      "letter": "M",
+      "short": "Mon",
+      "name": "Monday"
+    },
+    "1": {
+      "letter": "T",
+      "short": "Tue",
+      "name": "Tuesday"
+    },
+    "2": {
+      "letter": "W",
+      "short": "Wed",
+      "name": "Wednesday"
+    },
+    "3": {
+      "letter": "T",
+      "short": "Thu",
+      "name": "Thursday"
+    },
+    "4": {
+      "letter": "F",
+      "short": "Fri",
+      "name": "Friday"
+    },
+    "5": {
+      "letter": "S",
+      "short": "Sat",
+      "name": "Saturday"
+    },
+    "6": {
+      "letter": "S",
+      "short": "Sun",
+      "name": "Sunday"
+    }
+  },
+  "splitSimple": {
+    "2": "Full body, 2 different workouts",
+    "3": "Full body, 3 different workouts",
+    "4": "Upper body and lower body, twice a week",
+    "5": "Push, pull and legs, plus one upper and one lower day",
+    "6": "Push, pull and legs, twice a week"
+  },
+  "arnoldSummary": "Chest+Back / Shoulders+Arms / Legs × 2",
+  "equipment": {
+    "dumbbell": {
+      "label": "Dumbbells"
+    },
+    "bench": {
+      "label": "Bench"
+    },
+    "pull_up_bar": {
+      "label": "Pull-up bar"
+    },
+    "bands": {
+      "label": "Bands"
+    },
+    "kettlebell": {
+      "label": "Kettlebell"
+    },
+    "barbell": {
+      "label": "Barbell and plates"
+    },
+    "box": {
+      "label": "Box or step"
+    },
+    "stability_ball": {
+      "label": "Stability ball"
+    },
+    "medicine_ball": {
+      "label": "Medicine ball"
+    },
+    "foam_roller": {
+      "label": "Foam roller"
+    },
+    "rings": {
+      "label": "Rings"
+    },
+    "ab_wheel": {
+      "label": "Ab wheel"
+    },
+    "jump_rope": {
+      "label": "Jump rope"
+    }
+  },
+  "injuries": {
+    "shoulder": {
+      "label": "Shoulder"
+    },
+    "lower_back": {
+      "label": "Lower back"
+    },
+    "knee": {
+      "label": "Knee"
+    },
+    "wrist_elbow": {
+      "label": "Wrist / elbow"
+    },
+    "hip": {
+      "label": "Hip"
+    }
+  },
+  "priorityMuscles": {
+    "upper_chest": {
+      "label": "Upper chest"
+    },
+    "back_vtaper": {
+      "label": "Lats / V-taper"
+    },
+    "glutes_hams": {
+      "label": "Glutes / hamstrings"
+    },
+    "arms": {
+      "label": "Arms"
+    },
+    "shoulders": {
+      "label": "Shoulders"
+    },
+    "quads": {
+      "label": "Quads"
+    }
+  },
+  "sports": {
+    "futebol_futsal": {
+      "label": "Football (soccer)"
+    },
+    "corrida": {
+      "label": "Running"
+    },
+    "padel_tenis": {
+      "label": "Padel / Tennis"
+    },
+    "boxe_lutas": {
+      "label": "Boxing / Combat"
+    },
+    "basquetebol": {
+      "label": "Basketball"
+    },
+    "natacao": {
+      "label": "Swimming"
+    },
+    "ciclismo": {
+      "label": "Cycling"
+    },
+    "outro": {
+      "label": "Other"
+    }
+  },
+  "sportIntensities": {
+    "recreational": {
+      "label": "Leisure / Recreational"
+    },
+    "moderate": {
+      "label": "Moderate"
+    },
+    "competitive": {
+      "label": "Competitive / High performance"
+    }
+  },
+  "sessionOrders": {
+    "gym_first": {
+      "label": "Before the sport"
+    },
+    "sport_first": {
+      "label": "After the sport"
+    },
+    "split_hours": {
+      "label": "At completely separate times"
+    }
+  },
+  "footballPositions": {
+    "gk": {
+      "label": "Goalkeeper"
+    },
+    "def": {
+      "label": "Defender"
+    },
+    "mid": {
+      "label": "Midfielder"
+    },
+    "fwd": {
+      "label": "Forward"
+    }
+  },
+  "verdict": {
+    "incomplete": "Pick the sport, the days and the level so AB Coach can tune your week.",
+    "football": "Football Mode: I plan the week around the match. No heavy legs the day before, on match day or the day after, and I add prevention work for hamstrings and adductors.",
+    "highImpact": "I'll protect your knees and ankles: no heavy legs the day before or on sport days, with at least 48h of recovery before the next game.",
+    "overlap": "Double session detected: I cut accessory volume and remove high lower-back fatigue exercises on shared days.",
+    "competitive": "Competitive level noted: I'll balance your lifting load with your high-performance routine.",
+    "default": "I'll adjust your plan with mobility and prevention work specific to your sport."
+  },
+  "coach": {
+    "goalSimple": {
+      "hypertrophy": "Sets of 8 to 12 reps on the main exercises, with 1 to 2 minutes of rest.",
+      "strength": "Short, heavy sets of 5 to 8 reps, with up to 3 minutes of rest.",
+      "fat_loss": "Longer sets, up to 20 reps, with short rests.",
+      "conditioning": "Fast training: sets of 10 to 15 reps and short rests."
+    },
+    "levelSimple": {
+      "beginner": "You always stop 2 to 3 reps before you can't do any more, and you start with 2 to 3 sets per exercise."
+    },
+    "goal": {
+      "hypertrophy": "Compounds for 8 to 12 reps, isolation for 10 to 15 and 75 to 150 s of rest.",
+      "strength": "Heavy basics for 5 to 8 reps with up to 3 minutes of rest.",
+      "fat_loss": "Isolation for 12 to 20 reps and short rests of 60 to 120 s.",
+      "conditioning": "Compounds for 10 to 15 reps and 45 to 90 s of rest: dense training."
+    },
+    "level": {
+      "beginner": "You always stop 2 to 3 reps short of failure and start with 2 to 3 sets per exercise.",
+      "intermediate": "You work 1 or 2 reps from failure, with 3 sets per exercise.",
+      "advanced": "You go to 1 rep from failure and do 4 sets on the heavy basics."
+    },
+    "body": "Your weight becomes the first entry in your progress.",
+    "protect": "I'll protect your {{zones}}: exercises that load that area come out of the plan.",
+    "priority": "More volume for {{muscles}}.",
+    "minutes": "In {{minutes}} min you fit {{exercises}} exercises and {{sets}} sets per session.",
+    "minutesGym": "In a full gym, {{minutes}} min fits {{exercises}} exercises and {{sets}} sets per session.",
+    "location": "Here, your plan has {{exercises}} exercises and {{sets}} sets per session."
+  },
+  "sixDaySplit": "6-day split",
+  "homeEquipmentQuestion": "What do you have at home?",
+  "sport": {
+    "yes": "Yes, I do",
+    "yesHint": "I'll fit the days and load to your sport",
+    "no": "No, just lifting",
+    "sports": "Sport(s)",
+    "otherPlaceholder": "Which sport?",
+    "days": "Sport days",
+    "daysAria": "Sport days in the week",
+    "dayOn": "Sport day",
+    "dayOff": "No sport",
+    "matchDay": "Match day",
+    "matchDayLower": "match day",
+    "teamDays": "The other days you marked count as team training.",
+    "position": "Position",
+    "intensity": "Intensity level",
+    "sessionOrder": "On shared days, lifting happens"
+  },
+  "repClasses": {
+    "heavy": {
+      "label": "Heavy",
+      "simple": "Heavy"
+    },
+    "compound": {
+      "label": "Compound",
+      "simple": "Main"
+    },
+    "isolation": {
+      "label": "Isolation",
+      "simple": "Detail"
+    }
+  },
+  "timeline": {
+    "start": {
+      "label": "Start"
+    },
+    "sixMonths": {
+      "label": "6 months"
+    },
+    "twoYears": {
+      "label": "2 years"
+    },
+    "fivePlus": {
+      "label": "5+ years"
+    }
+  },
+  "catalog": {
+    "loading": "Reading the catalogue",
+    "available": "{{available}} of {{total}} exercises available here",
+    "all": "Catalogue of {{total}} exercises"
+  },
+  "body": {
+    "age": "Age",
+    "years": "years",
+    "ageText": "{{age}} years",
+    "weight": "Weight",
+    "bodyWeight": "Body weight",
+    "height": "Height",
+    "metricAria": "Measurement to adjust",
+    "tapeHint": "Drag or flick the tape.",
+    "unit": "Unit",
+    "gender": "Gender",
+    "genderHint": "· optional, only on your profile",
+    "genderAria": "Gender (optional)"
+  },
+  "weekMap": {
+    "noHeavyLegs": "No heavy legs",
+    "aria": "Week map: gym and sport",
+    "gym": "Gym",
+    "sport": "Sport",
+    "shared_one": "{{count}} shared day, marked with a ring.",
+    "shared_other": "{{count}} shared days, marked with a ring.",
+    "noShared": "No shared days.",
+    "gymOnly": "Gym only, for now.",
+    "legend": "M: match. Shield: no heavy legs."
+  },
+  "focusMap": {
+    "focus": "Focus",
+    "pain": "Pain",
+    "frontAria": "Body, front",
+    "backAria": "Body, back",
+    "modeAria": "Map mode",
+    "front": "Front",
+    "back": "Back",
+    "painHint": "Tap where you have pain or an injury.",
+    "focusHint": "Tap the muscles to prioritise, up to {{max}}.",
+    "painAria": "Injuries or pain",
+    "focusAria": "Priority muscles",
+    "painList": "Areas to protect: {{list}}",
+    "noPain": "No pain",
+    "focusList": "Priorities: {{list}}",
+    "noFocus": "No priorities"
+  },
+  "goalStage": {
+    "restAria": "{{seconds}} seconds of rest on compounds",
+    "restUnset": "Rest not set",
+    "rest": "Rest",
+    "repsPerSet": "Reps per set",
+    "repSpectrum": "Rep range",
+    "reps": "Reps",
+    "aria": "Main goal"
+  },
+  "trimmer": {
+    "exercises": "exercises",
+    "setsPerSession": "sets per session",
+    "aria": "Minutes per session",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "firstWorkout": "Your first workout",
+    "andMore": "and {{count}} more"
+  },
+  "weekPainter": {
+    "daysPerWeek_one": "day per week",
+    "daysPerWeek_other": "days per week",
+    "aria": "Training days: drag or tap to paint",
+    "train": "training",
+    "rest": "rest",
+    "shortcutAria": "Shortcut: days per week",
+    "orPick": "Or pick",
+    "minTwo": "One more day, at least 2."
+  },
+  "levelStage": {
+    "level": "Level",
+    "example": "Example on a heavy exercise",
+    "setsReserve": "<sets>{{sets}}</sets> sets · <rir>{{rir}}</rir> in reserve",
+    "gridAria": "{{sets}} sets, stopping {{rir}} reps short of failure",
+    "set": "Set {{n}}",
+    "legend": "Filled: reps you do. Outlined: reps left in reserve.",
+    "hint": "Tap how long you've been training."
+  },
+  "passport": {
+    "summary_one": "{{goal}}, {{level}}. {{count}} day of {{minutes}} min.",
+    "summary_other": "{{goal}}, {{level}}. {{count}} days of {{minutes}} min.",
+    "split": "Split",
+    "focus": "Focus",
+    "location": "Place",
+    "title": "Your plan",
+    "building": "Building your plan",
+    "fewSeconds": "A few seconds.",
+    "weekAria_one": "{{count}} training day in the week",
+    "weekAria_other": "{{count}} training days in the week",
+    "buildingWeek": "Building the week",
+    "weeklySets": "sets per week",
+    "exercises": "exercises",
+    "start": "Start the plan",
+    "buildingShort": "Building",
+    "medical": "AB Fitness doesn't replace a doctor. If you have an injury, illness or any doubts, talk to a health professional before you start. <link>Read the medical notice</link>"
+  }
+}

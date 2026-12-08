@@ -4,6 +4,7 @@
  * e o gerador de planos. Nada de números decorativos.
  */
 import { PRESCRIPTION_TABLES } from '../../engine/prescription.js';
+import { localized } from '../../i18n/tr.js';
 
 const { REP_TABLE, RIR_TABLE, START_SETS } = PRESCRIPTION_TABLES;
 
@@ -12,11 +13,11 @@ export const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 /* ---------- Objetivo: espectro de repetições e descanso ---------- */
 
 export const REP_AXIS = { min: 1, max: 20 };
-export const REP_CLASSES = [
+export const REP_CLASSES = localized('onboarding:repClasses', [
   { id: 'heavy', label: 'Pesado', simple: 'Pesados' },
   { id: 'compound', label: 'Composto', simple: 'Principais' },
   { id: 'isolation', label: 'Isolamento', simple: 'Detalhe' }
-];
+], ['label', 'simple']);
 
 /** { heavy: { min, max, rest }, compound, isolation } para o objetivo (null sem objetivo). */
 export function goalSignature(goal) {
@@ -44,12 +45,12 @@ export const LEVEL_ZONES = [
   { id: 'intermediate', from: 0.3, to: 0.62 },
   { id: 'advanced', from: 0.62, to: 1 }
 ];
-export const TIMELINE_MARKS = [
-  { at: 0, label: 'Começo' },
-  { at: 0.3, label: '6 meses' },
-  { at: 0.62, label: '2 anos' },
-  { at: 1, label: '5+ anos' }
-];
+export const TIMELINE_MARKS = localized('onboarding:timeline', [
+  { id: 'start', at: 0, label: 'Começo' },
+  { id: 'sixMonths', at: 0.3, label: '6 meses' },
+  { id: 'twoYears', at: 0.62, label: '2 anos' },
+  { id: 'fivePlus', at: 1, label: '5+ anos' }
+]);
 
 export function levelAt(position) {
   const p = clamp(position, 0, 1);

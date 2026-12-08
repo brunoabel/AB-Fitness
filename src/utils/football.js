@@ -6,6 +6,7 @@
  * - Pernas pesadas fora de MD-1, MD e MD+1.
  */
 import { localDateKey } from './dateKey.js';
+import { localized } from '../i18n/tr.js';
 
 export const FOOTBALL_SPORT_ID = 'futebol_futsal';
 export const FOOTBALL_SESSIONS_KEY = 'ab_football_sessions_v1';
@@ -14,12 +15,12 @@ export const SRPE_TO_AU = 0.45;
 /** sRPE para estímulo muscular local (utils/muscleFatigue.js): jogo de 90 min a RPE 8 ≈ 7,5 */
 export const SRPE_TO_STIMULUS = 1 / 96;
 
-export const FOOTBALL_POSITIONS = [
+export const FOOTBALL_POSITIONS = localized('onboarding:footballPositions', [
   { id: 'gk', label: 'Guarda-redes' },
   { id: 'def', label: 'Defesa' },
   { id: 'mid', label: 'Médio' },
   { id: 'fwd', label: 'Avançado' }
-];
+]);
 
 export const SESSION_KINDS = [
   { id: 'team_training', label: 'Treino de equipa', defaultMinutes: 75, defaultRpe: 6 },

@@ -3,6 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { LEVELS, labelOf } from '../profileSchema';
 import { LEVEL_ZONES, TIMELINE_MARKS, levelAt, levelGrid, positionForLevel } from '../stageMath';
 import { triggerHaptic } from '../../../utils/audio';
+import { tr } from '../../../i18n/tr.js';
+import { Trans } from 'react-i18next';
 
 const SPRING = { type: 'spring', stiffness: 320, damping: 32 };
 const REPS_PER_SET = 8;
@@ -69,7 +71,7 @@ export default function LevelStage({ value, onSelect }) {
     <div className="space-y-5">
       {/* Linha do tempo */}
       <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-4 pt-4 pb-3">
-        <div className="flex justify-between gap-2 -mt-2" role="radiogroup" aria-label="Nível">
+        <div className="flex justify-between gap-2 -mt-2" role="radiogroup" aria-label={tr('onboarding:levelStage.level')}>
           {LEVEL_ZONES.map((z) => (
             <button
               key={z.id}
@@ -89,11 +91,11 @@ export default function LevelStage({ value, onSelect }) {
           ref={trackRef}
           role="slider"
           tabIndex={0}
-          aria-label="Há quanto tempo treinas"
+          aria-label={tr('onboarding:steps.level.title')}
           aria-valuemin={0}
           aria-valuemax={2}
           aria-valuenow={Math.max(0, LEVEL_ZONES.findIndex((z) => z.id === value))}
-          aria-valuetext={value ? labelOf(LEVELS, value) : 'Por escolher'}
+          aria-valuetext={value ? labelOf(LEVELS, value) : tr('onboarding:unset')}
           data-gesture-ignore
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -126,7 +128,7 @@ export default function LevelStage({ value, onSelect }) {
         <div className="relative h-4" aria-hidden="true">
           {TIMELINE_MARKS.map((m) => (
             <span
-              key={m.label}
+              key={m.id}
               className="absolute text-[11px] tabular-nums text-zinc-500 whitespace-nowrap"
               style={{ left: `${m.at * 100}%`, transform: m.at === 0 ? 'none' : m.at === 1 ? 'translateX(-100%)' : 'translateX(-50%)' }}
             >
@@ -139,15 +141,15 @@ export default function LevelStage({ value, onSelect }) {
       {/* Grelha: séries iniciais nos básicos pesados, com as repetições de reserva vazadas */}
       <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-4 py-4" aria-live="polite">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-[12px] font-medium text-zinc-500">Exemplo num exercício pesado</p>
+          <p className="text-[12px] font-medium text-zinc-500">{tr('onboarding:levelStage.example')}</p>
           {grid && (
             <p className="text-[12px] tabular-nums text-zinc-300">
-              <span className="font-bold text-white">{grid.sets}</span> séries · reserva <span className="font-bold text-pro">{grid.rir}</span>
+              <Trans i18nKey="onboarding:levelStage.setsReserve" values={{ sets: grid.sets, rir: grid.rir }} components={{ sets: <span className="font-bold text-white" />, rir: <span className="font-bold text-pro" /> }} />
             </p>
           )}
         </div>
         {grid ? (
-          <div className="mt-3 space-y-1.5" role="img" aria-label={`${grid.sets} séries, a parar ${grid.rir} repetições antes da falha`}>
+          <div className="mt-3 space-y-1.5" role="img" aria-label={tr('onboarding:levelStage.gridAria', { sets: grid.sets, rir: grid.rir })}>
             <AnimatePresence initial={false}>
               {Array.from({ length: grid.sets }, (_, s) => (
                 <motion.div
@@ -159,7 +161,7 @@ export default function LevelStage({ value, onSelect }) {
                   transition={SPRING}
                   className="flex items-center gap-1.5"
                 >
-                  <span className="w-12 shrink-0 text-[12px] font-medium text-zinc-500">Série {s + 1}</span>
+                  <span className="w-12 shrink-0 text-[12px] font-medium text-zinc-500">{tr('onboarding:levelStage.set', { n: s + 1 })}</span>
                   {Array.from({ length: REPS_PER_SET }, (_, r) => {
                     const reserve = r >= REPS_PER_SET - grid.rir;
                     return (
@@ -174,10 +176,10 @@ export default function LevelStage({ value, onSelect }) {
                 </motion.div>
               ))}
             </AnimatePresence>
-            <p className="pt-1 text-[11px] text-zinc-500">Cheio: repetições que fazes. Vazado: as que ficam de reserva.</p>
+            <p className="pt-1 text-[11px] text-zinc-500">{tr('onboarding:levelStage.legend')}</p>
           </div>
         ) : (
-          <p className="mt-2 text-[13px] text-zinc-400">Toca no tempo que já treinas.</p>
+          <p className="mt-2 text-[13px] text-zinc-400">{tr('onboarding:levelStage.hint')}</p>
         )}
       </div>
     </div>

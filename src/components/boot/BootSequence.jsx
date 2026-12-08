@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { animate, motion, useAnimate, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { LOGO_STROKES, LOGO_STROKE_WIDTH, LOGO_VIEWBOX } from './logoPaths';
 import { BARBELL_VIEWBOX, BAR_FILL, PLATES, SHAFT, SLEEVE, STOP, mirrorX } from './barbell';
@@ -29,12 +30,13 @@ const DIPS = [5, 3.5, 2, 1];
  * continua o movimento a partir do retângulo dela (onFinish recebe esse retângulo).
  */
 export default function BootSequence({ onFinish, handoff = false }) {
+  const { t } = useTranslation('auth');
   const reduce = useReducedMotion();
   const [scope, run] = useAnimate();
   const [ready, setReady] = useState(false);
   const doneRef = useRef(false);
   const kg = useMotionValue(0);
-  const kgText = useTransform(kg, (v) => `${Math.round(v)} kg na barra`);
+  const kgText = useTransform(kg, (v) => t('boot.kgOnBar', { kg: Math.round(v) }));
 
   const finish = () => {
     if (doneRef.current) return;
@@ -145,10 +147,10 @@ export default function BootSequence({ onFinish, handoff = false }) {
       </div>
 
       <motion.p className="caption mt-10 h-6 text-body text-zinc-400 tabular-nums" aria-live="polite">
-        {ready ? 'Pronto para treinar' : kgText}
+        {ready ? t('boot.ready') : kgText}
       </motion.p>
 
-      <p className="skip absolute bottom-[calc(env(safe-area-inset-bottom,0px)+28px)] text-[13px] text-zinc-500">Toque para saltar</p>
+      <p className="skip absolute bottom-[calc(env(safe-area-inset-bottom,0px)+28px)] text-[13px] text-zinc-500">{t('boot.tapToSkip')}</p>
     </div>
   );
 }

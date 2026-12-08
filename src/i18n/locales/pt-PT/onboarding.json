@@ -1,0 +1,512 @@
+{
+  "of": "de",
+  "close": "Fechar",
+  "previousStep": "Etapa anterior",
+  "continue": "Continuar",
+  "chooseOption": "Escolhe uma opção",
+  "generatePlan": "Gerar o meu plano",
+  "dialogAria": "Avaliação inicial do AB Coach",
+  "planFailed": "Não foi possível gerar o teu plano. Tenta novamente.",
+  "syncFailedNote": "Perfil guardado neste aparelho. A sincronização com a conta falhou e volta a ser tentada na próxima abertura.",
+  "minutesOver75": "mais de 75",
+  "unset": "Por escolher",
+  "more": "Mais",
+  "less": "Menos",
+  "range": "{{min}} a {{max}}",
+  "intro": {
+    "hello": "Olá. Sou o AB Coach.",
+    "helloName": "Olá, {{name}}. Sou o AB Coach.",
+    "title_one": "{{word}} pergunta. Depois, o teu plano.",
+    "title_other": "{{word}} perguntas. Depois, o teu plano.",
+    "body": "Carga, volume, dias e descanso saem das tuas respostas.",
+    "listAria": "O que vou perguntar",
+    "start": "Começar",
+    "topics": {
+      "level": "Experiência",
+      "goal": "Objetivo",
+      "body": "Corpo",
+      "frequency": "Dias",
+      "sport": "Outro desporto",
+      "minutes": "Tempo",
+      "location": "Local",
+      "restrictions": "Zonas a proteger"
+    },
+    "import": {
+      "action": "Importar histórico do Hevy ou Strong",
+      "duplicates_one": "O treino deste ficheiro já estava guardado.",
+      "duplicates_other": "Os {{count}} treinos deste ficheiro já estavam guardados.",
+      "none": "Nenhum treino novo encontrado no ficheiro.",
+      "done_one": "{{count}} treino ({{sets}} séries) importado da {{source}}. Já vamos usar as tuas cargas.",
+      "done_other": "{{count}} treinos ({{sets}} séries) importados da {{source}}. Já vamos usar as tuas cargas.",
+      "failed": "Não foi possível ler o ficheiro CSV selecionado."
+    },
+    "countWords": {
+      "6": "Seis",
+      "7": "Sete",
+      "8": "Oito",
+      "9": "Nove",
+      "10": "Dez"
+    }
+  },
+  "steps": {
+    "level": {
+      "title": "Há quanto tempo treinas?",
+      "sub": "Toca ou arrasta na linha."
+    },
+    "goal": {
+      "title": "Qual é o teu objetivo principal?",
+      "sub": "Muda as repetições e as pausas do teu treino."
+    },
+    "body": {
+      "title": "Idade, peso e altura",
+      "sub": "Toca num valor e arrasta a fita."
+    },
+    "frequency": {
+      "title": "Em que dias treinas?",
+      "sub": "Toca ou arrasta pelos dias."
+    },
+    "sport": {
+      "title": "Praticas outro desporto?",
+      "sub": "Assim a musculação não tira recuperação ao teu desporto."
+    },
+    "minutes": {
+      "title": "Quanto tempo tens por sessão?",
+      "sub": "Arrasta o fim da sessão e vê o que cabe."
+    },
+    "location": {
+      "title": "Onde vais treinar?",
+      "sub": "Cada ponto é um exercício que dá para fazer lá."
+    },
+    "restrictions": {
+      "title": "Foco e zonas a proteger",
+      "sub": "Toca no corpo: músculos a destacar ou zonas com dor. Opcional."
+    }
+  },
+  "genders": {
+    "male": {
+      "label": "Masculino"
+    },
+    "female": {
+      "label": "Feminino"
+    },
+    "other": {
+      "label": "Prefiro não dizer"
+    }
+  },
+  "goals": {
+    "hypertrophy": {
+      "label": "Hipertrofia",
+      "hint": "Massa muscular e volume de treino"
+    },
+    "strength": {
+      "label": "Força",
+      "hint": "Cargas máximas nos movimentos básicos"
+    },
+    "fat_loss": {
+      "label": "Recomposição",
+      "hint": "Perder gordura e manter músculo"
+    },
+    "conditioning": {
+      "label": "Condicionamento",
+      "hint": "Fôlego, densidade e resistência"
+    }
+  },
+  "levels": {
+    "beginner": {
+      "label": "Iniciante",
+      "hint": "Menos de 6 meses de treino consistente"
+    },
+    "intermediate": {
+      "label": "Intermédio",
+      "hint": "6 meses a 2 anos"
+    },
+    "advanced": {
+      "label": "Avançado",
+      "hint": "Mais de 2 anos, técnica sólida"
+    }
+  },
+  "locations": {
+    "gym": {
+      "label": "Ginásio completo",
+      "hint": "Máquinas, barras, cabos e halteres"
+    },
+    "home_gym": {
+      "label": "Casa com equipamento",
+      "hint": "Halteres, elásticos e barra fixa"
+    },
+    "bodyweight": {
+      "label": "Só peso corporal",
+      "hint": "Calistenia, sem equipamento"
+    }
+  },
+  "weekDays": {
+    "0": {
+      "letter": "S",
+      "short": "Seg",
+      "name": "Segunda-feira"
+    },
+    "1": {
+      "letter": "T",
+      "short": "Ter",
+      "name": "Terça-feira"
+    },
+    "2": {
+      "letter": "Q",
+      "short": "Qua",
+      "name": "Quarta-feira"
+    },
+    "3": {
+      "letter": "Q",
+      "short": "Qui",
+      "name": "Quinta-feira"
+    },
+    "4": {
+      "letter": "S",
+      "short": "Sex",
+      "name": "Sexta-feira"
+    },
+    "5": {
+      "letter": "S",
+      "short": "Sáb",
+      "name": "Sábado"
+    },
+    "6": {
+      "letter": "D",
+      "short": "Dom",
+      "name": "Domingo"
+    }
+  },
+  "splitSimple": {
+    "2": "Corpo inteiro, 2 treinos diferentes",
+    "3": "Corpo inteiro, 3 treinos diferentes",
+    "4": "Metade de cima e metade de baixo do corpo, 2 vezes por semana",
+    "5": "Empurrar, puxar e pernas, mais um dia de cima e um de baixo",
+    "6": "Empurrar, puxar e pernas, 2 vezes por semana"
+  },
+  "arnoldSummary": "Peito+Costas / Ombros+Braços / Pernas × 2",
+  "equipment": {
+    "dumbbell": {
+      "label": "Halteres"
+    },
+    "bench": {
+      "label": "Banco"
+    },
+    "pull_up_bar": {
+      "label": "Barra fixa"
+    },
+    "bands": {
+      "label": "Elásticos"
+    },
+    "kettlebell": {
+      "label": "Kettlebell"
+    },
+    "barbell": {
+      "label": "Barra e anilhas"
+    },
+    "box": {
+      "label": "Caixa ou degrau"
+    },
+    "stability_ball": {
+      "label": "Bola suíça"
+    },
+    "medicine_ball": {
+      "label": "Bola medicinal"
+    },
+    "foam_roller": {
+      "label": "Rolo de espuma"
+    },
+    "rings": {
+      "label": "Argolas"
+    },
+    "ab_wheel": {
+      "label": "Roda abdominal"
+    },
+    "jump_rope": {
+      "label": "Corda de saltar"
+    }
+  },
+  "injuries": {
+    "shoulder": {
+      "label": "Ombro"
+    },
+    "lower_back": {
+      "label": "Lombar"
+    },
+    "knee": {
+      "label": "Joelho"
+    },
+    "wrist_elbow": {
+      "label": "Punho / cotovelo"
+    },
+    "hip": {
+      "label": "Quadril"
+    }
+  },
+  "priorityMuscles": {
+    "upper_chest": {
+      "label": "Peitoral superior"
+    },
+    "back_vtaper": {
+      "label": "Dorsal / V-taper"
+    },
+    "glutes_hams": {
+      "label": "Glúteos / posterior"
+    },
+    "arms": {
+      "label": "Braços"
+    },
+    "shoulders": {
+      "label": "Ombros"
+    },
+    "quads": {
+      "label": "Quadríceps"
+    }
+  },
+  "sports": {
+    "futebol_futsal": {
+      "label": "Futebol"
+    },
+    "corrida": {
+      "label": "Corrida / Running"
+    },
+    "padel_tenis": {
+      "label": "Padel / Ténis"
+    },
+    "boxe_lutas": {
+      "label": "Boxe / Lutas"
+    },
+    "basquetebol": {
+      "label": "Basquetebol"
+    },
+    "natacao": {
+      "label": "Natação"
+    },
+    "ciclismo": {
+      "label": "Ciclismo"
+    },
+    "outro": {
+      "label": "Outro"
+    }
+  },
+  "sportIntensities": {
+    "recreational": {
+      "label": "Lazer / Recreativo"
+    },
+    "moderate": {
+      "label": "Moderado"
+    },
+    "competitive": {
+      "label": "Competitivo / Alta Performance"
+    }
+  },
+  "sessionOrders": {
+    "gym_first": {
+      "label": "Antes do desporto"
+    },
+    "sport_first": {
+      "label": "Depois do desporto"
+    },
+    "split_hours": {
+      "label": "Em momentos totalmente separados"
+    }
+  },
+  "footballPositions": {
+    "gk": {
+      "label": "Guarda-redes"
+    },
+    "def": {
+      "label": "Defesa"
+    },
+    "mid": {
+      "label": "Médio"
+    },
+    "fwd": {
+      "label": "Avançado"
+    }
+  },
+  "verdict": {
+    "incomplete": "Escolhe a modalidade, os dias e o nível para o AB Coach calibrar a tua semana.",
+    "football": "Modo Futebol: organizo a semana à volta do jogo. Nada de pernas pesadas na véspera, no dia do jogo e no dia seguinte, e junto prevenção para posteriores e adutores.",
+    "highImpact": "Vou proteger os teus joelhos e tornozelos: nada de pernas pesadas na véspera ou no dia do desporto, com pelo menos 48h de recuperação até à próxima partida.",
+    "overlap": "Sessão dupla detetada: reduzo o volume acessório e removo exercícios de alta fadiga lombar nos dias partilhados.",
+    "competitive": "Nível competitivo registado: vou equilibrar a carga de musculação com a tua rotina de alta performance.",
+    "default": "Vou ajustar o teu plano com mobilidade e prevenção específicas para a tua modalidade."
+  },
+  "coach": {
+    "goalSimple": {
+      "hypertrophy": "Séries de 8 a 12 repetições nos exercícios principais, com pausas de 1 a 2 minutos.",
+      "strength": "Séries curtas e pesadas, de 5 a 8 repetições, com pausas até 3 minutos.",
+      "fat_loss": "Séries mais longas, até 20 repetições, com pausas curtas.",
+      "conditioning": "Treino rápido: séries de 10 a 15 repetições e pausas curtas."
+    },
+    "levelSimple": {
+      "beginner": "Paras sempre 2 a 3 repetições antes de não conseguires mais, e começas com 2 a 3 séries por exercício."
+    },
+    "goal": {
+      "hypertrophy": "Compostos de 8 a 12 repetições, isolamento de 10 a 15 e descansos de 75 a 150 s.",
+      "strength": "Básicos pesados de 5 a 8 repetições com descanso até 3 minutos.",
+      "fat_loss": "Isolamento de 12 a 20 repetições e descansos curtos, de 60 a 120 s.",
+      "conditioning": "Compostos de 10 a 15 repetições e descansos de 45 a 90 s: treino denso."
+    },
+    "level": {
+      "beginner": "Paras sempre 2 a 3 repetições antes da falha e começas com 2 a 3 séries por exercício.",
+      "intermediate": "Trabalhas a 1 ou 2 repetições da falha, com 3 séries por exercício.",
+      "advanced": "Vais até 1 repetição da falha e fazes 4 séries nos básicos pesados."
+    },
+    "body": "O peso fica como o primeiro registo da tua evolução.",
+    "protect": "Protejo {{zones}}: os exercícios que carregam essa zona saem do plano.",
+    "priority": "Mais volume para {{muscles}}.",
+    "minutes": "Com {{minutes}} min cabem {{exercises}} exercícios e {{sets}} séries por sessão.",
+    "minutesGym": "Num ginásio completo, com {{minutes}} min cabem {{exercises}} exercícios e {{sets}} séries por sessão.",
+    "location": "Neste local, o teu plano leva {{exercises}} exercícios e {{sets}} séries por sessão."
+  },
+  "sixDaySplit": "Divisão de 6 dias",
+  "homeEquipmentQuestion": "O que tens em casa?",
+  "sport": {
+    "yes": "Sim, pratico",
+    "yesHint": "Ajusto os dias e a carga à tua modalidade",
+    "no": "Não, só musculação",
+    "sports": "Modalidade(s)",
+    "otherPlaceholder": "Qual modalidade?",
+    "days": "Dias de desporto",
+    "daysAria": "Dias de desporto na semana",
+    "dayOn": "Dia de desporto",
+    "dayOff": "Sem desporto",
+    "matchDay": "Dia do jogo",
+    "matchDayLower": "dia do jogo",
+    "teamDays": "Os outros dias marcados contam como treinos de equipa.",
+    "position": "Posição",
+    "intensity": "Nível de intensidade",
+    "sessionOrder": "Nos dias partilhados, a musculação é feita"
+  },
+  "repClasses": {
+    "heavy": {
+      "label": "Pesado",
+      "simple": "Pesados"
+    },
+    "compound": {
+      "label": "Composto",
+      "simple": "Principais"
+    },
+    "isolation": {
+      "label": "Isolamento",
+      "simple": "Detalhe"
+    }
+  },
+  "timeline": {
+    "start": {
+      "label": "Começo"
+    },
+    "sixMonths": {
+      "label": "6 meses"
+    },
+    "twoYears": {
+      "label": "2 anos"
+    },
+    "fivePlus": {
+      "label": "5+ anos"
+    }
+  },
+  "catalog": {
+    "loading": "A ler o catálogo",
+    "available": "{{available}} de {{total}} exercícios disponíveis neste local",
+    "all": "Catálogo de {{total}} exercícios"
+  },
+  "body": {
+    "age": "Idade",
+    "years": "anos",
+    "ageText": "{{age}} anos",
+    "weight": "Peso",
+    "bodyWeight": "Peso corporal",
+    "height": "Altura",
+    "metricAria": "Medida a ajustar",
+    "tapeHint": "Arrasta ou lança a fita.",
+    "unit": "Unidade",
+    "gender": "Género",
+    "genderHint": "· opcional, só no teu perfil",
+    "genderAria": "Género (opcional)"
+  },
+  "weekMap": {
+    "noHeavyLegs": "Sem pernas pesadas",
+    "aria": "Mapa da semana: ginásio e desporto",
+    "gym": "Ginásio",
+    "sport": "Desporto",
+    "shared_one": "{{count}} dia partilhado, marcado com anel.",
+    "shared_other": "{{count}} dias partilhados, marcados com anel.",
+    "noShared": "Sem dias partilhados.",
+    "gymOnly": "Só ginásio, por agora.",
+    "legend": "J: jogo. Escudo: sem pernas pesadas."
+  },
+  "focusMap": {
+    "focus": "Foco",
+    "pain": "Dores",
+    "frontAria": "Corpo de frente",
+    "backAria": "Corpo de costas",
+    "modeAria": "Modo do mapa",
+    "front": "Frente",
+    "back": "Costas",
+    "painHint": "Toca onde tens dor ou lesão.",
+    "focusHint": "Toca nos músculos a destacar, até {{max}}.",
+    "painAria": "Lesões ou dores",
+    "focusAria": "Músculos prioritários",
+    "painList": "Zonas a proteger: {{list}}",
+    "noPain": "Sem dores",
+    "focusList": "Prioridades: {{list}}",
+    "noFocus": "Sem prioridades"
+  },
+  "goalStage": {
+    "restAria": "Descanso de {{seconds}} segundos nos compostos",
+    "restUnset": "Descanso por definir",
+    "rest": "Pausa",
+    "repsPerSet": "Repetições por série",
+    "repSpectrum": "Espectro de repetições",
+    "reps": "Reps",
+    "aria": "Objetivo principal"
+  },
+  "trimmer": {
+    "exercises": "exercícios",
+    "setsPerSession": "séries por sessão",
+    "aria": "Minutos por sessão",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos",
+    "firstWorkout": "O teu primeiro treino",
+    "andMore": "e mais {{count}}"
+  },
+  "weekPainter": {
+    "daysPerWeek_one": "dia por semana",
+    "daysPerWeek_other": "dias por semana",
+    "aria": "Dias de treino: arrasta ou toca para pintar",
+    "train": "treino",
+    "rest": "descanso",
+    "shortcutAria": "Atalho: dias por semana",
+    "orPick": "Ou escolhe",
+    "minTwo": "Mais um dia, no mínimo 2."
+  },
+  "levelStage": {
+    "level": "Nível",
+    "example": "Exemplo num exercício pesado",
+    "setsReserve": "<sets>{{sets}}</sets> séries · reserva <rir>{{rir}}</rir>",
+    "gridAria": "{{sets}} séries, a parar {{rir}} repetições antes da falha",
+    "set": "Série {{n}}",
+    "legend": "Cheio: repetições que fazes. Vazado: as que ficam de reserva.",
+    "hint": "Toca no tempo que já treinas."
+  },
+  "passport": {
+    "summary_one": "{{goal}}, {{level}}. {{count}} dia de {{minutes}} min.",
+    "summary_other": "{{goal}}, {{level}}. {{count}} dias de {{minutes}} min.",
+    "split": "Divisão",
+    "focus": "Foco",
+    "location": "Local",
+    "title": "O teu plano",
+    "building": "A montar o teu plano",
+    "fewSeconds": "Uns segundos.",
+    "weekAria_one": "{{count}} dia de treino na semana",
+    "weekAria_other": "{{count}} dias de treino na semana",
+    "buildingWeek": "A montar a semana",
+    "weeklySets": "séries por semana",
+    "exercises": "exercícios",
+    "start": "Começar o plano",
+    "buildingShort": "A montar",
+    "medical": "A AB Fitness não substitui um médico. Se tens uma lesão, doença ou dúvidas, fala com um profissional de saúde antes de começar. <link>Ler o aviso médico</link>"
+  }
+}

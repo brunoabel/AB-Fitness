@@ -1,6 +1,7 @@
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { ChevronLeft, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import ProtocolPassport from './ProtocolPassport';
 import CoachIntro from './CoachIntro';
 import { CALIBRATION_STEPS, coachLineFor } from './calibrationSteps';
@@ -48,6 +49,7 @@ function reducer(state, action) {
  * @param {{ userId?: string, userName?: string, onComplete: Function, onPlanReady?: Function, onClose?: Function }} props
  */
 export default function OnboardingCoach({ userId, userName, onComplete, onPlanReady, onClose }) {
+  const { t } = useTranslation('onboarding');
   const [{ step, dir, profile }, dispatch] = useReducer(reducer, undefined, () => ({
     step: 0,
     dir: 1,
@@ -147,14 +149,14 @@ export default function OnboardingCoach({ userId, userName, onComplete, onPlanRe
         saveBodyEntry({ date: todayISO(), weight: Number(finalProfile.weightKg) });
       }
       const result = await saveFitnessProfile(userId, finalProfile);
-      if (result.error) notes.push('Perfil guardado neste aparelho. A sincronização com a conta falhou e volta a ser tentada na próxima abertura.');
+      if (result.error) notes.push(t('syncFailedNote'));
       await new Promise((r) => setTimeout(r, Math.max(0, MIN_BUILD_MS - (Date.now() - started))));
       setBuild({ ready: true, plan, notes });
       onPlanReady?.(plan);
       trackFunnel('onboarding_done', { reason: finalProfile.primaryGoal, days: finalProfile.daysPerWeek });
     } catch {
       setBuild(null);
-      setSubmitError('Não foi possível gerar o teu plano. Tenta novamente.');
+      setSubmitError(t('planFailed'));
     }
   };
 
@@ -167,7 +169,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onPlanRe
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="fixed inset-0 z-[70] bg-app text-zinc-100 flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-label="Avaliação inicial do AB Coach">
+      <div className="fixed inset-0 z-[70] bg-app text-zinc-100 flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-label={t('dialogAria')}>
         {intro ? (
           <CoachIntro userName={userName} onClose={close} onStart={() => setIntro(false)} />
         ) : build ? (
@@ -176,14 +178,14 @@ export default function OnboardingCoach({ userId, userName, onComplete, onPlanRe
           <>
             <header className="relative z-10 shrink-0 px-4 pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-2 max-w-md mx-auto w-full">
               <div className="flex items-center justify-between h-11">
-                <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label="Etapa anterior" className="w-11 h-11 -ml-2.5 rounded-xl flex items-center justify-center text-zinc-400 hover:text-zinc-100 disabled:opacity-0 cursor-pointer">
+                <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label={t('previousStep')} className="w-11 h-11 -ml-2.5 rounded-xl flex items-center justify-center text-zinc-400 hover:text-zinc-100 disabled:opacity-0 cursor-pointer">
                   <ChevronLeft className="w-5 h-5" strokeWidth={1.75} />
                 </button>
                 <span className="text-[13px] font-medium tabular-nums text-zinc-400">
-                  <span className="text-zinc-100">{step + 1}</span> de {TOTAL}
+                  <span className="text-zinc-100">{step + 1}</span> {t('of')} {TOTAL}
                 </span>
                 {close ? (
-                  <button type="button" onClick={close} aria-label="Fechar" className="w-11 h-11 -mr-2.5 rounded-xl flex items-center justify-center text-zinc-500 hover:text-zinc-100 cursor-pointer">
+                  <button type="button" onClick={close} aria-label={t('close')} className="w-11 h-11 -mr-2.5 rounded-xl flex items-center justify-center text-zinc-500 hover:text-zinc-100 cursor-pointer">
                     <X className="w-5 h-5" strokeWidth={1.75} />
                   </button>
                 ) : <span className="w-11" />}
@@ -235,7 +237,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onPlanRe
                 whileTap={valid ? { scale: 0.98 } : undefined}
                 className={`max-w-md mx-auto w-full min-h-[56px] rounded-full font-bold text-body flex items-center justify-center cursor-pointer disabled:cursor-not-allowed ${valid ? 'bg-primary text-app' : 'bg-surface-2 text-zinc-500'}`}
               >
-                {isLast ? 'Gerar o meu plano' : valid ? 'Continuar' : 'Escolhe uma opção'}
+                {isLast ? t('generatePlan') : valid ? t('continue') : t('chooseOption')}
               </motion.button>
             </footer>
           </>

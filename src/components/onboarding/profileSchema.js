@@ -35,38 +35,41 @@
  * @property {'gk'|'def'|'mid'|'fwd'|null} [footballPosition]
  */
 
-export const GENDERS = [
+import { localized, localizedMap, tr } from '../../i18n/tr.js';
+
+// Textos em src/i18n/locales/<idioma>/onboarding.json (os literais abaixo são a referência PT-PT)
+export const GENDERS = localized('onboarding:genders', [
   { id: 'male', label: 'Masculino', icon: 'Mars' },
   { id: 'female', label: 'Feminino', icon: 'Venus' },
   { id: 'other', label: 'Prefiro não dizer', icon: 'CircleDashed' }
-];
+]);
 
 /** `intensity` (1–4) alimenta as barras de carga dos cartões. */
-export const GOALS = [
+export const GOALS = localized('onboarding:goals', [
   { id: 'hypertrophy', label: 'Hipertrofia', hint: 'Massa muscular e volume de treino', icon: 'Dumbbell', intensity: 3 },
   { id: 'strength', label: 'Força', hint: 'Cargas máximas nos movimentos básicos', icon: 'Weight', intensity: 4 },
   { id: 'fat_loss', label: 'Recomposição', hint: 'Perder gordura e manter músculo', icon: 'Flame', intensity: 2 },
   { id: 'conditioning', label: 'Condicionamento', hint: 'Fôlego, densidade e resistência', icon: 'HeartPulse', intensity: 3 }
-];
+], ['label', 'hint']);
 
-export const LEVELS = [
+export const LEVELS = localized('onboarding:levels', [
   { id: 'beginner', label: 'Iniciante', hint: 'Menos de 6 meses de treino consistente', icon: 'Sprout', intensity: 1 },
   { id: 'intermediate', label: 'Intermédio', hint: '6 meses a 2 anos', icon: 'TrendingUp', intensity: 2 },
   { id: 'advanced', label: 'Avançado', hint: 'Mais de 2 anos, técnica sólida', icon: 'Trophy', intensity: 4 }
-];
+], ['label', 'hint']);
 
 /** `environments`: ambientes do catálogo de exercícios disponíveis em cada local. */
-export const LOCATIONS = [
+export const LOCATIONS = localized('onboarding:locations', [
   { id: 'gym', label: 'Ginásio completo', hint: 'Máquinas, barras, cabos e halteres', icon: 'Building2', environments: ['gym', 'home_minimal', 'home_no_equip'] },
   { id: 'home_gym', label: 'Casa com equipamento', hint: 'Halteres, elásticos e barra fixa', icon: 'House', environments: ['home_minimal', 'home_no_equip'] },
   { id: 'bodyweight', label: 'Só peso corporal', hint: 'Calistenia, sem equipamento', icon: 'PersonStanding', environments: ['home_no_equip'] }
-];
+], ['label', 'hint']);
 
 /** Dias de treino por frequência, segundo o gerador (0 = segunda … 6 = domingo). */
 export const TRAINING_DAYS = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] };
 
 /** Metadados dos 7 dias da semana (0 = segunda ... 6 = domingo; dayId espelha Date.getDay()). */
-export const WEEK_DAYS = [
+export const WEEK_DAYS = localized('onboarding:weekDays', [
   { index: 0, dayId: 1, letter: 'S', short: 'Seg', name: 'Segunda-feira' },
   { index: 1, dayId: 2, letter: 'T', short: 'Ter', name: 'Terça-feira' },
   { index: 2, dayId: 3, letter: 'Q', short: 'Qua', name: 'Quarta-feira' },
@@ -74,7 +77,7 @@ export const WEEK_DAYS = [
   { index: 4, dayId: 5, letter: 'S', short: 'Sex', name: 'Sexta-feira' },
   { index: 5, dayId: 6, letter: 'S', short: 'Sáb', name: 'Sábado' },
   { index: 6, dayId: 0, letter: 'D', short: 'Dom', name: 'Domingo' }
-];
+], ['letter', 'short', 'name']);
 
 export const formatTrainingDays = (days) => {
   if (!Array.isArray(days) || days.length === 0) return '';
@@ -94,13 +97,13 @@ export const SPLIT_SUMMARY = {
 };
 
 /** Mesma divisão que SPLIT_SUMMARY, em português simples — usada para quem é iniciante. */
-export const SPLIT_SUMMARY_SIMPLE = {
+export const SPLIT_SUMMARY_SIMPLE = localizedMap('onboarding:splitSimple', {
   2: 'Corpo inteiro, 2 treinos diferentes',
   3: 'Corpo inteiro, 3 treinos diferentes',
   4: 'Metade de cima e metade de baixo do corpo, 2 vezes por semana',
   5: 'Empurrar, puxar e pernas, mais um dia de cima e um de baixo',
   6: 'Empurrar, puxar e pernas, 2 vezes por semana'
-};
+});
 
 export const DAYS = [2, 3, 4, 5, 6];
 export const MINUTES = [45, 60, 75];
@@ -109,7 +112,7 @@ export const MINUTES = [45, 60, 75];
 export const SPLIT_BY_DAYS = { 2: 'full_body', 3: 'full_body', 4: 'upper_lower', 5: 'ppl', 6: 'ppl' };
 
 /** Equipamento em casa (ids iguais aos de src/engine/exerciseMeta.js EQUIPMENT_ITEMS). */
-export const HOME_EQUIPMENT = [
+export const HOME_EQUIPMENT = localized('onboarding:equipment', [
   { id: 'dumbbell', label: 'Halteres' },
   { id: 'bench', label: 'Banco' },
   { id: 'pull_up_bar', label: 'Barra fixa' },
@@ -123,30 +126,30 @@ export const HOME_EQUIPMENT = [
   { id: 'rings', label: 'Argolas' },
   { id: 'ab_wheel', label: 'Roda abdominal' },
   { id: 'jump_rope', label: 'Corda de saltar' }
-];
+]);
 /** Pré-seleção ao escolher "Casa com equipamento" (o utilizador ajusta). */
 export const DEFAULT_HOME_EQUIPMENT = ['dumbbell', 'bench', 'pull_up_bar', 'bands'];
 
-export const INJURIES = [
+export const INJURIES = localized('onboarding:injuries', [
   { id: 'shoulder', label: 'Ombro' },
   { id: 'lower_back', label: 'Lombar' },
   { id: 'knee', label: 'Joelho' },
   { id: 'wrist_elbow', label: 'Punho / cotovelo' },
   { id: 'hip', label: 'Quadril' }
-];
+]);
 
-export const PRIORITY_MUSCLES = [
+export const PRIORITY_MUSCLES = localized('onboarding:priorityMuscles', [
   { id: 'upper_chest', label: 'Peitoral superior' },
   { id: 'back_vtaper', label: 'Dorsal / V-taper' },
   { id: 'glutes_hams', label: 'Glúteos / posterior' },
   { id: 'arms', label: 'Braços' },
   { id: 'shoulders', label: 'Ombros' },
   { id: 'quads', label: 'Quadríceps' }
-];
+]);
 export const MAX_PRIORITY = 2;
 
 /** Catálogo de modalidades do screening de atleta híbrido. */
-export const SPORTS = [
+export const SPORTS = localized('onboarding:sports', [
   { id: 'futebol_futsal', label: 'Futebol' },
   { id: 'corrida', label: 'Corrida / Running' },
   { id: 'padel_tenis', label: 'Padel / Ténis' },
@@ -155,19 +158,19 @@ export const SPORTS = [
   { id: 'natacao', label: 'Natação' },
   { id: 'ciclismo', label: 'Ciclismo' },
   { id: 'outro', label: 'Outro' }
-];
+]);
 
-export const SPORT_INTENSITIES = [
+export const SPORT_INTENSITIES = localized('onboarding:sportIntensities', [
   { id: 'recreational', label: 'Lazer / Recreativo' },
   { id: 'moderate', label: 'Moderado' },
   { id: 'competitive', label: 'Competitivo / Alta Performance' }
-];
+]);
 
-export const SESSION_ORDERS = [
+export const SESSION_ORDERS = localized('onboarding:sessionOrders', [
   { id: 'gym_first', label: 'Antes do desporto' },
   { id: 'sport_first', label: 'Depois do desporto' },
   { id: 'split_hours', label: 'Em momentos totalmente separados' }
-];
+]);
 
 /** Desportos de alto impacto nos membros inferiores: disparam a regra anti-fadiga de pernas. */
 export const HIGH_IMPACT_LEG_SPORTS = ['futebol_futsal', 'corrida', 'padel_tenis', 'basquetebol'];
@@ -194,25 +197,25 @@ export function overlapSportDays(profile) {
 export function sportVerdict(profile) {
   if (profile.hasSport !== true) return null;
   if (!profile.sports?.length || !profile.sportDays?.length || !profile.sportIntensity) {
-    return 'Escolhe a modalidade, os dias e o nível para o AB Coach calibrar a tua semana.';
+    return tr('onboarding:verdict.incomplete');
   }
   const highImpact = profile.sports.some((s) => HIGH_IMPACT_LEG_SPORTS.includes(s));
   const risky = profile.sportIntensity !== 'recreational';
   const overlap = overlapSportDays(profile);
 
   if (profile.sports.includes('futebol_futsal') && Number.isInteger(profile.footballMatchDay)) {
-    return 'Modo Futebol: organizo a semana à volta do jogo. Nada de pernas pesadas na véspera, no dia do jogo e no dia seguinte, e junto prevenção para posteriores e adutores.';
+    return tr('onboarding:verdict.football');
   }
   if (highImpact && risky) {
-    return 'Vou proteger os teus joelhos e tornozelos: nada de pernas pesadas na véspera ou no dia do desporto, com pelo menos 48h de recuperação até à próxima partida.';
+    return tr('onboarding:verdict.highImpact');
   }
   if (overlap.length > 0) {
-    return 'Sessão dupla detetada: reduzo o volume acessório e removo exercícios de alta fadiga lombar nos dias partilhados.';
+    return tr('onboarding:verdict.overlap');
   }
   if (profile.sportIntensity === 'competitive') {
-    return 'Nível competitivo registado: vou equilibrar a carga de musculação com a tua rotina de alta performance.';
+    return tr('onboarding:verdict.competitive');
   }
-  return 'Vou ajustar o teu plano com mobilidade e prevenção específicas para a tua modalidade.';
+  return tr('onboarding:verdict.default');
 }
 
 /** @type {FitnessProfile} */

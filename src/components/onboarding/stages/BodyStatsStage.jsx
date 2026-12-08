@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { GENDERS } from '../profileSchema';
 import { triggerHaptic } from '../../../utils/audio';
 import TapeRuler from './TapeRuler';
+import { tr } from '../../../i18n/tr.js';
 
 const LB = 2.20462;
 const IN = 2.54;
@@ -25,15 +26,15 @@ export default function BodyStatsStage({ profile, set, units, setUnits }) {
   const heightShown = ft ? Math.round(heightCm / IN) : Math.round(heightCm);
 
   const metrics = [
-    { id: 'age', label: 'Idade', value: String(age), unit: 'anos' },
-    { id: 'weight', label: 'Peso', value: lbs ? String(weightShown) : weightShown.toFixed(1).replace('.', ','), unit: units.weight },
-    { id: 'height', label: 'Altura', value: ft ? fmtFt(heightShown) : String(heightShown), unit: ft ? '' : 'cm' }
+    { id: 'age', label: tr('onboarding:body.age'), value: String(age), unit: tr('onboarding:body.years') },
+    { id: 'weight', label: tr('onboarding:body.weight'), value: lbs ? String(weightShown) : weightShown.toLocaleString(tr('common:localeTag'), { minimumFractionDigits: 1, maximumFractionDigits: 1 }), unit: units.weight },
+    { id: 'height', label: tr('onboarding:body.height'), value: ft ? fmtFt(heightShown) : String(heightShown), unit: ft ? '' : 'cm' }
   ];
 
   const tape = {
-    age: { label: 'Idade', value: age, min: 14, max: 90, step: 1, px: 16, majorEvery: 5, labelEvery: 5, fmt: (v) => String(v), text: `${age} anos`, onChange: (v) => set('age', v) },
+    age: { label: tr('onboarding:body.age'), value: age, min: 14, max: 90, step: 1, px: 16, majorEvery: 5, labelEvery: 5, fmt: (v) => String(v), text: tr('onboarding:body.ageText', { age }), onChange: (v) => set('age', v) },
     weight: {
-      label: 'Peso corporal',
+      label: tr('onboarding:body.bodyWeight'),
       value: weightShown,
       min: lbs ? 77 : 35,
       max: lbs ? 507 : 230,
@@ -46,7 +47,7 @@ export default function BodyStatsStage({ profile, set, units, setUnits }) {
       onChange: (v) => set('weightKg', lbs ? Math.round((v / LB) * 10) / 10 : v)
     },
     height: {
-      label: 'Altura',
+      label: tr('onboarding:body.height'),
       value: heightShown,
       min: ft ? 47 : 120,
       max: ft ? 90 : 230,
@@ -69,7 +70,7 @@ export default function BodyStatsStage({ profile, set, units, setUnits }) {
   return (
     <div className="space-y-5">
       {/* Três medidas: tocar escolhe qual a fita ajusta */}
-      <div role="tablist" aria-label="Medida a ajustar" className="grid grid-cols-3 gap-2">
+      <div role="tablist" aria-label={tr('onboarding:body.metricAria')} className="grid grid-cols-3 gap-2">
         {metrics.map((m) => {
           const on = metric === m.id;
           return (
@@ -112,9 +113,9 @@ export default function BodyStatsStage({ profile, set, units, setUnits }) {
           onChange={tape.onChange}
         />
         <div className="flex items-center justify-between gap-3 min-h-[36px]">
-          <span className="text-[12px] text-zinc-400">Arrasta ou lança a fita.</span>
+          <span className="text-[12px] text-zinc-400">{tr('onboarding:body.tapeHint')}</span>
           {unitOptions && (
-            <div role="radiogroup" aria-label="Unidade" className="flex p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
+            <div role="radiogroup" aria-label={tr('onboarding:body.unit')} className="flex p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
               {unitOptions.items.map((u) => {
                 const on = units[unitOptions.key] === u.id;
                 return (
@@ -138,9 +139,9 @@ export default function BodyStatsStage({ profile, set, units, setUnits }) {
       {/* Género: opcional, só referência */}
       <div className="space-y-2">
         <p className="text-[12px] font-medium text-zinc-400">
-          Género <span className="normal-case tracking-normal font-medium text-zinc-500">· opcional, só no teu perfil</span>
+          {tr('onboarding:body.gender')} <span className="normal-case tracking-normal font-medium text-zinc-500">{tr('onboarding:body.genderHint')}</span>
         </p>
-        <div role="radiogroup" aria-label="Género (opcional)" className="grid grid-cols-3 gap-2">
+        <div role="radiogroup" aria-label={tr('onboarding:body.genderAria')} className="grid grid-cols-3 gap-2">
           {GENDERS.map((g) => {
             const on = profile.gender === g.id;
             return (

@@ -5,6 +5,7 @@ import { LOCATIONS } from '../profileSchema';
 import { LOCATION_ENVIRONMENTS, availableCount, catalogDots } from '../stageMath';
 import { triggerHaptic } from '../../../utils/audio';
 import AnimatedCount from './AnimatedCount';
+import { tr } from '../../../i18n/tr.js';
 
 const ICONS = { Building2, House, PersonStanding };
 const SPRING = { type: 'spring', stiffness: 320, damping: 32 };
@@ -34,14 +35,14 @@ export default function CatalogMatrix({ counts, value, onSelect, children }) {
               disponíveis
             </span>
           </p>
-          <span className="pb-1 text-[12px] font-medium text-zinc-500 tabular-nums">{total ? '' : 'A ler o catálogo'}</span>
+          <span className="pb-1 text-[12px] font-medium text-zinc-500 tabular-nums">{total ? '' : tr('onboarding:catalog.loading')}</span>
         </div>
 
         <div
           className="mt-3 grid gap-[3px]"
           style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}
           role="img"
-          aria-label={value ? `${available} de ${total} exercícios disponíveis neste local` : `Catálogo de ${total} exercícios`}
+          aria-label={value ? tr('onboarding:catalog.available', { available, total }) : tr('onboarding:catalog.all', { total })}
         >
           {dots.map((env, i) => {
             const on = lit.has(env);
@@ -58,7 +59,7 @@ export default function CatalogMatrix({ counts, value, onSelect, children }) {
         </div>
       </div>
 
-      <div role="radiogroup" aria-label="Onde vais treinar" className="grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label={tr('onboarding:steps.location.title')} className="grid grid-cols-3 gap-2">
         {LOCATIONS.map((l, i) => {
           const Icon = ICONS[l.icon];
           const on = value === l.id;

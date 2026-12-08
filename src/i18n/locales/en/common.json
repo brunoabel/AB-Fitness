@@ -1,0 +1,11 @@
+{
+  "bootFailed": "AB Fitness couldn't open.",
+  "retry": "Try again",
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "offline": "No internet connection. Check your network and try again.",
+    "timeout": "The connection took too long. Try again."
+  },
+  "localeTag": "en",
+  "guestName": "Guest Athlete"
+}

@@ -9,12 +9,16 @@ import { isRepeatedSignupResponse } from '../utils/vipPass.js';
 import { publicOrigin, isNativeApp } from '../platform/native.js';
 import SocialConsentGate, { needsSocialConsentCheck } from '../components/legal/SocialConsentGate';
 import { appleCredential, nativeWebAuth, NATIVE_REDIRECT_URL } from '../platform/socialAuth.js';
+import { tr } from '../i18n/tr.js';
 const GUEST_STORAGE_KEY = 'ab_fitness_guest_mode_v1';
 const GUEST_USER = Object.freeze({
   id: GUEST_USER_ID,
   email: 'atleta@abfitness.app',
   user_metadata: {
-    full_name: 'Atleta Convidado'
+    // Nome no idioma da app, lido na hora
+    get full_name() {
+      return tr('common:guestName');
+    }
   }
 });
 const hasStoredGuestFlag = () => {

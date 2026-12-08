@@ -5,6 +5,7 @@ import { GOALS } from '../profileSchema';
 import { REP_AXIS, REP_CLASSES, goalSignature, repBand } from '../stageMath';
 import { triggerHaptic } from '../../../utils/audio';
 import AnimatedCount from './AnimatedCount';
+import { tr } from '../../../i18n/tr.js';
 
 const ICONS = { Dumbbell, Weight, Flame, HeartPulse };
 const SPRING = { type: 'spring', stiffness: 320, damping: 32 };
@@ -17,7 +18,7 @@ function RestRing({ seconds }) {
   const c = 2 * Math.PI * r;
   const t = seconds ? seconds / REST_MAX : 0;
   return (
-    <div className="relative w-[68px] h-[68px] shrink-0" role="img" aria-label={seconds ? `Descanso de ${seconds} segundos nos compostos` : 'Descanso por definir'}>
+    <div className="relative w-[68px] h-[68px] shrink-0" role="img" aria-label={seconds ? tr('onboarding:goalStage.restAria', { seconds }) : tr('onboarding:goalStage.restUnset')}>
       <svg viewBox="0 0 68 68" className="w-full h-full -rotate-90">
         <circle cx="34" cy="34" r={r} fill="none" className="stroke-white/[0.08]" strokeWidth="5" />
         <motion.circle
@@ -37,7 +38,7 @@ function RestRing({ seconds }) {
       <span className="absolute inset-0 flex items-center justify-center leading-none">
         <AnimatedCount value={seconds || 0} format={(n) => (seconds ? `${n}s` : '-')} className="font-display text-[15px] font-bold text-white" />
       </span>
-      <span className="absolute -bottom-4 inset-x-0 text-center text-[12px] font-medium text-zinc-500">Pausa</span>
+      <span className="absolute -bottom-4 inset-x-0 text-center text-[12px] font-medium text-zinc-500">{tr('onboarding:goalStage.rest')}</span>
     </div>
   );
 }
@@ -56,7 +57,7 @@ export default function GoalStage({ value, onSelect, simple = false }) {
       <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-4 pt-4 pb-3" aria-live="polite">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[12px] font-medium text-zinc-400">{simple ? 'Repetições por série' : 'Espectro de repetições'}</p>
+            <p className="text-[12px] font-medium text-zinc-400">{simple ? tr('onboarding:goalStage.repsPerSet') : tr('onboarding:goalStage.repSpectrum')}</p>
           </div>
           <RestRing seconds={sig?.compound.rest} />
         </div>
@@ -76,7 +77,7 @@ export default function GoalStage({ value, onSelect, simple = false }) {
                   />
                 </span>
                 <span className="w-[52px] shrink-0 text-right text-[12px] font-semibold tabular-nums text-white">
-                  {sig ? `${sig[cls.id].min} a ${sig[cls.id].max}` : '-'}
+                  {sig ? tr('onboarding:range', { min: sig[cls.id].min, max: sig[cls.id].max }) : '-'}
                 </span>
               </div>
             );
@@ -85,7 +86,7 @@ export default function GoalStage({ value, onSelect, simple = false }) {
 
         {/* Eixo das repetições, alinhado com as faixas */}
         <div className="mt-1.5 flex items-center gap-3" aria-hidden="true">
-          <span className="w-[74px] shrink-0 text-[12px] font-medium text-zinc-500">Reps</span>
+          <span className="w-[74px] shrink-0 text-[12px] font-medium text-zinc-500">{tr('onboarding:goalStage.reps')}</span>
           <span className="relative flex-1 h-4">
             {AXIS_TICKS.map((n) => (
               <span key={n} className="absolute text-[11px] tabular-nums text-zinc-500 -translate-x-1/2" style={{ left: `${((n - REP_AXIS.min) / span) * 100}%` }}>
@@ -97,7 +98,7 @@ export default function GoalStage({ value, onSelect, simple = false }) {
         </div>
       </div>
 
-      <div role="radiogroup" aria-label="Objetivo principal" className="grid grid-cols-2 gap-2.5">
+      <div role="radiogroup" aria-label={tr('onboarding:goalStage.aria')} className="grid grid-cols-2 gap-2.5">
         {GOALS.map((g, i) => {
           const Icon = ICONS[g.icon];
           const on = value === g.id;

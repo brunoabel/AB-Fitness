@@ -5,11 +5,12 @@ import { BODY } from '../../recovery/bodyPaths';
 import { INJURIES, MAX_PRIORITY, PRIORITY_MUSCLES, labelOf } from '../profileSchema';
 import { INJURY_REGIONS, PRIORITY_REGIONS, regionTarget, regionsFor } from '../stageMath';
 import { triggerHaptic } from '../../../utils/audio';
+import { tr } from '../../../i18n/tr.js';
 
 const SPRING = { type: 'spring', stiffness: 320, damping: 32 };
 const MODES = [
-  { id: 'focus', label: 'Foco' },
-  { id: 'pain', label: 'Dores' }
+  { id: 'focus', get label() { return tr('onboarding:focusMap.focus'); } },
+  { id: 'pain', get label() { return tr('onboarding:focusMap.pain'); } }
 ];
 
 function Figure({ view, focusSet, painSet, mode, onRegion, reduce }) {
@@ -17,7 +18,7 @@ function Figure({ view, focusSet, painSet, mode, onRegion, reduce }) {
   const regions = useMemo(() => Object.entries(body.regions), [body]);
   const usable = new Set(Object.values(mode === 'pain' ? INJURY_REGIONS : PRIORITY_REGIONS).flat());
   return (
-    <svg viewBox={body.viewBox} className="w-full h-auto select-none" role="group" aria-label={view === 'front' ? 'Corpo de frente' : 'Corpo de costas'}>
+    <svg viewBox={body.viewBox} className="w-full h-auto select-none" role="group" aria-label={view === 'front' ? tr('onboarding:focusMap.frontAria') : tr('onboarding:focusMap.backAria')}>
       <g fill="var(--color-surface-3)" stroke="var(--color-app)" strokeWidth="3" strokeLinejoin="round">
         {body.neutral.map((d, i) => <path key={i} d={d} />)}
       </g>
@@ -86,7 +87,7 @@ export default function BodyFocusMap({ profile, set }) {
 
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="Modo do mapa" className="grid grid-cols-2 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
+      <div role="tablist" aria-label={tr('onboarding:focusMap.modeAria')} className="grid grid-cols-2 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
         {MODES.map((m) => {
           const on = mode === m.id;
           return (
@@ -123,14 +124,14 @@ export default function BodyFocusMap({ profile, set }) {
           {['front', 'back'].map((view) => (
             <div key={view} className="flex flex-col items-center">
               <Figure view={view} focusSet={focusSet} painSet={painSet} mode={mode} onRegion={onRegion} reduce={reduce} />
-              <span className="mt-1 text-[12px] font-medium text-zinc-500">{view === 'front' ? 'Frente' : 'Costas'}</span>
+              <span className="mt-1 text-[12px] font-medium text-zinc-500">{view === 'front' ? tr('onboarding:focusMap.front') : tr('onboarding:focusMap.back')}</span>
             </div>
           ))}
         </div>
-        <p className="mt-1 text-center text-[12px] text-zinc-400">{mode === 'pain' ? 'Toca onde tens dor ou lesão.' : `Toca nos músculos a destacar, até ${MAX_PRIORITY}.`}</p>
+        <p className="mt-1 text-center text-[12px] text-zinc-400">{mode === 'pain' ? tr('onboarding:focusMap.painHint') : tr('onboarding:focusMap.focusHint', { max: MAX_PRIORITY })}</p>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label={mode === 'pain' ? 'Lesões ou dores' : 'Músculos prioritários'}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={mode === 'pain' ? tr('onboarding:focusMap.painAria') : tr('onboarding:focusMap.focusAria')}>
         {chips.map((c) => {
           const on = isOn(c.id);
           return (
@@ -157,8 +158,8 @@ export default function BodyFocusMap({ profile, set }) {
       </div>
       <span className="sr-only" aria-live="polite">
         {mode === 'pain'
-          ? injuries.length ? `Zonas a proteger: ${injuries.map((id) => labelOf(INJURIES, id)).join(', ')}` : 'Sem dores'
-          : priority.length ? `Prioridades: ${priority.map((id) => labelOf(PRIORITY_MUSCLES, id)).join(', ')}` : 'Sem prioridades'}
+          ? injuries.length ? tr('onboarding:focusMap.painList', { list: injuries.map((id) => labelOf(INJURIES, id)).join(', ') }) : tr('onboarding:focusMap.noPain')
+          : priority.length ? tr('onboarding:focusMap.focusList', { list: priority.map((id) => labelOf(PRIORITY_MUSCLES, id)).join(', ') }) : tr('onboarding:focusMap.noFocus')}
       </span>
     </div>
   );

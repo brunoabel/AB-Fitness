@@ -19,13 +19,14 @@ import SessionTrimmer, { useSessionPreview } from './stages/SessionTrimmer';
 import CatalogMatrix from './stages/CatalogMatrix';
 import BodyFocusMap from './stages/BodyFocusMap';
 import { triggerHaptic } from '../../utils/audio';
+import { localized, localizedMap, tr } from '../../i18n/tr.js';
 
 const SPRING = { type: 'spring', stiffness: 300, damping: 28 };
-const ARNOLD_SUMMARY = 'Peito+Costas / Ombros+Braços / Pernas × 2';
+const ARNOLD_SUMMARY = () => tr('onboarding:arnoldSummary');
 
 /** Para quem é iniciante, troca a nomenclatura inglesa (Push/Pull/Legs, Upper/Lower) por português simples. */
 export const splitSummaryOf = (p) => {
-  if (p.daysPerWeek === 6 && p.splitPreference === 'arnold') return ARNOLD_SUMMARY;
+  if (p.daysPerWeek === 6 && p.splitPreference === 'arnold') return ARNOLD_SUMMARY();
   const table = isBeginnerProfile(p) ? SPLIT_SUMMARY_SIMPLE : SPLIT_SUMMARY;
   return table[p.daysPerWeek];
 };
@@ -34,35 +35,36 @@ export const splitSummaryOf = (p) => {
  * O que o AB Coach diz a cada escolha. Só frases cobertas pelo motor (src/engine/prescription.js REP_TABLE,
  * RIR_TABLE e START_SETS; bodyPortfolio; lesões e prioridades passadas ao gerador).
  */
-const GOAL_COACH_SIMPLE = {
+const GOAL_COACH_SIMPLE = localizedMap('onboarding:coach.goalSimple', {
   hypertrophy: 'Séries de 8 a 12 repetições nos exercícios principais, com pausas de 1 a 2 minutos.',
   strength: 'Séries curtas e pesadas, de 5 a 8 repetições, com pausas até 3 minutos.',
   fat_loss: 'Séries mais longas, até 20 repetições, com pausas curtas.',
   conditioning: 'Treino rápido: séries de 10 a 15 repetições e pausas curtas.'
-};
-const LEVEL_COACH_SIMPLE = {
+});
+const LEVEL_COACH_SIMPLE = localizedMap('onboarding:coach.levelSimple', {
   beginner: 'Paras sempre 2 a 3 repetições antes de não conseguires mais, e começas com 2 a 3 séries por exercício.'
-};
-const GOAL_COACH = {
+});
+const GOAL_COACH = localizedMap('onboarding:coach.goal', {
   hypertrophy: 'Compostos de 8 a 12 repetições, isolamento de 10 a 15 e descansos de 75 a 150 s.',
   strength: 'Básicos pesados de 5 a 8 repetições com descanso até 3 minutos.',
   fat_loss: 'Isolamento de 12 a 20 repetições e descansos curtos, de 60 a 120 s.',
   conditioning: 'Compostos de 10 a 15 repetições e descansos de 45 a 90 s: treino denso.'
-};
-const LEVEL_COACH = {
+});
+const LEVEL_COACH = localizedMap('onboarding:coach.level', {
   beginner: 'Paras sempre 2 a 3 repetições antes da falha e começas com 2 a 3 séries por exercício.',
   intermediate: 'Trabalhas a 1 ou 2 repetições da falha, com 3 séries por exercício.',
   advanced: 'Vais até 1 repetição da falha e fazes 4 séries nos básicos pesados.'
-};
+});
 const coachFor = {
   goal: (p) => (isBeginnerProfile(p) ? GOAL_COACH_SIMPLE : GOAL_COACH)[p.primaryGoal] || null,
   level: (p) => LEVEL_COACH_SIMPLE[p.experienceLevel] || LEVEL_COACH[p.experienceLevel] || null,
-  body: (p) => (Number(p.weightKg) > 0 ? 'O peso fica como o primeiro registo da tua evolução.' : null),
+  body: (p) => (Number(p.weightKg) > 0 ? tr('onboarding:coach.body') : null),
   restrictions: (p) => {
     const inj = Array.isArray(p.injuries) ? p.injuries : [];
     const pri = Array.isArray(p.priorityMuscles) ? p.priorityMuscles : [];
-    if (inj.length) return `Protejo ${inj.map((id) => labelOf(INJURIES, id).toLowerCase()).join(' e ')}: os exercícios que carregam essa zona saem do plano.`;
-    if (pri.length) return `Mais volume para ${pri.map((id) => labelOf(PRIORITY_MUSCLES, id).toLowerCase()).join(' e ')}.`;
+    const list = (ids, src) => new Intl.ListFormat(tr('common:localeTag'), { type: 'conjunction' }).format(ids.map((id) => labelOf(src, id).toLowerCase()));
+    if (inj.length) return tr('onboarding:coach.protect', { zones: list(inj, INJURIES) });
+    if (pri.length) return tr('onboarding:coach.priority', { muscles: list(pri, PRIORITY_MUSCLES) });
     return null;
   }
 };
@@ -88,13 +90,13 @@ coachFor.minutes = (p) => {
   if (!p.sessionMinutes) return null;
   const st = statsFor(p);
   if (!st?.exercises) return null;
-  const where = p.trainingLocation ? '' : 'Num ginásio completo, c';
-  return `${where || 'C'}om ${p.sessionMinutes === 75 ? 'mais de 75' : p.sessionMinutes} min cabem ${st.exercises} exercícios e ${st.sets} séries por sessão.`;
+  const minutes = p.sessionMinutes === 75 ? tr('onboarding:minutesOver75') : p.sessionMinutes;
+  return tr(p.trainingLocation ? 'onboarding:coach.minutes' : 'onboarding:coach.minutesGym', { minutes, exercises: st.exercises, sets: st.sets });
 };
 coachFor.location = (p) => {
   if (!p.trainingLocation) return null;
   const st = statsFor(p);
-  return st?.exercises ? `Neste local, o teu plano leva ${st.exercises} exercícios e ${st.sets} séries por sessão.` : null;
+  return st?.exercises ? tr('onboarding:coach.location', { exercises: st.exercises, sets: st.sets }) : null;
 };
 
 export const coachLineFor = (stepId, profile) => coachFor[stepId]?.(profile) || null;
@@ -105,7 +107,7 @@ function FrequencyStage({ profile, set }) {
       <WeekPainter profile={profile} set={set} summary={splitSummaryOf} />
       {profile.daysPerWeek === 6 && (
         <Segmented
-          label="Divisão de 6 dias"
+          label={tr('onboarding:sixDaySplit')}
           value={profile.splitPreference === 'arnold' ? 'arnold' : 'auto'}
           onChange={(v) => set('splitPreference', v)}
           options={[{ id: 'auto', label: 'Push / Pull / Legs' }, { id: 'arnold', label: 'Arnold Split' }]}
@@ -158,7 +160,7 @@ function LocationStage({ profile, set }) {
         {atHome && (
           <motion.div key="equip" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={SPRING} className="overflow-hidden">
             <div className="space-y-2.5 pt-1">
-              <MicroLabel>O que tens em casa?</MicroLabel>
+              <MicroLabel>{tr('onboarding:homeEquipmentQuestion')}</MicroLabel>
               <div className="grid grid-cols-2 gap-2">
                 {HOME_EQUIPMENT.map((o) => (
                   <Chip key={o.id} label={o.label} selected={equipment.includes(o.id)} onToggle={() => toggle(o.id)} />
@@ -194,9 +196,9 @@ function SportScreeningControl({ profile, set }) {
   return (
     <div className="space-y-6">
       <SportWeekMap profile={profile} />
-      <div role="radiogroup" aria-label="Praticas outro desporto?" className="space-y-2.5">
-        <OptionCard option={{ id: true, label: 'Sim, pratico', hint: 'Ajusto os dias e a carga à tua modalidade', icon: 'Trophy' }} selected={profile.hasSport === true} onSelect={() => chooseHasSport(true)} />
-        <OptionCard option={{ id: false, label: 'Não, só musculação', icon: 'Dumbbell' }} selected={profile.hasSport === false} onSelect={() => chooseHasSport(false)} />
+      <div role="radiogroup" aria-label={tr('onboarding:steps.sport.title')} className="space-y-2.5">
+        <OptionCard option={{ id: true, label: tr('onboarding:sport.yes'), hint: tr('onboarding:sport.yesHint'), icon: 'Trophy' }} selected={profile.hasSport === true} onSelect={() => chooseHasSport(true)} />
+        <OptionCard option={{ id: false, label: tr('onboarding:sport.no'), icon: 'Dumbbell' }} selected={profile.hasSport === false} onSelect={() => chooseHasSport(false)} />
       </div>
 
       <AnimatePresence initial={false}>
@@ -204,7 +206,7 @@ function SportScreeningControl({ profile, set }) {
           <motion.div key="sport-layers" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={SPRING} className="overflow-hidden">
             <div className="space-y-6 pt-1">
               <div className="space-y-2.5">
-                <MicroLabel>Modalidade(s)</MicroLabel>
+                <MicroLabel>{tr('onboarding:sport.sports')}</MicroLabel>
                 <div className="grid grid-cols-2 gap-2">
                   {SPORTS.map((o) => (
                     <Chip key={o.id} label={o.label} selected={sports.includes(o.id)} onToggle={() => toggleSport(o.id)} />
@@ -217,7 +219,7 @@ function SportScreeningControl({ profile, set }) {
                         type="text"
                         value={profile.otherSport || ''}
                         onChange={(e) => set('otherSport', e.target.value)}
-                        placeholder="Qual modalidade?"
+                        placeholder={tr('onboarding:sport.otherPlaceholder')}
                         className="w-full min-h-[48px] mt-2 px-4 rounded-2xl bg-surface-2 border border-white/[0.07] text-base text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-accent-hover"
                       />
                     </motion.div>
@@ -229,8 +231,8 @@ function SportScreeningControl({ profile, set }) {
                 {sports.length > 0 && (
                   <motion.div key="sport-days" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={SPRING} className="overflow-hidden">
                     <div className="space-y-2">
-                      <MicroLabel>Dias de desporto</MicroLabel>
-                      <div className="grid grid-cols-7 gap-1.5" role="group" aria-label="Dias de desporto na semana">
+                      <MicroLabel>{tr('onboarding:sport.days')}</MicroLabel>
+                      <div className="grid grid-cols-7 gap-1.5" role="group" aria-label={tr('onboarding:sport.daysAria')}>
                         {WEEK_DAYS.map((w) => {
                           const on = sportDays.includes(w.index);
                           return (
@@ -240,7 +242,7 @@ function SportScreeningControl({ profile, set }) {
                               whileTap={{ scale: 0.94 }}
                               onClick={() => toggleSportDay(w.index)}
                               aria-pressed={on}
-                              aria-label={`${w.name}: ${on ? 'Dia de desporto' : 'Sem desporto'}`}
+                              aria-label={`${w.name}: ${on ? tr('onboarding:sport.dayOn') : tr('onboarding:sport.dayOff')}`}
                               className={`h-11 min-w-[44px] rounded-xl flex items-center justify-center text-[12px] font-bold tracking-tight border transition-all cursor-pointer select-none ${
                                 on ? 'bg-accent/80 text-white border-accent' : 'bg-surface-2 text-zinc-400 border-white/[0.07] hover:border-white/[0.15]'
                               }`}
@@ -261,8 +263,8 @@ function SportScreeningControl({ profile, set }) {
                   <motion.div key="football-match" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={SPRING} className="overflow-hidden">
                     <div className="space-y-4">
                       <div className="space-y-2">
-                        <MicroLabel>Dia do jogo</MicroLabel>
-                        <div className="grid grid-cols-7 gap-1.5" role="radiogroup" aria-label="Dia do jogo">
+                        <MicroLabel>{tr('onboarding:sport.matchDay')}</MicroLabel>
+                        <div className="grid grid-cols-7 gap-1.5" role="radiogroup" aria-label={tr('onboarding:sport.matchDay')}>
                           {WEEK_DAYS.map((w) => {
                             const on = profile.footballMatchDay === w.index;
                             return (
@@ -272,7 +274,7 @@ function SportScreeningControl({ profile, set }) {
                                 role="radio"
                                 whileTap={{ scale: 0.94 }}
                                 aria-checked={on}
-                                aria-label={`${w.name}${on ? ': dia do jogo' : ''}`}
+                                aria-label={`${w.name}${on ? `: ${tr('onboarding:sport.matchDayLower')}` : ''}`}
                                 onClick={() => {
                                   triggerHaptic(10);
                                   const days = sportDays.includes(w.index) ? sportDays : [...sportDays, w.index].sort((a, b) => a - b);
@@ -287,9 +289,9 @@ function SportScreeningControl({ profile, set }) {
                             );
                           })}
                         </div>
-                        <p className="text-[12px] text-zinc-400">Os outros dias marcados contam como treinos de equipa.</p>
+                        <p className="text-[12px] text-zinc-400">{tr('onboarding:sport.teamDays')}</p>
                       </div>
-                      <Segmented label="Posição" value={profile.footballPosition} onChange={(v) => set('footballPosition', v)} options={FOOTBALL_POSITIONS} />
+                      <Segmented label={tr('onboarding:sport.position')} value={profile.footballPosition} onChange={(v) => set('footballPosition', v)} options={FOOTBALL_POSITIONS} />
                     </div>
                   </motion.div>
                 )}
@@ -298,7 +300,7 @@ function SportScreeningControl({ profile, set }) {
               <AnimatePresence initial={false}>
                 {sportDays.length > 0 && (
                   <motion.div key="sport-intensity" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={SPRING} className="overflow-hidden">
-                    <Segmented label="Nível de intensidade" size="lg" value={profile.sportIntensity} onChange={(v) => set('sportIntensity', v)} options={SPORT_INTENSITIES} />
+                    <Segmented label={tr('onboarding:sport.intensity')} size="lg" value={profile.sportIntensity} onChange={(v) => set('sportIntensity', v)} options={SPORT_INTENSITIES} />
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -306,7 +308,7 @@ function SportScreeningControl({ profile, set }) {
               <AnimatePresence initial={false}>
                 {profile.sportIntensity && overlap.length > 0 && (
                   <motion.div key="session-order" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={SPRING} className="overflow-hidden space-y-2">
-                    <MicroLabel>Nos dias partilhados, a musculação é feita</MicroLabel>
+                    <MicroLabel>{tr('onboarding:sport.sessionOrder')}</MicroLabel>
                     <Segmented value={profile.sessionOrder} onChange={(v) => set('sessionOrder', v)} options={SESSION_ORDERS} />
                   </motion.div>
                 )}
@@ -321,7 +323,7 @@ function SportScreeningControl({ profile, set }) {
 }
 
 /** Um conceito por ecrã. `fields` define quando o CTA fica ativo. */
-export const CALIBRATION_STEPS = [
+export const CALIBRATION_STEPS = localized('onboarding:steps', [
   { id: 'level', title: 'Há quanto tempo treinas?', sub: 'Toca ou arrasta na linha.', fields: ['experienceLevel'], render: (p) => <LevelStage value={p.profile.experienceLevel} onSelect={(v) => p.set('experienceLevel', v)} /> },
   { id: 'goal', title: 'Qual é o teu objetivo principal?', sub: 'Muda as repetições e as pausas do teu treino.', fields: ['primaryGoal'], render: (p) => <GoalStage value={p.profile.primaryGoal} simple={isBeginnerProfile(p.profile)} onSelect={(v) => p.set('primaryGoal', v)} /> },
   { id: 'body', title: 'Idade, peso e altura', sub: 'Toca num valor e arrasta a fita.', fields: ['age', 'weightKg', 'heightCm'], render: (p) => <BodyStatsStage {...p} /> },
@@ -340,4 +342,4 @@ export const CALIBRATION_STEPS = [
   { id: 'minutes', title: 'Quanto tempo tens por sessão?', sub: 'Arrasta o fim da sessão e vê o que cabe.', fields: ['sessionMinutes'], render: (p) => <MinutesStage {...p} /> },
   { id: 'location', title: 'Onde vais treinar?', sub: 'Cada ponto é um exercício que dá para fazer lá.', fields: ['trainingLocation'], render: (p) => <LocationStage {...p} /> },
   { id: 'restrictions', title: 'Foco e zonas a proteger', sub: 'Toca no corpo: músculos a destacar ou zonas com dor. Opcional.', fields: [], render: (p) => <BodyFocusMap {...p} /> }
-];
+], ['title', 'sub']);

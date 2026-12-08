@@ -6,6 +6,7 @@ import {
   Building2, House, PersonStanding, Check
 } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 const ICONS = { Mars, Venus, CircleDashed, Dumbbell, Flame, Weight, HeartPulse, Sprout, TrendingUp, Trophy, Building2, House, PersonStanding };
 const SPRING = { type: 'spring', stiffness: 300, damping: 28 };
@@ -165,7 +166,7 @@ export function PrecisionPicker({ value, min, max, step = 1, unit, onChange, lab
             whileTap={{ scale: 0.96 }}
             transition={{ duration: 0.12 }}
             onClick={() => set(value + d)}
-            aria-label={`${d > 0 ? 'Mais' : 'Menos'} ${Math.abs(d)} ${unit}`}
+            aria-label={`${d > 0 ? tr('onboarding:more') : tr('onboarding:less')} ${Math.abs(d)} ${unit}`}
             className="min-h-[52px] rounded-2xl bg-surface-2 border border-white/[0.07] text-body font-semibold tabular-nums text-zinc-200 hover:border-white/[0.14] cursor-pointer select-none"
           >
             {d > 0 ? `+${d}` : `−${Math.abs(d)}`}
