@@ -18,10 +18,11 @@ import { triggerHaptic } from '../../utils/audio';
 import AnamnesisFormSheet from './AnamnesisFormSheet';
 import TrainerChatSheet from './TrainerChatSheet';
 import { formatBlockBadge } from './trainerPeriodization';
-import { L } from '../../utils/hubLocale';
 import { VerifiedTrainerBadge } from './TrainerCredentialCard';
 import PixChargeCard from './PixChargeCard';
 import { getMyOpenCharges } from '../../services/trainerPixService';
+import { Trans } from 'react-i18next';
+import { tr } from '../../i18n/tr.js';
 
 /** "Prescrito pelo teu PT": treinos avulsos, resposta ao check-in, pedido de anamnese e metas de hábitos. */
 export default function AssignedProgramsCard({
@@ -53,10 +54,10 @@ export default function AssignedProgramsCard({
       listMyAssignedPrograms(userId),
       getMyTrainer(),
       getLatestCoachReplyForAthlete(userId).catch(() => ({ data: null }))
-    ]).then(([progs, tr, rep]) => {
+    ]).then(([progs, trainerRes, rep]) => {
       if (!alive) return;
       setFetchedPrograms(progs.data || []);
-      setFetchedTrainer(tr.data || null);
+      setFetchedTrainer(trainerRes.data || null);
       setFetchedReply(rep.data || null);
     });
     return () => {
@@ -85,9 +86,9 @@ export default function AssignedProgramsCard({
   const habitSummaryParts = useMemo(() => {
     const clean = normalizeHabitTargets(habitTargets || {});
     const parts = [];
-    if (clean.water_ml != null) parts.push(`${(clean.water_ml / 1000).toFixed(1).replace('.', ',')} L água`);
-    if (clean.steps_daily != null) parts.push(`${clean.steps_daily.toLocaleString('pt-PT')} passos/dia`);
-    if (clean.runs_weekly != null) parts.push(`${clean.runs_weekly} corridas/sem`);
+    if (clean.water_ml != null) parts.push(tr('home:assigned.lAgua', { value: (clean.water_ml / 1000).toFixed(1).replace('.', ',') }));
+    if (clean.steps_daily != null) parts.push(tr('home:assigned.passosDia', { value: clean.steps_daily.toLocaleString('pt-PT') }));
+    if (clean.runs_weekly != null) parts.push(tr('home:assigned.corridasSem', { runs_weekly: clean.runs_weekly }));
     if (clean.sleep_hours != null) parts.push(`${clean.sleep_hours.toFixed(1).replace('.', ',')}h sono`);
     return parts;
   }, [habitTargets]);
@@ -131,7 +132,7 @@ export default function AssignedProgramsCard({
         {anamnesisDoneNotice && (
           <div className="px-4 py-2.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-2 text-[12px] text-emerald-400 font-semibold">
             <Check className="w-4 h-4 shrink-0" strokeWidth={2.25} />
-            <span>{L('Anamnese enviada ao teu treinador.', 'Anamnese enviada ao seu treinador.')}</span>
+            <span>{tr('home:assigned.anamneseEnviadaAoTeu')}</span>
           </div>
         )}
 
@@ -151,10 +152,10 @@ export default function AssignedProgramsCard({
               <ClipboardCheck className="w-4 h-4 text-zinc-200 shrink-0 mt-0.5" strokeWidth={1.75} />
               <div className="min-w-0">
                 <p className="text-[13px] font-semibold text-white truncate">
-                  Anamnese pedida por {trainer?.full_name || L('o teu PT', 'seu PT')}
+                  {tr('home:assigned.anamnesePedidaPor', { value: trainer?.full_name || tr('home:assigned.oTeuPt2') })}
                 </p>
                 <p className="text-[12px] text-zinc-400 mt-0.5 leading-snug">
-                  {L('Responde em 2 minutos para personalizar o teu plano.', 'Responda em 2 minutos para personalizar seu plano.')}
+                  {tr('home:assigned.respondeEm2Minutos')}
                 </p>
               </div>
             </div>
@@ -166,7 +167,7 @@ export default function AssignedProgramsCard({
               }}
               className="min-h-[40px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-xs shrink-0 cursor-pointer transition-colors"
             >
-              Preencher
+              {tr('home:assigned.preencher')}
             </button>
           </div>
         )}
@@ -175,7 +176,7 @@ export default function AssignedProgramsCard({
           <div className="px-4 py-2.5 rounded-2xl bg-surface-2/80 border-l-2 border-white/35 flex items-start gap-2.5">
             <MessageSquareText className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" strokeWidth={1.75} />
             <p className="text-[12px] text-zinc-200 leading-relaxed min-w-0">
-              <strong className="text-white">{trainer?.full_name || L('O teu PT', 'Seu PT')}</strong>
+              <strong className="text-white">{trainer?.full_name || tr('home:assigned.oTeuPt')}</strong>
               {latestReply.workout_title ? ` (${latestReply.workout_title})` : ''}: "{latestReply.coach_reply}"
             </p>
           </div>
@@ -185,7 +186,7 @@ export default function AssignedProgramsCard({
           <div className="px-4 py-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] flex items-center gap-2.5 text-[12px] text-zinc-300 tabular-nums">
             <Target className="w-4 h-4 text-zinc-300 shrink-0" strokeWidth={1.75} />
             <span className="truncate">
-              <strong className="text-white font-semibold">{L('Metas do teu PT:', 'Metas do seu PT:')}</strong> {habitSummaryParts.join(' · ')}
+              <strong className="text-white font-semibold">{tr('home:assigned.metasDoTeuPt')}</strong> {habitSummaryParts.join(' · ')}
             </span>
           </div>
         )}
@@ -196,7 +197,7 @@ export default function AssignedProgramsCard({
               <div className="flex items-center gap-2 min-w-0">
                 <ClipboardList className="w-4 h-4 text-zinc-300 shrink-0" strokeWidth={1.75} />
                 <span className="text-micro uppercase tracking-wider text-zinc-400 truncate">
-                  Prescrito por {trainer?.full_name || L('o teu PT', 'seu PT')}
+                  {tr('home:assigned.prescritoPor', { value: trainer?.full_name || tr('home:assigned.oTeuPt2') })}
                 </span>
               </div>
               {resolvedTrainerId && (
@@ -209,7 +210,7 @@ export default function AssignedProgramsCard({
                   className="glass-btn min-h-[36px] px-3 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-zinc-200" strokeWidth={1.85} />
-                  <span>Falar com {trainer?.full_name?.split(' ')[0] || 'PT'}</span>
+                  <span>{tr('home:assigned.falarCom', { value: trainer?.full_name?.split(' ')[0] || tr('home:assigned.pt') })}</span>
                   {unreadChat > 0 && (
                     <span className="px-1.5 py-0.5 rounded-full bg-white text-black text-[10px] font-bold tabular-nums">
                       {unreadChat}
@@ -231,12 +232,11 @@ export default function AssignedProgramsCard({
                       </span>
                     )}
                     <p className="text-[12px] text-zinc-400 tabular-nums mt-0.5">
-                      {(p.structure_json || []).length} exercícios
-                      {p.target_rpe
+                      {tr('home:assigned.exercicios', { length: (p.structure_json || []).length, value: p.target_rpe
                         ? isSimple
-                          ? ` · Esforço ${p.target_rpe}/10`
-                          : ` · RPE ${p.target_rpe}`
-                        : ''}
+                          ? tr('home:assigned.esforco10', { target_rpe: p.target_rpe })
+                          : tr('home:assigned.rpe', { target_rpe: p.target_rpe })
+                        : '' })}
                     </p>
                     {p.coach_notes && (
                       <p className="text-[12px] text-zinc-300 mt-1 line-clamp-2">
@@ -259,7 +259,7 @@ export default function AssignedProgramsCard({
                     className="min-h-[40px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" strokeWidth={2} />
-                    Começar
+                    {tr('home:assigned.comecar')}
                   </motion.button>
                 </div>
                 );
@@ -270,7 +270,7 @@ export default function AssignedProgramsCard({
           resolvedTrainerId && (
             <div className="px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-3">
               <span className="text-[12px] text-zinc-300 truncate">
-                Acompanhamento com <strong className="text-white">{trainer?.full_name || L('o teu PT', 'seu PT')}</strong> <VerifiedTrainerBadge trainerId={resolvedTrainerId} className="ml-1 align-middle" />
+                <Trans i18nKey="home:assigned.coachedBy" values={{ name: trainer?.full_name || tr('home:assigned.oTeuPt2') }} components={{ b: <strong className="text-white" /> }} /> <VerifiedTrainerBadge trainerId={resolvedTrainerId} className="ml-1 align-middle" />
               </span>
               <button
                 type="button"
@@ -281,7 +281,7 @@ export default function AssignedProgramsCard({
                 className="glass-btn min-h-[44px] px-3.5 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-zinc-200" strokeWidth={1.85} />
-                <span>Falar com {trainer?.full_name?.split(' ')[0] || 'PT'}</span>
+                <span>{tr('home:assigned.falarCom', { value: trainer?.full_name?.split(' ')[0] || tr('home:assigned.pt') })}</span>
                 {unreadChat > 0 && (
                   <span className="px-1.5 py-0.5 rounded-full bg-white text-black text-[10px] font-bold tabular-nums">
                     {unreadChat}

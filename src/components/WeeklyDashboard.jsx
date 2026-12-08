@@ -51,6 +51,8 @@ import { localDateKey } from '../utils/dateKey';
 import { planExtrasFromStorage, planSignature, isPlanUpdateDismissed, dismissPlanUpdate } from '../utils/planInputs';
 
 import { getFootballSessions, matchDayIdOf } from '../utils/football';
+import { Trans } from 'react-i18next';
+import { tr } from '../i18n/tr.js';
 // Lazy: evita arrastar o catálogo de 348 exercícios (227KB) para o chunk inicial —
 // DailyBriefing usa useMuscleRecovery, que também depende do catálogo (getCatalogEntry).
 const MESO_REPORT_SEEN_KEY = 'ab_meso_report_seen_v1';
@@ -189,11 +191,11 @@ export default function WeeklyDashboard({
         if (result.changed) setMeso(loadMesocycle());
         const label = (m) => MUSCLE_LABEL[m] || m;
         const parts = [];
-        if (result.volume.added?.length) parts.push(`+1 série semanal em ${result.volume.added.map(label).join(', ')}: a força manteve-se ou subiu sem sinais de fadiga.`);
+        if (result.volume.added?.length) parts.push(tr('home:weekly.t1SerieSemanalEm', { value: result.volume.added.map(label).join(', ') }));
         const unmet = Object.keys(result.volume.unmet || {});
-        if (unmet.length) parts.push(`Sem tempo nas sessões para mais séries de ${unmet.map(label).join(', ')}.`);
+        if (unmet.length) parts.push(tr('home:weekly.semTempoNasSessoes', { value: unmet.map(label).join(', ') }));
         if (result.calibrationChanges.length) {
-          parts.push(`Volume individual ajustado pelo último mesociclo: ${result.calibrationChanges.map((c) => `${label(c.muscle)} ${c.field === 'cap' ? 'teto' : 'mínimo'} ${c.delta > 0 ? '+' : ''}${c.delta}`).join(', ')} séries.`);
+          parts.push(tr('home:weekly.volumeIndividualAjustadoPelo', { value: result.calibrationChanges.map((c) => `${label(c.muscle)} ${c.field === 'cap' ? tr('common:words.teto') : tr('common:words.minimo')} ${c.delta > 0 ? '+' : ''}${c.delta}`).join(', ') }));
         }
         setVolumeNote(parts.length ? parts.join(' ') : null);
         const fresh = buildPlanFromProfile(fitnessProfile, planExtrasFromStorage());
@@ -337,11 +339,11 @@ export default function WeeklyDashboard({
     setPause(getPlanPause());
     setMeso(loadMesocycle());
     if (res.returnPlan?.length) {
-      if (canUseMesocycle) setReturnNote(`Regresso guiado de ${res.returnPlan.length} ${res.returnPlan.length === 1 ? 'semana' : 'semanas'}: carga e volume sobem aos poucos.`);
+      if (canUseMesocycle) setReturnNote(tr('home:weekly.regressoGuiadoDeCarga', { length: res.returnPlan.length, value: res.returnPlan.length === 1 ? tr('common:words.semana') : tr('common:words.semanas') }));
       else openSheet('return_to_training', {
         preview: (
           <p className="text-[13px] text-zinc-300 leading-relaxed">
-            Depois de {res.daysOff} dias parado, o PRO prepara {res.returnPlan.length} {res.returnPlan.length === 1 ? 'semana' : 'semanas'} de regresso: carga a {Math.round(res.returnPlan[0].loadFactor * 100)}% na primeira, RIR alto e a zona lesionada poupada.
+            {tr('home:weekly.depoisDeDiasParado', { daysOff: res.daysOff, length: res.returnPlan.length, value: res.returnPlan.length === 1 ? tr('common:words.semana') : tr('common:words.semanas'), value2: Math.round(res.returnPlan[0].loadFactor * 100) })}
           </p>
         )
       });
@@ -459,7 +461,7 @@ export default function WeeklyDashboard({
   return (
     <div data-boot-stagger className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1360px] mx-auto px-4 sm:px-6 pt-5 pb-14 space-y-8">
       {/* 1. SELETOR DE 7 DIAS — ABERTO SOBRE PRETO PURO */}
-      <section aria-label="Seletor Semanal de Treino">
+      <section aria-label={tr('home:weekly.seletorSemanalDeTreino')}>
         <div className="grid grid-cols-7 gap-1">
           {displaySchedule.map((day) => {
             const isDayToday = day.dayId === currentJsDay;
@@ -475,7 +477,7 @@ export default function WeeklyDashboard({
                   triggerHaptic(10);
                 }}
                 className="py-1.5 px-1 flex flex-col items-center gap-1.5 cursor-pointer select-none group"
-                aria-label={`${day.name} - ${day.title}`}
+                aria-label={`${tr(`common:weekdaysLong.${day.dayId}`, { defaultValue: day.name })} - ${day.title}`}
                 aria-pressed={isDaySelected}
               >
                 <span
@@ -483,7 +485,7 @@ export default function WeeklyDashboard({
                     isDaySelected ? 'text-pro' : isDayToday ? 'text-zinc-200' : 'text-zinc-400 group-hover:text-zinc-200'
                   }`}
                 >
-                  {day.shortName}
+                  {tr(`common:weekdaysShort.${day.dayId}`, { defaultValue: day.shortName })}
                 </span>
 
                 <span
@@ -524,35 +526,35 @@ export default function WeeklyDashboard({
       {/* Aviso discreto do fim do teste PRO */}
       {trialNotice && (
         <section
-          aria-label="Teste PRO"
+          aria-label={tr('home:weekly.testePro')}
           className="flex items-center justify-between gap-3 bg-surface-2/80 border-l-2 border-accent-hover rounded-r-xl px-3.5 py-2.5"
         >
           <p className="text-[13px] text-white min-w-0">
             {trialNotice === 'trial_ending'
-              ? `O teu teste PRO termina ${trialDaysLeft <= 1 ? 'hoje' : `em ${trialDaysLeft} dias`}.${trialWorkouts > 0 ? ` Fizeste ${trialWorkouts} ${trialWorkouts === 1 ? 'treino' : 'treinos'} com o plano a ajustar-se a ti.` : ''}`
-              : 'O teu teste PRO terminou.'}
+              ? tr('home:weekly.oTeuTestePro', { value: trialDaysLeft <= 1 ? tr('common:words.hoje') : tr('home:weekly.emDias', { trialDaysLeft: trialDaysLeft }), value2: trialWorkouts > 0 ? tr('home:weekly.fizesteComOPlano', { trialWorkouts: trialWorkouts, value: trialWorkouts === 1 ? tr('common:words.treino') : tr('common:words.treinos') }) : '' })
+              : tr('home:weekly.oTeuTestePro2')}
           </p>
           <button
             type="button"
             onClick={() => setUpgradeReason(trialNotice)}
             className="shrink-0 min-h-[36px] tap-44 text-xs font-semibold bg-primary text-app hover:bg-zinc-200 rounded-full px-3.5 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150"
           >
-            {trialNotice === 'trial_ending' ? 'Manter PRO' : 'Assinar PRO'}
+            {trialNotice === 'trial_ending' ? tr('home:weekly.manterPro') : tr('home:weekly.assinarPro')}
           </button>
         </section>
       )}
 
       {softTrigger === 'streak_shield' && (
-        <section aria-label="Chama em risco" className="rounded-2xl bg-surface-2 border border-accent-hover/60 p-4 space-y-3">
+        <section aria-label={tr('home:weekly.chamaEmRisco')} className="rounded-2xl bg-surface-2 border border-accent-hover/60 p-4 space-y-3">
           <p className="text-sm text-white">
-            A tua chama de <span className="font-semibold tabular-nums">{streakAtRisk} dias</span> está em risco hoje. O escudo PRO protege um treino falhado por semana.
+            <Trans i18nKey="home:weekly.streakShield" values={{ days: tr('home:weekly.dias', { streakAtRisk }) }} components={{ b: <span className="font-semibold tabular-nums" /> }} />
           </p>
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => { triggerHaptic(10); openSheet('streak_shield'); }} className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer active:scale-[0.98] transition-transform">
-              Proteger a chama
+              {tr('home:weekly.protegerAChama')}
             </button>
             <button type="button" onClick={() => { triggerHaptic(8); snoozeTrigger('streak_shield'); setShieldSnoozed((n) => n + 1); }} className="min-h-[44px] px-3 rounded-full text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer">
-              Agora não
+              {tr('home:weekly.agoraNao')}
             </button>
           </div>
         </section>
@@ -560,35 +562,35 @@ export default function WeeklyDashboard({
 
       {/* Plano em pausa (lesão ou doença) ou regresso guiado em curso */}
       {(pause?.paused || returnNote) && (
-        <section aria-label="Estado do plano" className="flex items-center justify-between gap-3 bg-surface-2/80 border-l-2 border-accent-hover rounded-r-xl px-3.5 py-2.5">
+        <section aria-label={tr('home:weekly.estadoDoPlano')} className="flex items-center justify-between gap-3 bg-surface-2/80 border-l-2 border-accent-hover rounded-r-xl px-3.5 py-2.5">
           <p className="text-[13px] text-white min-w-0">
             {pause?.paused
-              ? `Plano em pausa${pause.reason === 'illness' ? ' por doença' : ' por lesão'}. O mesociclo espera por ti.`
+              ? tr('home:weekly.planoEmPausaO', { value: pause.reason === 'illness' ? tr('home:weekly.porDoenca') : tr('home:weekly.porLesao') })
               : returnNote}
           </p>
           {pause?.paused ? (
             <button type="button" onClick={resumeFromPause} className="shrink-0 min-h-[36px] tap-44 text-xs font-semibold bg-primary text-app rounded-full px-3.5 cursor-pointer active:scale-[0.98] transition-transform">
-              Retomar
+              {tr('home:weekly.retomar')}
             </button>
           ) : (
             <button type="button" onClick={() => setReturnNote('')} className="shrink-0 min-h-[36px] tap-44 text-xs font-semibold text-zinc-400 hover:text-white px-2 cursor-pointer">
-              OK
+              {tr('home:weekly.ok')}
             </button>
           )}
         </section>
       )}
 
       {/* 2. ÚNICO PROTAGONISTA EM DESTAQUE — PALCO DO TREINO DO DIA */}
-      <section aria-label="Treino em Destaque" className="space-y-4">
+      <section aria-label={tr('home:weekly.treinoEmDestaque')} className="space-y-4">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#0E131D] via-[#080A0F] to-[#050608] border border-white/[0.08] border-t-white/[0.14] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)] p-6 sm:p-7">
           <div className="flex items-center justify-between gap-3 text-xs text-zinc-400 mb-3">
             <span className="flex items-center gap-2 min-w-0">
               <span className="font-medium text-zinc-300 truncate">
-                {isToday ? 'Treino de hoje' : selectedWorkout.name} · {selectedWorkout.badge || 'Musculação'}
+                {isToday ? tr('home:weekly.treinoDeHoje') : selectedWorkout.name} · {selectedWorkout.badge || tr('home:weekly.musculacao')}
               </span>
               {isSelectedDayCompleted && (
                 <span className="inline-flex items-center gap-1 text-emerald-400 text-[11px] font-semibold shrink-0">
-                  <Check className="w-3 h-3 stroke-[2.25]" aria-hidden="true" /> Concluído
+                  <Check className="w-3 h-3 stroke-[2.25]" aria-hidden="true" /> {tr('home:weekly.concluido')}
                 </span>
               )}
             </span>
@@ -617,14 +619,14 @@ export default function WeeklyDashboard({
                     <strong className="font-display font-semibold text-white text-[17px] tabular-nums tracking-[-0.02em]">
                       {totalExercisesCount}
                     </strong>
-                    <span className="text-[13px] font-medium text-zinc-400">exercícios</span>
+                    <span className="text-[13px] font-medium text-zinc-400">{tr('home:weekly.exercicios')}</span>
                   </span>
                   <span className="w-px h-4 bg-white/[0.12]" aria-hidden />
                   <span className="inline-flex items-baseline gap-1.5">
                     <strong className="font-display font-semibold text-white text-[17px] tabular-nums tracking-[-0.02em]">
                       {totalSetsCount}
                     </strong>
-                    <span className="text-[13px] font-medium text-zinc-400">séries</span>
+                    <span className="text-[13px] font-medium text-zinc-400">{tr('home:weekly.series')}</span>
                   </span>
                 </div>
 
@@ -639,7 +641,7 @@ export default function WeeklyDashboard({
                     aria-expanded={showExercisesList}
                     className="tap-44 inline-flex items-center gap-1 text-[12px] font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer select-none py-1"
                   >
-                    <span>{showExercisesList ? 'Ocultar' : 'Ver lista'}</span>
+                    <span>{showExercisesList ? tr('home:weekly.ocultar') : tr('home:weekly.verLista')}</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 transition-transform duration-200 ${showExercisesList ? 'rotate-180' : ''}`}
                       strokeWidth={2}
@@ -658,7 +660,7 @@ export default function WeeklyDashboard({
                 className="w-full min-h-[54px] py-3.5 px-6 rounded-full glass-btn-pro font-bold text-[15px] flex items-center justify-center gap-2.5 cursor-pointer select-none"
               >
                 <Play className="w-4 h-4 fill-current ml-0.5" aria-hidden="true" />
-                <span>{isSelectedDayCompleted ? 'Rever treino' : 'Iniciar treino'}</span>
+                <span>{isSelectedDayCompleted ? tr('home:weekly.reverTreino') : tr('home:weekly.iniciarTreino')}</span>
               </button>
 
               <button
@@ -669,7 +671,7 @@ export default function WeeklyDashboard({
                 }}
                 className="w-full min-h-[44px] py-2 text-center text-[12px] font-medium text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer select-none"
               >
-                Iniciar treino livre
+                {tr('home:weekly.iniciarTreinoLivre')}
               </button>
 
               <AnimatePresence initial={false}>
@@ -709,7 +711,7 @@ export default function WeeklyDashboard({
                                   )}
                                 </div>
                                 <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
-                                  {ex.badge || ex.target || 'Geral'} · {ex.equipment || 'Livre'}
+                                  {ex.badge || ex.target || tr('home:weekly.geral')} · {ex.equipment || tr('home:weekly.livre')}
                                 </p>
                               </div>
                             </div>
@@ -732,8 +734,8 @@ export default function WeeklyDashboard({
               <div className="flex items-center gap-3">
                 <Coffee className="w-5 h-5 text-zinc-300 stroke-[1.75] shrink-0" aria-hidden="true" />
                 <div>
-                  <h4 className="text-xs font-semibold text-white">Dia de descanso</h4>
-                  <p className="text-[12px] text-zinc-400 mt-0.5">Hidrata-te e dorme bem.</p>
+                  <h4 className="text-xs font-semibold text-white">{tr('home:weekly.diaDeDescanso')}</h4>
+                  <p className="text-[12px] text-zinc-400 mt-0.5">{tr('home:weekly.hidrataTeEDorme')}</p>
                 </div>
               </div>
 
@@ -748,7 +750,7 @@ export default function WeeklyDashboard({
                     className="flex-1 min-h-[48px] px-4 rounded-full bg-primary text-app font-semibold text-xs hover:bg-zinc-200 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                    <span className="truncate">Antecipar {nextWorkoutDay.name}</span>
+                    <span className="truncate">{tr('home:weekly.antecipar', { name: nextWorkoutDay.name })}</span>
                   </button>
                 )}
                 <button
@@ -760,7 +762,7 @@ export default function WeeklyDashboard({
                   className="min-h-[48px] px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-100 font-semibold text-xs active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <ListPlus className="w-3.5 h-3.5 stroke-[1.75]" aria-hidden="true" />
-                  <span>Treino livre</span>
+                  <span>{tr('home:weekly.treinoLivre')}</span>
                 </button>
               </div>
             </div>
@@ -823,7 +825,7 @@ export default function WeeklyDashboard({
 
       {/* 3. AVISOS ACIONÁVEIS DE PLANO / DELOAD (só aparecem quando há ação ou ajuste de volume) */}
       {planNotice ? (
-      <section aria-label="Recomendações do plano" className="space-y-3">
+      <section aria-label={tr('home:weekly.recomendacoesDoPlano')} className="space-y-3">
         {planNotice === 'volumeNote' && (
           <p role="status" className="rounded-2xl bg-surface-2 border border-white/[0.08] px-4 py-3 text-xs text-zinc-300 leading-relaxed">
             {volumeNote}
@@ -833,9 +835,9 @@ export default function WeeklyDashboard({
         {planNotice === 'planUpdate' && (
           <div className="rounded-2xl bg-surface-2 border border-white/[0.08] p-4 space-y-3">
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-white">Plano atualizado disponível</p>
+              <p className="text-sm font-semibold text-white">{tr('home:weekly.planoAtualizadoDisponivel')}</p>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Ajustado às tuas corridas, preferências e resposta ao treino. Substitui o plano semanal atual.
+                {tr('home:weekly.ajustadoAsTuasCorridas')}
               </p>
               {planUpdate.notes.length > 0 && (
                 <ul className="pt-1 space-y-1">
@@ -851,14 +853,14 @@ export default function WeeklyDashboard({
                 onClick={applyPlanUpdate}
                 className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer active:scale-[0.98] transition-transform"
               >
-                Aplicar ao plano
+                {tr('home:weekly.aplicarAoPlano')}
               </button>
               <button
                 type="button"
                 onClick={skipPlanUpdate}
                 className="min-h-[44px] px-3 rounded-full text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer"
               >
-                Manter o atual
+                {tr('home:weekly.manterOAtual')}
               </button>
             </div>
           </div>
@@ -868,10 +870,9 @@ export default function WeeklyDashboard({
         {planNotice === 'reschedule' && (
           <div className="rounded-2xl bg-surface-2 border border-white/[0.08] p-4 space-y-3">
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-white">Ficou um treino por fazer</p>
+              <p className="text-sm font-semibold text-white">{tr('home:weekly.ficouUmTreinoPor')}</p>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                {rescheduleTitle ? `${rescheduleTitle} (${WEEKDAY_NAMES[reschedule.fromDayId]})` : `O treino de ${WEEKDAY_NAMES[reschedule.fromDayId]}`} pode passar para{' '}
-                {WEEKDAY_NAMES[reschedule.toDayId]}, o teu próximo dia livre. Só muda esta semana.
+                {tr('home:weekly.podePassarParaO', { value: rescheduleTitle ? `${rescheduleTitle} (${WEEKDAY_NAMES[reschedule.fromDayId]})` : tr('home:weekly.oTreinoDe', { value: WEEKDAY_NAMES[reschedule.fromDayId] }), value2: WEEKDAY_NAMES[reschedule.toDayId] })}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -880,14 +881,14 @@ export default function WeeklyDashboard({
                 onClick={acceptReschedule}
                 className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer active:scale-[0.98] transition-transform"
               >
-                Reorganizar semana
+                {tr('home:weekly.reorganizarSemana')}
               </button>
               <button
                 type="button"
                 onClick={dismissReschedule}
                 className="min-h-[44px] px-3 rounded-full text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer"
               >
-                Deixar como está
+                {tr('home:weekly.deixarComoEsta')}
               </button>
             </div>
           </div>
@@ -895,10 +896,10 @@ export default function WeeklyDashboard({
         {planNotice === 'lastMove' && (
           <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 border border-white/[0.08] px-4 py-3">
             <p className="text-xs text-zinc-300">
-              Semana reorganizada: o treino de {WEEKDAY_NAMES[lastMove.fromDayId]} passou para {WEEKDAY_NAMES[lastMove.toDayId]}.
+              {tr('home:weekly.semanaReorganizadaOTreino', { value: WEEKDAY_NAMES[lastMove.fromDayId], value2: WEEKDAY_NAMES[lastMove.toDayId] })}
             </p>
             <button type="button" onClick={undoReschedule} className="shrink-0 min-h-[44px] px-2 text-xs font-semibold text-white cursor-pointer">
-              Desfazer
+              {tr('home:weekly.desfazer')}
             </button>
           </div>
         )}
@@ -907,10 +908,9 @@ export default function WeeklyDashboard({
         {planNotice === 'plan_adjusted' && (
           <div className="rounded-2xl bg-surface-2 border border-accent-hover/60 p-4 space-y-3">
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-white">O teu plano detetou fadiga acumulada</p>
+              <p className="text-sm font-semibold text-white">{tr('home:weekly.oTeuPlanoDetetou')}</p>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Nos últimos dias: {valuePaywall.signals.join(', ')}. Com o mesociclo PRO, o plano ajusta-se sozinho: deload esta semana e progressão
-                calculada para as seguintes.
+                {tr('home:weekly.nosUltimosDiasCom', { value: valuePaywall.signals.join(', ') })}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -922,7 +922,7 @@ export default function WeeklyDashboard({
                 }}
                 className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer active:scale-[0.98] transition-transform"
               >
-                Desbloquear mesociclo
+                {tr('home:weekly.desbloquearMesociclo')}
               </button>
               <button
                 type="button"
@@ -933,7 +933,7 @@ export default function WeeklyDashboard({
                 }}
                 className="min-h-[44px] px-3 rounded-full text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer"
               >
-                Agora não
+                {tr('home:weekly.agoraNao')}
               </button>
             </div>
           </div>
@@ -943,19 +943,19 @@ export default function WeeklyDashboard({
         {planNotice === 'mesoReport' && (
           <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 border border-white/[0.08] px-4 py-3">
             <p className="text-xs text-zinc-300">
-              Mesociclo concluído: {mesoReport.workoutsCompleted} {mesoReport.workoutsCompleted === 1 ? 'treino' : 'treinos'}, {mesoReport.consistencyPct}% de consistência.
+              {tr('home:weekly.mesocicloConcluidoDeConsistencia', { workoutsCompleted: mesoReport.workoutsCompleted, value: mesoReport.workoutsCompleted === 1 ? tr('common:words.treino') : tr('common:words.treinos'), consistencyPct: mesoReport.consistencyPct })}
             </p>
             <button type="button" onClick={openMesoReport} className="shrink-0 min-h-[44px] px-2 text-xs font-semibold text-white cursor-pointer">
-              Ver resumo
+              {tr('home:weekly.verResumo')}
             </button>
           </div>
         )}
         {planNotice === 'deload' && (
           <div className="rounded-2xl bg-surface-2 border border-white/[0.08] p-4 space-y-3">
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-white">Sinais de fadiga acumulada</p>
+              <p className="text-sm font-semibold text-white">{tr('home:weekly.sinaisDeFadigaAcumulada')}</p>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Nos últimos 7 dias {deloadAdvice.signals.map((sig) => sig.label).join(' e ')}. Um deload agora (menos séries, carga a 90%) ajuda a recuperar.
+                {tr('home:weekly.nosUltimos7Dias', { value: deloadAdvice.signals.map((sig) => sig.label).join(' e ') })}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -964,14 +964,14 @@ export default function WeeklyDashboard({
                 onClick={acceptDeload}
                 className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer active:scale-[0.98] transition-transform"
               >
-                Fazer deload esta semana
+                {tr('home:weekly.fazerDeloadEstaSemana')}
               </button>
               <button
                 type="button"
                 onClick={dismissDeload}
                 className="min-h-[44px] px-3 rounded-full text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer"
               >
-                Agora não
+                {tr('home:weekly.agoraNao')}
               </button>
             </div>
           </div>
@@ -1002,7 +1002,7 @@ export default function WeeklyDashboard({
           ? computeBlockReport(activeBlock, { workouts: getWorkoutHistory(), runs: getRunsHistory() })
           : null;
         return (
-          <section aria-label="Blocos de treino" className="pt-6 border-t border-white/[0.08]">
+          <section aria-label={tr('home:weekly.blocosDeTreino')} className="pt-6 border-t border-white/[0.08]">
             <button
               type="button"
               onClick={() => {
@@ -1019,19 +1019,19 @@ export default function WeeklyDashboard({
                 />
                 <div className="min-w-0">
                   <p className="text-[14px] font-semibold text-white truncate">
-                    {activeBlock ? activeBlock.title : 'Blocos de treino'}
+                    {activeBlock ? activeBlock.title : tr('home:weekly.blocosDeTreino')}
                   </p>
                   <p className="text-[11px] text-zinc-400 mt-0.5 tabular-nums truncate">
                     {blockReport
                       ? blockReport.isFinished
-                        ? `Bloco concluído · ${blockReport.workoutsCompleted} treinos · ver relatório`
-                        : `Semana ${blockReport.currentWeek} de ${blockReport.totalWeeks} · ${blockReport.consistencyPct}% consistência`
-                      : 'Jornadas fechadas de 4 a 8 semanas com relatório'}
+                        ? tr('home:weekly.blocoConcluidoTreinosVer', { workoutsCompleted: blockReport.workoutsCompleted })
+                        : tr('home:weekly.semanaDeConsistencia', { currentWeek: blockReport.currentWeek, totalWeeks: blockReport.totalWeeks, consistencyPct: blockReport.consistencyPct })
+                      : tr('home:weekly.jornadasFechadasDe4')}
                   </p>
                 </div>
               </div>
               <span className="inline-flex items-center gap-1 text-[12px] font-medium text-zinc-400 group-hover:text-white shrink-0">
-                <span>{activeBlock ? 'Relatório' : 'Escolher'}</span>
+                <span>{activeBlock ? tr('home:weekly.relatorio') : tr('home:weekly.escolher')}</span>
                 <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
               </span>
             </button>

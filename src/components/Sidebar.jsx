@@ -16,12 +16,13 @@ import { useAthleteIdentity } from '../hooks/useAthleteIdentity';
 import CoachAvatar from './coach/CoachAvatar';
 import VerifiedBadge from './ui/VerifiedBadge';
 import ABLogo from './ABLogo';
+import { tr } from '../i18n/tr.js';
 
 const TABS = [
-  { id: 'dashboard', label: 'Treino', icon: Dumbbell },
-  { id: 'running', label: 'Corrida', icon: Footprints },
-  { id: 'social', label: 'Amigos', icon: UsersRound },
-  { id: 'profile', label: 'Perfil', icon: CircleUserRound },
+  { id: 'dashboard', label: tr('home:sidebar.treino'), icon: Dumbbell },
+  { id: 'running', label: tr('home:sidebar.corrida'), icon: Footprints },
+  { id: 'social', label: tr('home:sidebar.amigos'), icon: UsersRound },
+  { id: 'profile', label: tr('home:sidebar.perfil'), icon: CircleUserRound },
 ];
 
 function NavItem({ icon: Icon, label, active, onClick, reducedMotion }) {
@@ -118,10 +119,10 @@ export default function Sidebar({
         </div>
         <div className="relative flex flex-col min-w-0">
           <span className="font-heading font-bold text-white text-[17px] leading-none tracking-[-0.02em]">
-            AB Fitness
+            {tr('home:sidebar.abFitness')}
           </span>
           <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400 leading-none mt-1.5 truncate">
-            {ceo ? 'Founder Edition' : pro ? 'Pro Performance' : 'Performance Athletics'}
+            {ceo ? tr('home:sidebar.founderEdition') : pro ? tr('home:sidebar.proPerformance') : tr('home:sidebar.performanceAthletics')}
           </span>
         </div>
       </div>
@@ -129,7 +130,7 @@ export default function Sidebar({
       {/* Navegação Principal + Atalhos Executivos */}
       <nav
         role="navigation"
-        aria-label="Navegação principal"
+        aria-label={tr('home:sidebar.navegacaoPrincipal')}
         className="flex-1 overflow-y-auto overscroll-contain space-y-1 pt-2 pr-0.5"
       >
         {TABS.map((tab) => (
@@ -146,12 +147,12 @@ export default function Sidebar({
         {(isTrainer || isAdmin) && (
           <div className="pt-4 mt-4 border-t border-white/[0.06] space-y-1">
             <p className="px-3.5 pb-1 text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500">
-              Comando
+              {tr('home:sidebar.comando')}
             </p>
             {isTrainer && (
               <NavItem
                 icon={Dumbbell}
-                label="Trainer Hub"
+                label={tr('home:sidebar.trainerHub')}
                 active={currentView === 'trainer-hub'}
                 onClick={onOpenTrainerHub}
                 reducedMotion={reducedMotion}
@@ -160,7 +161,7 @@ export default function Sidebar({
             {isAdmin && (
               <NavItem
                 icon={ceo ? Crown : ShieldCheck}
-                label={ceo ? 'Painel Executivo CEO' : 'Painel Admin'}
+                label={ceo ? tr('home:sidebar.painelExecutivoCeo') : tr('home:sidebar.painelAdmin')}
                 active={currentView === 'admin'}
                 onClick={onOpenAdmin}
                 reducedMotion={reducedMotion}
@@ -186,9 +187,9 @@ export default function Sidebar({
             <CoachAvatar size={32} alt="" />
           </span>
           <span className="flex-1 min-w-0">
-            <span className="block text-[13px] font-semibold text-white leading-tight">AB Coach</span>
+            <span className="block text-[13px] font-semibold text-white leading-tight">{tr('home:sidebar.abCoach')}</span>
             <span className="block text-[11px] text-zinc-400 truncate mt-0.5">
-              Pronto para ajustar o treino
+              {tr('home:sidebar.prontoParaAjustarO')}
             </span>
           </span>
           <Sparkles
@@ -203,7 +204,7 @@ export default function Sidebar({
         <button
           type="button"
           onClick={handleDockAction}
-          aria-label="Abrir dossiê e definições do atleta"
+          aria-label={tr('home:sidebar.abrirDossieEDefinicoes')}
           className="group w-full min-h-[50px] px-2 py-1.5 rounded-2xl hover:bg-white/[0.04] flex items-center gap-3 text-left cursor-pointer touch-manipulation transition-colors"
         >
           <span className="relative w-9 h-9 rounded-full overflow-hidden bg-zinc-900 ring-1 ring-white/[0.16] flex items-center justify-center text-[13px] font-semibold text-white shrink-0">

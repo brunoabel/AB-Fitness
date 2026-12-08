@@ -84,6 +84,7 @@ import { ProPaywallProvider } from './context/ProPaywallProvider';
 import ConfirmSheet from './components/ui/ConfirmSheet';
 import { useProPaywall } from './hooks/useProPaywall';
 import { useEdgeSwipe, useHorizontalPager } from './hooks/useGestures';
+import { tr } from './i18n/tr.js';
 // Ecrãs secundários em chunks separados: a primeira abertura do app fica mais leve.
 // Depois do arranque são pré-carregados em segundo plano, para ficarem em cache (offline).
 const lazyImports = {
@@ -940,17 +941,17 @@ function AppContent() {
                   <div className="flex items-center justify-between gap-3 bg-surface-2 border-l-2 border-accent-hover rounded-r-xl px-3.5 py-2.5">
                     <p className="text-[13px] text-white">
                       {checkoutNotice === 'cancel'
-                        ? 'Pagamento cancelado. Nada foi cobrado.'
+                        ? tr('home:app.pagamentoCanceladoNadaFoi')
                         : checkoutNotice === 'billing'
-                          ? 'Subscrição atualizada. As alterações aparecem aqui em poucos segundos.'
+                          ? tr('home:app.subscricaoAtualizadaAsAlteracoes')
                           : isTrainer && isPro
-                            ? 'Plano ativo. O Trainer Hub está disponível no menu.'
+                            ? tr('home:app.planoAtivoOTrainer')
                             : isPro
-                              ? 'PRO ativo. Obrigado pela confiança.'
-                              : 'Pagamento recebido. O plano fica ativo assim que o Stripe confirmar.'}
+                              ? tr('home:app.proAtivoObrigadoPela')
+                              : tr('home:app.pagamentoRecebidoOPlano')}
                     </p>
                     <button type="button" onClick={() => setCheckoutNotice(null)} className="shrink-0 text-xs font-medium text-zinc-400 hover:text-white">
-                      Fechar
+                      {tr('home:app.fechar')}
                     </button>
                   </div>
                 </div>
@@ -961,7 +962,7 @@ function AppContent() {
                   <div className="bg-surface border border-accent-hover rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                        Treino em curso · {formatDraftElapsed(resumableDraft?.elapsedSeconds)}
+                        {tr('home:app.treinoEmCurso', { draftElapsed: formatDraftElapsed(resumableDraft?.elapsedSeconds) })}
                       </p>
                       <p className="text-sm font-semibold text-white truncate">
                         {resumableWorkout.title || resumableWorkout.name}
@@ -974,7 +975,7 @@ function AppContent() {
                         className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold hover:bg-zinc-200 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>Retomar</span>
+                        <span>{tr('home:app.retomar')}</span>
                       </button>
                       <button
                         type="button"
@@ -984,12 +985,12 @@ function AppContent() {
                           cancelRestEndNotification();
                           endRestLiveActivity({ immediate: true });
                         }}
-                        aria-label="Descartar treino em curso"
-                        title="Descartar"
+                        aria-label={tr('home:app.descartarTreinoEmCurso')}
+                        title={tr('home:app.descartar')}
                         className="min-h-[44px] px-3 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-400 hover:text-white text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Descartar</span>
+                        <span className="hidden sm:inline">{tr('home:app.descartar')}</span>
                       </button>
                     </div>
                   </div>
@@ -1058,9 +1059,9 @@ function AppContent() {
           {pendingStart && (
             <ConfirmSheet
               key="confirm-discard-workout"
-              title="Tens um treino por acabar"
-              message="Se abrires este, o treino em curso é descartado."
-              confirmLabel="Descartar e abrir"
+              title={tr('home:app.tensUmTreinoPor')}
+              message={tr('home:app.seAbriresEsteO')}
+              confirmLabel={tr('home:app.descartarEAbrir')}
               onCancel={() => setPendingStart(null)}
               onConfirm={() => {
                 const next = pendingStart;

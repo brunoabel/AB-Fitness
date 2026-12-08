@@ -8,7 +8,7 @@ const dir = fileURLToPath(new URL('./locales/', import.meta.url));
 const read = (lng, ns) => JSON.parse(readFileSync(`${dir}${lng}/${ns}.json`, 'utf8'));
 const base = (k) => k.replace(/_(zero|one|two|few|many|other)$/, '');
 function keys(obj, prefix = '') {
-  return Object.entries(obj).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v, `${prefix}${k}.`) : [base(`${prefix}${k}`)]));
+  return Object.entries(obj).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v, `${prefix}${k}.`) : [base(`${prefix}${k}`)]));
 }
 
 const namespaces = readdirSync(`${dir}${SOURCE_LOCALE}`).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));

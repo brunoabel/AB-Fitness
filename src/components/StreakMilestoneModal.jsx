@@ -4,6 +4,7 @@ import { AnimatePresence, motion, animate, useMotionValue, useTransform, useRedu
 import { Flame, Share2 } from 'lucide-react';
 import { buildStreakResultCard, shareStreakResultCard } from '../utils/streakResultCard';
 import { sound, triggerHaptic } from '../utils/audio';
+import { tr } from '../i18n/tr.js';
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 const RULER_MILESTONES = [3, 7, 10, 30, 60, 100];
@@ -80,7 +81,7 @@ export default function StreakMilestoneModal({ streakInfo, onClose }) {
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-label="Marco de sequência"
+        aria-label={tr('home:streakMilestone.marcoDeSequencia')}
         className="fixed inset-0 z-[95] flex items-center justify-center px-5 pt-[calc(env(safe-area-inset-top,0px)+20px)] pb-[calc(env(safe-area-inset-bottom,0px)+20px)] overflow-y-auto"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -106,7 +107,7 @@ export default function StreakMilestoneModal({ streakInfo, onClose }) {
           transition={{ duration: reduce ? 0 : 0.36, delay: reduce ? 0 : 0.08, ease: EASE_OUT }}
         >
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-300">
-            {isMilestone ? `Marco atingido · ${title}` : 'Sequência em curso'}
+            {isMilestone ? tr('home:streakMilestone.marcoAtingido', { title: title }) : tr('home:streakMilestone.sequenciaEmCurso')}
           </p>
 
           {/* Anel de progresso + chama branca */}
@@ -142,7 +143,7 @@ export default function StreakMilestoneModal({ streakInfo, onClose }) {
               {reduce ? streakDays : previousStreakDays}
             </span>
             <span className="text-sm font-medium text-zinc-400">
-              {streakDays === 1 ? 'dia seguido' : 'dias seguidos'}
+              {streakDays === 1 ? tr('home:streakMilestone.diaSeguido') : tr('home:streakMilestone.diasSeguidos')}
             </span>
           </div>
 
@@ -152,8 +153,8 @@ export default function StreakMilestoneModal({ streakInfo, onClose }) {
 
           <p className="mt-1.5 text-xs text-zinc-400">
             {nextMilestone
-              ? `Faltam ${nextMilestone - streakDays} ${nextMilestone - streakDays === 1 ? 'dia' : 'dias'} para o próximo marco (${nextMilestone})`
-              : 'Já ultrapassaste todos os marcos: és a tua própria referência.'}
+              ? tr('home:streakMilestone.faltamParaOProximo', { value: nextMilestone - streakDays, value2: nextMilestone - streakDays === 1 ? tr('common:words.dia') : tr('common:words.dias'), nextMilestone: nextMilestone })
+              : tr('home:streakMilestone.jaUltrapassasteTodosOs')}
           </p>
 
           {/* Régua de marcos */}
@@ -187,7 +188,7 @@ export default function StreakMilestoneModal({ streakInfo, onClose }) {
               onClick={onClose}
               className="w-full min-h-[52px] rounded-full bg-primary text-app hover:bg-primary-hover glass-btn-primary font-semibold text-[15px] flex items-center justify-center cursor-pointer select-none"
             >
-              Continuar
+              {tr('home:streakMilestone.continuar')}
             </button>
 
             <button
@@ -197,7 +198,7 @@ export default function StreakMilestoneModal({ streakInfo, onClose }) {
               className="w-full min-h-[48px] rounded-full glass-btn text-white font-semibold text-[14px] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 select-none"
             >
               <Share2 className="w-4 h-4" strokeWidth={1.9} aria-hidden="true" />
-              <span>{isSharing ? 'A gerar...' : 'Partilhar'}</span>
+              <span>{isSharing ? tr('home:streakMilestone.aGerar') : tr('home:streakMilestone.partilhar')}</span>
             </button>
           </motion.div>
         </motion.div>

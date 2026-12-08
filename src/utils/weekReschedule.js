@@ -5,9 +5,11 @@
  */
 import { localDateKey } from './dateKey.js';
 import { weekKeyOf } from './streakShield.js';
+import { localizedMap } from '../i18n/tr.js';
 
 export const WEEK_RESCHEDULE_KEY = 'ab_week_reschedule_v1';
-export const WEEKDAY_NAMES = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+// Índice = Date.getDay(); o texto segue o idioma da app (common:weekdays)
+export const WEEKDAY_NAMES = localizedMap('common:weekdays', ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']);
 
 const defaultStorage = () => {
   try {

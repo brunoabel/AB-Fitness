@@ -2,15 +2,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Dumbbell, Footprints, UsersRound, CircleUserRound } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { triggerHaptic } from '../utils/audio';
+import { tr } from '../i18n/tr.js';
 
 const LIQUID_SPRING = { type: 'spring', stiffness: 440, damping: 30, mass: 0.85 };
 
 // 4 destinos: treinar, correr, social, eu. Criar vive em Treino; Histórico e Admin no Perfil.
 const TABS = [
-  { id: 'dashboard', label: 'Treino', icon: Dumbbell },
-  { id: 'running', label: 'Corrida', icon: Footprints },
-  { id: 'social', label: 'Amigos', icon: UsersRound },
-  { id: 'profile', label: 'Perfil', icon: CircleUserRound }
+  { id: 'dashboard', label: tr('home:nav.treino'), icon: Dumbbell },
+  { id: 'running', label: tr('home:nav.corrida'), icon: Footprints },
+  { id: 'social', label: tr('home:nav.amigos'), icon: UsersRound },
+  { id: 'profile', label: tr('home:nav.perfil'), icon: CircleUserRound }
 ];
 
 /**
@@ -83,7 +84,7 @@ export default function Navigation({ activeTab, onTabChange }) {
 
   return (
     <nav
-      aria-label="Navegação principal"
+      aria-label={tr('home:nav.navegacaoPrincipal')}
       className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] max-w-[390px] mx-auto z-40 lg:hidden"
     >
       <div ref={dockRef} className="glass-dock relative flex items-stretch justify-around h-[64px] rounded-full px-1.5 touch-none">

@@ -18,6 +18,7 @@ import {
   saveSubjectiveReadinessToday,
   combineReadinessScores
 } from '../utils/subjectiveReadiness';
+import { tr } from '../i18n/tr.js';
 
 /** Primeiro grupo fatigado (>=70%) que o treino de hoje ataca de facto — mesmo cruzamento
  * por região muscular usado em ActiveWorkout.jsx (fatigueWarning), para os dois nunca discordarem. */
@@ -34,29 +35,29 @@ function findTargetedFatigue(todayWorkout, muscles) {
 const CHECKIN_METRICS = [
   {
     key: 'sleep',
-    label: 'Sono',
+    label: tr('home:briefing.sono'),
     options: [
-      { value: 1, text: 'Mal', tone: 'low' },
-      { value: 3, text: 'Normal', tone: 'mid' },
-      { value: 5, text: 'Bem', tone: 'high' }
+      { value: 1, text: tr('home:briefing.mal'), tone: 'low' },
+      { value: 3, text: tr('home:briefing.normal'), tone: 'mid' },
+      { value: 5, text: tr('home:briefing.bem'), tone: 'high' }
     ]
   },
   {
     key: 'energy',
-    label: 'Energia',
+    label: tr('home:briefing.energia'),
     options: [
-      { value: 1, text: 'Baixa', tone: 'low' },
-      { value: 3, text: 'Média', tone: 'mid' },
-      { value: 5, text: 'Alta', tone: 'high' }
+      { value: 1, text: tr('home:briefing.baixa'), tone: 'low' },
+      { value: 3, text: tr('home:briefing.media'), tone: 'mid' },
+      { value: 5, text: tr('home:briefing.alta'), tone: 'high' }
     ]
   },
   {
     key: 'soreness',
-    label: 'Corpo',
+    label: tr('home:briefing.corpo'),
     options: [
-      { value: 1, text: 'Dolorido', tone: 'low' },
-      { value: 3, text: 'Normal', tone: 'mid' },
-      { value: 5, text: 'Fresco', tone: 'high' }
+      { value: 1, text: tr('home:briefing.dolorido'), tone: 'low' },
+      { value: 3, text: tr('home:briefing.normal'), tone: 'mid' },
+      { value: 5, text: tr('home:briefing.fresco'), tone: 'high' }
     ]
   }
 ];
@@ -126,31 +127,31 @@ export default function DailyBriefing({ todayWorkout }) {
     headline = acwr.headline;
     detail = acwr.detail;
   } else if (shouldEase) {
-    headline = 'Hoje, vai com margem';
+    headline = tr('home:briefing.hojeVaiComMargem');
     detail = targeted
-      ? `${targeted.label} ainda está em recuperação e o treino de hoje ataca-o diretamente.`
-      : `Prontidão em ${combinedReadiness}% hoje. Reduz o volume.`;
+      ? tr('home:briefing.aindaEstaEmRecuperacao', { label: targeted.label })
+      : tr('home:briefing.prontidaoEmHojeReduz', { combinedReadiness: combinedReadiness });
   } else if (acwrCaution) {
     headline = acwr.headline;
     detail = acwr.detail;
   } else if (attention) {
-    headline = 'Treina normalmente, com atenção';
+    headline = tr('home:briefing.treinaNormalmenteComAtencao');
     detail = readinessModerate
-      ? `Prontidão em ${combinedReadiness}%. Mantém a carga, sem forçar recordes.`
-      : 'Fadiga moderada. Técnica antes da carga.';
+      ? tr('home:briefing.prontidaoEmMantemA', { combinedReadiness: combinedReadiness })
+      : tr('home:briefing.fadigaModeradaTecnicaAntes');
   } else {
-    headline = 'Pronto para ir a fundo';
+    headline = tr('home:briefing.prontoParaIrA');
     detail = combinedReadiness !== null
-      ? `Prontidão em ${combinedReadiness}%. Bom dia para subir carga.`
+      ? tr('home:briefing.prontidaoEmBomDia', { combinedReadiness: combinedReadiness })
       : wearablesStale
-        ? 'Sem leitura recente do wearable. Baseado na recuperação muscular.'
-        : 'Recuperação em dia. Bom dia para subir carga.';
+        ? tr('home:briefing.semLeituraRecenteDo')
+        : tr('home:briefing.recuperacaoEmDiaBom');
   }
 
   const easeTargetId = acwrHigh || (!targeted && readinessLow) ? 'all' : targeted?.id || null;
   const easeButtonLabel = easeTargetId === 'all'
-    ? 'Menos 1 série hoje'
-    : 'Menos 1 série nesse grupo';
+    ? tr('home:briefing.menos1SerieHoje')
+    : tr('home:briefing.menos1SerieNesse');
 
   const applyEase = () => {
     if (!easeTargetId) return;
@@ -185,9 +186,9 @@ export default function DailyBriefing({ todayWorkout }) {
         {(acwrHigh || acwrCaution) && (
           <span
             className={`shrink-0 text-[11px] font-semibold tabular-nums ${acwrHigh ? 'text-rose-300' : 'text-amber-300'}`}
-            title="Rácio de carga agudo:crónico (ACWR)"
+            title={tr('home:briefing.racioDeCargaAgudo')}
           >
-            Carga {acwr.ratio.toFixed(2).replace('.', ',')}×
+            {tr('home:briefing.carga', { value: acwr.ratio.toFixed(2).replace('.', ',') })}
           </span>
         )}
       </div>
@@ -196,14 +197,14 @@ export default function DailyBriefing({ todayWorkout }) {
 
       {hasProAccess && baseline && combinedReadiness !== null && (
         <p className="text-[12px] text-zinc-300 leading-relaxed tabular-nums">
-          A tua média de 30 dias é {baseline.mean}. Hoje estás {Math.abs(combinedReadiness - baseline.mean) < 3 ? 'na tua média' : `${Math.abs(combinedReadiness - baseline.mean)} pontos ${combinedReadiness < baseline.mean ? 'abaixo' : 'acima'}`}.
+          {tr('home:briefing.aTuaMediaDe', { mean: baseline.mean, value: Math.abs(combinedReadiness - baseline.mean) < 3 ? tr('home:briefing.naTuaMedia') : `${Math.abs(combinedReadiness - baseline.mean)} pontos ${combinedReadiness < baseline.mean ? tr('common:words.abaixo') : tr('common:words.acima')}` })}
         </p>
       )}
       {insight && (hasProAccess ? (
         <p className="text-[12px] text-zinc-300 leading-relaxed">{habitInsightLine(insight)}</p>
       ) : (
         <button type="button" onClick={() => openSheet('readiness')} className="inline-flex items-center gap-1 min-h-[44px] -my-2 text-[12px] font-medium text-zinc-300 hover:text-white cursor-pointer">
-          O teu diário já mostra como os hábitos afetam o treino
+          {tr('home:briefing.oTeuDiarioJa')}
           <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
         </button>
       ))}
@@ -211,7 +212,7 @@ export default function DailyBriefing({ todayWorkout }) {
       {shouldEase && easeTargetId && (
         applied ? (
           <p className="text-[12px] font-semibold text-emerald-400 pt-0.5">
-            Feito. Hoje tens 1 série a menos.
+            {tr('home:briefing.feitoHojeTens1')}
           </p>
         ) : (
           <button
@@ -234,7 +235,7 @@ export default function DailyBriefing({ todayWorkout }) {
           }}
           className="inline-flex items-center gap-1 min-h-[44px] -my-2 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer touch-manipulation"
         >
-          Como acordaste hoje?
+          {tr('home:briefing.comoAcordasteHoje')}
           <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
         </button>
       )}
@@ -270,7 +271,7 @@ export default function DailyBriefing({ todayWorkout }) {
             </div>
           ))}
           <div className="space-y-1.5">
-            <span className="text-[12px] font-medium text-zinc-400">Hoje houve</span>
+            <span className="text-[12px] font-medium text-zinc-400">{tr('home:briefing.hojeHouve')}</span>
             <div className="flex flex-wrap gap-1.5">
               {HABIT_TAGS.map((t) => {
                 const on = draftHabits.includes(t.id);
@@ -297,14 +298,14 @@ export default function DailyBriefing({ todayWorkout }) {
               onClick={handleSaveCheckin}
               className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer hover:bg-zinc-200 active:scale-[0.98] transition-[background-color,transform] duration-150"
             >
-              Guardar
+              {tr('home:briefing.guardar')}
             </button>
             <button
               type="button"
               onClick={() => setShowCheckin(false)}
               className="min-h-[44px] px-3 rounded-full text-xs text-zinc-400 hover:text-white cursor-pointer"
             >
-              Agora não
+              {tr('home:briefing.agoraNao')}
             </button>
           </div>
         </div>

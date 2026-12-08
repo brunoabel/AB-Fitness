@@ -12,6 +12,7 @@ import { getShieldedDays, shieldStatus } from '../utils/streakShield';
 import { localDateKey } from '../utils/dateKey.js';
 import { getRunsHistory } from '../utils/storage';
 import { buildGreeting } from '../utils/greetings';
+import { tr } from '../i18n/tr.js';
 
 const TAB_TITLES = {
   running: 'Corrida',
@@ -134,7 +135,7 @@ export default function Header({
               triggerHaptic(10);
               onOpenSidebar?.();
             }}
-            aria-label="Abrir menu do atleta"
+            aria-label={tr('home:header.abrirMenuDoAtleta')}
             className="flex items-center gap-2.5 min-h-[44px] min-w-[44px] pl-1 pr-2.5 -ml-1 rounded-full cursor-pointer touch-manipulation shrink-0"
           >
             <Menu className="w-[22px] h-[22px] text-white" strokeWidth={1.9} aria-hidden="true" />
@@ -150,11 +151,11 @@ export default function Header({
                   triggerHaptic(8);
                   onOpenAICoach();
                 }}
-                aria-label="Abrir AB Coach IA"
+                aria-label={tr('home:header.abrirAbCoachIa')}
                 className="lg:hidden tap-44 min-h-[36px] pl-1 pr-2.5 rounded-full glass-btn inline-flex items-center gap-1.5 text-[12px] font-semibold text-white cursor-pointer shrink-0"
               >
                 <CoachAvatar size={24} alt="" />
-                <span>Coach</span>
+                <span>{tr('home:header.coach')}</span>
               </motion.button>
             )}
 
@@ -166,7 +167,7 @@ export default function Header({
                 setShowStreakPopover((v) => !v);
               }}
               aria-expanded={showStreakPopover}
-              aria-label={`${streak} ${streak === 1 ? 'dia em sequência' : 'dias em sequência'}. Tocar para ver detalhes`}
+              aria-label={tr('home:header.tocarParaVerDetalhes', { streak: streak, value: streak === 1 ? tr('home:header.diaEmSequencia') : tr('home:header.diasEmSequencia') })}
               className="tap-44 min-h-[36px] px-3 rounded-full glass-btn inline-flex items-center gap-1.5 text-[14px] font-semibold text-white tabular-nums cursor-pointer shrink-0"
             >
               <Flame
@@ -194,7 +195,7 @@ export default function Header({
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label="Sequência de dias"
+              aria-label={tr('home:header.sequenciaDeDias')}
               initial={{ opacity: 0, y: -8, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -6, scale: 0.96 }}
@@ -223,31 +224,31 @@ export default function Header({
                 <div className="min-w-0">
                   <p className="font-display text-[15px] font-bold text-white tabular-nums leading-tight">
                     {streak > 0
-                      ? `${streak} ${streak === 1 ? 'dia em sequência' : 'dias em sequência'}`
-                      : 'Sem sequência ativa'}
+                      ? `${streak} ${streak === 1 ? tr('home:header.diaEmSequencia') : tr('home:header.diasEmSequencia')}`
+                      : tr('home:header.semSequenciaAtiva')}
                   </p>
                   <p className="text-[11px] text-zinc-400 mt-0.5">
-                    {flameLit ? 'Chama acesa' : streak > 0 ? 'Em risco: treina hoje' : 'Acende hoje'}
+                    {flameLit ? tr('home:header.chamaAcesa') : streak > 0 ? tr('home:header.emRiscoTreinaHoje') : tr('home:header.acendeHoje')}
                   </p>
                 </div>
               </div>
 
               <p className="text-[12px] text-zinc-300 leading-relaxed">
                 {streak > 0 && todayState === 'pending'
-                  ? 'Hoje é dia de treino e ainda não treinaste. Conclui um treino ou corrida até à meia-noite para manter a sequência.'
+                  ? tr('home:header.hojeEDiaDe')
                   : streak > 0
-                  ? 'Continua assim, estás a ir muito bem! Os teus dias de descanso programados protegem a sequência.'
-                  : 'Conclui um treino ou corrida hoje para acender a chama e iniciar a tua sequência.'}
+                  ? tr('home:header.continuaAssimEstasA')
+                  : tr('home:header.concluiUmTreinoOu')}
               </p>
 
               <p className="flex items-start gap-2 text-[12px] text-zinc-400 leading-relaxed">
                 <ShieldCheck className="w-3.5 h-3.5 text-white shrink-0 mt-0.5" strokeWidth={1.9} aria-hidden="true" />
                 <span>
                   {!shield.canShield
-                    ? 'Com PRO, um dia de treino falhado por semana não quebra a sequência.'
+                    ? tr('home:header.comProUmDia')
                     : shield.availableThisWeek
-                      ? 'Escudo disponível: se falhares um treino esta semana, a sequência continua.'
-                      : `Escudo desta semana usado${shield.lastUsed ? ` a ${new Date(`${shield.lastUsed}T12:00:00`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '')}` : ''}. Volta na segunda-feira.`}
+                      ? tr('home:header.escudoDisponivelSeFalhares')
+                      : tr('home:header.escudoDestaSemanaUsado', { value: shield.lastUsed ? ` a ${new Date(`${shield.lastUsed}T12:00:00`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '')}` : '' })}
                 </span>
               </p>
 
@@ -260,7 +261,7 @@ export default function Header({
                 }}
                 className="w-full min-h-[44px] pt-2 border-t border-white/[0.08] flex items-center justify-between text-[12px] font-semibold text-white hover:text-zinc-300 cursor-pointer"
               >
-                <span>Ver calendário e histórico</span>
+                <span>{tr('home:header.verCalendarioEHistorico')}</span>
                 <ChevronRight className="w-3.5 h-3.5 text-zinc-400" strokeWidth={2} aria-hidden="true" />
               </button>
             </motion.div>
@@ -275,10 +276,10 @@ export default function Header({
           {isHome && (
             <p className="mt-1.5 text-body text-zinc-400 tabular-nums">
               {week.done === 0
-                ? `Esta semana · Meta de ${week.target} treinos`
+                ? tr('home:header.estaSemanaMetaDe', { target: week.target })
                 : week.done >= week.target
-                  ? `Meta semanal cumprida · ${week.done} de ${week.target} treinos`
-                  : `Esta semana · ${week.done} de ${week.target} treinos`}
+                  ? tr('home:header.metaSemanalCumpridaDe', { done: week.done, target: week.target })
+                  : tr('home:header.estaSemanaDeTreinos', { done: week.done, target: week.target })}
             </p>
           )}
         </div>

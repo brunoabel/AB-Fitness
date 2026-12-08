@@ -7,5 +7,45 @@
     "timeout": "A ligação demorou demasiado. Tenta de novo."
   },
   "localeTag": "pt-PT",
-  "guestName": "Atleta Convidado"
+  "guestName": "Atleta Convidado",
+  "words": {
+    "abaixo": "abaixo",
+    "acima": "acima",
+    "dia": "dia",
+    "dias": "dias",
+    "teto": "teto",
+    "minimo": "mínimo",
+    "semana": "semana",
+    "semanas": "semanas",
+    "treino": "treino",
+    "treinos": "treinos",
+    "hoje": "hoje"
+  },
+  "weekdays": {
+    "0": "domingo",
+    "1": "segunda",
+    "2": "terça",
+    "3": "quarta",
+    "4": "quinta",
+    "5": "sexta",
+    "6": "sábado"
+  },
+  "weekdaysShort": {
+    "0": "Dom",
+    "1": "Seg",
+    "2": "Ter",
+    "3": "Qua",
+    "4": "Qui",
+    "5": "Sex",
+    "6": "Sáb"
+  },
+  "weekdaysLong": {
+    "0": "Domingo",
+    "1": "Segunda-feira",
+    "2": "Terça-feira",
+    "3": "Quarta-feira",
+    "4": "Quinta-feira",
+    "5": "Sexta-feira",
+    "6": "Sábado"
+  }
 }

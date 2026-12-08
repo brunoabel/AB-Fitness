@@ -21,6 +21,7 @@ import { getStreakReminderPrefs, saveStreakReminderPrefs } from '../utils/streak
 import { useAuth } from '../context';
 import { getLocalFitnessProfile, subscribeFitnessProfile } from '../services/fitnessProfileService';
 import { sound, triggerHaptic } from '../utils/audio';
+import { tr } from '../i18n/tr.js';
 
 const QUICK_AMOUNTS = [250, 500, 750];
 const INTERVAL_OPTIONS = [
@@ -111,8 +112,8 @@ export default function HydrationStrip() {
       setPrefs(saveHydrationPrefs({ enabled: true }));
       setPermMessage(
         isNativeApp()
-          ? 'Lembretes ativos na app.'
-          : 'Lembretes ativos na app. Para alertas fora da app, instala no ecrã inicial.'
+          ? tr('home:hydration.lembretesAtivosNaApp')
+          : tr('home:hydration.lembretesAtivosNaApp2')
       );
       return;
     }
@@ -125,8 +126,8 @@ export default function HydrationStrip() {
       setPrefs(saveHydrationPrefs({ enabled: false }));
       setPermMessage(
         isNativeApp()
-          ? 'Notificações desativadas. Ativa nas Definições do iPhone para receber alertas.'
-          : 'Notificações bloqueadas no navegador. Ativa nas definições para receber alertas.'
+          ? tr('home:hydration.notificacoesDesativadasAtivaNas')
+          : tr('home:hydration.notificacoesBloqueadasNoNavegador')
       );
     }
   };
@@ -145,7 +146,7 @@ export default function HydrationStrip() {
       const perm = await ensureNativeNotificationPermission();
       if (perm !== 'granted') {
         setStreakPrefs(saveStreakReminderPrefs({ enabled: false }));
-        setPermMessage('Notificações desativadas. Ativa nas Definições do iPhone para receber alertas de sequência.');
+        setPermMessage(tr('home:hydration.notificacoesDesativadasAtivaNas2'));
         return;
       }
     }
@@ -165,7 +166,7 @@ export default function HydrationStrip() {
 
   return (
     <section
-      aria-label="Hidratação diária"
+      aria-label={tr('home:hydration.hidratacaoDiaria')}
       className="pt-7 border-t border-white/[0.08] space-y-3.5"
     >
       {/* Cabeçalho compacto */}
@@ -178,7 +179,7 @@ export default function HydrationStrip() {
           />
           <div className="min-w-0">
             <div className="flex items-baseline gap-2 flex-wrap">
-              <h2 className="text-[14px] font-semibold text-white">Hidratação</h2>
+              <h2 className="text-[14px] font-semibold text-white">{tr('home:hydration.hidratacao')}</h2>
               <span className="text-[13px] font-medium text-zinc-400 tabular-nums">
                 {formatLiters(log.consumedMl)}{' '}
                 <span className="text-zinc-600">/</span>{' '}
@@ -189,12 +190,11 @@ export default function HydrationStrip() {
               {goalReached ? (
                 <span className="text-emerald-400 inline-flex items-center gap-1 font-medium">
                   <Check className="w-3 h-3" strokeWidth={2.5} aria-hidden="true" />
-                  Meta diária cumprida
+                  {tr('home:hydration.metaDiariaCumprida')}
                 </span>
               ) : (
                 <>
-                  Faltam {formatLiters(remainingMl)}
-                  {profile?.weightKg ? ` · base ${profile.weightKg} kg` : ''}
+                  {tr('home:hydration.faltam', { liters: formatLiters(remainingMl), value: profile?.weightKg ? tr('home:hydration.baseKg', { weightKg: profile.weightKg }) : '' })}
                 </>
               )}
             </p>
@@ -208,7 +208,7 @@ export default function HydrationStrip() {
             setShowSettings((v) => !v);
           }}
           aria-expanded={showSettings}
-          aria-label="Configurar lembretes de água"
+          aria-label={tr('home:hydration.configurarLembretesDeAgua')}
           className={`tap-44 min-h-[36px] px-3 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer touch-manipulation transition-colors shrink-0 ${
             prefs.enabled
               ? 'bg-sky-500/15 border-sky-400/35 text-sky-300'
@@ -220,7 +220,7 @@ export default function HydrationStrip() {
           ) : (
             <BellOff className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
           )}
-          <span>{prefs.enabled ? `A cada ${INTERVAL_OPTIONS.find((o) => o.minutes === prefs.intervalMinutes)?.label || '2h'}` : 'Lembretes'}</span>
+          <span>{prefs.enabled ? tr('home:hydration.aCada', { value: INTERVAL_OPTIONS.find((o) => o.minutes === prefs.intervalMinutes)?.label || '2h' }) : tr('home:hydration.lembretes')}</span>
         </button>
       </div>
 
@@ -243,7 +243,7 @@ export default function HydrationStrip() {
             onClick={() => handleAdd(ml)}
             className="flex-1 min-h-[44px] rounded-full bg-white/[0.04] hover:bg-white/[0.09] active:scale-[0.97] border border-white/[0.08] text-[12px] font-semibold text-white tabular-nums transition-[background-color,transform] duration-150 cursor-pointer touch-manipulation"
           >
-            +{ml} ml
+            {tr('home:hydration.ml', { ml })}
           </button>
         ))}
 
@@ -251,8 +251,8 @@ export default function HydrationStrip() {
           <button
             type="button"
             onClick={handleUndo}
-            aria-label="Desfazer último registo de água"
-            title="Desfazer último registo"
+            aria-label={tr('home:hydration.desfazerUltimoRegistoDe')}
+            title={tr('home:hydration.desfazerUltimoRegisto')}
             className="min-h-[44px] min-w-[44px] rounded-full bg-transparent hover:bg-white/[0.06] border border-white/[0.08] text-zinc-400 hover:text-white inline-flex items-center justify-center transition-colors cursor-pointer touch-manipulation shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.9} aria-hidden="true" />
@@ -273,15 +273,15 @@ export default function HydrationStrip() {
             <div className="pt-3 mt-1 border-t border-white/[0.06] space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[12px] font-semibold text-white">Lembretes de água</p>
+                  <p className="text-[12px] font-semibold text-white">{tr('home:hydration.lembretesDeAgua')}</p>
                   <p className="text-[11px] text-zinc-400">
-                    Entre as {String(prefs.startHour).padStart(2, '0')}h e as {String(prefs.endHour).padStart(2, '0')}h, até cumprires a meta.
+                    {tr('home:hydration.entreAsHE', { value: String(prefs.startHour).padStart(2, '0'), value2: String(prefs.endHour).padStart(2, '0') })}
                   </p>
                 </div>
                 <button
                   type="button"
                   role="switch"
-                  aria-label="Lembretes de água"
+                  aria-label={tr('home:hydration.lembretesDeAgua')}
                   aria-checked={prefs.enabled}
                   onClick={handleToggleReminders}
                   className="min-w-[44px] min-h-[44px] -mr-1.5 flex items-center justify-end cursor-pointer shrink-0"
@@ -327,15 +327,15 @@ export default function HydrationStrip() {
 
               <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-[12px] font-semibold text-white">Lembretes de sequência</p>
+                  <p className="text-[12px] font-semibold text-white">{tr('home:hydration.lembretesDeSequencia')}</p>
                   <p className="text-[11px] text-zinc-400">
-                    Avisa às 19h00 e 21h30 em dias de treino sem registo, e mostra a contagem na Dynamic Island depois das 18h00.
+                    {tr('home:hydration.avisaAs19h00E')}
                   </p>
                 </div>
                 <button
                   type="button"
                   role="switch"
-                  aria-label="Lembretes de sequência"
+                  aria-label={tr('home:hydration.lembretesDeSequencia')}
                   aria-checked={streakPrefs.enabled}
                   onClick={handleToggleStreakReminders}
                   className="min-w-[44px] min-h-[44px] -mr-1.5 flex items-center justify-end cursor-pointer shrink-0"

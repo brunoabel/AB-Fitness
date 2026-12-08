@@ -39,6 +39,7 @@ const DeleteAccountSheet = lazy(() => import('./legal/DeleteAccountSheet'));
 const LinkTrainerSheet = lazy(() => import('./trainer/LinkTrainerSheet'));
 const WearablesModal = lazy(() => import('./wearables/WearablesModal'));
 import { useProPaywall } from '../hooks/useProPaywall';
+import { tr } from '../i18n/tr.js';
 const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
 const PlanPauseSheet = lazy(() => import('./plan/PlanPauseSheet'));
 const DataPortabilityCard = lazy(() => import('./profile/DataPortabilityCard'));
@@ -155,7 +156,7 @@ export default function SidebarDrawer({
     const { error } = await setWeeklyRecapOptIn(user?.id, next);
     if (error) {
       setRecapOptIn(!next);
-      setRecapError(friendlyError(error, 'Não foi possível atualizar esta preferência.'));
+      setRecapError(friendlyError(error, tr('home:drawer.naoFoiPossivelAtualizar')));
     }
   };
 
@@ -209,7 +210,7 @@ export default function SidebarDrawer({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Menu do atleta" data-own-back>
+        <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={tr('home:drawer.menuDoAtleta')} data-own-back>
           <motion.div
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             initial={{ opacity: 0 }}
@@ -259,12 +260,12 @@ export default function SidebarDrawer({
                   {ceo && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover text-[10px] font-bold uppercase tracking-wider">
                       <Crown className="w-2.5 h-2.5 text-white" aria-hidden="true" />
-                      CEO
+                      {tr('home:drawer.ceo')}
                     </span>
                   )}
                   {!ceo && pro && (
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-white/[0.09] text-white border border-white/[0.15] text-[10px] font-bold uppercase tracking-wider">
-                      PRO
+                      {tr('home:drawer.pro')}
                     </span>
                   )}
                   {streak > 0 && (
@@ -283,7 +284,7 @@ export default function SidebarDrawer({
               <button
                 type="button"
                 onClick={handleClose}
-                aria-label="Fechar menu"
+                aria-label={tr('home:drawer.fecharMenu')}
                 className="min-w-[44px] min-h-[44px] -mr-2 -mt-1.5 shrink-0 rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer touch-manipulation transition-colors"
               >
                 <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
@@ -303,10 +304,10 @@ export default function SidebarDrawer({
                 </span>
                 <span className="flex-1 min-w-0">
                   <span className="block text-[14px] font-semibold text-white">
-                    AB Coach · Treinador IA
+                    {tr('home:drawer.abCoachTreinadorIa')}
                   </span>
                   <span className="block text-[12px] text-zinc-300 truncate">
-                    Treinos, técnica e estratégia à medida
+                    {tr('home:drawer.treinosTecnicaEEstrategia')}
                   </span>
                 </span>
                 <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:text-white shrink-0 transition-colors" strokeWidth={1.75} aria-hidden="true" />
@@ -318,16 +319,16 @@ export default function SidebarDrawer({
               {/* Porta permanente para o PRO: compra, estado do teste e gestão da subscrição (Guideline 2.1) */}
               {!isGuest && (
                 <div>
-                  <SectionLabel>Plano</SectionLabel>
+                  <SectionLabel>{tr('home:drawer.plano')}</SectionLabel>
                   <DrawerRow
                     icon={BadgeCheck}
-                    label="AB Fitness PRO"
+                    label={tr('home:drawer.abFitnessPro')}
                     hint={
                       pro
-                        ? 'Ativo. Ver o plano e gerir a subscrição'
+                        ? tr('home:drawer.ativoVerOPlano')
                         : isTrialActive && trialDaysLeft !== null
-                          ? `Teste ativo: ${trialDaysLeft <= 1 ? 'termina hoje' : `${trialDaysLeft} dias restantes`}`
-                          : 'Ver planos e preços'
+                          ? tr('home:drawer.testeAtivo', { value: trialDaysLeft <= 1 ? 'termina hoje' : tr('home:drawer.diasRestantes', { trialDaysLeft: trialDaysLeft }) })
+                          : tr('home:drawer.verPlanosEPrecos')
                     }
                     onClick={() => {
                       triggerHaptic(10);
@@ -341,23 +342,23 @@ export default function SidebarDrawer({
               )}
 
               <div>
-                <SectionLabel>Carreira &amp; Treino</SectionLabel>
+                <SectionLabel>{tr('home:drawer.carreiraAmpTreino')}</SectionLabel>
                 <DrawerRow
                   icon={UserRound}
-                  label="Perfil de atleta"
-                  hint="Foto, bio, @username e privacidade"
+                  label={tr('home:drawer.perfilDeAtleta')}
+                  hint={tr('home:drawer.fotoBioUsernameE')}
                   onClick={run(() => onNavigateTab?.('profile'))}
                 />
                 <DrawerRow
                   icon={Target}
-                  label="Metas e planos"
-                  hint="Recalibrar dias, foco e divisão com o AB Coach"
+                  label={tr('home:drawer.metasEPlanos')}
+                  hint={tr('home:drawer.recalibrarDiasFocoE')}
                   onClick={run(onOpenCustomize)}
                 />
                 <DrawerRow
                   icon={PauseCircle}
-                  label="Pausar o plano"
-                  hint="Lesão ou doença: o mesociclo espera por ti"
+                  label={tr('home:drawer.pausarOPlano')}
+                  hint={tr('home:drawer.lesaoOuDoencaO')}
                   onClick={() => {
                     triggerHaptic(10);
                     setPausingPlan(true);
@@ -365,18 +366,18 @@ export default function SidebarDrawer({
                 />
                 <DrawerRow
                   icon={BookOpen}
-                  label="Manuais do atleta"
-                  hint="Biomecânica de mais de 500 exercícios, execução e nutrição"
+                  label={tr('home:drawer.manuaisDoAtleta')}
+                  hint={tr('home:drawer.biomecanicaDeMaisDe')}
                   onClick={run(onOpenGuide)}
                   isLast
                 />
               </div>
 
               <div>
-                <SectionLabel>Sensores &amp; Dispositivos</SectionLabel>
+                <SectionLabel>{tr('home:drawer.sensoresAmpDispositivos')}</SectionLabel>
                 <DrawerRow
                   icon={Watch}
-                  label="Dispositivos &amp; Wearables"
+                  label={tr('home:drawer.dispositivosAmpWearables')}
                   hint={wearablesStatus}
                   onClick={() => {
                     triggerHaptic(10);
@@ -388,8 +389,8 @@ export default function SidebarDrawer({
                   isTrainer ? (
                     <DrawerRow
                       icon={Dumbbell}
-                      label="Trainer Hub"
-                      hint="Os teus atletas e prescrições"
+                      label={tr('home:drawer.trainerHub')}
+                      hint={tr('home:drawer.osTeusAtletasE')}
                       onClick={run(onOpenTrainerHub)}
                       isLast
                     />
@@ -397,8 +398,8 @@ export default function SidebarDrawer({
                     <>
                       <DrawerRow
                         icon={Link2}
-                        label="Vincular Personal Trainer"
-                        hint="Insere o código de 6 dígitos do teu PT"
+                        label={tr('home:drawer.vincularPersonalTrainer')}
+                        hint={tr('home:drawer.insereOCodigoDe')}
                         onClick={() => {
                           triggerHaptic(10);
                           setLinkingTrainer(true);
@@ -406,8 +407,8 @@ export default function SidebarDrawer({
                       />
                       <DrawerRow
                         icon={Users}
-                        label="Sou Personal Trainer"
-                        hint="Trainer Hub grátis até 3 alunos"
+                        label={tr('home:drawer.souPersonalTrainer')}
+                        hint={tr('home:drawer.trainerHubGratisAte')}
                         onClick={() => {
                           triggerHaptic(10);
                           setTrainerPlanOpen(true);
@@ -420,11 +421,11 @@ export default function SidebarDrawer({
               </div>
 
               <div>
-                <SectionLabel>Preferências &amp; Som</SectionLabel>
+                <SectionLabel>{tr('home:drawer.preferenciasAmpSom')}</SectionLabel>
                 <DrawerRow
                   icon={soundEnabled ? Volume2 : VolumeX}
-                  label="Sons do treino"
-                  hint={soundEnabled ? 'Efeitos e alertas de descanso ligados' : 'Efeitos e alertas de descanso desligados'}
+                  label={tr('home:drawer.sonsDoTreino')}
+                  hint={soundEnabled ? tr('home:drawer.efeitosEAlertasDe') : tr('home:drawer.efeitosEAlertasDe2')}
                   role="switch"
                   ariaChecked={Boolean(soundEnabled)}
                   onClick={() => {
@@ -450,8 +451,8 @@ export default function SidebarDrawer({
                 {recapOptIn !== null && (
                   <DrawerRow
                     icon={Mail}
-                    label="Resumo semanal por e-mail"
-                    hint={recapError || 'À segunda-feira: treinos, recordes e o próximo treino'}
+                    label={tr('home:drawer.resumoSemanalPorE')}
+                    hint={recapError || tr('home:drawer.aSegundaFeiraTreinos')}
                     role="switch"
                     ariaChecked={Boolean(recapOptIn)}
                     onClick={toggleRecap}
@@ -476,11 +477,11 @@ export default function SidebarDrawer({
 
               {isAdmin && (
                 <div>
-                  <SectionLabel>Administração</SectionLabel>
+                  <SectionLabel>{tr('home:drawer.administracao')}</SectionLabel>
                   <DrawerRow
                     icon={ceo ? Crown : ShieldCheck}
-                    label={ceo ? 'Painel Executivo CEO' : 'Painel Admin'}
-                    hint={ceo ? 'Waitlist, atletas e métricas de lançamento' : 'Atletas e sessões'}
+                    label={ceo ? tr('home:drawer.painelExecutivoCeo') : tr('home:drawer.painelAdmin')}
+                    hint={ceo ? tr('home:drawer.waitlistAtletasEMetricas') : tr('home:drawer.atletasESessoes')}
                     onClick={run(onOpenAdmin)}
                     isLast
                   />
@@ -488,11 +489,11 @@ export default function SidebarDrawer({
               )}
 
               <div>
-                <SectionLabel>Conta &amp; Segurança</SectionLabel>
+                <SectionLabel>{tr('home:drawer.contaAmpSeguranca')}</SectionLabel>
                 <DrawerRow
                   icon={ArrowDownUp}
-                  label="Exportar ou importar dados"
-                  hint="Backup em JSON ou CSV, importar da Hevy e da Strong"
+                  label={tr('home:drawer.exportarOuImportarDados')}
+                  hint={tr('home:drawer.backupEmJsonOu')}
                   onClick={() => {
                     triggerHaptic(10);
                     setDataOpen(true);
@@ -500,9 +501,9 @@ export default function SidebarDrawer({
                 />
                 <DrawerRow
                   icon={BrainCircuit}
-                  label="AB Coach com IA"
+                  label={tr('home:drawer.abCoachComIa')}
                   hint={
-                    aiConsent ? 'Autorizado. Toca para retirar.' : 'Desligado. Nada é enviado à IA.'
+                    aiConsent ? tr('home:drawer.autorizadoTocaParaRetirar') : tr('home:drawer.desligadoNadaEEnviado')
                   }
                   role="switch"
                   ariaChecked={aiConsent}
@@ -529,13 +530,13 @@ export default function SidebarDrawer({
                 />
                 <DrawerRow
                   icon={Scale}
-                  label="Termos, privacidade e aviso médico"
-                  hint="Documentos legais"
+                  label={tr('home:drawer.termosPrivacidadeEAviso')}
+                  hint={tr('home:drawer.documentosLegais')}
                   onClick={run(() => window.open('/privacidade', '_blank', 'noopener'))}
                 />
                 {confirmingLogout ? (
                   <div className="px-5 py-3.5 space-y-2.5 border-b border-white/[0.04]">
-                    <p className="text-[13px] font-medium text-zinc-200">Terminar sessão agora?</p>
+                    <p className="text-[13px] font-medium text-zinc-200">{tr('home:drawer.terminarSessaoAgora')}</p>
                     <div className="flex gap-2.5">
                       <button
                         type="button"
@@ -545,21 +546,21 @@ export default function SidebarDrawer({
                         }}
                         className="flex-1 min-h-[44px] rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-white text-[13px] font-semibold cursor-pointer touch-manipulation transition-colors"
                       >
-                        Cancelar
+                        {tr('home:drawer.cancelar')}
                       </button>
                       <button
                         type="button"
                         onClick={run(signOut)}
                         className="flex-1 min-h-[44px] rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/35 text-rose-300 text-[13px] font-bold cursor-pointer touch-manipulation transition-colors"
                       >
-                        Confirmar
+                        {tr('home:drawer.confirmar')}
                       </button>
                     </div>
                   </div>
                 ) : (
                   <DrawerRow
                     icon={LogOut}
-                    label={isGuest ? 'Sair do modo convidado' : 'Terminar sessão'}
+                    label={isGuest ? tr('home:drawer.sairDoModoConvidado') : tr('home:drawer.terminarSessao')}
                     onClick={() => {
                       triggerHaptic(10);
                       setConfirmingLogout(true);
@@ -572,8 +573,8 @@ export default function SidebarDrawer({
                 {synced && (
                   <DrawerRow
                     icon={Trash2}
-                    label="Eliminar conta"
-                    hint="Apaga a conta e todos os dados"
+                    label={tr('home:drawer.eliminarConta')}
+                    hint={tr('home:drawer.apagaAContaE')}
                     onClick={() => {
                       triggerHaptic(10);
                       setDeleting(true);
@@ -586,14 +587,14 @@ export default function SidebarDrawer({
               </div>
 
               <div className="px-5 pt-5 pb-2 border-t border-white/[0.06] space-y-2 text-[11px] text-zinc-400">
-                <nav aria-label="Documentos legais e apoio ao consumidor" className="flex flex-wrap gap-x-3 gap-y-1">
-                  <a href="/termos" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">Termos</a>
-                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">Privacidade</a>
-                  <a href="/aviso-medico" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">Aviso médico</a>
-                  <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">Livro de Reclamações</a>
-                  <a href="https://www.cicap.pt" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">Litígios (CICAP)</a>
+                <nav aria-label={tr('home:drawer.documentosLegaisEApoio')} className="flex flex-wrap gap-x-3 gap-y-1">
+                  <a href="/termos" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">{tr('home:drawer.termos')}</a>
+                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">{tr('home:drawer.privacidade')}</a>
+                  <a href="/aviso-medico" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">{tr('home:drawer.avisoMedico')}</a>
+                  <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">{tr('home:drawer.livroDeReclamacoes')}</a>
+                  <a href="https://www.cicap.pt" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-200 transition-colors">{tr('home:drawer.litigiosCicap')}</a>
                 </nav>
-                <p className="text-[11px] text-zinc-400">AB Fitness · Bruno Abel Studio</p>
+                <p className="text-[11px] text-zinc-400">{tr('home:drawer.abFitnessBrunoAbel')}</p>
               </div>
             </div>
           </motion.aside>
@@ -626,7 +627,7 @@ export default function SidebarDrawer({
           <AnimatePresence>
             {dataOpen && (
               <Suspense key="data" fallback={null}>
-                <Sheet title="Os teus dados" onClose={() => setDataOpen(false)}>
+                <Sheet title={tr('home:drawer.osTeusDados')} onClose={() => setDataOpen(false)}>
                   <DataPortabilityCard />
                 </Sheet>
               </Suspense>

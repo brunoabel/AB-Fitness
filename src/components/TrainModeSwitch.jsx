@@ -1,10 +1,11 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { triggerHaptic } from '../utils/audio';
+import { tr } from '../i18n/tr.js';
 
 const MODES = [
-  { id: 'plan', label: 'Plano da semana' },
-  { id: 'custom', label: 'Meus treinos' }
+  { id: 'plan', label: tr('home:trainMode.planoDaSemana') },
+  { id: 'custom', label: tr('home:trainMode.meusTreinos') }
 ];
 
 /** Alterna o separador Treino entre o plano semanal e os treinos personalizados (abas editoriais abertas). */
@@ -13,7 +14,7 @@ export default function TrainModeSwitch({ mode, onChange }) {
     <div className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1360px] mx-auto px-4 sm:px-6 pt-1">
       <div
         role="tablist"
-        aria-label="Modo de treino"
+        aria-label={tr('home:trainMode.modoDeTreino')}
         className="grid grid-cols-2 border-b border-white/[0.06]"
       >
         {MODES.map(({ id, label }) => {
