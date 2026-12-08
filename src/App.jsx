@@ -39,7 +39,7 @@ import {
 // Origem do visitante (utm, ?ref= de indicação) guardada antes de qualquer redirecionamento
 captureAttribution();
 
-// Splash só para quem já tem conta ou modo convidado; visitante novo vai direto à landing
+// Quem já tem conta ou modo convidado: a barra é arrumada no fim da abertura; visitante novo: a barra passa ao ecrã de entrada
 const hasReturningSession = () => {
   try {
     return localStorage.getItem('ab_fitness_guest_mode_v1') === 'true' || Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k));
@@ -202,12 +202,15 @@ function AppContent() {
   // Abertura cinematográfica só na primeira abertura da sessão
   const [showSplash, setShowSplash] = useState(() => {
     try {
-      return !sessionStorage.getItem(BOOT_SEEN_KEY) && hasReturningSession();
+      return !sessionStorage.getItem(BOOT_SEEN_KEY);
     } catch {
       return true;
     }
   });
   const [bootJustEnded, setBootJustEnded] = useState(false);
+  // Sem sessão a abertura passa a barra ao ecrã de entrada: um só movimento contínuo
+  const [bootHandoff] = useState(() => !hasReturningSession());
+  const [authIntroFrom, setAuthIntroFrom] = useState(null);
 
   // Fim da abertura: os cards do painel sobem em cascata com mola real (stiffness 300, damping 28)
   useLayoutEffect(() => {
@@ -778,17 +781,31 @@ function AppContent() {
   // 1. Tela de Apresentação & Carregamento com Animação do Logo e Boas-Vindas
   if (showSplash) {
     return (
+      <>
+      {/* Resolve o ecrã de entrada durante a abertura, para a passagem não ter um frame vazio */}
+      {bootHandoff && (
+        <Suspense fallback={null}>
+          <div hidden aria-hidden="true">
+            <AuthScreen />
+          </div>
+        </Suspense>
+      )}
       <BootSequence
-        onFinish={() => {
+        handoff={bootHandoff}
+        onFinish={(rect) => {
+          if (bootHandoff) setAuthIntroFrom(rect || null);
           setShowSplash(false);
           setBootJustEnded(true);
         }}
       />
+      </>
     );
   }
 
   // 2. Aguarda autenticação caso a splash finalize antes do Supabase
   if (loading) {
+    // A meio da passagem para o ecrã de entrada, sem logótipo pelo meio
+    if (authIntroFrom) return <div className="min-h-dvh bg-app" />;
     return (
       <div className="min-h-dvh bg-app flex flex-col items-center justify-center p-6 safe-top safe-bottom text-center select-none">
         <ABLogo size={76} showText={true} />
@@ -835,8 +852,8 @@ function AppContent() {
   // 4. Proteção de Rota normal (quando o lançamento privado for desativado)
   if (!user && !isGuest) {
     return (
-      <Suspense fallback={<div className="min-h-dvh bg-app flex items-center justify-center"><ABLogo size={76} showText={true} /></div>}>
-        <AuthScreen />
+      <Suspense fallback={authIntroFrom ? <div className="min-h-dvh bg-app" /> : <div className="min-h-dvh bg-app flex items-center justify-center"><ABLogo size={76} showText={true} /></div>}>
+        <AuthScreen introFrom={authIntroFrom} />
       </Suspense>
     );
   }

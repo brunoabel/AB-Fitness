@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AnimatePresence, animate, motion, useReducedMotion } from 'motion/react';
+import { BARBELL_VIEWBOX, BAR_FILL, PLATES, SHAFT, SLEEVE, STOP, mirrorX } from './boot/barbell';
 import { useAuth } from '../context';
 import { triggerHaptic } from '../utils/audio';
 import ConsentCheckboxes from './legal/ConsentCheckboxes';
@@ -23,38 +24,53 @@ const GoogleLogo = () => (
   </svg>
 );
 
-/**
- * Barra olímpica de perfil (direção B do login): atravessa o ecrã e recebe as placas ao abrir,
- * de fora para dentro, como quem carrega a barra. Branco e cinzento: a safira fica para o PRO.
- */
-const PLATES = [
-  // [x, y, largura, altura, cor] do lado esquerdo; o direito é o espelho
-  [52, 44, 10, 32, '#71717a'],
-  [64, 14, 16, 92, '#ffffff'],
-  [82, 22, 14, 76, '#ffffff'],
-  [98, 34, 10, 52, '#d4d4d8']
-];
+/** Subida partilhada pela barra e pelo conteúdo quando vêm da abertura */
+const RISE = { type: 'spring', stiffness: 170, damping: 26, mass: 1 };
 
-function BarbellMark() {
+/**
+ * Barra olímpica de perfil (direção B do login), a mesma da abertura (boot/barbell.js).
+ * Aberta diretamente: recebe as anilhas de dentro para fora. Vinda da abertura (introFrom):
+ * já está carregada e sobe do sítio onde a abertura a deixou até ao seu lugar (FLIP).
+ * Branco e cinzento: a safira fica para o PRO.
+ */
+function BarbellMark({ introFrom }) {
   const reduce = useReducedMotion();
+  const ref = useRef(null);
+  const fromIntro = Boolean(introFrom);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !introFrom || reduce) return;
+    const r = el.getBoundingClientRect();
+    if (!r.width) return;
+    const dx = introFrom.left + introFrom.width / 2 - (r.left + r.width / 2);
+    const dy = introFrom.top + introFrom.height / 2 - (r.top + r.height / 2);
+    const s = introFrom.width / r.width;
+    const ctrl = animate(el, { x: [dx, 0], y: [dy, 0], scale: [s, 1] }, RISE);
+    return () => ctrl.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <svg viewBox="0 0 390 120" className="w-full h-auto" aria-hidden="true">
-      <rect x="0" y="57" width="390" height="6" rx="1" fill="#3f3f46" />
+    <svg ref={ref} viewBox={BARBELL_VIEWBOX} className="w-full h-auto will-change-transform" aria-hidden="true">
+      <rect x={SHAFT[0]} y={SHAFT[1]} width={SHAFT[2]} height={SHAFT[3]} rx="1" fill={BAR_FILL} />
+      {[SLEEVE[0], mirrorX(SLEEVE[0], SLEEVE[2])].map((x) => (
+        <rect key={x} x={x} y={SLEEVE[1]} width={SLEEVE[2]} height={SLEEVE[3]} rx="1.5" fill={BAR_FILL} />
+      ))}
+      {[STOP[0], mirrorX(STOP[0], STOP[2])].map((x) => (
+        <rect key={x} x={x} y={STOP[1]} width={STOP[2]} height={STOP[3]} rx="1.5" fill={STOP[4]} />
+      ))}
       {PLATES.map(([x, y, w, h, fill], i) => (
         <React.Fragment key={i}>
-          {[['l', x], ['r', 390 - x - w]].map(([side, px]) => (
-            <motion.rect
+          {[['l', x], ['r', mirrorX(x, w)]].map(([side, px]) => (
+            <motion.g
               key={side}
-              x={px}
-              y={y}
-              width={w}
-              height={h}
-              rx={w > 12 ? 3 : 2}
-              fill={fill}
-              initial={reduce ? false : { opacity: 0, x: side === 'l' ? -36 : 36 }}
+              initial={reduce || fromIntro ? false : { opacity: 0, x: side === 'l' ? -36 : 36 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.15 + (PLATES.length - 1 - i) * 0.07, type: 'spring', stiffness: 420, damping: 34 }}
-            />
+              transition={{ delay: 0.15 + i * 0.07, type: 'spring', stiffness: 420, damping: 34 }}
+            >
+              <rect x={px} y={y} width={w} height={h} rx={w > 12 ? 3 : 2} fill={fill} />
+            </motion.g>
           ))}
         </React.Fragment>
       ))}
@@ -63,7 +79,13 @@ function BarbellMark() {
 }
 
 // hideGuest: no convite de PT o vínculo exige conta, por isso o modo convidado não aparece
-export default function AuthScreen({ hideGuest = false }) {
+export default function AuthScreen({ hideGuest = false, introFrom = null }) {
+  const reduceMotion = useReducedMotion();
+  // Vindo da abertura, o texto e os botões sobem com a barra, um pouco atrás dela
+  const rise = (delay) =>
+    introFrom && !reduceMotion
+      ? { initial: { opacity: 0, y: 48 }, animate: { opacity: 1, y: 0 }, transition: { ...RISE, delay } }
+      : {};
   const { signInWithEmail, signInWithApple, signInWithGoogle, signUpWithEmail, resendConfirmationEmail, requestPasswordReset, continueAsGuest } = useAuth();
   const [providers, setProviders] = useState({ apple: false, google: false });
   const [socialBusy, setSocialBusy] = useState(null); // 'apple' | 'google' | null
@@ -263,20 +285,20 @@ export default function AuthScreen({ hideGuest = false }) {
 
   return (
     <div className="relative min-h-dvh bg-app text-white flex flex-col safe-top safe-bottom overflow-hidden">
-      <div className="px-6 pt-5">
+      <motion.div className="px-6 pt-5" {...rise(0.18)}>
         <img src="/ab-logo.png" alt="AB Fitness" width="34" height="34" className="w-[34px] h-[34px] object-contain" />
-      </div>
+      </motion.div>
 
       {/* O elemento memorável: a barra carrega-se ao abrir */}
       <div className="flex-1 flex flex-col justify-center gap-6 min-h-[230px]">
-        <BarbellMark />
-        <h1 className="px-6 font-heading text-[34px] leading-[1.1] font-bold tracking-[-0.025em] max-w-[420px]">
+        <BarbellMark introFrom={introFrom} />
+        <motion.h1 {...rise(0.06)} className="px-6 font-heading text-[34px] leading-[1.1] font-bold tracking-[-0.025em] max-w-[420px]">
           Treina com um plano que se ajusta a ti.
-        </h1>
+        </motion.h1>
       </div>
 
       {/* Zona do polegar: um botão principal, a entrada sem conta e a linha legal */}
-      <div className="px-6 pb-6 w-full max-w-md mx-auto flex flex-col gap-2.5">
+      <motion.div {...rise(0.12)} className="px-6 pb-6 w-full max-w-md mx-auto flex flex-col gap-2.5">
         {socialError && (
           <p role="alert" className="text-[13px] leading-snug text-rose-400 text-center">{socialError}</p>
         )}
@@ -330,7 +352,7 @@ export default function AuthScreen({ hideGuest = false }) {
           <a href="/termos" className="text-zinc-400 underline underline-offset-2 decoration-white/25">Termos</a> e a{' '}
           <a href="/privacidade" className="text-zinc-400 underline underline-offset-2 decoration-white/25">Política de Privacidade</a>.
         </p>
-      </div>
+      </motion.div>
 
       <AnimatePresence>
         {sheetOpen && (
