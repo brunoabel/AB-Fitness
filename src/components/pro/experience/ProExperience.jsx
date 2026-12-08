@@ -6,7 +6,7 @@ import { getLocalFitnessProfile } from '../../../services/fitnessProfileService'
 import { canUseSocial, getMyProfile } from '../../../services/socialService';
 import { generateMesocyclePlan } from '../../../data/planFromProfile';
 import { defaultCurvePoints, mesocycleCurvePoints } from '../../../utils/mesocycleCurve';
-import { lockBodyScroll, unlockBodyScroll } from '../../../utils/scrollLock';
+import { useOverlay } from '../../../hooks/useOverlay';
 import { triggerHaptic } from '../../../utils/audio';
 import { trackFunnel } from '../../../services/funnelEvents';
 import { firstNameOf, openingCopy } from '../proCopy';
@@ -67,10 +67,9 @@ export default function ProExperience({ onClose, source = 'menu', initialScene =
   }, [user?.id]);
 
   useEffect(() => {
-    lockBodyScroll();
     rootRef.current?.focus();
-    return () => unlockBodyScroll();
   }, []);
+  useOverlay(onClose);
 
   useEffect(() => {
     trackFunnel('pro_intro_view', { scene, source });

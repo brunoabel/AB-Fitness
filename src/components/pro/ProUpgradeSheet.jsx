@@ -7,6 +7,7 @@ import { startFreeTrainer } from '../../services/trainerService';
 import { L } from '../../utils/hubLocale';
 import { trackFunnel } from '../../services/funnelEvents';
 import { friendlyError } from '../ui/friendlyError';
+import { useOverlay } from '../../hooks/useOverlay';
 import ProPlanPicker from './ProPlanPicker';
 import { useProOffer } from './useProOffer';
 import { REASON_TITLES, pillarsFor } from './proCopy';
@@ -29,6 +30,7 @@ export default function ProUpgradeSheet({ reason = 'default', plan = 'pro', prev
   const isTrainerPlan = plan === 'trainer';
   const proActive = !isTrainerPlan && Boolean(isPro);
   const offer = useProOffer();
+  useOverlay(onClose);
   const [freeStatus, setFreeStatus] = useState('idle');
   const [error, setError] = useState('');
   const title = isTrainerPlan ? 'Acompanha os teus atletas na AB Fitness' : proActive ? 'O teu PRO está ativo' : REASON_TITLES[reason] || REASON_TITLES.default;
