@@ -1,9 +1,10 @@
+import { localized } from '../i18n/tr.js';
 /**
  * AB Fitness — Catálogo Oficial de Conquistas & Medalhas
  * Sistema de gamificação para recompensar disciplina, força e performance.
  */
 
-export const BADGES_CATALOG = [
+export const BADGES_CATALOG = localized('profile:badges', [
   // 1. CORRIDA & RUNNING CLUB
   {
     id: 'first_run',
@@ -207,4 +208,4 @@ export const BADGES_CATALOG = [
     tier: 'bronze',
     color: '#e4e4e7'
   }
-];
+], ['title', 'desc']);

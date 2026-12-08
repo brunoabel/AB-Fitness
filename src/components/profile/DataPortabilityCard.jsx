@@ -20,6 +20,7 @@ import {
   parseCompetitorWorkoutsCsv,
   triggerFileDownload
 } from '../../utils/dataPortability';
+import { tr } from '../../i18n/tr.js';
 
 /**
  * Portabilidade Aberta de Dados (RGPD + Importação Hevy / Strong / AB Fitness).
@@ -50,14 +51,14 @@ export default function DataPortabilityCard({ onImported }) {
       `ab-fitness-backup-${dateTag}.json`,
       'application/json;charset=utf-8'
     );
-    setStatus({ type: 'ok', text: 'Backup completo em JSON transferido.' });
+    setStatus({ type: 'ok', text: tr('profile:data.backupCompletoEmJson') });
   };
 
   const handleExportWorkoutsCsv = () => {
     triggerHaptic(10);
     const workouts = getWorkoutHistory();
     if (!workouts.length) {
-      setStatus({ type: 'error', text: 'Ainda não tens treinos de força registados para exportar.' });
+      setStatus({ type: 'error', text: tr('profile:data.aindaNaoTensTreinos') });
       return;
     }
     const csv = `\uFEFF${workoutsToCsv(workouts)}`;
@@ -66,14 +67,14 @@ export default function DataPortabilityCard({ onImported }) {
       `ab-fitness-treinos-${localDateKey(new Date())}.csv`,
       'text/csv;charset=utf-8'
     );
-    setStatus({ type: 'ok', text: `${workouts.length} treinos exportados em CSV.` });
+    setStatus({ type: 'ok', text: tr('profile:data.treinosExportadosEmCsv', { length: workouts.length }) });
   };
 
   const handleExportRunsCsv = () => {
     triggerHaptic(10);
     const runs = getRunsHistory();
     if (!runs.length) {
-      setStatus({ type: 'error', text: 'Ainda não tens corridas registadas para exportar.' });
+      setStatus({ type: 'error', text: tr('profile:data.aindaNaoTensCorridas') });
       return;
     }
     const csv = `\uFEFF${runsToCsv(runs)}`;
@@ -82,7 +83,7 @@ export default function DataPortabilityCard({ onImported }) {
       `ab-fitness-corridas-${localDateKey(new Date())}.csv`,
       'text/csv;charset=utf-8'
     );
-    setStatus({ type: 'ok', text: `${runs.length} corridas exportadas em CSV.` });
+    setStatus({ type: 'ok', text: tr('profile:data.corridasExportadasEmCsv', { length: runs.length }) });
   };
 
   const handleImportFile = async (e) => {
@@ -104,10 +105,10 @@ export default function DataPortabilityCard({ onImported }) {
         setStatus({
           type: result.skippedInvalid > 0 && !result.skippedDuplicates ? 'error' : 'ok',
           text: result.skippedDuplicates > 0
-            ? `Todos os ${result.skippedDuplicates} treinos deste ficheiro já existiam no teu histórico.`
+            ? tr('profile:data.todosOsTreinosDeste', { skippedDuplicates: result.skippedDuplicates })
             : result.skippedInvalid > 0
-              ? 'Não conseguimos ler as datas deste ficheiro. Exporta de novo da app original.'
-              : 'Nenhum treino novo encontrado no ficheiro.'
+              ? tr('profile:data.naoConseguimosLerAs')
+              : tr('profile:data.nenhumTreinoNovoEncontrado')
         });
         return;
       }
@@ -120,23 +121,23 @@ export default function DataPortabilityCard({ onImported }) {
 
       const formatLabel = result.format === 'hevy' ? 'Hevy' : result.format === 'strong' ? 'Strong' : 'AB Fitness';
       const notes = [
-        result.skippedDuplicates > 0 ? `${result.skippedDuplicates} duplicados ignorados` : '',
-        result.skippedInvalid > 0 ? `${result.skippedInvalid} ${result.skippedInvalid === 1 ? 'linha' : 'linhas'} sem data válida` : ''
+        result.skippedDuplicates > 0 ? tr('profile:data.duplicadosIgnorados', { count: result.skippedDuplicates }) : '',
+        result.skippedInvalid > 0 ? tr('profile:data.semDataValida', { skippedInvalid: result.skippedInvalid, value: result.skippedInvalid === 1 ? tr('profile:data.linha') : tr('profile:data.linhas') }) : ''
       ].filter(Boolean);
       const dupNote = notes.length ? ` (${notes.join(', ')})` : '';
       setStatus({
         type: 'ok',
-        text: `${result.workouts.length} treinos (${result.setsImported} séries) importados da ${formatLabel}${dupNote}.`
+        text: tr('profile:data.treinosSeriesImportadosDa', { length: result.workouts.length, setsImported: result.setsImported, formatLabel: formatLabel, dupNote: dupNote })
       });
       onImported?.();
     } catch {
-      setStatus({ type: 'error', text: 'Não foi possível ler o ficheiro CSV selecionado.' });
+      setStatus({ type: 'error', text: tr('profile:data.naoFoiPossivelLer') });
     }
   };
 
   return (
-    <section aria-label="Exportar ou importar dados" className="space-y-4 pt-1">
-      <p className="text-sm text-zinc-400">Exporta em JSON ou CSV, ou importa da Hevy e da Strong.</p>
+    <section aria-label={tr('profile:data.exportarOuImportarDados')} className="space-y-4 pt-1">
+      <p className="text-sm text-zinc-400">{tr('profile:data.exportaEmJsonOu')}</p>
 
       <div className="flex flex-wrap gap-2">
         <button
@@ -145,7 +146,7 @@ export default function DataPortabilityCard({ onImported }) {
           className="min-h-[44px] px-3.5 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-white inline-flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150"
         >
           <FileJson className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} />
-          <span>Exportar JSON</span>
+          <span>{tr('profile:data.exportarJson')}</span>
         </button>
 
         <button
@@ -154,7 +155,7 @@ export default function DataPortabilityCard({ onImported }) {
           className="min-h-[44px] px-3.5 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-zinc-200 inline-flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150"
         >
           <FileSpreadsheet className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} />
-          <span>CSV Treinos</span>
+          <span>{tr('profile:data.csvTreinos')}</span>
         </button>
 
         <button
@@ -163,7 +164,7 @@ export default function DataPortabilityCard({ onImported }) {
           className="min-h-[44px] px-3.5 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-semibold text-zinc-200 inline-flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150"
         >
           <Download className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} />
-          <span>CSV Corridas</span>
+          <span>{tr('profile:data.csvCorridas')}</span>
         </button>
 
         <button
@@ -172,7 +173,7 @@ export default function DataPortabilityCard({ onImported }) {
           className="min-h-[44px] px-3.5 py-2 rounded-full bg-accent/40 hover:bg-accent/60 border border-accent-hover text-xs font-semibold text-white inline-flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150"
         >
           <Upload className="w-3.5 h-3.5 text-white" strokeWidth={1.75} />
-          <span>Importar CSV (Hevy / Strong)</span>
+          <span>{tr('profile:data.importarCsvHevyStrong')}</span>
         </button>
 
         <input

@@ -6,6 +6,7 @@ import { WEEKLY_SCHEDULE } from '../../data/workouts';
 import { getLocalCustomPlan } from '../../services/workoutService';
 import { buildMonthCalendarMatrix, buildMonthSummary, buildDayDetailLine, MONTH_NAMES_PT, WEEKDAY_LETTERS_PT } from '../../utils/consistencyCalendar';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 const DOT_CLASS = {
   trained_gym: 'bg-accent border border-accent-hover text-white',
@@ -52,7 +53,7 @@ export default function ConsistencyCalendar() {
               setMonthOffset((m) => m - 1);
             }}
             className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer"
-            aria-label="Mês anterior"
+            aria-label={tr('profile:calendar.mesAnterior')}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -65,7 +66,7 @@ export default function ConsistencyCalendar() {
               setMonthOffset((m) => Math.min(0, m + 1));
             }}
             className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-white disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
-            aria-label="Mês seguinte"
+            aria-label={tr('profile:calendar.mesSeguinte')}
           >
             <ChevronRight className="w-4 h-4" />
           </button>

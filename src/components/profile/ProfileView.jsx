@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { Plus, Check, X, HandMetal, Share2 } from 'lucide-react';
 import { useAuth } from '../../context';
@@ -17,6 +18,7 @@ import { renderProfileCardBlob } from '../../utils/profileCardExport';
 import NewPostModal from '../social/NewPostModal';
 import ProfileDashboard from './ProfileDashboard';
 import { buildAthletePassContent, shareAthletePassStory } from '../../utils/athletePassCard';
+import { tr } from '../../i18n/tr.js';
 
 const EditProfileSheet = lazy(() => import('../social/EditProfileSheet'));
 const StrengthEvolution = lazy(() => import('./StrengthEvolution'));
@@ -59,7 +61,7 @@ export default function ProfileView() {
             loaded: true,
             profile: p?.data || null,
             stats: st || null,
-            error: p?.error ? friendlyError(p.error, 'Não foi possível carregar o perfil.') : ''
+            error: p?.error ? friendlyError(p.error, tr('profile:view.naoFoiPossivelCarregar')) : ''
           });
         }
       })
@@ -68,7 +70,7 @@ export default function ProfileView() {
           setState((prev) => ({
             ...prev,
             loaded: true,
-            error: friendlyError(err, 'Não foi possível carregar o perfil.')
+            error: friendlyError(err, tr('profile:view.naoFoiPossivelCarregar'))
           }));
         }
       });
@@ -113,7 +115,7 @@ export default function ProfileView() {
 
   // Sem perfil social (convidado ou offline): cartão local com nome da conta
   const fallbackProfile = {
-    full_name: user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Atleta',
+    full_name: user?.user_metadata?.full_name || user?.email?.split('@')[0] || tr('profile:view.atleta'),
     avatar_url: user?.user_metadata?.avatar_url || null,
     cover_style: isCeo ? 'gold' : 'midnight',
     featured_stat: 'total_workouts'
@@ -226,10 +228,10 @@ export default function ProfileView() {
         className="w-full min-h-[48px] rounded-full bg-primary text-app font-semibold text-sm inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-transform"
       >
         <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-        Publicar foto
+        {tr('profile:view.publicarFoto')}
       </button>
       {posts.length === 0 ? (
-        <p className="text-sm text-zinc-400 py-6 text-center">As fotos que publicares no Clube aparecem aqui.</p>
+        <p className="text-sm text-zinc-400 py-6 text-center">{tr('profile:view.asFotosQuePublicares')}</p>
       ) : (
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           {posts.map((post) => (
@@ -241,12 +243,12 @@ export default function ProfileView() {
                 triggerHaptic(8);
                 setSelectedPost(post);
               }}
-              aria-label={post.caption ? `Abrir foto: ${post.caption}` : 'Abrir publicação no Clube'}
+              aria-label={post.caption ? tr('profile:view.abrirFoto', { caption: post.caption }) : tr('profile:view.abrirPublicacaoNoClube')}
               className="relative aspect-square rounded-xl overflow-hidden bg-zinc-950 cursor-pointer touch-manipulation group"
             >
               <img
                 src={post.image_url}
-                alt={post.caption || 'Foto publicada no Clube'}
+                alt={post.caption || tr('profile:view.fotoPublicadaNoClube')}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -265,7 +267,7 @@ export default function ProfileView() {
   );
 
   return (
-    <section aria-label="Perfil do Atleta" className="relative overflow-hidden space-y-4">
+    <section aria-label={tr('profile:view.perfilDoAtleta')} className="relative overflow-hidden space-y-4">
       {/* Aura ambiente: o tom do skin do cartão dissolve-se suavemente no preto, sem caixa */}
       <div
         aria-hidden
@@ -307,7 +309,7 @@ export default function ProfileView() {
               }}
               className="shrink-0 min-h-[44px] px-2 font-semibold text-white hover:underline cursor-pointer"
             >
-              Tentar de novo
+              {tr('profile:view.tentarDeNovo')}
             </button>
           </div>
         )}
@@ -316,7 +318,7 @@ export default function ProfileView() {
         {canEdit && !state.profile?.username && (
           <div className="flex items-center justify-between gap-3 py-2 px-1 border-b border-white/[0.06] text-xs">
             <span className="text-zinc-400">
-              Escolhe um <strong className="text-white">@username</strong> para te encontrarem.
+              <Trans i18nKey="profile:view.escolheUmC0Username" components={{ c0: <strong className="text-white" /> }} />
             </span>
             <button
               type="button"
@@ -326,7 +328,7 @@ export default function ProfileView() {
               }}
               className="shrink-0 font-bold text-white hover:underline cursor-pointer"
             >
-              Criar @username
+              {tr('profile:view.criarUsername')}
             </button>
           </div>
         )}
@@ -375,7 +377,7 @@ export default function ProfileView() {
                   if (Array.isArray(data)) setPosts(data);
                 });
               }
-              flashPostNotice('Foto publicada no Clube e adicionada ao teu Perfil.');
+              flashPostNotice(tr('profile:view.fotoPublicada'));
             }}
           />
         )}
@@ -388,7 +390,7 @@ export default function ProfileView() {
             exit={{ opacity: 0 }}
             role="dialog"
             aria-modal="true"
-            aria-label="Detalhe da publicação"
+            aria-label={tr('profile:view.detalheDaPublicacao')}
             onClick={() => setSelectedPost(null)}
             className="fixed inset-0 z-[92] bg-black/92 backdrop-blur-md flex items-center justify-center px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)] overflow-y-auto"
           >
@@ -401,7 +403,7 @@ export default function ProfileView() {
                 <button
                   type="button"
                   onClick={() => setSelectedPost(null)}
-                  aria-label="Fechar foto"
+                  aria-label={tr('profile:view.fecharFoto')}
                   className="min-w-[44px] min-h-[44px] -mr-2 rounded-full hover:bg-white/[0.08] text-white flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
@@ -410,7 +412,7 @@ export default function ProfileView() {
               <div className="w-full aspect-[4/5] rounded-2xl overflow-hidden bg-zinc-950">
                 <img
                   src={selectedPost.image_url}
-                  alt={selectedPost.caption || 'Foto publicada no Clube'}
+                  alt={selectedPost.caption || tr('profile:view.fotoPublicadaNoClube')}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -422,7 +424,7 @@ export default function ProfileView() {
                 <span>
                   {Number(selectedPost.respect_count) > 0
                     ? `${selectedPost.respect_count} ${selectedPost.respect_count === 1 ? 'respect' : 'respects'}`
-                    : 'Sem respects ainda'}
+                    : tr('profile:view.semRespectsAinda')}
                 </span>
               </div>
             </div>
@@ -467,7 +469,7 @@ export default function ProfileView() {
             key="print-showcase"
             role="dialog"
             aria-modal="true"
-            aria-label="Partilhar cartão"
+            aria-label={tr('profile:view.partilharCartao')}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -477,15 +479,15 @@ export default function ProfileView() {
               type="button"
               onClick={() => setPrintModeOpen(false)}
               className="absolute top-[max(env(safe-area-inset-top,0px),16px)] right-4 min-w-[44px] min-h-[44px] rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white flex items-center justify-center cursor-pointer transition-colors"
-              aria-label="Fechar modo print"
+              aria-label={tr('profile:view.fecharModoPrint')}
             >
               <X className="w-5 h-5" aria-hidden="true" />
             </button>
 
             <div className="w-full max-w-md space-y-6">
               <div className="text-center space-y-1">
-                <p className="font-heading text-section font-semibold text-white">Partilhar cartão</p>
-                <p className="text-xs text-zinc-400">Tira print ou exporta em alta resolução</p>
+                <p className="font-heading text-section font-semibold text-white">{tr('profile:view.partilharCartao')}</p>
+                <p className="text-xs text-zinc-400">{tr('profile:view.tiraPrintOuExporta')}</p>
               </div>
 
               <AthleteCard
@@ -498,22 +500,22 @@ export default function ProfileView() {
               <div className="text-center text-xs text-zinc-400">
                 {passContent.handle ? (
                   <span>
-                    Procura <strong className="text-white">{passContent.handle}</strong> ou entra em <strong className="text-white">abfitness.app</strong>
+                    <Trans i18nKey="profile:view.procuraC0C0Ou" values={{ handle: passContent.handle }} components={{ c0: <strong className="text-white" />, c1: <strong className="text-white" /> }} />
                   </span>
                 ) : (
-                  <span>Treina com precisão em <strong className="text-white">abfitness.app</strong></span>
+                  <span><Trans i18nKey="profile:view.treinaComPrecisaoEm" components={{ c0: <strong className="text-white" /> }} /></span>
                 )}
               </div>
 
               <div className="space-y-3 pt-2">
                 <div
                   role="radiogroup"
-                  aria-label="Formato do cartão"
+                  aria-label={tr('profile:view.formatoDoCartao')}
                   className="grid grid-cols-2 gap-1 p-1 rounded-full bg-surface border border-white/[0.08]"
                 >
                   {[
-                    { id: 'story', label: 'Story 9:16' },
-                    { id: 'feed', label: 'Feed 4:5' }
+                    { id: 'story', label: tr('profile:view.story916') },
+                    { id: 'feed', label: tr('profile:view.feed45') }
                   ].map((opt) => {
                     const active = shareFormat === opt.id;
                     return (
@@ -543,7 +545,7 @@ export default function ProfileView() {
                   className="w-full min-h-[48px] rounded-full bg-primary text-app hover:bg-zinc-200 font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60"
                 >
                   <Share2 className="w-4 h-4" aria-hidden="true" />
-                  <span>{exportingStory ? 'A gerar...' : 'Partilhar'}</span>
+                  <span>{exportingStory ? tr('profile:view.aGerar') : tr('profile:view.partilhar')}</span>
                 </button>
               </div>
             </div>

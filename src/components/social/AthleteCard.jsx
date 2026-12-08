@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { motion, animate, useMotionValue, useSpring, useTransform, useReducedMotion } from 'motion/react';
 import { Crown, Share, ShieldCheck, RotateCw, Link2, Check, SlidersHorizontal } from 'lucide-react';
 import { fmtInt, fmtKg } from './ui';
@@ -8,6 +9,7 @@ import { FEATURED_STATS, athleteLink } from '../../services/socialService';
 import { sanitizeUsername } from '../../utils/athletePassCard';
 import { buildCardMetrics, getCardTheme, themeBackground } from '../../utils/profileCard';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 
 const RANK_TONES = {
@@ -39,7 +41,7 @@ export default function AthleteCard({
   const cardMetrics = Array.isArray(metrics) && metrics.length
     ? metrics
     : buildCardMetrics([featured.id, ...FEATURED_STATS.map((f) => f.id)], stats);
-  const name = profile?.full_name || 'Atleta AB';
+  const name = profile?.full_name || tr('profile:card.atletaAb');
   const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const cleanUsername = sanitizeUsername(profile?.username);
   const isCeo = Boolean(profile?.is_ceo) || isAthleteCeo(profile);
@@ -178,7 +180,7 @@ export default function AthleteCard({
             </div>
           )}
           {isCeo && (
-            <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center border-2 border-black" title="Fundador / CEO">
+            <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center border-2 border-black" title={tr('profile:card.fundadorCeo')}>
               <Crown className="w-3.5 h-3.5" strokeWidth={2} />
             </span>
           )}
@@ -192,12 +194,12 @@ export default function AthleteCard({
             {isVerified && <VerifiedBadge size={compact ? 16 : 18} variant={isCeo ? 'gold' : undefined} profile={profile} />}
             {!isVerified && isPro && (
               <span className="shrink-0 px-1.5 py-0.5 rounded-md border border-white/20 text-[10px] font-bold uppercase tracking-wider text-white">
-                PRO
+                {tr('profile:card.pro')}
               </span>
             )}
           </div>
           <p className="text-xs font-medium text-zinc-400 truncate mt-0.5">
-            {cleanUsername ? `@${cleanUsername}` : isCeo ? 'CEO & Fundador' : 'Atleta AB Fitness'}
+            {cleanUsername ? `@${cleanUsername}` : isCeo ? tr('profile:card.ceoFundador') : tr('profile:card.atletaAbFitness')}
             {!isCeo && <span className="text-zinc-400"> · {rank.label}</span>}
           </p>
         </div>
@@ -224,7 +226,7 @@ export default function AthleteCard({
       {!compact && (
         <div className="mt-5 pt-3 border-t flex items-center justify-between gap-2 relative z-10" style={{ borderColor: theme.line }}>
           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400 truncate">
-            AB Fitness <span className="font-medium normal-case tracking-normal text-zinc-400">· abfitness.app</span>
+            <Trans i18nKey="profile:card.abFitnessC0Abfitness" components={{ c0: <span className="font-medium normal-case tracking-normal text-zinc-400" /> }} />
           </span>
 
           <div className="flex items-center gap-1 shrink-0">
@@ -232,8 +234,8 @@ export default function AthleteCard({
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onCustomize(); }}
-                aria-label="Personalizar cartão"
-                title="Personalizar cartão"
+                aria-label={tr('profile:card.personalizarCartao')}
+                title={tr('profile:card.personalizarCartao')}
                 className="tap-44 w-8 h-8 rounded-full text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -243,8 +245,8 @@ export default function AthleteCard({
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); toggleFlip(); }}
-                aria-label="Ver verso do cartão"
-                title="Ver verso do cartão"
+                aria-label={tr('profile:card.verVersoDoCartao')}
+                title={tr('profile:card.verVersoDoCartao')}
                 className="tap-44 w-8 h-8 rounded-full text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer"
               >
                 <RotateCw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -254,8 +256,8 @@ export default function AthleteCard({
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onOpenPrintMode(); }}
-                aria-label="Partilhar cartão"
-                title="Partilhar cartão"
+                aria-label={tr('profile:card.partilharCartao')}
+                title={tr('profile:card.partilharCartao')}
                 className="tap-44 w-8 h-8 rounded-full text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer"
               >
                 <Share className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -281,7 +283,7 @@ export default function AthleteCard({
           )}
 
           <p className="text-xs text-zinc-400 tabular-nums">
-            {fmtInt(stats?.total_workouts)} treinos · {fmtKg(stats?.monthly_volume_kg)} este mês
+            {tr('profile:card.treinosEsteMes', { int: fmtInt(stats?.total_workouts), kg: fmtKg(stats?.monthly_volume_kg) })}
           </p>
 
           {cleanUsername && (
@@ -291,7 +293,7 @@ export default function AthleteCard({
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.08] border border-white/[0.12] text-[12px] font-semibold text-white cursor-pointer"
             >
               {justCopied ? <Check className="w-3.5 h-3.5" strokeWidth={2.5} aria-hidden="true" /> : <Link2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />}
-              {justCopied ? 'Link copiado' : `abfitness.app/?u=${cleanUsername}`}
+              {justCopied ? tr('profile:card.linkCopiado') : `abfitness.app/?u=${cleanUsername}`}
             </button>
           )}
         </div>
@@ -302,7 +304,7 @@ export default function AthleteCard({
           className="self-center pt-2 text-[11px] font-semibold text-zinc-400 hover:text-white inline-flex items-center gap-1 cursor-pointer"
         >
           <RotateCw className="w-3 h-3" strokeWidth={2} aria-hidden="true" />
-          Voltar à frente
+          {tr('profile:card.voltarAFrente')}
         </button>
       </div>
       )}

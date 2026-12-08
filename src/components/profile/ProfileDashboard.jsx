@@ -8,6 +8,7 @@ import { BADGES_CATALOG } from '../../data/badges';
 import { getBodyEntries, getMetricSeries } from '../../utils/bodyPortfolio';
 import { triggerHaptic } from '../../utils/audio';
 import ConsistencyCalendar from './ConsistencyCalendar';
+import { tr } from '../../i18n/tr.js';
 
 const HistoryView = lazy(() => import('../HistoryView'));
 const ProgressionCharts = lazy(() => import('../ProgressionCharts'));
@@ -22,19 +23,19 @@ function sessionDate(w) {
   return new Date(w?.completedAt || w?.date || 0);
 }
 
-const fmtKg = (n) => (Math.round(n * 10) / 10).toLocaleString('pt-PT');
+const fmtKg = (n) => (Math.round(n * 10) / 10).toLocaleString(tr('common:localeTag'));
 
 /** Último treino em linguagem de calendário: Hoje, Ontem, há 3 dias, 12 nov. */
 function lastSessionLabel(history, now) {
-  if (!history.length) return 'Nenhuma';
+  if (!history.length) return tr('profile:dashboard.nenhuma');
   const last = Math.max(...history.map((w) => sessionDate(w).getTime() || 0));
-  if (!last) return 'Nenhuma';
+  if (!last) return tr('profile:dashboard.nenhuma');
   const startOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const days = Math.round((startOf(now) - startOf(new Date(last))) / 86400000);
-  if (days <= 0) return 'Hoje';
-  if (days === 1) return 'Ontem';
-  if (days < 7) return `há ${days} dias`;
-  return new Date(last).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '');
+  if (days <= 0) return tr('profile:dashboard.hoje');
+  if (days === 1) return tr('profile:dashboard.ontem');
+  if (days < 7) return tr('profile:dashboard.haDias', { days: days });
+  return new Date(last).toLocaleDateString(tr('common:localeTag'), { day: 'numeric', month: 'short' }).replace('.', '');
 }
 
 /** Resumos de cada linha, calculados a partir dos dados locais. */
@@ -60,24 +61,24 @@ function useSummaries(history, postsCount, now) {
     const lastWeight = weights.length ? weights[weights.length - 1].value : null;
 
     return {
-      calendar: `${thisMonth} este mês`,
+      calendar: tr('profile:dashboard.esteMes', { thisMonth: thisMonth }),
       // O total de treinos já está no cartão; aqui, quando foi o último
       sessions: lastSessionLabel(history, now),
       exercises: String(exercises.size),
-      badges: `${unlocked} de ${BADGES_CATALOG.length}`,
-      body: lastWeight !== null ? `${fmtKg(lastWeight)} kg` : 'Registar',
+      badges: tr('profile:dashboard.de', { unlocked: unlocked, length: BADGES_CATALOG.length }),
+      body: lastWeight !== null ? `${fmtKg(lastWeight)} kg` : tr('profile:dashboard.registar'),
       posts: String(postsCount)
     };
   }, [history, postsCount, now]);
 }
 
 const ROWS = [
-  { id: 'calendar', label: 'Calendário', icon: CalendarDays },
-  { id: 'sessions', label: 'Sessões', icon: ListChecks },
-  { id: 'exercises', label: 'Exercícios', icon: TrendingUp },
-  { id: 'badges', label: 'Medalhas', icon: Award },
-  { id: 'body', label: 'Corpo', icon: Scale },
-  { id: 'posts', label: 'Publicações', icon: Images }
+  { id: 'calendar', label: tr('profile:dashboard.calendario'), icon: CalendarDays },
+  { id: 'sessions', label: tr('profile:dashboard.sessoes'), icon: ListChecks },
+  { id: 'exercises', label: tr('profile:dashboard.exercicios'), icon: TrendingUp },
+  { id: 'badges', label: tr('profile:dashboard.medalhas'), icon: Award },
+  { id: 'body', label: tr('profile:dashboard.corpo'), icon: Scale },
+  { id: 'posts', label: tr('profile:dashboard.publicacoes'), icon: Images }
 ];
 
 /**
@@ -135,7 +136,7 @@ function PushedScreen({ title, onBack, children }) {
             className="min-h-[44px] pl-1 pr-3 inline-flex items-center gap-0.5 text-[15px] text-white cursor-pointer"
           >
             <ChevronLeft className="w-6 h-6 -ml-0.5" strokeWidth={2} aria-hidden="true" />
-            Perfil
+            {tr('profile:dashboard.perfil')}
           </button>
         </div>
       </header>
@@ -162,8 +163,8 @@ export default function ProfileDashboard({ history = [], postsCount = 0, renderP
   const current = ROWS.find((r) => r.id === open);
 
   return (
-    <section aria-label="Painel" className="space-y-3">
-      <h3 className="font-heading text-section font-semibold text-white">Painel</h3>
+    <section aria-label={tr('profile:dashboard.painel')} className="space-y-3">
+      <h3 className="font-heading text-section font-semibold text-white">{tr('profile:dashboard.painel')}</h3>
 
       <ul className="rounded-2xl bg-surface border border-white/[0.08] overflow-hidden">
         {ROWS.map((row, i) => {

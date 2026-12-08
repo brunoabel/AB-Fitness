@@ -14,6 +14,7 @@
  */
 
 import { footballLoadAU, footballSessionTime } from './football.js';
+import { tr } from '../i18n/tr.js';
 
 const DAY_MS = 86400000;
 
@@ -106,11 +107,11 @@ export function computeWorkloadACWR({ workouts = [], runs = [], football = [], n
       ratio: null,
       weekOverWeekPct: null,
       status: 'insufficient_data',
-      label: 'A calibrar histórico',
+      label: tr('home:acwr.aCalibrarHistorico'),
       recommendDeload: false,
       lockOverload: false,
       headline: null,
-      detail: 'Precisas de 3 semanas seguidas de treino antes desta para calibrar a tua carga crónica.'
+      detail: tr('home:acwr.precisasDe3Semanas')
     };
   }
 
@@ -122,31 +123,31 @@ export function computeWorkloadACWR({ workouts = [], runs = [], football = [], n
   const sharpSpike = weekOverWeekPct !== null && weekOverWeekPct > 30 && acuteLoad >= 150;
 
   let status = 'sweet_spot';
-  let label = 'Zona ótima';
+  let label = tr('home:acwr.zonaOtima');
   let recommendDeload = false;
   let lockOverload = false;
-  let headline = 'Carga semanal equilibrada';
-  let detail = `Rácio agudo:crónico em ${ratio.toFixed(2)} (zona ideal 0.80–1.30).`;
+  let headline = tr('home:acwr.cargaEquilibrada');
+  let detail = tr('home:acwr.racioAgudoCronicoEm', { value: ratio.toFixed(2) });
 
   if (ratio > 1.5 || (ratio >= 1.35 && sharpSpike)) {
     status = 'high_risk';
-    label = 'Risco de sobrecarga';
+    label = tr('home:acwr.riscoDeSobrecarga');
     recommendDeload = true;
     lockOverload = true;
-    headline = 'Pico de carga: protege as articulações';
-    detail = `Esta semana carregaste ${ratio.toFixed(2).replace('.', ',')}× a tua média${sharpSpike ? ` (+${weekOverWeekPct}% face à anterior)` : ''}. Tira 1 série hoje.`;
+    headline = tr('home:acwr.picoDeCargaProtege');
+    detail = tr('home:acwr.estaSemanaCarregasteA', { value: ratio.toFixed(2).replace('.', ','), value2: sharpSpike ? tr('home:acwr.faceAAnterior', { weekOverWeekPct: weekOverWeekPct }) : '' });
   } else if (ratio > 1.3 || sharpSpike) {
     status = 'caution';
-    label = 'Atenção ao pico';
+    label = tr('home:acwr.atencaoAoPico');
     recommendDeload = false;
     lockOverload = false;
-    headline = 'Carga semanal a subir depressa';
-    detail = 'Mantém o volume. Não acrescentes séries esta semana.';
+    headline = tr('home:acwr.cargaASubir');
+    detail = tr('home:acwr.mantemOVolumeNao');
   } else if (ratio < 0.8) {
     status = 'underload';
-    label = 'Carga baixa';
-    headline = 'Volume abaixo da tua média habitual';
-    detail = 'Boa altura para voltar ao ritmo, aos poucos.';
+    label = tr('home:acwr.cargaBaixa');
+    headline = tr('home:acwr.volumeAbaixoDaTua');
+    detail = tr('home:acwr.boaAlturaParaVoltar');
   }
 
   return {

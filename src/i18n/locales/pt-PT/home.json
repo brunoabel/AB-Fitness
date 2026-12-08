@@ -386,5 +386,22 @@
       "Boa noite{n}. Fecha o dia em grande."
     ],
     "athlete": "atleta"
+  },
+  "acwr": {
+    "aCalibrarHistorico": "A calibrar histórico",
+    "precisasDe3Semanas": "Precisas de 3 semanas seguidas de treino antes desta para calibrar a tua carga crónica.",
+    "zonaOtima": "Zona ótima",
+    "racioAgudoCronicoEm": "Rácio agudo:crónico em {{value}} (zona ideal 0.80–1.30).",
+    "riscoDeSobrecarga": "Risco de sobrecarga",
+    "picoDeCargaProtege": "Pico de carga: protege as articulações",
+    "faceAAnterior": " (+{{weekOverWeekPct}}% face à anterior)",
+    "estaSemanaCarregasteA": "Esta semana carregaste {{value}}× a tua média{{value2}}. Tira 1 série hoje.",
+    "atencaoAoPico": "Atenção ao pico",
+    "mantemOVolumeNao": "Mantém o volume. Não acrescentes séries esta semana.",
+    "volumeAbaixoDaTua": "Volume abaixo da tua média habitual",
+    "boaAlturaParaVoltar": "Boa altura para voltar ao ritmo, aos poucos.",
+    "cargaEquilibrada": "Carga semanal equilibrada",
+    "cargaASubir": "Carga semanal a subir depressa",
+    "cargaBaixa": "Carga baixa"
   }
 }

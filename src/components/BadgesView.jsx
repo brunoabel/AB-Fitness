@@ -20,6 +20,7 @@ import {
 import { BADGES_CATALOG } from '../data/badges';
 import { getUnlockedBadges } from '../utils/badgeService';
 import { triggerHaptic } from '../utils/audio';
+import { tr } from '../i18n/tr.js';
 
 export const ICON_MAP = {
   Footprints,
@@ -64,7 +65,7 @@ export default function BadgesView() {
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-white tracking-[-0.015em]">
-                Mural de Medalhas & Conquistas
+                {tr('profile:badgesView.muralDeMedalhasConquistas')}
               </h2>
             </div>
           </div>
@@ -79,7 +80,7 @@ export default function BadgesView() {
         {/* Barra de Progresso */}
         <div className="space-y-1.5 mt-4">
           <div className="flex items-center justify-between text-xs font-semibold text-zinc-400">
-            <span>Progresso de Conquistas</span>
+            <span>{tr('profile:badgesView.progressoDeConquistas')}</span>
             <span className="font-display text-white tabular-nums">{progressPercent}%</span>
           </div>
           <div className="w-full h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
@@ -94,10 +95,10 @@ export default function BadgesView() {
       {/* 2. Filtros de Categoria */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-xs font-bold">
         {[
-          { id: 'all', label: 'Todas' },
-          { id: 'running', label: 'Corrida' },
-          { id: 'gym', label: 'Musculação' },
-          { id: 'consistency', label: 'Disciplina' }
+          { id: 'all', label: tr('profile:badgesView.todas') },
+          { id: 'running', label: tr('profile:badgesView.corrida') },
+          { id: 'gym', label: tr('profile:badgesView.musculacao') },
+          { id: 'consistency', label: tr('profile:badgesView.disciplina') }
         ].map((f) => (
           <button
             key={f.id}
@@ -166,7 +167,7 @@ export default function BadgesView() {
 
                 {isUnlocked && unlockedInfo?.unlockedAt && (
                   <span className="text-[11px] text-zinc-500 tabular-nums mt-1 block">
-                    Conquistada em {new Date(unlockedInfo.unlockedAt).toLocaleDateString('pt-PT')}
+                    {tr('profile:badgesView.conquistadaEm', { value: new Date(unlockedInfo.unlockedAt).toLocaleDateString(tr('common:localeTag')) })}
                   </span>
                 )}
               </div>

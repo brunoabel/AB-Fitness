@@ -6,6 +6,7 @@
  */
 
 import { e1RM } from './strengthMetrics';
+import { tr } from '../i18n/tr.js';
 
 const ENTRIES_KEY = 'ab_fitness_body_entries_v1';
 const DB_NAME = 'ab_fitness_body_v1';
@@ -14,19 +15,19 @@ const PHOTO_STORE = 'photos';
 const MAX_PHOTO_SIDE = 1080;
 
 export const BODY_METRICS = [
-  { id: 'weight', label: 'Peso', unit: 'kg', short: 'Peso' },
-  { id: 'bodyFat', label: '% Gordura', unit: '%', short: '% G' },
-  { id: 'waist', label: 'Cintura', unit: 'cm', short: 'Cint.' },
-  { id: 'chest', label: 'Peito', unit: 'cm', short: 'Peito' },
-  { id: 'arm', label: 'Braço', unit: 'cm', short: 'Braço' },
-  { id: 'thigh', label: 'Coxa', unit: 'cm', short: 'Coxa' },
-  { id: 'hips', label: 'Quadril', unit: 'cm', short: 'Quad.' }
+  { id: 'weight', label: tr('profile:bodyData.peso'), unit: 'kg', short: tr('profile:bodyData.peso') },
+  { id: 'bodyFat', label: tr('profile:bodyData.gordura'), unit: '%', short: '% G' },
+  { id: 'waist', label: tr('profile:bodyData.cintura'), unit: 'cm', short: tr('profile:bodyData.cint') },
+  { id: 'chest', label: tr('profile:bodyData.peito'), unit: 'cm', short: tr('profile:bodyData.peito') },
+  { id: 'arm', label: tr('profile:bodyData.braco'), unit: 'cm', short: tr('profile:bodyData.braco') },
+  { id: 'thigh', label: tr('profile:bodyData.coxa'), unit: 'cm', short: tr('profile:bodyData.coxa') },
+  { id: 'hips', label: tr('profile:bodyData.quadril'), unit: 'cm', short: tr('profile:bodyData.quad') }
 ];
 
 export const PHOTO_POSES = [
-  { id: 'front', label: 'Frente' },
-  { id: 'side', label: 'Lado' },
-  { id: 'back', label: 'Costas' }
+  { id: 'front', label: tr('profile:bodyData.frente') },
+  { id: 'side', label: tr('profile:bodyData.lado') },
+  { id: 'back', label: tr('profile:bodyData.costas') }
 ];
 
 /* ------------------------------ Medidas ------------------------------ */
@@ -102,7 +103,7 @@ function getDB() {
 
 function runTx(mode, fn) {
   return getDB().then((db) => {
-    if (!db) throw new Error('IndexedDB indisponível neste navegador.');
+    if (!db) throw new Error(tr('profile:bodyData.indexeddbIndisponivelNesteNavegador'));
     return new Promise((resolve, reject) => {
       const tx = db.transaction(PHOTO_STORE, mode);
       const store = tx.objectStore(PHOTO_STORE);
@@ -123,7 +124,7 @@ export async function compressImage(file) {
     source = await new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error('Imagem inválida.'));
+      img.onerror = () => reject(new Error(tr('profile:bodyData.imagemInvalida')));
       img.src = URL.createObjectURL(file);
     });
   }
@@ -139,7 +140,7 @@ export async function compressImage(file) {
   if (source.src) URL.revokeObjectURL(source.src);
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.82));
-  if (!blob) throw new Error('Falha ao comprimir a imagem.');
+  if (!blob) throw new Error(tr('profile:bodyData.falhaAoComprimir'));
   return { blob, width: canvas.width, height: canvas.height };
 }
 

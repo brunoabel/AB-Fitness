@@ -1,0 +1,453 @@
+{
+  "badges": {
+    "first_run": {
+      "title": "First Run",
+      "desc": "Completed your first official run in the AB Running Club."
+    },
+    "club_5k": {
+      "title": "5K Club",
+      "desc": "Ran 5 km non-stop in a single run."
+    },
+    "club_10k": {
+      "title": "10K Club",
+      "desc": "Broke the magic 10 km mark of continuous running."
+    },
+    "pace_sub5": {
+      "title": "Sub-5 Pace",
+      "desc": "Ran at an average pace under 5'00\" per kilometre."
+    },
+    "speed_demon": {
+      "title": "Pure Speed",
+      "desc": "Hit a speed above 14 km/h on a run."
+    },
+    "elevation_master": {
+      "title": "Elevation Explorer",
+      "desc": "Climbed more than 30 metres of total elevation in one run."
+    },
+    "total_50k": {
+      "title": "Half Century (50 KM)",
+      "desc": "Logged more than 50 kilometres in total."
+    },
+    "first_workout": {
+      "title": "First Workout",
+      "desc": "Finished your first strength session in the app."
+    },
+    "club_100kg_bench": {
+      "title": "100 kg Bench",
+      "desc": "Reached the legendary 100 kg or more on the Bench Press."
+    },
+    "club_100kg_squat": {
+      "title": "Squat King",
+      "desc": "Squatted 100 kg or more."
+    },
+    "club_100kg_deadlift": {
+      "title": "Brutal Pull",
+      "desc": "Deadlifted 100 kg or more."
+    },
+    "tonnage_titan": {
+      "title": "Volume Titan",
+      "desc": "Moved more than 5,000 kg of total volume in a single session."
+    },
+    "rel_bench_1x": {
+      "title": "Bench 1× Bodyweight",
+      "desc": "You benched at least 1.0× your bodyweight."
+    },
+    "rel_squat_1_5x": {
+      "title": "Squat 1.5× Bodyweight",
+      "desc": "You squatted at least 1.5× your bodyweight."
+    },
+    "rel_deadlift_2x": {
+      "title": "Deadlift 2× Bodyweight",
+      "desc": "You deadlifted at least 2.0× your bodyweight."
+    },
+    "lifetime_50t": {
+      "title": "50 Tonnes Lifted",
+      "desc": "You've lifted 50,000 kg in total across your history."
+    },
+    "lifetime_100t": {
+      "title": "100 Tonnes Lifted",
+      "desc": "You've passed 100,000 kg of lifetime tonnage in strength training."
+    },
+    "lifetime_500t": {
+      "title": "500 Tonnes Lifted",
+      "desc": "Elite milestone: half a million kilos lifted in your career."
+    },
+    "streak_iron_week": {
+      "title": "Iron Week",
+      "desc": "7 days in a row following the schedule without a miss."
+    },
+    "streak_3_days": {
+      "title": "Hat-trick",
+      "desc": "Completed 3 workouts in a row with unshakable discipline."
+    },
+    "early_bird": {
+      "title": "Early Bird",
+      "desc": "Completed a workout before 8:30 in the morning."
+    },
+    "night_owl": {
+      "title": "Night Warrior",
+      "desc": "Trained after 9 pm, proving there are no excuses."
+    }
+  },
+  "themes": {
+    "midnight": {
+      "label": "Midnight"
+    },
+    "obsidian": {
+      "label": "Obsidian"
+    },
+    "carbon": {
+      "label": "Carbon"
+    },
+    "fiber": {
+      "label": "Fibre"
+    },
+    "titanium": {
+      "label": "Titanium"
+    },
+    "monochrome_luxury": {
+      "label": "Platinum"
+    },
+    "slate": {
+      "label": "Slate"
+    },
+    "abyss": {
+      "label": "Abyss"
+    },
+    "electric_blue": {
+      "label": "Navy"
+    },
+    "sapphire": {
+      "label": "Sapphire"
+    },
+    "ink": {
+      "label": "Indigo"
+    },
+    "amethyst": {
+      "label": "Amethyst"
+    },
+    "aurora": {
+      "label": "Aurora"
+    },
+    "emerald": {
+      "label": "Emerald"
+    },
+    "crimson": {
+      "label": "Wine"
+    },
+    "rose": {
+      "label": "Rosé"
+    },
+    "gold": {
+      "label": "Gold"
+    },
+    "cyberpunk": {
+      "label": "Pulse"
+    },
+    "sunset": {
+      "label": "Solar"
+    },
+    "magma": {
+      "label": "Magma"
+    }
+  },
+  "metrics": {
+    "total_workouts": {
+      "label": "Workouts"
+    },
+    "streak": {
+      "label": "Streak"
+    },
+    "monthly_volume": {
+      "label": "Monthly volume"
+    },
+    "strength_gain": {
+      "label": "Strength (90 days)"
+    },
+    "top_lift": {
+      "label": "Best lift"
+    },
+    "run_km": {
+      "label": "Km run"
+    }
+  },
+  "customize": {
+    "personalizarCartao": "Customize card",
+    "aGuardar": "Saving…",
+    "escolheMais": "Pick {{value}} more",
+    "desbloquearTemaComO": "Unlock theme with PRO",
+    "guardar": "Save",
+    "fotoNomeEBio": "Photo, name and bio",
+    "tema": "Theme",
+    "pro": "PRO",
+    "metricas": "Stats",
+    "de3": "{{length}} of 3",
+    "soNoTeuCartao": "Only on your card and when you share"
+  },
+  "calendar": {
+    "mesAnterior": "Previous month",
+    "mesSeguinte": "Next month"
+  },
+  "data": {
+    "backupCompletoEmJson": "Full JSON backup downloaded.",
+    "aindaNaoTensTreinos": "You don't have any strength workouts to export yet.",
+    "treinosExportadosEmCsv": "{{length}} workouts exported to CSV.",
+    "aindaNaoTensCorridas": "You don't have any runs to export yet.",
+    "corridasExportadasEmCsv": "{{length}} runs exported to CSV.",
+    "todosOsTreinosDeste": "All {{skippedDuplicates}} workouts in this file were already in your history.",
+    "naoConseguimosLerAs": "We couldn't read the dates in this file. Export it again from the original app.",
+    "nenhumTreinoNovoEncontrado": "No new workouts found in the file.",
+    "linha": "row",
+    "linhas": "rows",
+    "semDataValida": "{{skippedInvalid}} {{value}} without a valid date",
+    "treinosSeriesImportadosDa": "{{length}} workouts ({{setsImported}} sets) imported from {{formatLabel}}{{dupNote}}.",
+    "naoFoiPossivelLer": "Couldn't read the selected CSV file.",
+    "exportarOuImportarDados": "Export or import data",
+    "exportaEmJsonOu": "Export to JSON or CSV, or import from Hevy and Strong.",
+    "exportarJson": "Export JSON",
+    "csvTreinos": "Workouts CSV",
+    "csvCorridas": "Runs CSV",
+    "importarCsvHevyStrong": "Import CSV (Hevy / Strong)",
+    "duplicadosIgnorados_one": "{{count}} duplicate skipped",
+    "duplicadosIgnorados_other": "{{count}} duplicates skipped"
+  },
+  "dashboard": {
+    "haDias": "{{days}} days ago",
+    "esteMes": "{{thisMonth}} this month",
+    "de": "{{unlocked}} of {{length}}",
+    "registar": "Log",
+    "calendario": "Calendar",
+    "sessoes": "Sessions",
+    "exercicios": "Exercises",
+    "medalhas": "Badges",
+    "corpo": "Body",
+    "publicacoes": "Posts",
+    "perfil": "Profile",
+    "painel": "Dashboard",
+    "nenhuma": "None",
+    "hoje": "Today",
+    "ontem": "Yesterday"
+  },
+  "view": {
+    "naoFoiPossivelCarregar": "Couldn't load the profile.",
+    "publicarFoto": "Post photo",
+    "asFotosQuePublicares": "Photos you post in the Club show up here.",
+    "abrirFoto": "Open photo: {{caption}}",
+    "abrirPublicacaoNoClube": "Open post in the Club",
+    "fotoPublicadaNoClube": "Photo posted in the Club",
+    "perfilDoAtleta": "Athlete Profile",
+    "tentarDeNovo": "Try again",
+    "escolheUmC0Username": "Pick a <c0>@username</c0> so people can find you.",
+    "criarUsername": "Create @username",
+    "detalheDaPublicacao": "Post details",
+    "fecharFoto": "Close photo",
+    "semRespectsAinda": "No respects yet",
+    "partilharCartao": "Share card",
+    "fecharModoPrint": "Close screenshot mode",
+    "tiraPrintOuExporta": "Take a screenshot or export in high resolution",
+    "procuraC0C0Ou": "Search <c0>{{handle}}</c0> or visit <c1>abfitness.app</c1>",
+    "treinaComPrecisaoEm": "Train with precision at <c0>abfitness.app</c0>",
+    "formatoDoCartao": "Card format",
+    "story916": "Story 9:16",
+    "feed45": "Feed 4:5",
+    "aGerar": "Generating...",
+    "partilhar": "Share",
+    "atleta": "Athlete",
+    "fotoPublicada": "Photo posted in the Club and added to your Profile."
+  },
+  "strength": {
+    "t3Meses": "3 months",
+    "t6Meses": "6 months",
+    "t1Ano": "1 year",
+    "corpoDeFrente": "Body, front",
+    "corpoDeCostas": "Body, back",
+    "hoje": "Today",
+    "evolucaoDeForca": "Strength progress",
+    "evolucao": "Progress",
+    "periodo": "Period",
+    "pro": "(PRO)",
+    "repeteUmExercicioEm": "Repeat an exercise across different weeks and your progress shows up here.",
+    "exercicio": "exercise",
+    "exercicios": "exercises",
+    "c0C0DeForca": "<c0>{{gain}}</c0> strength since {{day}} · {{exercisesCount}} {{value}}"
+  },
+  "history": {
+    "treinos": "Workouts",
+    "cargaTotal": "Total load",
+    "volumeTotal": "Total volume",
+    "min": "min",
+    "tempoAtivo": "Active time",
+    "ultimasSessoes": "Recent sessions",
+    "porSincronizar": "{{pendingSyncCount}} to sync",
+    "treino": "Workout",
+    "naoSincronizado": "{{value}} not synced",
+    "oServidorRecusouEste": "The server rejected this workout. It's still saved on this device.",
+    "tentarDeNovo": "Try again",
+    "descartar": "Discard",
+    "aindaSemTreinos": "No workouts yet.",
+    "dia": "Day {{value}}",
+    "sessaoDeTreino": "Workout Session",
+    "minSeriesKg": "{{displayMinutes}} min · {{displaySets}} sets · {{displayVolume}} kg",
+    "mostrarMais": "Show more ({{value}})",
+    "recente": "Recent"
+  },
+  "charts": {
+    "tendenciaDaCargaEm": "28-day load trend, today {{value}}",
+    "t28Dias": "28 days",
+    "hoje": "Today",
+    "geral": "General",
+    "aMostrarOsUltimos": "Showing the last 3 months. Your full history is saved.",
+    "verTudo": "See all",
+    "melhorDaSemana": "Best of the week · {{shortDate}}",
+    "ultimaSessao": "Last session",
+    "kg": "kg",
+    "desde": "since {{shortDate}}",
+    "evolucaoDeDePara": "{{name}} progress: from {{kg}} to {{kg2}} over {{length}} sessions",
+    "inicio": "Start",
+    "recorde": "Record",
+    "text": "{{value}} × {{reps}}",
+    "sessoes": "Sessions",
+    "t1rmEstimado": "Estimated 1RM",
+    "previsaoDo1rmEm": "1RM forecast in {{weeks}} weeks",
+    "kgC0EstimativaC0": "~{{value}} kg <c0>{{value2}}{{value3}}% · estimate</c0>",
+    "t000Kg": "~000 kg",
+    "verATuaPrevisao": "See your forecast",
+    "comSessoesDeJa": "With {{length}} {{name}} sessions, there's enough data to forecast your 1RM 8 weeks from now.",
+    "semTreinosRegistados": "No workouts logged",
+    "faltaUmaSessao": "One more session",
+    "concluiOTeuPrimeiro": "Finish your first workout and each exercise's progress shows up here.",
+    "tens1SessaoRegistada": "You have 1 session logged for this exercise. After the next one, the curve shows up here.",
+    "recordesPessoais": "Personal records",
+    "kg2": "{{value}} kg × {{reps}}",
+    "mostrarMenos": "Show less",
+    "verTodos": "See all ({{length}})",
+    "escolherExercicio": "Choose exercise",
+    "exercicios": "Exercises",
+    "sessao": "session",
+    "sessoes2": "sessions",
+    "volumeSemanalReal": "Actual Weekly Volume",
+    "ultimos7Dias": "Last 7 days",
+    "series": "sets",
+    "nenhumaSerieEfetivaRegistada": "No working sets logged in the last 7 days.",
+    "cargaSemanal": "Weekly load",
+    "estaSemanaVsA": "This week vs. your average (strength and running)",
+    "racioDeCargaAgudo": "Acute:chronic workload ratio (ACWR)",
+    "aCalibrar": "Calibrating",
+    "ultimos7DiasC0": "Last 7 days: <c0>{{acuteLoad}}</c0>",
+    "mediaSemanalC0C0": "Weekly average: <c0>{{chronicLoad}}</c0>",
+    "verATendenciaDe": "See the 28-day trend",
+    "treino": "Workout"
+  },
+  "badgesView": {
+    "muralDeMedalhasConquistas": "Badges & Achievements",
+    "progressoDeConquistas": "Achievement Progress",
+    "todas": "All",
+    "corrida": "Running",
+    "musculacao": "Strength",
+    "disciplina": "Discipline",
+    "conquistadaEm": "Earned on {{value}}"
+  },
+  "body": {
+    "aindaSemRegistosDesta": "No entries for this measurement yet.",
+    "registeMaisUmaMedicao": "Log one more measurement to see the progress line.",
+    "evolucaoDePara": "Change from {{value}} to {{value2}} {{unit}}",
+    "min": "Min {{value}} {{unit}}",
+    "max": "Max {{value}} {{unit}}",
+    "depois": "After",
+    "antes": "Before",
+    "antes2": "Before · {{datePt}}",
+    "depois2": "After · {{datePt}}",
+    "deslizeParaCompararAntes": "Slide to compare before and after",
+    "preenchaPeloMenosUma": "Fill in at least one measurement.",
+    "naoFoiPossivelGuardar": "Couldn't save the photo.",
+    "naoFoiPossivelGerar": "Couldn't generate the card.",
+    "portfolioCorporal": "Body Portfolio",
+    "pesoAtual": "Current weight",
+    "kg": "kg",
+    "variacao": "Change",
+    "fotos": "Photos",
+    "partilhar": "Share",
+    "disponivelComDuasMedicoes": "Available with two measurements or two photos of the same pose.",
+    "medidas": "Measurements",
+    "fechar": "Close",
+    "registar": "Log",
+    "data": "Date",
+    "mecaDeManhaEm": "Measure in the morning, before eating, always under the same conditions. One entry per day: saving again replaces that day's entry.",
+    "guardarMedidas": "Save measurements",
+    "medidaNoGrafico": "Measurement on chart",
+    "apagarRegistoDe": "Delete entry from {{datePt}}",
+    "confirmar": "Confirm",
+    "fotosDeProgresso": "Progress photos",
+    "soNesteAparelho": "This device only",
+    "pose": "Pose",
+    "adicionarFotoDe": "Add {{value}} photo",
+    "tireUmaFotoDe": "Take a front, side and back photo with the same light and distance. Repeat every 2–4 weeks.",
+    "jaTensFotosDe": "You already have {{length}} {{value}} photos. Comparing before and after side by side is part of PRO.",
+    "comparar": "Compare",
+    "adicioneMaisUmaFoto": "Add one more {{value}} photo to compare before and after.",
+    "apagarFotoDe": "Delete photo from {{datePt}}"
+  },
+  "assessments": {
+    "avaliacaoFisicaDoTreinador": "Trainer's physical assessment",
+    "ultimaAtualizacaoA": "Last updated on {{date}}",
+    "comparar": "Compare",
+    "kgPeso": "kg weight",
+    "gordura": "body fat",
+    "kgMagra": "kg lean",
+    "kg": "{{num}} kg",
+    "pesoEPerimetros": "Weight and circumferences",
+    "imc": "BMI {{num}}",
+    "rcq": "WHR {{num}}",
+    "c0C0Cm": "<c0>{{value}}:</c0> {{num}} cm",
+    "fotoDaAvaliacaoFisica": "Physical assessment photo",
+    "fecharFoto": "Close photo"
+  },
+  "card": {
+    "fundadorCeo": "Founder / CEO",
+    "pro": "PRO",
+    "ceoFundador": "CEO & Founder",
+    "atletaAbFitness": "AB Fitness Athlete",
+    "abFitnessC0Abfitness": "AB Fitness <c0>· abfitness.app</c0>",
+    "personalizarCartao": "Customize card",
+    "verVersoDoCartao": "See back of card",
+    "partilharCartao": "Share card",
+    "treinosEsteMes": "{{int}} workouts · {{kg}} this month",
+    "linkCopiado": "Link copied",
+    "voltarAFrente": "Back to front",
+    "atletaAb": "AB Athlete"
+  },
+  "export": {
+    "emDias": "in {{windowDays}} days"
+  },
+  "pass": {
+    "totalDeTreinos": "Total workouts",
+    "sequenciaAtiva": "Active streak",
+    "volumeMensal": "Monthly volume",
+    "treinaComPrecisaoEm": "Train with precision at abfitness.app",
+    "tocaNoLinkOu": "Tap the link or search the @username in the app"
+  },
+  "bodyData": {
+    "peso": "Weight",
+    "gordura": "Body fat %",
+    "cintura": "Waist",
+    "cint": "Waist",
+    "peito": "Chest",
+    "braco": "Arm",
+    "coxa": "Thigh",
+    "quadril": "Hips",
+    "quad": "Hips",
+    "frente": "Front",
+    "lado": "Side",
+    "costas": "Back",
+    "indexeddbIndisponivelNesteNavegador": "IndexedDB isn't available in this browser.",
+    "imagemInvalida": "Invalid image.",
+    "falhaAoComprimir": "Couldn't compress the image."
+  },
+  "rank": {
+    "founder": "Founder",
+    "elite": "AB Elite",
+    "veteran": "Veteran",
+    "consistent": "Consistent",
+    "starter": "Starter"
+  }
+}

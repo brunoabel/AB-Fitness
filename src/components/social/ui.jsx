@@ -5,15 +5,16 @@ import { usePullToDismiss } from '../../hooks/useGestures';
 import { X } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 import { findExerciseIn100 } from '../../data/exercises100';
+import { tr } from '../../i18n/tr.js';
 
 export const SPRING = { type: 'spring', stiffness: 520, damping: 40 }; // assenta < 250 ms
 export const TAP = { scale: 0.96 };
 
-export const fmtInt = (n) => (n == null ? '–' : Math.round(Number(n)).toLocaleString('pt-PT'));
+export const fmtInt = (n) => (n == null ? '–' : Math.round(Number(n)).toLocaleString(tr('common:localeTag')));
 export const fmtKg = (n) => {
-  if (n == null) return 'Privado';
+  if (n == null) return tr('common:time.privado');
   const v = Number(n);
-  return v >= 10000 ? `${(v / 1000).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} t` : `${Math.round(v).toLocaleString('pt-PT')} kg`;
+  return v >= 10000 ? `${(v / 1000).toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 1 })} t` : `${Math.round(v).toLocaleString(tr('common:localeTag'))} kg`;
 };
 export const fmtDuration = (s) => {
   const m = Math.round((Number(s) || 0) / 60);
@@ -21,10 +22,10 @@ export const fmtDuration = (s) => {
 };
 export const timeAgo = (iso) => {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
-  if (diff < 3600) return `há ${Math.max(1, Math.round(diff / 60))} min`;
-  if (diff < 86400) return `há ${Math.round(diff / 3600)} h`;
+  if (diff < 3600) return tr('common:time.haMin', { value: Math.max(1, Math.round(diff / 60)) });
+  if (diff < 86400) return tr('common:time.haH', { value: Math.round(diff / 3600) });
   const d = Math.round(diff / 86400);
-  return d === 1 ? 'ontem' : `há ${d} dias`;
+  return d === 1 ? 'ontem' : tr('common:time.haDias', { d: d });
 };
 export const exerciseLabel = (code) => {
   const ex = findExerciseIn100(code);
@@ -94,7 +95,7 @@ export function Sheet({ onClose, title, children, footer, label }) {
         <div className="shrink-0 flex items-center justify-between px-5 pt-3 pb-2">
           <span className="absolute left-1/2 top-2 -translate-x-1/2 w-9 h-1 rounded-full bg-white/15" aria-hidden />
           <h2 className="font-heading text-section font-semibold text-white mt-2">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="w-11 h-11 -mr-2.5 mt-1 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer">
+          <button type="button" onClick={onClose} aria-label={tr('common:time.fechar')} className="w-11 h-11 -mr-2.5 mt-1 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer">
             <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>

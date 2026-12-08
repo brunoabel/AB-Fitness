@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { BODY } from '../recovery/bodyPaths';
 import { REGION_BY_ID, regionsForExercise } from '../../data/muscleRegions';
 import { getCatalogEntry } from '../../data/exerciseMedia';
@@ -8,22 +9,23 @@ import { triggerHaptic } from '../../utils/audio';
 import { useAuth } from '../../context';
 import { useProPaywall } from '../../hooks/useProPaywall';
 import { FREE_LIMITS } from '../../utils/proFeatures';
+import { tr } from '../../i18n/tr.js';
 
 const PERIODS = [
-  { days: 90, label: '3 meses' },
-  { days: 180, label: '6 meses' },
-  { days: 365, label: '1 ano' }
+  { days: 90, label: tr('profile:strength.t3Meses') },
+  { days: 180, label: tr('profile:strength.t6Meses') },
+  { days: 365, label: tr('profile:strength.t1Ano') }
 ];
 
 const regionsFor = (exId) => regionsForExercise(getCatalogEntry(exId));
 
-const fmtDay = (t) => new Date(t).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '');
+const fmtDay = (t) => new Date(t).toLocaleDateString(tr('common:localeTag'), { day: 'numeric', month: 'short' }).replace('.', '');
 
 /** Silhueta (frente ou costas) pintada pelo crescimento de cada músculo: marinho = pouco, branco = muito. */
 function GrowthFigure({ view, gains }) {
   const body = BODY[view];
   return (
-    <svg viewBox={body.viewBox} className="w-full h-auto" role="img" aria-label={view === 'front' ? 'Corpo de frente' : 'Corpo de costas'}>
+    <svg viewBox={body.viewBox} className="w-full h-auto" role="img" aria-label={view === 'front' ? tr('profile:strength.corpoDeFrente') : tr('profile:strength.corpoDeCostas')}>
       <g fill="var(--color-surface-3)" stroke="var(--color-app)" strokeWidth="3" strokeLinejoin="round">
         {body.neutral.map((d, i) => <path key={i} d={d} />)}
       </g>
@@ -63,7 +65,7 @@ function StrengthLine({ series }) {
       </svg>
       <div className="flex justify-between text-[11px] text-zinc-500 tabular-nums">
         <span>{fmtDay(series[0].t)}</span>
-        <span>Hoje</span>
+        <span>{tr('profile:strength.hoje')}</span>
       </div>
     </div>
   );
@@ -89,12 +91,12 @@ export default function StrengthEvolution({ history }) {
   const maxGain = Math.max(1, ...top.map((r) => r.gainPct));
 
   return (
-    <section aria-label="Evolução de força" className="space-y-5">
+    <section aria-label={tr('profile:strength.evolucaoDeForca')} className="space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="font-heading text-section font-semibold text-white">Evolução</h3>
+        <h3 className="font-heading text-section font-semibold text-white">{tr('profile:strength.evolucao')}</h3>
         {/* Sem dados não há período para escolher (nem paywall a abrir) */}
         {(evolution.ready || days !== 90) && (
-        <div role="tablist" aria-label="Período" className="flex items-center gap-1">
+        <div role="tablist" aria-label={tr('profile:strength.periodo')} className="flex items-center gap-1">
           {PERIODS.map((p) => (
             <button
               key={p.days}
@@ -115,7 +117,7 @@ export default function StrengthEvolution({ history }) {
               }`}
             >
               {p.label}
-              {!hasProAccess && p.days > FREE_LIMITS.historyDays && <span className="sr-only"> (PRO)</span>}
+              {!hasProAccess && p.days > FREE_LIMITS.historyDays && <span className="sr-only"> {tr('profile:strength.pro')}</span>}
             </button>
           ))}
         </div>
@@ -124,16 +126,14 @@ export default function StrengthEvolution({ history }) {
 
       {!evolution.ready ? (
         <p className="text-sm text-zinc-400 py-6 border-y border-white/[0.06]">
-          Repete um exercício em semanas diferentes e a tua evolução aparece aqui.
+          {tr('profile:strength.repeteUmExercicioEm')}
         </p>
       ) : (
         <>
           {/* O número grande vive no cartão; aqui a linha conta como chegaste lá */}
           <div className="space-y-3">
             <p className="text-[15px] text-zinc-400">
-              <span className="font-display font-semibold text-white tabular-nums">{formatGain(evolution.totalGainPct)}</span> de força desde {fmtDay(evolution.startedAt)}
-              {' · '}
-              {evolution.exercisesCount} {evolution.exercisesCount === 1 ? 'exercício' : 'exercícios'}
+              <Trans i18nKey="profile:strength.c0C0DeForca" values={{ gain: formatGain(evolution.totalGainPct), day: fmtDay(evolution.startedAt), exercisesCount: evolution.exercisesCount, value: evolution.exercisesCount === 1 ? tr('profile:strength.exercicio') : tr('profile:strength.exercicios') }} components={{ c0: <span className="font-display font-semibold text-white tabular-nums" /> }} />
             </p>
             <StrengthLine series={evolution.series} />
           </div>

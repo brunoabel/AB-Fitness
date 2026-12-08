@@ -5,6 +5,7 @@
 
 import { getAthleteRank } from './userVerification.js';
 import { shareImageBlob } from './shareCardKit.js';
+import { tr } from '../i18n/tr.js';
 
 export { getAthleteRank };
 
@@ -41,7 +42,7 @@ export function sanitizeUsername(raw) {
 
 /** Formata métricas e identidade para exibição no Athlete Pass (cartão & Story). */
 export function buildAthletePassContent({ profile = {}, stats = {} } = {}) {
-  const fullName = (profile?.full_name || '').trim() || 'Atleta AB';
+  const fullName = (profile?.full_name || '').trim() || tr('profile:card.atletaAb');
   const username = sanitizeUsername(profile?.username);
   const handle = username ? `@${username}` : '';
   const totalWorkouts = Math.max(0, Number(stats?.total_workouts) || 0);
@@ -58,9 +59,9 @@ export function buildAthletePassContent({ profile = {}, stats = {} } = {}) {
   };
 
   const featuredMap = {
-    total_workouts: { id: 'total_workouts', label: 'Total de treinos', value: `${totalWorkouts}` },
-    streak: { id: 'streak', label: 'Sequência ativa', value: streak ? `${streak}d` : '0d' },
-    monthly_volume: { id: 'monthly_volume', label: 'Volume mensal', value: formatVolume(monthlyVolume) }
+    total_workouts: { id: 'total_workouts', label: tr('profile:pass.totalDeTreinos'), value: `${totalWorkouts}` },
+    streak: { id: 'streak', label: tr('profile:pass.sequenciaAtiva'), value: streak ? `${streak}d` : '0d' },
+    monthly_volume: { id: 'monthly_volume', label: tr('profile:pass.volumeMensal'), value: formatVolume(monthlyVolume) }
   };
 
   const heroStat = featuredMap[featuredId] || featuredMap.total_workouts;
@@ -71,7 +72,7 @@ export function buildAthletePassContent({ profile = {}, stats = {} } = {}) {
 
   const footerCallout = username
     ? `Segue @${username} em abfitness.app`
-    : 'Treina com precisão em abfitness.app';
+    : tr('profile:pass.treinaComPrecisaoEm');
 
   return {
     fullName,
@@ -293,7 +294,7 @@ export async function buildAthletePassStoryBlob({ profile = {}, stats = {} } = {
     color: palette.accent,
     align: 'center'
   });
-  textLine(ctx, 'Toca no link ou pesquisa o @username na app', W / 2, 1615, {
+  textLine(ctx, tr('profile:pass.tocaNoLinkOu'), W / 2, 1615, {
     size: 24,
     weight: 500,
     color: 'rgba(255,255,255,0.45)',

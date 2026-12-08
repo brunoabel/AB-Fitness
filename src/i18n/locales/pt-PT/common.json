@@ -47,5 +47,12 @@
     "4": "Quinta-feira",
     "5": "Sexta-feira",
     "6": "Sábado"
+  },
+  "time": {
+    "haMin": "há {{value}} min",
+    "haH": "há {{value}} h",
+    "haDias": "há {{d}} dias",
+    "fechar": "Fechar",
+    "privado": "Privado"
   }
 }

@@ -3,12 +3,13 @@
  * O tema fica em profiles.cover_style (visível para amigos); as 3 métricas ficam neste aparelho.
  * Os mesmos valores de tema servem o ecrã (CSS) e a exportação em Canvas, para o print ficar igual.
  */
+import { localized, tr } from '../i18n/tr.js';
 
 /**
  * Temas mostrados no seletor. Ids aceites em profiles.cover_style (constraint da base de dados).
  * `pattern` opcional: 'lines' (riscas finas), 'weave' (fibra de carbono) ou 'glow' (brilho no canto, cor em `glow`).
  */
-export const CARD_THEMES = [
+export const CARD_THEMES = localized('profile:themes', [
   { id: 'midnight', label: 'Meia-noite', top: '#141a28', bottom: '#05070c', accent: '#ffffff', line: 'rgba(255,255,255,0.12)' },
   { id: 'obsidian', label: 'Obsidiana', top: '#141416', bottom: '#000000', accent: '#ffffff', line: 'rgba(255,255,255,0.1)', pattern: 'lines' },
   { id: 'carbon', label: 'Carbono', top: '#1b1b1f', bottom: '#060607', accent: '#f4f4f5', line: 'rgba(255,255,255,0.12)' },
@@ -25,7 +26,7 @@ export const CARD_THEMES = [
   { id: 'emerald', label: 'Esmeralda', top: '#065f46', bottom: '#01140e', accent: '#b5f5d8', line: 'rgba(110,231,183,0.25)', pattern: 'glow', glow: 'rgba(52,211,153,0.3)' },
   { id: 'crimson', label: 'Vinho', top: '#4a0d1f', bottom: '#0b0206', accent: '#ffd0dc', line: 'rgba(251,113,133,0.24)' },
   { id: 'rose', label: 'Rosé', top: '#47263a', bottom: '#0d0609', accent: '#ffdbe8', line: 'rgba(249,168,212,0.22)', pattern: 'glow', glow: 'rgba(244,114,182,0.24)' }
-];
+]);
 
 // Temas antigos continuam a ser desenhados para quem já os escolheu (não aparecem no seletor)
 const LEGACY_THEMES = {
@@ -34,6 +35,7 @@ const LEGACY_THEMES = {
   sunset: { id: 'sunset', label: 'Solar', top: '#3a2a0c', bottom: '#0a0703', accent: '#fcd77f', line: 'rgba(217,158,42,0.3)' },
   magma: { id: 'magma', label: 'Magma', top: '#3a0d16', bottom: '#0a0204', accent: '#fecdd3', line: 'rgba(225,29,72,0.25)' }
 };
+localized('profile:themes', Object.values(LEGACY_THEMES));
 
 /** 6 temas grátis; os outros 10 são do PRO (quem já tinha um tema PRO guardado mantém-no). */
 export const FREE_CARD_THEMES = Object.freeze(['midnight', 'obsidian', 'carbon', 'slate', 'abyss', 'electric_blue']);
@@ -59,14 +61,14 @@ export function getCardTheme(id) {
 }
 
 /** Métricas disponíveis. `server`: vem de get_my_card_stats (amigos também a veem). */
-export const CARD_METRICS = [
+export const CARD_METRICS = localized('profile:metrics', [
   { id: 'total_workouts', label: 'Treinos', server: true },
   { id: 'streak', label: 'Sequência', server: true },
   { id: 'monthly_volume', label: 'Volume do mês', server: true },
   { id: 'strength_gain', label: 'Força (90 dias)', server: false },
   { id: 'top_lift', label: 'Melhor recorde', server: false },
   { id: 'run_km', label: 'Km corridos', server: false }
-];
+]);
 
 export const DEFAULT_CARD_METRICS = ['total_workouts', 'streak', 'strength_gain'];
 const PREFS_KEY = 'ab_profile_card_v1';
@@ -123,7 +125,7 @@ export function buildCardMetrics(ids, stats = {}, extra = {}) {
         return { id, label: meta.label, value: String(Math.max(0, Number(stats?.total_workouts) || 0)), unit: '' };
       case 'streak': {
         const n = Math.max(0, Number(stats?.streak) || 0);
-        return { id, label: meta.label, value: String(n), unit: n === 1 ? 'dia' : 'dias' };
+        return { id, label: meta.label, value: String(n), unit: n === 1 ? tr('common:words.dia') : tr('common:words.dias') };
       }
       case 'monthly_volume': {
         const v = formatVolume(stats?.monthly_volume_kg);

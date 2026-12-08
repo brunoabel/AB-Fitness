@@ -386,5 +386,22 @@
       "Good evening{n}. Finish the day strong."
     ],
     "athlete": "athlete"
+  },
+  "acwr": {
+    "aCalibrarHistorico": "Calibrating history",
+    "precisasDe3Semanas": "You need 3 consecutive weeks of training before this one to calibrate your chronic load.",
+    "zonaOtima": "Optimal zone",
+    "racioAgudoCronicoEm": "Acute:chronic ratio at {{value}} (ideal zone 0.80–1.30).",
+    "riscoDeSobrecarga": "Overload risk",
+    "picoDeCargaProtege": "Load spike: protect your joints",
+    "faceAAnterior": " (+{{weekOverWeekPct}}% vs. last week)",
+    "estaSemanaCarregasteA": "This week you trained at {{value}}× your average{{value2}}. Drop 1 set today.",
+    "atencaoAoPico": "Watch the spike",
+    "mantemOVolumeNao": "Keep the volume. Don't add sets this week.",
+    "volumeAbaixoDaTua": "Volume below your usual average",
+    "boaAlturaParaVoltar": "Good time to ease back into rhythm.",
+    "cargaEquilibrada": "Balanced weekly load",
+    "cargaASubir": "Weekly load rising fast",
+    "cargaBaixa": "Low load"
   }
 }

@@ -6,6 +6,7 @@ import { CARD_METRICS, CARD_THEMES, buildCardMetrics, isProTheme, normalizeMetri
 import { useAuth } from '../../context';
 import { useProPaywall } from '../../hooks/useProPaywall';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 /**
  * Personalizar o cartão de perfil: tema e as 3 métricas, com pré-visualização ao vivo.
@@ -35,7 +36,7 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
 
   return (
     <Sheet
-      title="Personalizar cartão"
+      title={tr('profile:customize.personalizarCartao')}
       onClose={onClose}
       footer={
         <button
@@ -51,7 +52,7 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
           }}
           className="w-full min-h-[50px] rounded-full bg-primary text-app font-semibold text-sm cursor-pointer active:scale-[0.98] transition-[transform,opacity] duration-150 disabled:opacity-40"
         >
-          {saving ? 'A guardar…' : selected.length < 3 ? `Escolhe mais ${3 - selected.length}` : lockedTheme ? 'Desbloquear tema com o PRO' : 'Guardar'}
+          {saving ? tr('profile:customize.aGuardar') : selected.length < 3 ? tr('profile:customize.escolheMais', { value: 3 - selected.length }) : lockedTheme ? tr('profile:customize.desbloquearTemaComO') : tr('profile:customize.guardar')}
         </button>
       }
     >
@@ -68,13 +69,13 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
             className="w-full min-h-[52px] flex items-center gap-3 border-y border-white/[0.06] text-left cursor-pointer"
           >
             <UserRound className="w-[18px] h-[18px] text-zinc-400 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span className="flex-1 text-sm text-white">Foto, nome e bio</span>
+            <span className="flex-1 text-sm text-white">{tr('profile:customize.fotoNomeEBio')}</span>
             <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" strokeWidth={2} aria-hidden="true" />
           </button>
         )}
 
         <div className="space-y-3">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Tema</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">{tr('profile:customize.tema')}</p>
           <div className="grid grid-cols-4 gap-3">
             {CARD_THEMES.map((t) => {
               const on = coverStyle === t.id;
@@ -99,7 +100,7 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
                   </span>
                   <span className={`text-[11px] font-medium ${on ? 'text-white' : 'text-zinc-400'}`}>
                     {t.label}
-                    {!hasProAccess && isProTheme(t.id) && <span className="ml-1 text-[9px] font-bold tracking-wider text-zinc-500">PRO</span>}
+                    {!hasProAccess && isProTheme(t.id) && <span className="ml-1 text-[9px] font-bold tracking-wider text-zinc-500">{tr('profile:customize.pro')}</span>}
                   </span>
                 </button>
               );
@@ -109,8 +110,8 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
 
         <div className="space-y-3">
           <div className="flex items-baseline justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Métricas</p>
-            <span className="text-[11px] text-zinc-400 tabular-nums">{selected.length} de 3</span>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">{tr('profile:customize.metricas')}</p>
+            <span className="text-[11px] text-zinc-400 tabular-nums">{tr('profile:customize.de3', { length: selected.length })}</span>
           </div>
           <ul className="divide-y divide-white/[0.06] border-y border-white/[0.06]">
             {CARD_METRICS.map((m) => {
@@ -126,7 +127,7 @@ export default function CardCustomizeSheet({ profile, stats, extra, metricIds, s
                   >
                     <span className="min-w-0">
                       <span className="block text-sm text-white">{m.label}</span>
-                      {!m.server && <span className="block text-[11px] text-zinc-400">Só no teu cartão e nas partilhas</span>}
+                      {!m.server && <span className="block text-[11px] text-zinc-400">{tr('profile:customize.soNoTeuCartao')}</span>}
                     </span>
                     <span
                       className={`shrink-0 w-6 h-6 rounded-full border flex items-center justify-center text-[11px] font-semibold tabular-nums ${

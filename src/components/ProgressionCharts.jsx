@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { Trans } from 'react-i18next';
 import { AnimatePresence } from 'motion/react';
 import {
   Dumbbell,
@@ -24,6 +25,7 @@ import { useAuth } from '../context';
 import { useProPaywall } from '../hooks/useProPaywall';
 import { FREE_LIMITS } from '../utils/proFeatures';
 import { project1RM } from '../utils/forecasts';
+import { tr } from '../i18n/tr.js';
 
 const HISTORY_WINDOW_MS = FREE_LIMITS.historyDays * 86400000;
 /**
@@ -40,7 +42,7 @@ export function buildRealProgression(history = []) {
   for (const session of sortedHistory) {
     const exercisesData = session.exercisesData || {};
     const ts = parseSessionTime(session);
-    const dateStr = session.date || (ts > 0 ? new Date(ts).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' }) : 'Treino');
+    const dateStr = session.date || (ts > 0 ? new Date(ts).toLocaleDateString(tr('common:localeTag'), { day: '2-digit', month: 'short' }) : tr('profile:charts.treino'));
 
     for (const [rawExId, sets] of Object.entries(exercisesData)) {
       if (!Array.isArray(sets) || sets.length === 0) continue;
@@ -142,12 +144,12 @@ function AcwrTrend({ points }) {
   const d = valid.map((p, i) => `${i ? 'L' : 'M'} ${p.x.toFixed(1)} ${y(p.ratio).toFixed(1)}`).join(' ');
   return (
     <figure className="pt-1">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={`Tendência da carga em 28 dias, hoje ${valid[valid.length - 1].ratio.toFixed(2).replace('.', ',')}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={tr('profile:charts.tendenciaDaCargaEm', { value: valid[valid.length - 1].ratio.toFixed(2).replace('.', ',') })}>
         <rect x="0" y={y(1.3)} width={W} height={y(0.8) - y(1.3)} fill="rgba(16,185,129,0.12)" />
         <path d={d} fill="none" stroke="#ffffff" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />
         <circle cx={valid[valid.length - 1].x} cy={y(valid[valid.length - 1].ratio)} r="3" fill="#ffffff" />
       </svg>
-      <figcaption className="mt-1 flex justify-between text-[11px] text-zinc-500"><span>28 dias</span><span>Hoje</span></figcaption>
+      <figcaption className="mt-1 flex justify-between text-[11px] text-zinc-500"><span>{tr('profile:charts.t28Dias')}</span><span>{tr('profile:charts.hoje')}</span></figcaption>
     </figure>
   );
 }
@@ -279,7 +281,7 @@ export default function ProgressionCharts() {
   }
 
   const shortDate = (s) =>
-    s?.ts > 0 ? new Date(s.ts).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '') : s?.date || '';
+    s?.ts > 0 ? new Date(s.ts).toLocaleDateString(tr('common:localeTag'), { day: 'numeric', month: 'short' }).replace('.', '') : s?.date || '';
   const kg = (n) => `${String(n).replace('.', ',')} kg`;
   const detailIdx = selectedPoint !== null && points[selectedPoint] ? selectedPoint : points.length - 1;
   const detail = points[detailIdx];
@@ -323,7 +325,7 @@ export default function ProgressionCharts() {
             aria-haspopup="dialog"
             className="group w-full min-h-[44px] text-left cursor-pointer"
           >
-            <span className="block text-xs font-medium text-zinc-400 truncate">{currentEx?.splitGroup || 'Geral'}</span>
+            <span className="block text-xs font-medium text-zinc-400 truncate">{currentEx?.splitGroup || tr('profile:charts.geral')}</span>
             <span className="mt-0.5 flex items-center gap-1.5 min-w-0">
               <span className="font-heading text-[22px] font-bold text-white tracking-tight leading-tight truncate">
                 {currentEx?.name}
@@ -335,7 +337,7 @@ export default function ProgressionCharts() {
 
         {hasOlderHistory && (
           <p className="flex items-center justify-between gap-3 text-[12px] text-zinc-400">
-            <span>A mostrar os últimos 3 meses. O teu histórico completo está guardado.</span>
+            <span>{tr('profile:charts.aMostrarOsUltimos')}</span>
             <button
               type="button"
               onClick={() => {
@@ -344,7 +346,7 @@ export default function ProgressionCharts() {
               }}
               className="shrink-0 tap-44 font-semibold text-zinc-200 hover:text-white cursor-pointer"
             >
-              Ver tudo
+              {tr('profile:charts.verTudo')}
             </button>
           </p>
         )}
@@ -355,11 +357,11 @@ export default function ProgressionCharts() {
             <div className="flex items-end justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400 tabular-nums">
-                  {isWeekly ? `Melhor da semana · ${shortDate(detail)}` : detailIdx === points.length - 1 ? 'Última sessão' : shortDate(detail)}
+                  {isWeekly ? tr('profile:charts.melhorDaSemana', { shortDate: shortDate(detail) }) : detailIdx === points.length - 1 ? tr('profile:charts.ultimaSessao') : shortDate(detail)}
                 </p>
                 <p className="mt-1 font-display font-bold text-white tabular-nums tracking-tight leading-none">
                   <span className="text-[48px]">{String(detail.weight).replace('.', ',')}</span>
-                  <span className="ml-1 text-lg text-zinc-400 font-semibold">kg</span>
+                  <span className="ml-1 text-lg text-zinc-400 font-semibold">{tr('profile:charts.kg')}</span>
                   <span className="ml-2 text-lg text-zinc-300 font-semibold">× {detail.reps}</span>
                 </p>
               </div>
@@ -368,7 +370,7 @@ export default function ProgressionCharts() {
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   {currentEx.gainPercent.replace('.', ',')}
                 </p>
-                <p className="text-[11px] text-zinc-400 tabular-nums">desde {shortDate(sessions[0])}</p>
+                <p className="text-[11px] text-zinc-400 tabular-nums">{tr('profile:charts.desde', { shortDate: shortDate(sessions[0]) })}</p>
               </div>
             </div>
 
@@ -379,7 +381,7 @@ export default function ProgressionCharts() {
                 className="w-full h-44 overflow-visible touch-pan-y select-none"
                 viewBox={`0 0 ${chartWidth} ${chartHeight}`}
                 role="img"
-                aria-label={`Evolução de ${currentEx.name}: de ${kg(currentEx.initialWeight)} para ${kg(currentEx.currentWeight)} em ${sessions.length} sessões`}
+                aria-label={tr('profile:charts.evolucaoDeDePara', { name: currentEx.name, kg: kg(currentEx.initialWeight), kg2: kg(currentEx.currentWeight), length: sessions.length })}
                 onPointerDown={(e) => pickPointAt(e.clientX)}
                 onPointerMove={(e) => {
                   if (e.buttons || e.pointerType === 'touch') pickPointAt(e.clientX);
@@ -413,17 +415,17 @@ export default function ProgressionCharts() {
             {/* Três números, uma linha cada, sem repetir o número principal */}
             <dl className="grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] py-3">
               <div className="pr-3">
-                <dt className="text-[11px] text-zinc-400">Início</dt>
+                <dt className="text-[11px] text-zinc-400">{tr('profile:charts.inicio')}</dt>
                 <dd className="mt-0.5 text-sm font-bold font-display tabular-nums text-white">{kg(currentEx.initialWeight)}</dd>
               </div>
               <div className="px-3">
-                <dt className="text-[11px] text-zinc-400">Recorde</dt>
+                <dt className="text-[11px] text-zinc-400">{tr('profile:charts.recorde')}</dt>
                 <dd className="mt-0.5 text-sm font-bold font-display tabular-nums text-white">
-                  {currentRecord ? `${String(currentRecord.weight).replace('.', ',')} × ${currentRecord.reps}` : '–'}
+                  {currentRecord ? tr('profile:charts.text', { value: String(currentRecord.weight).replace('.', ','), reps: currentRecord.reps }) : '–'}
                 </dd>
               </div>
               <div className="pl-3">
-                <dt className="text-[11px] text-zinc-400">{isSimpleMode ? 'Sessões' : '1RM estimado'}</dt>
+                <dt className="text-[11px] text-zinc-400">{isSimpleMode ? tr('profile:charts.sessoes') : tr('profile:charts.t1rmEstimado')}</dt>
                 <dd className="mt-0.5 text-sm font-bold font-display tabular-nums text-white">
                   {isSimpleMode ? sessions.length : kg(Math.max(...sessions.map((s) => s.estimated1RM)))}
                 </dd>
@@ -434,14 +436,13 @@ export default function ProgressionCharts() {
             {forecast && (
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="block text-[11px] text-zinc-400">Previsão do 1RM em {forecast.weeks} semanas</span>
+                  <span className="block text-[11px] text-zinc-400">{tr('profile:charts.previsaoDo1rmEm', { weeks: forecast.weeks })}</span>
                   {hasProAccess ? (
                     <span className="block text-sm font-bold font-display tabular-nums text-white mt-0.5">
-                      ~{forecast.projected.toLocaleString('pt-PT')} kg
-                      <span className="ml-1.5 text-[11px] font-medium text-zinc-400">{forecast.gainPct >= 0 ? '+' : ''}{forecast.gainPct.toLocaleString('pt-PT')}% · estimativa</span>
+                      <Trans i18nKey="profile:charts.kgC0EstimativaC0" values={{ value: forecast.projected.toLocaleString(tr('common:localeTag')), value2: forecast.gainPct >= 0 ? '+' : '', value3: forecast.gainPct.toLocaleString(tr('common:localeTag')) }} components={{ c0: <span className="ml-1.5 text-[11px] font-medium text-zinc-400" /> }} />
                     </span>
                   ) : (
-                    <span aria-hidden="true" className="block text-sm font-bold font-display tabular-nums text-white mt-0.5 blur-[5px] select-none">~000 kg</span>
+                    <span aria-hidden="true" className="block text-sm font-bold font-display tabular-nums text-white mt-0.5 blur-[5px] select-none">{tr('profile:charts.t000Kg')}</span>
                   )}
                 </div>
                 {!hasProAccess && (
@@ -449,11 +450,11 @@ export default function ProgressionCharts() {
                     type="button"
                     onClick={() => {
                       triggerHaptic(10);
-                      openSheet('forecast', { preview: <p className="text-[13px] text-zinc-300 leading-relaxed">Com {sessions.length} sessões de {currentEx.name}, já há dados para prever o teu 1RM daqui a 8 semanas.</p> });
+                      openSheet('forecast', { preview: <p className="text-[13px] text-zinc-300 leading-relaxed">{tr('profile:charts.comSessoesDeJa', { length: sessions.length, name: currentEx.name })}</p> });
                     }}
                     className="shrink-0 min-h-[44px] px-4 rounded-full bg-white/[0.06] border border-white/[0.1] text-[12px] font-semibold text-white cursor-pointer"
                   >
-                    Ver a tua previsão
+                    {tr('profile:charts.verATuaPrevisao')}
                   </button>
                 )}
               </div>
@@ -467,12 +468,12 @@ export default function ProgressionCharts() {
             </div>
             <div className="space-y-1">
               <h4 className="text-sm font-semibold text-white">
-                {exerciseKeys.length === 0 ? 'Sem treinos registados' : 'Falta uma sessão'}
+                {exerciseKeys.length === 0 ? tr('profile:charts.semTreinosRegistados') : tr('profile:charts.faltaUmaSessao')}
               </h4>
               <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
                 {exerciseKeys.length === 0
-                  ? 'Conclui o teu primeiro treino e a evolução de cada exercício aparece aqui.'
-                  : 'Tens 1 sessão registada deste exercício. Na próxima, a curva aparece aqui.'}
+                  ? tr('profile:charts.concluiOTeuPrimeiro')
+                  : tr('profile:charts.tens1SessaoRegistada')}
               </p>
             </div>
           </div>
@@ -482,10 +483,10 @@ export default function ProgressionCharts() {
 
       {/* RECORDES PESSOAIS: o melhor de cada exercício, do mais recente para o mais antigo */}
       {records.length > 0 && (
-        <section aria-label="Recordes pessoais" className="pt-6 border-t border-white/[0.06] space-y-2">
+        <section aria-label={tr('profile:charts.recordesPessoais')} className="pt-6 border-t border-white/[0.06] space-y-2">
           <div className="flex items-center gap-2">
             <Trophy className="w-4 h-4 text-zinc-400" strokeWidth={1.75} aria-hidden="true" />
-            <h4 className="text-sm font-semibold text-white">Recordes pessoais</h4>
+            <h4 className="text-sm font-semibold text-white">{tr('profile:charts.recordesPessoais')}</h4>
           </div>
           <ul className="divide-y divide-white/[0.06]">
             {visibleRecords.map((r) => (
@@ -503,7 +504,7 @@ export default function ProgressionCharts() {
                     <span className="block text-[11px] text-zinc-500 tabular-nums">{shortDate(r.best)}</span>
                   </span>
                   <span className="shrink-0 text-[14px] font-display font-semibold tabular-nums text-white">
-                    {String(r.best.weight).replace('.', ',')} kg × {r.best.reps}
+                    {tr('profile:charts.kg2', { value: String(r.best.weight).replace('.', ','), reps: r.best.reps })}
                   </span>
                 </button>
               </li>
@@ -518,7 +519,7 @@ export default function ProgressionCharts() {
               }}
               className="min-h-[44px] text-[12px] font-semibold text-zinc-300 hover:text-white cursor-pointer"
             >
-              {showAllRecords ? 'Mostrar menos' : `Ver todos (${records.length})`}
+              {showAllRecords ? tr('profile:charts.mostrarMenos') : tr('profile:charts.verTodos', { length: records.length })}
             </button>
           )}
         </section>
@@ -529,11 +530,11 @@ export default function ProgressionCharts() {
           <ModalBackdrop key="exercise-picker" className="fixed inset-0 z-[120] bg-black/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => setPickerOpen(false)}>
             <ModalPanel
               onClose={() => setPickerOpen(false)}
-              ariaLabel="Escolher exercício"
+              ariaLabel={tr('profile:charts.escolherExercicio')}
               className="w-full sm:max-w-md bg-surface border border-white/[0.08] rounded-t-3xl sm:rounded-3xl pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] max-h-[80dvh] flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
-              <h2 className="px-5 mt-3 mb-2 font-heading text-[18px] font-bold text-white tracking-tight">Exercícios</h2>
+              <h2 className="px-5 mt-3 mb-2 font-heading text-[18px] font-bold text-white tracking-tight">{tr('profile:charts.exercicios')}</h2>
               <ul className="overflow-y-auto overscroll-contain px-5 divide-y divide-white/[0.06]">
                 {exerciseKeys.map((key) => {
                   const ex = progressionData[key];
@@ -549,7 +550,7 @@ export default function ProgressionCharts() {
                         <span className="min-w-0">
                           <span className={`block text-[15px] truncate ${isActive ? 'text-white font-semibold' : 'text-zinc-200'}`}>{ex.name}</span>
                           <span className="block text-[11px] text-zinc-500 tabular-nums">
-                            {ex.sessions.length} {ex.sessions.length === 1 ? 'sessão' : 'sessões'} · {kg(ex.currentWeight)}
+                            {ex.sessions.length} {ex.sessions.length === 1 ? tr('profile:charts.sessao') : tr('profile:charts.sessoes2')} · {kg(ex.currentWeight)}
                           </span>
                         </span>
                         {isActive && <Check className="w-4 h-4 shrink-0 text-pro" strokeWidth={2.5} aria-hidden="true" />}
@@ -568,9 +569,9 @@ export default function ProgressionCharts() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4 text-zinc-400" aria-hidden="true" />
-            <h4 className="text-sm font-semibold text-white">Volume Semanal Real</h4>
+            <h4 className="text-sm font-semibold text-white">{tr('profile:charts.volumeSemanalReal')}</h4>
           </div>
-          <span className="text-[11px] text-zinc-400">Últimos 7 dias</span>
+          <span className="text-[11px] text-zinc-400">{tr('profile:charts.ultimos7Dias')}</span>
         </div>
 
         {activeVolumeRegions.length > 0 ? (
@@ -583,7 +584,7 @@ export default function ProgressionCharts() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-zinc-300 font-medium">{reg.label}</span>
                     <span className="tabular-nums font-semibold text-white">
-                      {String(reg.sets).replace('.', ',')} <span className="text-[11px] text-zinc-400 font-normal">séries</span>
+                      {String(reg.sets).replace('.', ',')} <span className="text-[11px] text-zinc-400 font-normal">{tr('profile:charts.series')}</span>
                     </span>
                   </div>
                   <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
@@ -600,7 +601,7 @@ export default function ProgressionCharts() {
           </div>
         ) : (
           <div className="py-4 text-center text-xs text-zinc-400">
-            Nenhuma série efetiva registada nos últimos 7 dias.
+            {tr('profile:charts.nenhumaSerieEfetivaRegistada')}
           </div>
         )}
       </div>
@@ -609,8 +610,8 @@ export default function ProgressionCharts() {
       <div className="pt-6 border-t border-white/[0.06] space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h4 className="text-sm font-semibold text-white">Carga semanal</h4>
-            <p className="text-[11px] text-zinc-400">Esta semana vs. a tua média (força e corrida)</p>
+            <h4 className="text-sm font-semibold text-white">{tr('profile:charts.cargaSemanal')}</h4>
+            <p className="text-[11px] text-zinc-400">{tr('profile:charts.estaSemanaVsA')}</p>
           </div>
           {acwr.ready ? (
             <span
@@ -623,12 +624,12 @@ export default function ProgressionCharts() {
                       ? 'text-emerald-300'
                       : 'text-zinc-300'
               }`}
-              title="Rácio de carga agudo:crónico (ACWR)"
+              title={tr('profile:charts.racioDeCargaAgudo')}
             >
               {acwr.ratio.toFixed(2).replace('.', ',')}× · {acwr.label}
             </span>
           ) : (
-            <span className="text-[11px] text-zinc-400">A calibrar</span>
+            <span className="text-[11px] text-zinc-400">{tr('profile:charts.aCalibrar')}</span>
           )}
         </div>
 
@@ -653,8 +654,8 @@ export default function ProgressionCharts() {
               />
             </div>
             <div className="flex items-center justify-between text-[11px] text-zinc-400 tabular-nums">
-              <span>Últimos 7 dias: <strong className="text-white">{acwr.acuteLoad}</strong></span>
-              <span>Média semanal: <strong className="text-white">{acwr.chronicLoad}</strong></span>
+              <span><Trans i18nKey="profile:charts.ultimos7DiasC0" values={{ acuteLoad: acwr.acuteLoad }} components={{ c0: <strong className="text-white" /> }} /></span>
+              <span><Trans i18nKey="profile:charts.mediaSemanalC0C0" values={{ chronicLoad: acwr.chronicLoad }} components={{ c0: <strong className="text-white" /> }} /></span>
             </div>
             <p className="text-xs text-zinc-400 leading-relaxed">{acwr.detail}</p>
             {trend ? (
@@ -662,7 +663,7 @@ export default function ProgressionCharts() {
             ) : (
               !hasProAccess && (
                 <button type="button" onClick={() => { triggerHaptic(8); openSheet('recovery'); }} className="min-h-[44px] text-[12px] font-semibold text-zinc-300 hover:text-white cursor-pointer">
-                  Ver a tendência de 28 dias
+                  {tr('profile:charts.verATendenciaDe')}
                 </button>
               )
             )}

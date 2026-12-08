@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr.js';
 /**
  * Exportação do cartão de perfil em PNG (Canvas), com o mesmo tema, métricas e hierarquia do ecrã.
  * Formatos: 'story' 1080×1920 (Stories, com resumo da evolução por baixo) e 'feed' 1080×1350 (4:5).
@@ -98,8 +99,8 @@ function drawPattern(ctx, theme, x, y, w, h, r) {
 /** Desenha o cartão em (x, y) com largura w. Devolve a altura usada. */
 function drawCard(ctx, { x, y, w, theme, profile, metrics, rankLabel, avatar }) {
   const pad = 64;
-  const name = (profile?.full_name || '').trim() || 'Atleta AB';
-  const handle = profile?.username ? `@${profile.username}` : 'Atleta AB Fitness';
+  const name = (profile?.full_name || '').trim() || tr('profile:card.atletaAb');
+  const handle = profile?.username ? `@${profile.username}` : tr('profile:card.atletaAbFitness');
   const bioLines = profile?.bio ? wrapLines(ctx, profile.bio, w - pad * 2, 2, 34) : [];
   const h = 560 + bioLines.length * 46;
 
@@ -173,7 +174,7 @@ function drawEvolution(ctx, { x, y, w, evolution }) {
   const label = gain > 0 ? `+${gain}%` : gain < 0 ? `−${Math.abs(gain)}%` : '0%';
   const vw = text(ctx, label, x, y + 150, { size: 168, weight: 800 });
   text(ctx, 'mais forte', x + vw + 24, y + 96, { size: 38, weight: 600, color: 'rgba(255,255,255,0.85)' });
-  text(ctx, `em ${evolution.windowDays} dias`, x + vw + 24, y + 146, { size: 38, weight: 500, color: 'rgba(255,255,255,0.5)' });
+  text(ctx, tr('profile:export.emDias', { windowDays: evolution.windowDays }), x + vw + 24, y + 146, { size: 38, weight: 500, color: 'rgba(255,255,255,0.5)' });
 
   const series = evolution.series || [];
   if (series.length < 2) return;

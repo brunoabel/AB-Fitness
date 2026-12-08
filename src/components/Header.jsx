@@ -15,9 +15,9 @@ import { buildGreeting } from '../utils/greetings';
 import { tr } from '../i18n/tr.js';
 
 const TAB_TITLES = {
-  running: 'Corrida',
-  social: 'Amigos',
-  profile: 'Perfil',
+  get running() { return tr('home:nav.corrida'); },
+  get social() { return tr('home:nav.amigos'); },
+  get profile() { return tr('home:nav.perfil'); },
   admin: 'Admin'
 };
 

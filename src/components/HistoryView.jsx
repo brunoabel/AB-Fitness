@@ -6,14 +6,15 @@ import { useAuth } from '../context';
 import { triggerHaptic } from '../utils/audio';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { isBeginnerProfile } from './onboarding/profileSchema';
+import { tr } from '../i18n/tr.js';
 
 function formatHistoryDate(item) {
   const raw = item.completedAt || item.date;
-  if (!raw) return 'Recente';
+  if (!raw) return tr('profile:history.recente');
   if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}/.test(raw)) {
     const parsed = new Date(raw);
     if (!Number.isNaN(parsed.getTime())) {
-      return parsed.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' }).replace('.', '');
+      return parsed.toLocaleDateString(tr('common:localeTag'), { day: '2-digit', month: 'short' }).replace('.', '');
     }
   }
   return raw;
@@ -52,7 +53,7 @@ export default function HistoryView() {
           <span className="font-display font-semibold text-2xl sm:text-[28px] text-white tabular-nums tracking-[-0.025em] leading-tight block">
             {totalWorkouts}
           </span>
-          <span className="text-xs text-zinc-400">Treinos</span>
+          <span className="text-xs text-zinc-400">{tr('profile:history.treinos')}</span>
         </div>
 
         <div className="px-3">
@@ -60,15 +61,15 @@ export default function HistoryView() {
             {volumeNumber}
             <span className="text-sm font-medium text-zinc-400 ml-1">{volumeUnit}</span>
           </span>
-          <span className="text-xs text-zinc-400">{isSimpleMode ? 'Carga total' : 'Volume total'}</span>
+          <span className="text-xs text-zinc-400">{isSimpleMode ? tr('profile:history.cargaTotal') : tr('profile:history.volumeTotal')}</span>
         </div>
 
         <div className="pl-3">
           <span className="font-display font-semibold text-2xl sm:text-[28px] text-white tabular-nums tracking-[-0.025em] leading-tight block">
             {totalMinutes}
-            <span className="text-sm font-medium text-zinc-400 ml-1">min</span>
+            <span className="text-sm font-medium text-zinc-400 ml-1">{tr('profile:history.min')}</span>
           </span>
-          <span className="text-xs text-zinc-400">Tempo ativo</span>
+          <span className="text-xs text-zinc-400">{tr('profile:history.tempoAtivo')}</span>
         </div>
       </div>
 
@@ -76,11 +77,11 @@ export default function HistoryView() {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h3 className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
-            Últimas sessões
+            {tr('profile:history.ultimasSessoes')}
           </h3>
           {pendingSyncCount > 0 && (
             <span className="text-xs font-medium text-zinc-400 tabular-nums">
-              {pendingSyncCount} por sincronizar
+              {tr('profile:history.porSincronizar', { pendingSyncCount })}
             </span>
           )}
         </div>
@@ -88,15 +89,15 @@ export default function HistoryView() {
         {failedSyncJobs.map((job) => (
           <div key={job.sessionId} className="bg-surface-2 border-l-2 border-accent-hover rounded-r-xl px-3 py-2.5 flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-white truncate">{job.workoutTitle || job.workoutName || 'Treino'} não sincronizado</p>
-              <p className="text-xs text-zinc-400">O servidor recusou este treino. Continua guardado neste aparelho.</p>
+              <p className="text-sm font-medium text-white truncate">{tr('profile:history.naoSincronizado', { value: job.workoutTitle || job.workoutName || tr('profile:history.treino') })}</p>
+              <p className="text-xs text-zinc-400">{tr('profile:history.oServidorRecusouEste')}</p>
             </div>
             <button
               type="button"
               onClick={() => retryFailedSyncJob(job.sessionId, user?.id).finally(refreshSync)}
               className="shrink-0 text-xs font-semibold text-white px-3 py-1.5 rounded-full border border-white/[0.1] hover:bg-white/[0.06] cursor-pointer"
             >
-              Tentar de novo
+              {tr('profile:history.tentarDeNovo')}
             </button>
             <button
               type="button"
@@ -106,7 +107,7 @@ export default function HistoryView() {
               }}
               className="shrink-0 text-xs font-medium text-zinc-400 px-2 py-1.5 hover:text-white cursor-pointer"
             >
-              Descartar
+              {tr('profile:history.descartar')}
             </button>
           </div>
         ))}
@@ -114,13 +115,13 @@ export default function HistoryView() {
         {history.length === 0 ? (
           <div className="py-8 border-t border-white/[0.06] text-center space-y-2">
             <Dumbbell className="w-6 h-6 text-zinc-600 mx-auto stroke-[1.6]" />
-            <p className="text-sm font-medium text-zinc-300">Ainda sem treinos.</p>
+            <p className="text-sm font-medium text-zinc-300">{tr('profile:history.aindaSemTreinos')}</p>
           </div>
         ) : (
           <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
             {history.slice(0, visible).map((item, index) => {
-              const displayName = item.dayName || item.workoutName || `Dia ${item.workoutDayId || index + 1}`;
-              const displayTitle = item.workoutTitle || item.dayTitle || item.title || 'Sessão de Treino';
+              const displayName = item.dayName || item.workoutName || tr('profile:history.dia', { value: item.workoutDayId || index + 1 });
+              const displayTitle = item.workoutTitle || item.dayTitle || item.title || tr('profile:history.sessaoDeTreino');
               const displayDate = formatHistoryDate(item);
               const displayMinutes = item.durationMinutes || Math.max(1, Math.round((item.durationSeconds || 0) / 60));
               const displaySets = item.totalSetsCompleted ?? item.totalSets ?? item.exerciseCount ?? 0;
@@ -141,7 +142,7 @@ export default function HistoryView() {
                       </span>
                     </div>
                     <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
-                      {displayMinutes} min · {displaySets} séries · {displayVolume} kg
+                      {tr('profile:history.minSeriesKg', { displayMinutes, displaySets, displayVolume })}
                     </p>
                   </div>
 
@@ -163,7 +164,7 @@ export default function HistoryView() {
             }}
             className="w-full min-h-[44px] text-xs font-semibold text-zinc-300 hover:text-white cursor-pointer"
           >
-            Mostrar mais ({history.length - visible})
+            {tr('profile:history.mostrarMais', { value: history.length - visible })}
           </button>
         )}
       </div>

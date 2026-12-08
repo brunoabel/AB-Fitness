@@ -1,4 +1,5 @@
 import { PRO_FEATURES } from './proFeatures.js';
+import { tr } from '../i18n/tr.js';
 
 /**
  * AB Fitness: Sistema de Níveis de Acesso, Verificação e Status Executivo
@@ -61,16 +62,16 @@ export function getAthleteRank({ totalWorkouts = 0, streak = 0, isCeo = false } 
   const days = Math.max(0, Number(streak) || 0);
 
   if (isCeo) {
-    return { id: 'founder', label: 'Founder', tone: 'gold' };
+    return { id: 'founder', label: tr('profile:rank.founder'), tone: 'gold' };
   }
   if (count >= 50 || days >= 14) {
-    return { id: 'elite', label: 'Elite AB', tone: 'gold' };
+    return { id: 'elite', label: tr('profile:rank.elite'), tone: 'gold' };
   }
   if (count >= 20 || days >= 7) {
-    return { id: 'veteran', label: 'Veterano', tone: 'platinum' };
+    return { id: 'veteran', label: tr('profile:rank.veteran'), tone: 'platinum' };
   }
   if (count >= 5 || days >= 3) {
-    return { id: 'consistent', label: 'Consistente', tone: 'emerald' };
+    return { id: 'consistent', label: tr('profile:rank.consistent'), tone: 'emerald' };
   }
-  return { id: 'starter', label: 'Starter', tone: 'neutral' };
+  return { id: 'starter', label: tr('profile:rank.starter'), tone: 'neutral' };
 }
