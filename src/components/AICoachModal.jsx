@@ -399,9 +399,9 @@ export default function AICoachModal({
                       <span className="w-1.5 h-1.5 rounded-full bg-white" />
                     </div>
                     <span className="text-zinc-200 font-medium tracking-tight">
-                      {loadingStep === 0 && 'A analisar vetores biomecânicos...'}
-                      {loadingStep === 1 && 'A prescrever séries e cadências ideais...'}
-                      {loadingStep === 2 && 'A formatar prescrição com precisão...'}
+                      {loadingStep === 0 && 'A ler o teu histórico...'}
+                      {loadingStep === 1 && 'A montar o treino...'}
+                      {loadingStep === 2 && 'Quase pronto...'}
                     </span>
                   </div>
                 </div>
@@ -415,8 +415,8 @@ export default function AICoachModal({
                 <div role="dialog" aria-label="Autorizar AB Coach" className="mb-2.5 p-3.5 rounded-2xl bg-surface border border-white/[0.08] space-y-2.5 text-xs">
                   <p className="text-zinc-200 leading-relaxed">
                     O AB Coach responde com a ajuda de um serviço de IA de terceiros: <strong className="text-white">{AI_CONSENT_PROVIDER}</strong>.
-                    Para isso enviamos a tua mensagem e um resumo do teu treino (objetivos, cargas, treinos recentes, lesões e dores que indicaste, fadiga e check-ins).
-                    Não enviamos o teu nome nem o teu e-mail. Podes deixar de usar o AB Coach quando quiseres.
+                    Para isso enviamos a tua mensagem e um resumo do teu treino (objetivos, cargas, treinos recentes, lesões e dores que indicaste, fadiga, check-ins e a prontidão dos dispositivos que ligaste, como sono e frequência cardíaca).
+                    Não enviamos o teu nome nem o teu e-mail. Podes retirar esta autorização em Menu &gt; Conta e segurança.
                   </p>
                   <div className="flex gap-2">
                     <button

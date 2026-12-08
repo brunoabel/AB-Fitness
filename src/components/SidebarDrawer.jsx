@@ -23,7 +23,8 @@ import {
   Users,
   ArrowDownUp,
   Mail,
-  BadgeCheck
+  BadgeCheck,
+  BrainCircuit
 } from 'lucide-react';
 import CoachAvatar from './coach/CoachAvatar';
 import VerifiedBadge from './ui/VerifiedBadge';
@@ -32,6 +33,7 @@ import { triggerHaptic } from '../utils/audio';
 import { useAuth } from '../context';
 import { getWeeklyRecapOptIn, setWeeklyRecapOptIn } from '../services/recapService';
 import { friendlyError } from './ui/friendlyError';
+import { hasAiConsent, setAiConsent } from '../utils/aiConsent';
 
 const DeleteAccountSheet = lazy(() => import('./legal/DeleteAccountSheet'));
 const LinkTrainerSheet = lazy(() => import('./trainer/LinkTrainerSheet'));
@@ -128,6 +130,11 @@ export default function SidebarDrawer({
   const [dataOpen, setDataOpen] = useState(false);
   const { user, refreshProfile, isTrialActive, trialDaysLeft } = useAuth();
   const [recapOptIn, setRecapOptIn] = useState(null); // null = desconhecido (convidado/offline)
+  // Consentimento do AB Coach (IA): pode ser retirado aqui a qualquer momento (App Store 5.1.1(ii), RGPD art. 7.3)
+  const [aiConsent, setAiConsentOn] = useState(() => hasAiConsent());
+  useEffect(() => {
+    if (isOpen) setAiConsentOn(hasAiConsent());
+  }, [isOpen]);
   const [recapError, setRecapError] = useState('');
 
   useEffect(() => {
@@ -490,6 +497,35 @@ export default function SidebarDrawer({
                     triggerHaptic(10);
                     setDataOpen(true);
                   }}
+                />
+                <DrawerRow
+                  icon={BrainCircuit}
+                  label="AB Coach com IA"
+                  hint={
+                    aiConsent ? 'Autorizado. Toca para retirar.' : 'Desligado. Nada é enviado à IA.'
+                  }
+                  role="switch"
+                  ariaChecked={aiConsent}
+                  onClick={() => {
+                    if (!aiConsent) return;
+                    triggerHaptic(8);
+                    setAiConsent(false);
+                    setAiConsentOn(false);
+                  }}
+                  trailing={
+                    <span
+                      className={`relative w-[46px] h-[28px] rounded-full border transition-colors duration-150 shrink-0 ${
+                        aiConsent ? 'bg-accent border-accent-hover' : 'bg-zinc-900 border-white/[0.12]'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <motion.span
+                        className="absolute top-[3px] left-[3px] w-[20px] h-[20px] rounded-full bg-white"
+                        animate={{ x: aiConsent ? 18 : 0 }}
+                        transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 40 }}
+                      />
+                    </span>
+                  }
                 />
                 <DrawerRow
                   icon={Scale}

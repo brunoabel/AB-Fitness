@@ -166,6 +166,11 @@ export default function ProtocolPassport({ profile, build, onFinish }) {
             {ready ? 'Começar o plano' : 'A sintetizar'}
             {ready && <ArrowRight className="w-5 h-5" strokeWidth={2} />}
           </motion.button>
+          {/* App Store 1.4.1: lembrar de consultar um profissional de saúde antes de começar */}
+          <p className="mt-3 text-[12px] text-zinc-400 leading-relaxed text-center">
+            A AB Fitness não substitui um médico. Se tens uma lesão, doença ou dúvidas, fala com um profissional de saúde antes de começar.{' '}
+            <a href="/aviso-medico" className="underline underline-offset-2 text-zinc-300">Ler o aviso médico</a>
+          </p>
         </div>
       </div>
     </div>
