@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useOverlay } from '../../hooks/useOverlay';
 import { X, ShieldAlert, Check } from 'lucide-react';
 import { PARQ_QUESTIONS, HISTORY_QUESTIONS, parqNeedsClearance } from '../../data/anamnesisQuestions';
 import { submitAnamnesis } from '../../services/assessmentService';
@@ -35,6 +36,7 @@ function YesNo({ value, onChange, label }) {
 
 /** Formulário de anamnese que o atleta preenche a pedido do PT (questionário padrão + perguntas extra do PT). */
 export default function AnamnesisFormSheet({ userId, trainerName = '', extraQuestions = [], onClose, onSubmitted }) {
+  useOverlay(onClose);
   const [answers, setAnswers] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');

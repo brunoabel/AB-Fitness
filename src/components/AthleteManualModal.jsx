@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useOverlay } from '../hooks/useOverlay';
 import {
   X,
   Zap,
@@ -24,6 +25,7 @@ import { goalSignature, levelGrid } from './onboarding/stageMath';
 import { LEVELS, labelOf } from './onboarding/profileSchema';
 
 export default function AthleteManualModal({ onClose }) {
+  useOverlay(onClose);
   // Carregar perfil inicial do atleta
   // Objetivo e nível vêm da avaliação inicial (perfil de treino), a mesma fonte do gerador de planos
   const [fitness] = useState(() => getLocalFitnessProfile() || {});

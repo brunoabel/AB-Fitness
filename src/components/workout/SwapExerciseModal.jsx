@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
+import { useOverlay } from '../../hooks/useOverlay';
 import { motion, useReducedMotion } from 'motion/react';
 import { X, Check, AlertCircle } from 'lucide-react';
 import { getBiomechanicalSubstitutes } from '../../services/abCoach/catalog';
@@ -19,6 +20,7 @@ export default function SwapExerciseModal({
   onSelectSubstitute,
   onClose
 }) {
+  useOverlay(onClose, { enabled: Boolean(exercise) });
   const reducedMotion = useReducedMotion();
   const substitutes = useMemo(() => {
     if (!exercise) return [];

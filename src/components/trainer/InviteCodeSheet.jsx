@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useOverlay } from '../../hooks/useOverlay';
 import { motion, useReducedMotion } from 'motion/react';
 import QRCode from 'qrcode';
 import { X, Copy, Check, Share2, MessageCircle } from 'lucide-react';
@@ -12,6 +13,7 @@ const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
 
 /** Folha com o código de convite do trainer, QR Code presencial, WhatsApp direto e partilha nativa. */
 export default function InviteCodeSheet({ trainerId, onClose }) {
+  useOverlay(onClose);
   const reducedMotion = useReducedMotion();
   const [code, setCode] = useState(null);
   const [qrDataUrl, setQrDataUrl] = useState('');

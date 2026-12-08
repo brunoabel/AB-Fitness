@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useOverlay } from '../../hooks/useOverlay';
 import { X, Search, Check, Users } from 'lucide-react';
 import { assignTemplateToAthletes } from '../../services/trainerService';
 import {
@@ -11,6 +12,7 @@ import { triggerHaptic } from '../../utils/audio';
 
 /** Folha para atribuir um modelo a vários atletas em lote (filtrável por nome ou etiqueta). */
 export default function BulkAssignModal({ trainerId, template, roster = [], onClose, onAssigned }) {
+  useOverlay(onClose);
   const [search, setSearch] = useState('');
   const [tagFilter, setTagFilter] = useState(null);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
