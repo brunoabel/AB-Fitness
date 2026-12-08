@@ -12,7 +12,8 @@ import {
   getBestHistorical1RM,
   getBestHistoricalDuration,
   getDefaultDurationSeconds,
-  isTimedExercise
+  isTimedExercise,
+  startingReps
 } from './strengthMetrics.js';
 import { getExerciseMeta } from '../engine/exerciseMeta.js';
 import { incrementFor } from '../engine/prescription.js';
@@ -81,7 +82,16 @@ export function getCurrentReadinessScore({ applyLoadLock = true } = {}) {
  */
 export function buildInitialExercisesData(workout, activeDraft, mesoParams = null) {
   if (activeDraft && activeDraft.exercisesData) {
-    return activeDraft.exercisesData;
+    // Rascunhos antigos guardavam o alvo do plano ("6-10") como repetições: o campo numérico ficava vazio
+    const data = {};
+    for (const [id, sets] of Object.entries(activeDraft.exercisesData)) {
+      data[id] = Array.isArray(sets)
+        ? sets.map((st) => (typeof st?.reps === 'string' && /\d\s*(-|–|a)\s*\d/.test(st.reps) && st.seconds === undefined
+          ? { ...st, reps: startingReps(st.reps) }
+          : st))
+        : sets;
+    }
+    return data;
   }
 
   const saved = getSavedWeights();
@@ -98,7 +108,7 @@ export function buildInitialExercisesData(workout, activeDraft, mesoParams = nul
     if (prevSets && prevSets.length > 0) {
       let mappedSets = prevSets.map((s) => ({
         weight: s.weight ?? (isTimed ? 0 : (ex.suggestedWeight ?? firstSessionWeight(ex))),
-        reps: s.reps ?? (isTimed ? defaultDuration : (ex.suggestedReps ?? 10)),
+        reps: s.reps ?? (isTimed ? defaultDuration : startingReps(ex.suggestedReps)),
         seconds: s.seconds ?? (isTimed ? (Number(s.reps) || defaultDuration) : undefined),
         type: s.type || 'N',
         rpe: s.rpe || null,
@@ -126,7 +136,7 @@ export function buildInitialExercisesData(workout, activeDraft, mesoParams = nul
       const setsCount = targetsEasedMuscle(ex) ? Math.max(2, baseSetsCount - 1) : baseSetsCount;
       initial[ex.id] = Array.from({ length: setsCount }, () => ({
         weight: isTimed ? 0 : (ex.suggestedWeight ?? firstSessionWeight(ex)),
-        reps: isTimed ? defaultDuration : (ex.suggestedReps ?? 10),
+        reps: isTimed ? defaultDuration : startingReps(ex.suggestedReps),
         seconds: isTimed ? defaultDuration : undefined,
         type: 'N',
         rpe: null,

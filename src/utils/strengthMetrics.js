@@ -343,6 +343,26 @@ export function getDefaultDurationSeconds(exercise, exerciseId) {
 /**
  * Formata segundos em texto limpo (ex: 60 -> "60s", 90 -> "1m 30s")
  */
+/**
+ * Alvo de repetições do plano: aceita 10, "10", "6-10", "8–12" ou "6 a 10".
+ * @returns {{ min: number, max: number } | null}
+ */
+export function parseRepTarget(raw) {
+  if (raw === null || raw === undefined || raw === '') return null;
+  const nums = String(raw).match(/\d+/g)?.map(Number).filter((n) => n > 0) || [];
+  if (!nums.length) return null;
+  const min = Math.min(nums[0], nums[1] ?? nums[0]);
+  const max = Math.max(nums[0], nums[1] ?? nums[0]);
+  return { min, max };
+}
+
+/** Repetições com que a série começa: o número, ou o mínimo do intervalo do plano. */
+export function startingReps(raw, fallback = 10) {
+  const n = Number(raw);
+  if (raw !== '' && raw !== null && raw !== undefined && Number.isFinite(n) && n > 0) return n;
+  return parseRepTarget(raw)?.min ?? fallback;
+}
+
 export function formatDurationSeconds(seconds) {
   const s = Math.round(Number(seconds) || 0);
   if (s < 60) return `${s}s`;

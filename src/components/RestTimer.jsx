@@ -163,6 +163,12 @@ export default function RestTimer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoStartTrigger]);
 
+  // Parado e sem contagem: o botão mostra e inicia o descanso do exercício em foco
+  useEffect(() => {
+    if (!isActive && timeLeft === 0 && initialTime > 0) setTotalSeconds(initialTime);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTime]);
+
   // Contagem decrescente baseada em timestamp + ressincronização ao voltar à aba
   useEffect(() => {
     if (!isActive) return undefined;
@@ -661,7 +667,7 @@ export default function RestTimer({
                       {formatTime(timeLeft > 0 ? timeLeft : totalSeconds)}
                     </span>
                     <span className="text-[11px] text-zinc-400 tabular-nums font-display">
-                      / {totalSeconds}s
+                      / {formatTime(totalSeconds)}
                     </span>
                   </div>
                 </div>
@@ -772,7 +778,7 @@ export default function RestTimer({
             >
               <Play className="w-3 h-3 text-white fill-current" aria-hidden="true" />
               <span>Descanso</span>
-              <span className="font-display tabular-nums text-zinc-400 font-normal">{totalSeconds}s</span>
+              <span className="font-display tabular-nums text-zinc-400 font-normal">{formatTime(totalSeconds)}</span>
             </button>
           </div>
         )}

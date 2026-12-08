@@ -7,7 +7,9 @@ import {
   formatDurationSeconds,
   getBestHistoricalDuration,
   calculateNextSessionPrescription,
-  loadIncrement
+  loadIncrement,
+  parseRepTarget,
+  startingReps
 } from './strengthMetrics.js';
 
 describe('StrengthMetrics — Exercícios Isométricos e Temporizados', () => {
@@ -192,5 +194,21 @@ describe('cargas alcançáveis por equipamento', () => {
     assert.equal(equipmentStepFor({ equipment: 'Halteres' }), 2);
     assert.equal(equipmentStepFor({ equipment: 'Peso corporal' }), 0);
     assert.equal(equipmentStepFor({ progressionIncrement: { step: 5 } }), 5);
+  });
+});
+
+describe('parseRepTarget e startingReps', () => {
+  it('lê intervalos do plano e números simples', () => {
+    assert.deepEqual(parseRepTarget('6-10'), { min: 6, max: 10 });
+    assert.deepEqual(parseRepTarget('8–12'), { min: 8, max: 12 });
+    assert.deepEqual(parseRepTarget('6 a 10'), { min: 6, max: 10 });
+    assert.deepEqual(parseRepTarget(12), { min: 12, max: 12 });
+    assert.equal(parseRepTarget(''), null);
+  });
+  it('começa no mínimo do intervalo e cai no valor de reserva sem alvo', () => {
+    assert.equal(startingReps('6-10'), 6);
+    assert.equal(startingReps(12), 12);
+    assert.equal(startingReps(null), 10);
+    assert.equal(startingReps('abc', 8), 8);
   });
 });

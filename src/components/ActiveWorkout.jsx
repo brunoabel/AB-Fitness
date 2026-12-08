@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { AnimatePresence } from 'motion/react';
-import { ChevronLeft, ChevronRight, Dumbbell, Layers, Plus, Users, X, Zap } from 'lucide-react';
+import { Dumbbell, Layers, Plus, Users, X, Zap } from 'lucide-react';
 import RestTimer from './RestTimer';
 import WorkoutHeader from './workout/WorkoutHeader';
 import SetInputToolbar from './workout/SetInputToolbar';
@@ -386,6 +386,11 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
 
   const currentFocusedIndex = currentExercisesList.findIndex((e) => e.id === focusedExerciseId);
   const activeExercise = currentExercisesList[currentFocusedIndex] || currentExercisesList[0];
+  // O botão de descanso parado mostra o descanso do exercício em foco (antes ficava nos 60 s iniciais)
+  const activeRestTime = activeExercise?.restTime;
+  useEffect(() => {
+    setCurrentRestDefault(isExpressMode ? 45 : (activeRestTime || 60));
+  }, [activeRestTime, isExpressMode]);
 
   const toggleExpressMode = () => {
     const next = !isExpressMode;
@@ -422,14 +427,24 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
     const nextSets = [...currentSets];
     nextSets[setIdx] = { ...prevSet, ...normalized };
 
+    const wasCompleted = Boolean(prevSet.completed || prevSet.done);
+    const isNowCompleted = Boolean(nextSets[setIdx].completed || nextSets[setIdx].done);
+    // Série concluída com carga: as seguintes ainda sem carga herdam carga e repetições (menos toques por série)
+    const carryForward = !wasCompleted && isNowCompleted && nextSets[setIdx].type !== 'W' && Number(nextSets[setIdx].weight) > 0;
+
     setExercisesData((prev) => {
       const sets = [...(prev[exId] || [])];
       sets[setIdx] = { ...sets[setIdx], ...normalized };
+      if (carryForward) {
+        const { weight, reps } = sets[setIdx];
+        for (let i = setIdx + 1; i < sets.length; i++) {
+          const s = sets[i];
+          if (!s || s.completed || s.done || s.type === 'W' || s.type === 'D') continue;
+          if (s.weight === '' || s.weight === null || s.weight === undefined) sets[i] = { ...s, weight, reps };
+        }
+      }
       return { ...prev, [exId]: sets };
     });
-
-    const wasCompleted = Boolean(prevSet.completed || prevSet.done);
-    const isNowCompleted = Boolean(nextSets[setIdx].completed || nextSets[setIdx].done);
     if (!wasCompleted && isNowCompleted) {
       sound.playTick();
       const ex = currentExercisesList.find((e) => e.id === exId);
@@ -704,16 +719,16 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-36 space-y-5">
         {showHealthNote && (
-          <div role="note" className="flex items-start gap-3 rounded-2xl bg-surface-2 border border-white/[0.08] pl-4 pr-1.5 py-2.5">
-            <p className="flex-1 pt-1.5 text-[13px] text-zinc-300 leading-relaxed">
-              Primeiro treino: começa com cargas confortáveis e para se sentires dor. Se tens uma lesão ou doença, fala com um profissional de saúde.{' '}
-              <a href="/aviso-medico" className="underline underline-offset-2 text-white">Aviso médico</a>
+          <div role="note" className="flex items-center gap-2 -mt-1 -mr-2.5">
+            <p className="flex-1 text-[13px] text-zinc-400 leading-snug">
+              Primeiro treino: começa leve e para se sentires dor.{' '}
+              <a href="/aviso-medico" className="underline underline-offset-2 text-zinc-200">Aviso médico</a>
             </p>
             <button
               type="button"
               onClick={() => setShowHealthNote(false)}
               aria-label="Fechar aviso"
-              className="shrink-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-zinc-400 hover:text-white cursor-pointer"
+              className="shrink-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-zinc-500 hover:text-white cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -829,44 +844,6 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
           />
         )}
 
-        {isFocusMode && currentExercisesList.length > 1 && (
-          <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                if (currentFocusedIndex > 0) {
-                  triggerHaptic(8);
-                  setFocusedExerciseId(currentExercisesList[currentFocusedIndex - 1].id);
-                }
-              }}
-              disabled={currentFocusedIndex <= 0}
-              className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs font-medium text-zinc-400 hover:text-white disabled:opacity-25 disabled:pointer-events-none cursor-pointer transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-              <span>Anterior</span>
-            </button>
-
-            <span className="text-[11px] font-medium text-zinc-400 tabular-nums">
-              {currentFocusedIndex + 1} de {currentExercisesList.length}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic(8);
-                if (currentFocusedIndex < currentExercisesList.length - 1) {
-                  setFocusedExerciseId(currentExercisesList[currentFocusedIndex + 1].id);
-                } else {
-                  handleFinishWorkout();
-                }
-              }}
-              className="min-h-[44px] px-2 inline-flex items-center gap-1 text-xs font-semibold text-zinc-200 hover:text-white cursor-pointer transition-colors"
-            >
-              <span>{currentFocusedIndex >= currentExercisesList.length - 1 ? 'Concluir' : 'Próximo'}</span>
-              <ChevronRight className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
-            </button>
-          </div>
-        )}
       </main>
 
       {!isFinishing && (

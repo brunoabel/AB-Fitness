@@ -32,6 +32,7 @@ import {
   getBestHistoricalDuration,
   getDefaultDurationSeconds,
   isTimedExercise,
+  parseRepTarget,
   reduceToEquipment
 } from '../../utils/strengthMetrics';
 import { getHomeAlternative } from '../../data/exerciseMedia';
@@ -50,6 +51,10 @@ const HUMAN_HINT_LABEL = {
 };
 
 const isEmpty = (v) => v === '' || v === null || v === undefined || Number.isNaN(Number(v));
+const formatRest = (sec) => {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
 
 function firePrConfetti(targetEl) {
   try {
@@ -130,6 +135,9 @@ export default function FocusExerciseCard({
     ? -1
     : sets.reduce((last, s, i) => ((s.done || s.completed) && s.type !== 'W' && s.type !== 'F' ? i : last), -1);
   const latestWeight = sets.find((s) => s.weight > 0)?.weight || exercise.suggestedWeight || 60;
+  // Alvo do plano ("6-10"): fica à vista junto às repetições, o número começa no mínimo
+  const repTarget = !isTimed ? parseRepTarget(exercise.suggestedReps) : null;
+  const repTargetLabel = repTarget ? (repTarget.min === repTarget.max ? `${repTarget.min}` : `${repTarget.min}-${repTarget.max}`) : '';
   const isLastExercise = index >= total - 1;
 
   // Mantém o cronómetro de isometria certo mesmo com o ecrã bloqueado
@@ -636,7 +644,7 @@ export default function FocusExerciseCard({
                           disabled={activeIsDone}
                           value={activeSet.weight ?? ''}
                           placeholder={
-                            activePrev?.weight !== undefined ? String(activePrev.weight) : isTimed ? '0' : '0'
+                            activePrev?.weight !== undefined ? String(activePrev.weight) : isTimed ? '0' : '–'
                           }
                           onFocus={(e) => notifyFieldFocus('weight', e)}
                           onBlur={() => onFieldBlur?.()}
@@ -665,7 +673,7 @@ export default function FocusExerciseCard({
                   {/* Coluna Reps ou Tempo */}
                   <div className="flex flex-col items-center space-y-2 pl-2">
                     <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
-                      {isTimed ? 'Tempo · seg' : 'Repetições'}
+                      {isTimed ? 'Tempo · seg' : repTargetLabel ? `Reps · alvo ${repTargetLabel}` : 'Repetições'}
                     </span>
                     {isTimed ? (
                       <div className="flex flex-col items-center gap-1.5 w-full">
@@ -843,7 +851,7 @@ export default function FocusExerciseCard({
             Séries
           </span>
           <span className="text-[11px] text-zinc-400 tabular-nums">
-            Descanso {exercise.restTime || 60}s
+            Descanso {formatRest(exercise.restTime || 60)}
           </span>
         </div>
 
@@ -867,16 +875,18 @@ export default function FocusExerciseCard({
               ? !isEmpty(rowDur) && Number(rowDur) > 0
               : !isEmpty(set.reps) && Number(set.reps) > 0;
 
+            const planWeight = hasWeight ? Number(set.weight) : Number(rowPrev?.weight);
+            const planReps = hasRepsOrDur ? set.reps : rowPrev?.reps;
             const metricText = isTimed
               ? hasRepsOrDur
                 ? `${formatDurationSeconds(Number(rowDur))}${allowsWeight && Number(set.weight) > 0 ? ` +${set.weight}kg` : ''}`
                 : rowPrev
-                  ? `Ant: ${formatPrevLabel(rowPrev)}`
+                  ? formatPrevLabel(rowPrev)
                   : `${formatDurationSeconds(defaultDuration)}`
-              : hasWeight || hasRepsOrDur
-                ? `${hasWeight ? set.weight : rowPrev?.weight ?? '—'} kg × ${hasRepsOrDur ? set.reps : rowPrev?.reps ?? '—'}`
-                : rowPrev
-                  ? `Ant: ${formatPrevLabel(rowPrev)}`
+              : planWeight > 0 && planReps
+                ? `${planWeight} kg × ${planReps}`
+                : planReps
+                  ? `${planReps} reps`
                   : 'A preencher';
 
             return (
@@ -923,7 +933,7 @@ export default function FocusExerciseCard({
 
                 <span
                   className={`text-sm font-display tabular-nums ${
-                    isRowDone || hasWeight || hasRepsOrDur ? 'text-white font-semibold' : 'text-zinc-400'
+                    isRowDone ? 'text-white font-semibold' : isSelected ? 'text-zinc-200' : 'text-zinc-500'
                   }`}
                 >
                   {metricText}

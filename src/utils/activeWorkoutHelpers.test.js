@@ -56,6 +56,33 @@ describe('buildInitialExercisesData — Ease Mode com histórico salvo', () => {
   });
 });
 
+describe('buildInitialExercisesData: alvo de repetições do plano', () => {
+  it('começa no mínimo do intervalo do plano ("6-10" vira 6) para o campo numérico não ficar vazio', async () => {
+    const prevWindow = globalThis.window;
+    const prevStorage = globalThis.localStorage;
+    const mockStorage = createMemoryStorage();
+    globalThis.localStorage = mockStorage;
+    globalThis.window = { localStorage: mockStorage };
+    try {
+      const { buildInitialExercisesData } = await import('./activeWorkoutHelpers.js');
+      const workout = { exercises: [{ id: 'agachamento-livre', name: 'Agachamento Livre', suggestedReps: '6-10', defaultSets: 2 }] };
+      const initial = buildInitialExercisesData(workout, null, null);
+      assert.deepEqual(initial['agachamento-livre'].map((s) => s.reps), [6, 6]);
+    } finally {
+      globalThis.window = prevWindow;
+      globalThis.localStorage = prevStorage;
+    }
+  });
+
+  it('corrige rascunhos antigos que guardavam o intervalo como repetições', async () => {
+    const { buildInitialExercisesData } = await import('./activeWorkoutHelpers.js');
+    const draft = { exercisesData: { ex1: [{ weight: 20, reps: 8, done: true }, { weight: '', reps: '8-12', done: false }] } };
+    const data = buildInitialExercisesData({ exercises: [] }, draft, null);
+    assert.equal(data.ex1[0].reps, 8);
+    assert.equal(data.ex1[1].reps, 8);
+  });
+});
+
 describe('computeNextUpForRest — próximo exercício e próxima série na Live Activity', () => {
   it('mostra a série seguinte do mesmo exercício quando ainda há séries pendentes', async () => {
     const { computeNextUpForRest } = await import('./activeWorkoutHelpers.js');
