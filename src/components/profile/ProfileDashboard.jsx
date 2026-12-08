@@ -3,7 +3,7 @@ import { useOverlay } from '../../hooks/useOverlay';
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'motion/react';
 import { CalendarDays, ListChecks, TrendingUp, Award, Scale, Images, ChevronRight, ChevronLeft } from 'lucide-react';
 import { Skeleton } from '../ui/Skeleton';
-import { getUnlockedBadges } from '../../utils/badgeService';
+import { evaluateAndUnlockBadges, getUnlockedBadges } from '../../utils/badgeService';
 import { BADGES_CATALOG } from '../../data/badges';
 import { getBodyEntries, getMetricSeries } from '../../utils/bodyPortfolio';
 import { triggerHaptic } from '../../utils/audio';
@@ -24,6 +24,19 @@ function sessionDate(w) {
 
 const fmtKg = (n) => (Math.round(n * 10) / 10).toLocaleString('pt-PT');
 
+/** Último treino em linguagem de calendário: Hoje, Ontem, há 3 dias, 12 nov. */
+function lastSessionLabel(history, now) {
+  if (!history.length) return 'Nenhuma';
+  const last = Math.max(...history.map((w) => sessionDate(w).getTime() || 0));
+  if (!last) return 'Nenhuma';
+  const startOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((startOf(now) - startOf(new Date(last))) / 86400000);
+  if (days <= 0) return 'Hoje';
+  if (days === 1) return 'Ontem';
+  if (days < 7) return `há ${days} dias`;
+  return new Date(last).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '');
+}
+
 /** Resumos de cada linha, calculados a partir dos dados locais. */
 function useSummaries(history, postsCount, now) {
   return useMemo(() => {
@@ -39,13 +52,17 @@ function useSummaries(history, postsCount, now) {
       }
     }
 
+    // Histórico vindo da nuvem ou importado ainda não passou pelas regras das medalhas
+    // (idempotente: só grava as que faltam)
+    if (history.length) evaluateAndUnlockBadges();
     const unlocked = Object.keys(getUnlockedBadges() || {}).length;
     const weights = getMetricSeries(getBodyEntries(), 'weight');
     const lastWeight = weights.length ? weights[weights.length - 1].value : null;
 
     return {
       calendar: `${thisMonth} este mês`,
-      sessions: String(history.length),
+      // O total de treinos já está no cartão; aqui, quando foi o último
+      sessions: lastSessionLabel(history, now),
       exercises: String(exercises.size),
       badges: `${unlocked} de ${BADGES_CATALOG.length}`,
       body: lastWeight !== null ? `${fmtKg(lastWeight)} kg` : 'Registar',

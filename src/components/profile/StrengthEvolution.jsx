@@ -92,6 +92,8 @@ export default function StrengthEvolution({ history }) {
     <section aria-label="Evolução de força" className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-heading text-section font-semibold text-white">Evolução</h3>
+        {/* Sem dados não há período para escolher (nem paywall a abrir) */}
+        {(evolution.ready || days !== 90) && (
         <div role="tablist" aria-label="Período" className="flex items-center gap-1">
           {PERIODS.map((p) => (
             <button
@@ -117,6 +119,7 @@ export default function StrengthEvolution({ history }) {
             </button>
           ))}
         </div>
+        )}
       </div>
 
       {!evolution.ready ? (
@@ -125,19 +128,22 @@ export default function StrengthEvolution({ history }) {
         </p>
       ) : (
         <>
-          <div>
-            <p className="font-display font-bold text-[44px] leading-none tracking-[-0.03em] text-white tabular-nums">
-              {formatGain(evolution.totalGainPct)}
+          {/* O número grande vive no cartão; aqui a linha conta como chegaste lá */}
+          <div className="space-y-3">
+            <p className="text-[15px] text-zinc-400">
+              <span className="font-display font-semibold text-white tabular-nums">{formatGain(evolution.totalGainPct)}</span> de força desde {fmtDay(evolution.startedAt)}
+              {' · '}
+              {evolution.exercisesCount} {evolution.exercisesCount === 1 ? 'exercício' : 'exercícios'}
             </p>
-            <p className="mt-2 text-sm text-zinc-400">
-              mais forte · {evolution.exercisesCount} {evolution.exercisesCount === 1 ? 'exercício' : 'exercícios'} desde {fmtDay(evolution.startedAt)}
-            </p>
+            <StrengthLine series={evolution.series} />
           </div>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:grid-cols-[180px_180px_minmax(0,1fr)] gap-x-4 gap-y-5 items-center">
-            <GrowthFigure view="front" gains={gains} />
-            <GrowthFigure view="back" gains={gains} />
-            <ul className="col-span-2 sm:col-span-1 space-y-3">
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4 max-w-[260px] mx-auto">
+              <GrowthFigure view="front" gains={gains} />
+              <GrowthFigure view="back" gains={gains} />
+            </div>
+            <ul className="space-y-3">
               {top.map((r) => (
                 <li key={r.id} className="space-y-1.5">
                   <div className="flex items-baseline justify-between text-sm">
@@ -150,11 +156,6 @@ export default function StrengthEvolution({ history }) {
                 </li>
               ))}
             </ul>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-500">Força total</p>
-            <StrengthLine series={evolution.series} />
           </div>
         </>
       )}
