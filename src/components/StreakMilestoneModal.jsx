@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useOverlay } from '../hooks/useOverlay';
 import { AnimatePresence, motion, animate, useMotionValue, useTransform, useReducedMotion } from 'motion/react';
 import { Flame, Share2 } from 'lucide-react';
 import { buildStreakResultCard, shareStreakResultCard } from '../utils/streakResultCard';
@@ -14,6 +15,7 @@ const RING_CIRC = 2 * Math.PI * RING_R;
  * brilho especular monocromático, anel + chama vetorial branca, contador em rolagem e régua de marcos.
  */
 export default function StreakMilestoneModal({ streakInfo, onClose }) {
+  useOverlay(onClose, { enabled: Boolean(streakInfo) });
   const reduce = useReducedMotion();
   const [isSharing, setIsSharing] = useState(false);
   const counterRef = useRef(null);

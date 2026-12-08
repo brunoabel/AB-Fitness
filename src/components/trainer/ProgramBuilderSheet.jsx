@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useOverlay } from '../../hooks/useOverlay';
 import {
   X,
   Search,
@@ -112,6 +113,7 @@ export default function ProgramBuilderSheet({
   onClose,
   onSaved
 }) {
+  useOverlay(onClose);
   const [title, setTitle] = useState(() => editingProgram?.title || '');
   const [category, setCategory] = useState('Geral');
   const [rows, setRows] = useState(() =>

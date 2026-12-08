@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useOverlay } from '../hooks/useOverlay';
 import { X, Dumbbell } from 'lucide-react';
 import { platesPerSide } from '../utils/strengthMetrics';
 import { triggerHaptic } from '../utils/audio';
@@ -15,6 +16,7 @@ const PLATE_COLORS = {
 };
 
 export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
+  useOverlay(onClose);
   const [targetWeight, setTargetWeight] = useState(() => Number(initialWeight) || 60);
   const [barWeight, setBarWeight] = useState(20);
 

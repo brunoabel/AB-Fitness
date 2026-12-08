@@ -273,6 +273,15 @@
     touch-action: pan-x;
   }
 
+  /* Feedback imediato ao toque, como numa app: só em ecrãs táteis, sem transição (resposta no frame do toque) */
+  @media (hover: none) {
+    button:not(:disabled):active,
+    a[href]:active,
+    [role="button"]:active {
+      opacity: 0.72;
+    }
+  }
+
   /* Telemetria Suíça: Plus Jakarta Sans + tabular-nums + tracking ótico */
   .font-display,
   [data-display="true"] {

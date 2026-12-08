@@ -81,6 +81,8 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   });
 
   const [pastHistory] = useState(() => getWorkoutHistory());
+  // Primeiro treino de sempre: lembrete de saúde (App Store 1.4.1), fecha com um toque
+  const [showHealthNote, setShowHealthNote] = useState(() => !pastHistory?.length);
   const prevIndex = useMemo(() => buildPrevIndex(pastHistory), [pastHistory]);
   const [readinessScore] = useState(() => getCurrentReadinessScore());
   const canDetectPlateau = canAccessFeature('plateau_detection', { is_pro: isPro, trial_ends_at: isTrialActive ? trialEndsAt : null });
@@ -701,6 +703,22 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
       />
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-36 space-y-5">
+        {showHealthNote && (
+          <div role="note" className="flex items-start gap-3 rounded-2xl bg-surface-2 border border-white/[0.08] pl-4 pr-1.5 py-2.5">
+            <p className="flex-1 pt-1.5 text-[13px] text-zinc-300 leading-relaxed">
+              Primeiro treino: começa com cargas confortáveis e para se sentires dor. Se tens uma lesão ou doença, fala com um profissional de saúde.{' '}
+              <a href="/aviso-medico" className="underline underline-offset-2 text-white">Aviso médico</a>
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowHealthNote(false)}
+              aria-label="Fechar aviso"
+              className="shrink-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-zinc-400 hover:text-white cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
         {canUseRealtime && liveRoomCode && (
           <div className="flex justify-end">
             <button

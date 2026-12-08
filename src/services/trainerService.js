@@ -7,6 +7,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
 import { escapeHtml } from '../utils/ogAthleteHtml.js';
 import { enqueueJob, flushQueue, readQueue, removeJobIfUnchanged } from '../utils/syncQueue.js';
 import { isPermanentSyncError } from '../utils/syncErrors.js';
+import { isNativeApp } from '../platform/native.js';
 import {
   sanitizeScheduledDays,
   formatScheduledDays,
@@ -76,12 +77,18 @@ const programV2Fields = (program, withV2) =>
 
 /**
  * Atleta troca o código de 6 dígitos do PT pelo vínculo (RPC redeem_trainer_invite_code).
- * A RPC devolve só { trainer_id, trainer_name } e ativa 14 dias de PRO em profiles.trial_ends_at;
+ * A RPC devolve só { trainer_id, trainer_name } e, fora da app iOS, ativa 14 dias de PRO em profiles.trial_ends_at;
  * com userId, lê essa data da própria linha de profiles (melhor esforço).
  */
 export async function redeemInviteCode(code, userId) {
   if (!canUseTrainerHub()) return fail('Sem sessão');
-  const { data, error } = await supabase.rpc('redeem_trainer_invite_code', { p_code: (code || '').trim() });
+  const p_code = (code || '').trim();
+  // App iOS: o código liga ao PT sem conceder o teste PRO (App Store 3.1.1; migration 20261225)
+  let { data, error } = await supabase.rpc('redeem_trainer_invite_code', isNativeApp() ? { p_code, p_grant_trial: false } : { p_code });
+  // Base ainda sem a 20261225 (função só com 1 argumento): o vínculo continua a funcionar
+  if (error && isNativeApp() && /PGRST202|Could not find the function/i.test(`${error.code} ${error.message}`)) {
+    ({ data, error } = await supabase.rpc('redeem_trainer_invite_code', { p_code }));
+  }
   if (error) return fail(error.message?.includes('inválido') ? 'Código de convite inválido.' : error);
   const row = data?.[0] || null;
   if (!row || !canUseTrainerHub(userId)) return { data: row, error: null };

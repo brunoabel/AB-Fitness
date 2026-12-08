@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
+import { useOverlay } from '../../hooks/useOverlay';
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'motion/react';
 import { CalendarDays, ListChecks, TrendingUp, Award, Scale, Images, ChevronRight, ChevronLeft } from 'lucide-react';
 import { Skeleton } from '../ui/Skeleton';
@@ -71,13 +71,12 @@ function PushedScreen({ title, onBack, children }) {
   const reducedMotion = useReducedMotion();
   const dragControls = useDragControls();
 
+  useOverlay(onBack);
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onBack();
     window.addEventListener('keydown', onKey);
-    lockBodyScroll();
     return () => {
       window.removeEventListener('keydown', onKey);
-      unlockBodyScroll();
     };
   }, [onBack]);
 
@@ -103,6 +102,7 @@ function PushedScreen({ title, onBack, children }) {
       {/* Margem esquerda: arrastar para voltar */}
       <div
         aria-hidden
+        data-own-back
         onPointerDown={(e) => dragControls.start(e)}
         className="absolute left-0 top-0 bottom-0 w-5 z-10 touch-none"
       />

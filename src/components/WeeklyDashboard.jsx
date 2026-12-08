@@ -725,6 +725,7 @@ export default function WeeklyDashboard({
 
       {/* Mesociclo visível: o PRO vê a semana atual; o grátis vê a semana 1 e a prévia das seguintes */}
       {mesocycle && hasAccount && (
+        <div id="ab-mesocycle" className="scroll-mt-24">
         <MesocycleCard
           mesocycle={mesocycle}
           weekNumber={meso.weekNumber}
@@ -732,6 +733,7 @@ export default function WeeklyDashboard({
           canUse={canUseMesocycle}
           onUpgrade={(preview) => openSheet('mesocycles', { preview })}
         />
+        </div>
       )}
 
       {/* Modo Futebol: semana à volta do jogo, registo de treinos de equipa e jogos, prevenção */}

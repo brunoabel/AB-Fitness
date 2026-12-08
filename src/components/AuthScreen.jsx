@@ -145,7 +145,7 @@ export default function AuthScreen({ hideGuest = false }) {
         <div className="text-center mb-8 animate-fadeIn flex flex-col items-center">
           <ABLogo size={110} showText={true} />
           <p className="text-xs text-zinc-400 font-medium mt-3 tracking-wide">
-            Treino, Biomecânica & Sobrecarga Progressiva
+            Força e corrida com um plano que se ajusta a ti
           </p>
         </div>
 

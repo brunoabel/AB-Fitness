@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
+import { useOverlay } from '../../hooks/useOverlay';
 import { motion, useReducedMotion } from 'motion/react';
 import { Camera, Check, Image as ImageIcon, Loader2, X } from 'lucide-react';
 import { compressPostPhoto, createAthletePost, uploadPostPhoto } from '../../services/socialService';
@@ -45,6 +45,7 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
     };
   }, [photoPreview]);
 
+  useOverlay(onClose, { enabled: Boolean(isOpen) });
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKeyDown = (e) => {
@@ -53,10 +54,8 @@ export default function NewPostModal({ isOpen, onClose, userId, profile, onPostC
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    lockBodyScroll();
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      unlockBodyScroll();
     };
   }, [isOpen, isSubmitting, onClose]);
 

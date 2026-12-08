@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
+import { useOverlay } from '../../hooks/useOverlay';
 import { motion, useReducedMotion } from 'motion/react';
 import { X, Link2, Check, UserMinus } from 'lucide-react';
 import { useAuth } from '../../context';
@@ -23,10 +23,10 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
   const [loadingTrainer, setLoadingTrainer] = useState(true);
   const [confirmUnlink, setConfirmUnlink] = useState(false);
 
+  useOverlay(onClose);
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    lockBodyScroll();
 
     let alive = true;
     getMyTrainer().then(({ data }) => {
@@ -38,7 +38,6 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
     return () => {
       alive = false;
       window.removeEventListener('keydown', onKey);
-      unlockBodyScroll();
     };
   }, [onClose]);
 

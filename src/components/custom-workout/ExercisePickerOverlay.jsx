@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useOverlay } from '../../hooks/useOverlay';
 import { Dumbbell, Search, Sparkles, X } from 'lucide-react';
 import { EXERCISES_100, MUSCLE_GROUPS } from '../../data/exercises100';
 import { triggerHaptic } from '../../utils/audio';
@@ -6,6 +7,7 @@ import { triggerHaptic } from '../../utils/audio';
 import { displayLabel } from '../../utils/displayLabel.js';
 /** Sub-modal para escolher exercícios da biblioteca oficial ou registar um exercício avulso. */
 export default function ExercisePickerOverlay({ createTempId, onAddExercise, onClose }) {
+  useOverlay(onClose);
   const [pickerTab, setPickerTab] = useState('library');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedMuscleFilter, setSelectedMuscleFilter] = useState('Todos');

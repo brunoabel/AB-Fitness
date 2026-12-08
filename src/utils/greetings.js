@@ -39,7 +39,7 @@ export function buildGreeting({ name = '', streak = 0, done = 0, target = 4, tod
     return withName(pick(['Semana fechada{n}. Que consistência.', 'Meta da semana batida{n}.', 'Semana perfeita até aqui{n}.'], seed), name);
   }
   if (h >= 0 && h < 5) {
-    return withName(pick(['Ainda acordado{n}? O descanso também conta.', 'Noite longa{n}? Amanhã treinamos.', 'Hora de dormir{n}. O músculo agradece.'], seed), name);
+    return withName(pick(['Ainda acordado{n}? O descanso também conta.', 'Noite longa{n}? Dorme bem, hoje há treino.', 'Hora de dormir{n}. O músculo agradece.'], seed), name);
   }
   if (isRest) {
     return withName(pick(['Dia de descanso{n}. Recarrega.', 'Hoje o treino é recuperar{n}.', 'Folga merecida{n}. Bebe água.', 'Descansa hoje{n}, amanhã há mais.'], seed), name);

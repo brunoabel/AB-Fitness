@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useOverlay } from '../../hooks/useOverlay';
 import { X } from 'lucide-react';
 import { compareAssessments, formatSignedDelta } from './assessmentCompare';
 import { triggerHaptic } from '../../utils/audio';
@@ -29,6 +30,7 @@ const fmtNum = (val, digits = 1) => {
  * Comparador visual Antes / Depois entre duas avaliações físicas no padrão Apple Studio OLED.
  */
 export default function AssessmentCompareSheet({ assessments = [], photoUrls = {}, athleteName = '', onClose }) {
+  useOverlay(onClose);
   const ordered = useMemo(
     () => [...assessments].sort((a, b) => new Date(b.assessed_at || 0) - new Date(a.assessed_at || 0)),
     [assessments]

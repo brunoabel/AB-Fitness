@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
+import { useOverlay } from '../../hooks/useOverlay';
 import { motion, useMotionValue } from 'motion/react';
 import { usePullToDismiss } from '../../hooks/useGestures';
 import { X } from 'lucide-react';
@@ -75,12 +75,9 @@ export function Sheet({ onClose, title, children, footer, label }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    lockBodyScroll();
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      unlockBodyScroll();
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+  useOverlay(onClose);
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={label || title}>

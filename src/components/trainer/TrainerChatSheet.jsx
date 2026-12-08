@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useOverlay } from '../../hooks/useOverlay';
 import { X, Send, Video, ExternalLink, Loader2, MessageSquare } from 'lucide-react';
 import {
   listTrainerMessages,
@@ -32,6 +33,7 @@ export default function TrainerChatSheet({
   onClose,
   onRead,
 }) {
+  useOverlay(onClose);
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);

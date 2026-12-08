@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
 import AnimatedPrice from './AnimatedPrice';
-import ProWelcome from './ProWelcome';
+import { useProPaywall } from '../../hooks/useProPaywall';
 import { EASE, SPRING } from './experience/motionSpec';
 import { startProCheckout, openBillingPortal, syncNativePurchase } from '../../services/billingService';
 import { purchaseNativePlan, restoreNativePurchases } from '../../platform/nativePurchases.js';
@@ -30,7 +30,7 @@ const ACTIVATION_POLL_MS = 2000;
  * `offer`: resultado de useProOffer(). `plan`: 'pro' | 'trainer'.
  * `floatingCta`: mostra o CTA fixo no fundo do ecrã sempre que o CTA normal não está à vista (paywall longo).
  */
-export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default', showTimeline = true, floatingCta = false, onActivated, onContinueFree }) {
+export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default', showTimeline = true, floatingCta = false, layout = 'inline', header = null, extra = null, onActivated, onContinueFree }) {
   const { user, refreshProfile, isPro, hasSubscription, trainerSubscriptionActive } = useAuth();
   const isTrainerPlan = plan === 'trainer';
   const planActivated = isTrainerPlan ? Boolean(trainerSubscriptionActive) : Boolean(isPro);
@@ -45,8 +45,8 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
   const [alreadySubscribed, setAlreadySubscribed] = useState(false);
   const [activating, setActivating] = useState(false);
   // Depois de uma compra (não de um restauro) o PRO ativo abre a celebração antes de fechar o paywall
-  const [celebrate, setCelebrate] = useState(false);
   const celebrateOnActivate = useRef(false);
+  const { celebrate } = useProPaywall();
   const reduce = useReducedMotion();
   const dotId = useId();
   // Dias por semana do perfil para o "por treino" (sem perfil, a linha fica só com o equivalente mensal)
@@ -74,7 +74,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       if (celebrateOnActivate.current) {
         celebrateOnActivate.current = false;
         setActivating(false);
-        setCelebrate(true);
+        celebrate(user?.user_metadata?.full_name);
       } else {
         onActivatedRef.current?.();
       }
@@ -91,7 +91,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       }
     }, ACTIVATION_POLL_MS);
     return () => clearInterval(timer);
-  }, [activating, planActivated, refreshProfile]);
+  }, [activating, planActivated, refreshProfile, celebrate, user]);
 
   const hasAnnual = !isTrainerPlan && Boolean(plans.annual?.priceString);
   const chosenKey = isTrainerPlan ? 'trainer' : hasAnnual && billing === 'annual' ? 'pro_annual' : 'pro';
@@ -123,7 +123,12 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       // Confirma já no servidor (não depende do webhook); o polling abaixo fica como segunda via
       await syncNativePurchase();
       refreshProfile?.();
-      celebrateOnActivate.current = !isTrainerPlan;
+      if (!isTrainerPlan) {
+        // Direto no provider: sobrevive à troca de vista do paywall quando o PRO ativa
+        triggerHaptic([10, 40, 10]);
+        celebrate(user?.user_metadata?.full_name);
+        return;
+      }
       setActivating(true);
       return;
     }
@@ -170,21 +175,9 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
     </div>
   );
 
-  if (celebrate) {
-    return (
-      <ProWelcome
-        name={user?.user_metadata?.full_name}
-        onDone={() => {
-          setCelebrate(false);
-          onActivatedRef.current?.();
-        }}
-      />
-    );
-  }
-
   if (proActive) {
     const canManage = !webCheckout || hasSubscription;
-    return (
+    const activeBody = (
       <div className="space-y-3">
         <p className="text-[13px] text-zinc-400 leading-relaxed">
           {webCheckout
@@ -200,6 +193,14 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
             {webCheckout ? 'Gerir subscrição' : 'Gerir na App Store'}
           </button>
         )}
+      </div>
+    );
+    if (layout !== 'screen') return activeBody;
+    return (
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 pb-6 space-y-4">
+        {header}
+        {activeBody}
+        {extra}
       </div>
     );
   }
@@ -232,8 +233,8 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
   const selectable = cards.length > 1;
   const ctaText = activating ? 'A ativar o teu plano' : alreadySubscribed ? 'Gerir subscrição' : ctaLabel({ trialDays, isTrainer: isTrainerPlan });
 
-  return (
-    <div className="space-y-4">
+  const cardsBlock = (
+    <>
       {cards.length > 0 && (
         <div role={selectable ? 'radiogroup' : undefined} aria-label={selectable ? 'Escolhe o plano' : undefined} className="space-y-3 pt-2">
           {cards.map((c) => {
@@ -289,7 +290,10 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
           })}
         </div>
       )}
-
+    </>
+  );
+  const noticesBlock = (
+    <>
       {loadError && (
         <div role="alert" className="flex items-center justify-between gap-3 text-[12px] text-zinc-200 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2">
           <span>{loadError}</span>
@@ -298,7 +302,10 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       )}
       {error && <p role="alert" className="text-[12px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2">{error}</p>}
       {message && <p role="status" className="text-[12px] text-emerald-300 bg-emerald-500/10 border-l-2 border-emerald-400 rounded-r-lg px-3 py-2">{message}</p>}
-
+    </>
+  );
+  const ctaBlock = (
+    <>
       {unavailable ? (
         <p className="text-[13px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2.5">
           Os planos da App Store não estão disponíveis neste momento. Tenta novamente dentro de instantes ou usa Restaurar compras.
@@ -326,7 +333,10 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
           <span className="relative">{ctaText}</span>
         </motion.button>
       )}
-
+    </>
+  );
+  const floatingBlock = (
+    <>
       {floatingCta &&
         typeof document !== 'undefined' &&
         createPortal(
@@ -360,7 +370,10 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
           </AnimatePresence>,
           document.body
         )}
-
+    </>
+  );
+  const priceBlock = (
+    <>
       {!unavailable && chosen?.priceString && !alreadySubscribed && (
         <p className="-mt-1 text-[12px] text-zinc-300 text-center tabular-nums">
           {trialDays > 0 ? 'Sem cobrança hoje. Depois, ' : ''}
@@ -368,13 +381,19 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
           {` ${period === 'year' ? 'por ano' : 'por mês'}. Cancelas quando quiseres.`}
         </p>
       )}
-
+    </>
+  );
+  const continueBlock = (
+    <>
       {onContinueFree && (
         <button type="button" onClick={onContinueFree} className="w-full min-h-[44px] text-[14px] font-medium text-zinc-400 hover:text-white cursor-pointer">
           Continuar grátis
         </button>
       )}
-
+    </>
+  );
+  const timelineBlock = (
+    <>
       {timeline.length > 0 && (
         <ol className="relative pl-5 space-y-3 rounded-2xl" aria-label="Como funciona o teste grátis">
           <span aria-hidden="true" className="absolute left-[5px] top-1.5 bottom-1.5 w-px bg-gradient-to-b from-pro to-white/[0.12]" />
@@ -386,19 +405,68 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
           ))}
         </ol>
       )}
-
+    </>
+  );
+  const termsBlock = (
+    <>
       {chosen?.priceString && (
         <p className="text-[11px] text-zinc-400 leading-relaxed text-center">
           {billingTerms({ priceString: chosen.priceString, period, trialDays, store: webCheckout ? 'web' : 'apple' })}
         </p>
       )}
-
+    </>
+  );
+  const restoreBlock = (
+    <>
       {!webCheckout && (
         <button type="button" onClick={handleRestore} disabled={busy} className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-[13px] font-medium text-zinc-300 hover:text-white disabled:opacity-60 cursor-pointer">
           {restoreStatus === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
           Restaurar compras
         </button>
       )}
+    </>
+  );
+  // Ecrã inteiro (paywall de app): só o miolo desliza; CTA, preço, condições e Restaurar ficam fixos em baixo
+  if (layout === 'screen') {
+    return (
+      <div className="flex flex-col flex-1 min-h-0">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 pb-4 space-y-4">
+          {header}
+          {cardsBlock}
+          {noticesBlock}
+          {timelineBlock}
+          {extra}
+        </div>
+        <div className="shrink-0 border-t border-white/[0.08] bg-app px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2">
+          {ctaBlock}
+          {continueBlock}
+          {termsBlock}
+          <div className="flex flex-wrap items-center justify-center gap-x-4 text-[12px] text-zinc-400">
+            {!webCheckout && (
+              <button type="button" onClick={handleRestore} disabled={busy} className="min-h-[44px] inline-flex items-center gap-1.5 font-medium text-zinc-200 hover:text-white disabled:opacity-60 cursor-pointer">
+                {restoreStatus === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                Restaurar compras
+              </button>
+            )}
+            <a href="/termos" className="min-h-[44px] inline-flex items-center underline underline-offset-2 hover:text-zinc-200">Termos</a>
+            <a href="/privacidade" className="min-h-[44px] inline-flex items-center underline underline-offset-2 hover:text-zinc-200">Privacidade</a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {cardsBlock}
+      {noticesBlock}
+      {ctaBlock}
+      {floatingBlock}
+      {priceBlock}
+      {continueBlock}
+      {timelineBlock}
+      {termsBlock}
+      {restoreBlock}
       {legalLinks}
     </div>
   );

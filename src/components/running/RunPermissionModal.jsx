@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import { CheckCircle2, MapPin } from 'lucide-react';
+import { useOverlay } from '../../hooks/useOverlay';
 
 /** Modal explicativo de localização em linguagem humana, sem jargões. */
 export default function RunPermissionModal({ handleStartCountdown, setShowPermissionModal, showPermissionModal }) {
+  useOverlay(() => setShowPermissionModal(false), { enabled: Boolean(showPermissionModal) });
   useEffect(() => {
     if (!showPermissionModal) return undefined;
     const onKey = (e) => {

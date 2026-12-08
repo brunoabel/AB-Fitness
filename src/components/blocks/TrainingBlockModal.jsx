@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useOverlay } from '../../hooks/useOverlay';
 import { Layers, RotateCcw, Share2, Sparkles, X } from 'lucide-react';
 import {
   TRAINING_BLOCKS,
@@ -22,6 +23,7 @@ const VARIANTS = [
 ];
 
 export default function TrainingBlockModal({ onClose, onBlockChange }) {
+  useOverlay(onClose);
   const { hasProAccess } = useAuth();
   const { openSheet } = useProPaywall();
   const [activeBlock, setActiveBlock] = useState(() => getActiveBlock());

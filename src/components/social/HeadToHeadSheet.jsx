@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { MessageCircle } from 'lucide-react';
 import { Avatar, Sheet, SPRING, fmtInt, fmtKg } from './ui';
 import { Skeleton } from '../ui/Skeleton';
 import { getHeadToHead, removeFriendship } from '../../services/socialService';
 import { friendlyError } from '../ui/friendlyError';
+import ConfirmSheet from '../ui/ConfirmSheet';
 
 const METRICS = [
   { id: 'workouts', label: 'Treinos', fmt: fmtInt },
@@ -28,6 +29,7 @@ const Bar = ({ ratio, tone }) => (
 );
 
 export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat, onModerate }) {
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [days, setDays] = useState(7);
   const [reloadTick, setReloadTick] = useState(0);
   const [result, setResult] = useState({ days: null, tick: -1, data: null, error: '' });
@@ -162,16 +164,26 @@ export default function HeadToHeadSheet({ friend, onClose, onRemoved, onOpenChat
         )}
         <button
           type="button"
-          onClick={async () => {
-            if (!window.confirm(`Remover ${name} dos teus amigos?`)) return;
-            const { error: e } = await removeFriendship(friend.friendship_id);
-            if (!e) onRemoved(friend.friendship_id);
-          }}
+          onClick={() => setConfirmRemove(true)}
           className="w-full min-h-[48px] rounded-2xl text-[14px] font-semibold text-zinc-400 hover:text-red-400 cursor-pointer"
         >
           Remover amigo
         </button>
       </div>
+      <AnimatePresence>
+        {confirmRemove && (
+          <ConfirmSheet
+            title={`Remover ${name} dos teus amigos?`}
+            confirmLabel="Remover"
+            onCancel={() => setConfirmRemove(false)}
+            onConfirm={async () => {
+              setConfirmRemove(false);
+              const { error: e } = await removeFriendship(friend.friendship_id);
+              if (!e) onRemoved(friend.friendship_id);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </Sheet>
   );
 }

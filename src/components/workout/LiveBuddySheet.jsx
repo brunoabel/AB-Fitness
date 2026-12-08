@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useOverlay } from '../../hooks/useOverlay';
 import { Users, Copy, Check, LogOut, X, Radio } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 import { ROOM_CODE_LENGTH, cleanRoomCodeInput, isValidRoomCode, randomRoomCode } from '../../utils/roomCode.js';
@@ -17,6 +18,7 @@ export default function LiveBuddySheet({
   onJoinRoom,
   onLeaveRoom
 }) {
+  useOverlay(onClose, { enabled: Boolean(isOpen) });
   const [inputCode, setInputCode] = useState('');
   const [copied, setCopied] = useState(false);
 

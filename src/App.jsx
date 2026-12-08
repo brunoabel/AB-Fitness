@@ -81,6 +81,7 @@ import { isNativeApp, publicOrigin } from './platform/native.js';
 import { endRestLiveActivity } from './platform/nativeLiveActivity.js';
 import { cancelRestEndNotification } from './platform/nativeNotifications.js';
 import { ProPaywallProvider } from './context/ProPaywallProvider';
+import ConfirmSheet from './components/ui/ConfirmSheet';
 import { useProPaywall } from './hooks/useProPaywall';
 import { useEdgeSwipe, useHorizontalPager } from './hooks/useGestures';
 import { hasSeenOnce, markSeenOnce } from './utils/paywallCadence';
@@ -162,7 +163,8 @@ function TabFallback() {
 
 function AppContent() {
   const { user, isGuest, loading, isTrainer, isAdmin, isCeo, isPro, hasProAccess, hasActiveTrainer, refreshProfile } = useAuth();
-  const { openExperience } = useProPaywall();
+  const { openExperience, celebrate } = useProPaywall();
+  const celebratedRef = useRef(false);
   const checkoutPollRef = useRef(null);
   // Regresso do Stripe Checkout (?pro_success / ?pro_cancel definidos em api/stripe-checkout.js)
   const [checkoutNotice, setCheckoutNotice] = useState(() => {
@@ -194,7 +196,12 @@ function AppContent() {
       clearInterval(checkoutPollRef.current);
       checkoutPollRef.current = null;
     }
-  }, [checkoutNotice, isPro]);
+    // Regresso do Stripe com o PRO ativo: celebração (uma vez)
+    if (checkoutNotice === 'success' && isPro && !isTrainer && !celebratedRef.current) {
+      celebratedRef.current = true;
+      celebrate(user?.user_metadata?.full_name);
+    }
+  }, [checkoutNotice, isPro, isTrainer, celebrate, user]);
   // Abertura cinematográfica só na primeira abertura da sessão
   const [showSplash, setShowSplash] = useState(() => {
     try {
@@ -617,7 +624,10 @@ function AppContent() {
     };
   }, [user, isGuest]);
 
-  const handleStartWorkout = (workout) => {
+  // Treino à espera de confirmação para descartar o que está em curso (folha de app, não window.confirm)
+  const [pendingStart, setPendingStart] = useState(null);
+  const handleStartWorkout = (workout, opts) => {
+    const discardConfirmed = opts?.discardConfirmed === true;
     // Há um treino de outro dia por acabar: abrir este escrevia por cima do rascunho sem aviso
     const pending = getActiveDraft();
     const targetDayId = workout?.dayId ?? workout?.id;
@@ -625,8 +635,10 @@ function AppContent() {
       (sets) => Array.isArray(sets) && sets.some((st) => st?.completed || st?.done)
     );
     if (pending && pending.workoutDayId !== targetDayId && pendingHasSets) {
-      const ok = window.confirm('Tens um treino por acabar. Se abrires este, o treino em curso é descartado. Continuar?');
-      if (!ok) return;
+      if (!discardConfirmed) {
+        setPendingStart(workout);
+        return;
+      }
       saveActiveDraft(null);
       setResumableDraft(null);
       cancelRestEndNotification();
@@ -673,6 +685,19 @@ function AppContent() {
       setActiveTab(tab);
     }
   };
+
+  // Pedidos de navegação de fora da árvore (ex.: celebração PRO > "Ver o meu mesociclo"): abre Treino e desce até à âncora
+  useEffect(() => {
+    const onNavigate = (e) => {
+      if (currentView !== 'dashboard' && currentView !== 'admin') return;
+      const { tab = 'dashboard', anchor } = e.detail || {};
+      if (currentView === 'admin') setCurrentView('dashboard');
+      setActiveTab(tab);
+      if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450);
+    };
+    window.addEventListener('ab:navigate', onNavigate);
+    return () => window.removeEventListener('ab:navigate', onNavigate);
+  }, [currentView]);
 
   // Deslizar entre separadores (Treino, Corrida, Amigos, Perfil) como no Instagram. Parado com corrida em curso
   // no separador Corrida e fora do painel principal; mapas, carrosséis e folhas abertas ficam com o gesto.
@@ -1015,6 +1040,22 @@ function AppContent() {
           </>
         )}
 
+        <AnimatePresence>
+          {pendingStart && (
+            <ConfirmSheet
+              key="confirm-discard-workout"
+              title="Tens um treino por acabar"
+              message="Se abrires este, o treino em curso é descartado."
+              confirmLabel="Descartar e abrir"
+              onCancel={() => setPendingStart(null)}
+              onConfirm={() => {
+                const next = pendingStart;
+                setPendingStart(null);
+                handleStartWorkout(next, { discardConfirmed: true });
+              }}
+            />
+          )}
+        </AnimatePresence>
         {/* Modal de Demonstração Biomecânica de Exercício */}
         <AnimatePresence>
           {selectedExerciseForModal && (
