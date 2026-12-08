@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { AnimatePresence, motion, animate, useReducedMotion } from 'motion/react';
 import { ModalBackdrop, ModalPanel } from './ui/Modal';
 import { Trophy, Share2 } from 'lucide-react';
@@ -9,18 +10,19 @@ import { isBeginnerProfile } from './onboarding/profileSchema';
 import { useAuth } from '../context';
 import { useProPaywall } from '../hooks/useProPaywall';
 import { PRO_INTRO_KEY, hasSeenOnce, markSeenOnce } from '../utils/paywallCadence';
+import { tr } from '../i18n/tr.js';
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 
 const CARD_VARIANTS = [
-  { id: 'card', label: 'Cartão' },
-  { id: 'sticker-white', label: 'Sticker claro' },
-  { id: 'sticker-dark', label: 'Sticker escuro' }
+  { id: 'card', label: tr('workout:celebration.cartao') },
+  { id: 'sticker-white', label: tr('workout:celebration.stickerClaro') },
+  { id: 'sticker-dark', label: tr('workout:celebration.stickerEscuro') }
 ];
 
 const CARD_FORMATS = [
-  { id: 'story', label: 'Story 9:16' },
-  { id: 'feed', label: 'Feed 1:1' }
+  { id: 'story', label: tr('workout:celebration.story916') },
+  { id: 'feed', label: tr('workout:celebration.feed11') }
 ];
 
 export default function CelebrationModal({
@@ -57,7 +59,7 @@ export default function CelebrationModal({
 
   const workoutSubtitle = (workout?.title && workout?.name && workout.title !== workout.name)
     ? `${workout.title} · ${workout.name}`
-    : (workout?.title || workout?.name || 'Sessão registada');
+    : (workout?.title || workout?.name || tr('workout:celebration.sessaoRegistada'));
 
   const heroMetric = useMemo(() => {
     if (hasPRs) {
@@ -165,10 +167,10 @@ export default function CelebrationModal({
       const blob = blobRef.current || (await buildWorkoutResultCard(cardParams, cardVariant, { aspectRatio }));
       await shareWorkoutResultCard(blob, { hasPRs });
     } catch {
-      const textToShare = `Treino concluído no AB Fitness!\n"Consistência gera evolução permanente."\nTempo: ${durationMinutes} min • ${totalSetsCompleted} séries • ${totalVolumeKg} kg levantados.\nFoco e evolução contínua!`;
+      const textToShare = tr('workout:celebration.treinoConcluidoNoAb', { durationMinutes: durationMinutes, totalSetsCompleted: totalSetsCompleted, totalVolumeKg: totalVolumeKg });
       if (navigator.share) {
         try {
-          await navigator.share({ title: 'Treino Concluído · AB Fitness', text: textToShare });
+          await navigator.share({ title: tr('workout:celebration.treinoConcluidoAbFitness'), text: textToShare });
         } catch {}
       } else {
         try {
@@ -188,7 +190,7 @@ export default function CelebrationModal({
     <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
       <ModalPanel
         onClose={onClose}
-        ariaLabel="Treino Concluído"
+        ariaLabel={tr('workout:celebration.treinoConcluido')}
         className="relative w-full max-w-sm bg-gradient-to-b from-[#0E131D] via-[#07090E] to-[#050608] rounded-t-3xl sm:rounded-3xl overflow-y-auto max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-32px)] border border-white/[0.10] border-t-white/[0.18] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95)] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
@@ -253,8 +255,8 @@ export default function CelebrationModal({
         >
           <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
             {hasPRs
-              ? (newPRs.length === 1 ? 'Novo recorde pessoal' : `${newPRs.length} novos recordes`)
-              : 'Treino concluído'}
+              ? (newPRs.length === 1 ? tr('workout:celebration.novoRecordePessoal') : `${newPRs.length} novos recordes`)
+              : tr('workout:celebration.treinoConcluido2')}
           </span>
           <h2 className="font-heading text-[18px] font-semibold text-white tracking-[-0.02em] truncate mt-1">
             {workoutSubtitle}
@@ -296,19 +298,19 @@ export default function CelebrationModal({
             <span className="font-display text-[20px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
               {durationMinutes}
             </span>
-            <span className="text-[11px] text-zinc-400 mt-1 block">min</span>
+            <span className="text-[11px] text-zinc-400 mt-1 block">{tr('workout:celebration.min')}</span>
           </div>
           <div className="px-2">
             <span className="font-display text-[20px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
               {totalSetsCompleted}
             </span>
-            <span className="text-[11px] text-zinc-400 mt-1 block">séries</span>
+            <span className="text-[11px] text-zinc-400 mt-1 block">{tr('workout:celebration.series')}</span>
           </div>
           <div className="px-2">
             <span className="font-display text-[20px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
               {Number(totalVolumeKg || 0).toLocaleString('pt-PT')}
             </span>
-            <span className="text-[11px] text-zinc-400 mt-1 block">kg</span>
+            <span className="text-[11px] text-zinc-400 mt-1 block">{tr('workout:celebration.kg')}</span>
           </div>
         </motion.div>
 
@@ -325,7 +327,7 @@ export default function CelebrationModal({
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-300">
                   <Trophy className="w-3 h-3 text-white" strokeWidth={2} aria-hidden="true" />
                   {newPRs.length === 1
-                    ? (isSimpleMode ? 'Novo recorde' : 'Novo recorde pessoal')
+                    ? (isSimpleMode ? tr('workout:celebration.novoRecorde') : tr('workout:celebration.novoRecordePessoal'))
                     : `${newPRs.length} ${isSimpleMode ? 'novos recordes' : 'novos recordes pessoais'}`}
                 </span>
                 <p className="text-[13px] font-medium text-white tabular-nums leading-snug">
@@ -334,7 +336,7 @@ export default function CelebrationModal({
                       p.isTimed
                         ? `${p.exerciseName} (${p.duration}s)`
                         : isSimpleMode
-                          ? `${p.exerciseName} (${p.weight}kg × ${p.reps})`
+                          ? tr('workout:celebration.kg2', { exerciseName: p.exerciseName, weight: p.weight, reps: p.reps })
                           : `${p.exerciseName} (${p.e1RM}kg 1RM)`
                     )
                     .join(' · ')}
@@ -345,7 +347,7 @@ export default function CelebrationModal({
             {coachNarrative && (
               <div className="border-l-2 border-white/15 pl-3.5 text-left space-y-0.5">
                 <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-                  AB Coach
+                  {tr('workout:celebration.abCoach')}
                 </span>
                 <p className="text-[13px] text-zinc-200 leading-relaxed">
                   {coachNarrative}
@@ -367,7 +369,7 @@ export default function CelebrationModal({
             {hasNext && (
               <div className="border-l-2 border-white/15 pl-3.5 text-left space-y-1">
                 <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-                  Próximo treino
+                  {tr('workout:celebration.proximoTreino')}
                 </span>
                 {nextSession.map((n) => (
                   <p key={n.id} className="flex items-baseline justify-between gap-3 text-[13px] leading-snug">
@@ -380,17 +382,13 @@ export default function CelebrationModal({
                 ))}
                 {proInvite && (
                   <p className="pt-1 text-[12px] text-zinc-400 leading-snug">
-                    O PRO ajusta isto à semana do mesociclo e ao teu dia, e avisa quando estagnas.{' '}
-                    <button
+                    <Trans i18nKey="workout:celebration.oProAjustaIsto" values={{ tr: tr('workout:celebration.verComoFunciona') }} components={{ c0: <button
                       type="button"
                       onClick={() => {
                         triggerHaptic(8);
                         openExperience({ source: 'post_workout' });
                       }}
-                      className="tap-44 font-semibold text-white underline underline-offset-2 decoration-white/30 cursor-pointer"
-                    >
-                      Ver como funciona
-                    </button>
+                      className="tap-44 font-semibold text-white underline underline-offset-2 decoration-white/30 cursor-pointer" /> }} />
                   </p>
                 )}
               </div>
@@ -419,7 +417,7 @@ export default function CelebrationModal({
                   onClick={onClose}
                   className="w-full min-h-[52px] rounded-full bg-primary text-app hover:bg-primary-hover glass-btn-primary font-semibold text-[15px] flex items-center justify-center cursor-pointer select-none"
                 >
-                  Concluir
+                  {tr('workout:celebration.concluir')}
                 </button>
 
                 <button
@@ -431,7 +429,7 @@ export default function CelebrationModal({
                   className="w-full min-h-[48px] rounded-full glass-btn text-white font-semibold text-[14px] flex items-center justify-center gap-2 cursor-pointer select-none"
                 >
                   <Share2 className="w-4 h-4" strokeWidth={1.9} aria-hidden="true" />
-                  <span>Partilhar resultado</span>
+                  <span>{tr('workout:celebration.partilharResultado')}</span>
                 </button>
               </motion.div>
             ) : (
@@ -445,7 +443,7 @@ export default function CelebrationModal({
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[12px] font-semibold text-zinc-300">
-                    Partilhar resultado
+                    {tr('workout:celebration.partilharResultado')}
                   </span>
                   <button
                     type="button"
@@ -455,7 +453,7 @@ export default function CelebrationModal({
                     }}
                     className="min-h-[44px] px-2 -mr-2 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer"
                   >
-                    Fechar
+                    {tr('workout:celebration.fechar')}
                   </button>
                 </div>
 
@@ -472,7 +470,7 @@ export default function CelebrationModal({
                     {previewUrl && (
                       <img
                         src={previewUrl}
-                        alt="Pré-visualização do cartão de partilha"
+                        alt={tr('workout:celebration.preVisualizacaoDoCartao')}
                         className={`w-full ${aspectRatio === 'feed' ? 'aspect-square' : 'aspect-[9/16]'} object-cover`}
                       />
                     )}
@@ -481,8 +479,8 @@ export default function CelebrationModal({
                   <div className="flex-1 min-w-0 space-y-2.5">
                     <p className="text-[11px] text-zinc-400 leading-snug">
                       {cardVariant === 'card'
-                        ? 'Cartão sólido pronto para publicar.'
-                        : 'Sticker transparente para colocar sobre uma foto.'}
+                        ? tr('workout:celebration.cartaoSolidoProntoPara')
+                        : tr('workout:celebration.stickerTransparenteParaColocar')}
                     </p>
                     <div className="flex flex-col gap-1">
                       {CARD_VARIANTS.map((v) => {
@@ -510,7 +508,7 @@ export default function CelebrationModal({
                     </div>
                     <div
                       role="radiogroup"
-                      aria-label="Formato do cartão"
+                      aria-label={tr('workout:celebration.formatoDoCartao')}
                       className="grid grid-cols-2 gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]"
                     >
                       {CARD_FORMATS.map((f) => {
@@ -548,14 +546,14 @@ export default function CelebrationModal({
                     className="w-full min-h-[50px] rounded-full bg-primary text-app hover:bg-primary-hover font-semibold text-[14px] transition-[background-color,transform] duration-150 flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer disabled:opacity-60 select-none"
                   >
                     <Share2 className="w-4 h-4" strokeWidth={1.9} aria-hidden="true" />
-                    <span>{isSharing ? 'A preparar...' : 'Partilhar agora'}</span>
+                    <span>{isSharing ? tr('workout:celebration.aPreparar') : tr('workout:celebration.partilharAgora')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={onClose}
                     className="w-full min-h-[44px] text-center text-[13px] font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer select-none"
                   >
-                    Concluir
+                    {tr('workout:celebration.concluir')}
                   </button>
                 </div>
               </motion.div>

@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo } from 'react';
+import { Trans } from 'react-i18next';
 import { useOverlay } from '../../hooks/useOverlay';
 import { motion, useReducedMotion } from 'motion/react';
 import { X, Check, AlertCircle } from 'lucide-react';
 import { getBiomechanicalSubstitutes } from '../../services/abCoach/catalog';
 import { findExerciseIn100 } from '../../data/exercises100';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 36 };
 
@@ -68,7 +70,7 @@ export default function SwapExerciseModal({
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-label="Trocar exercício"
+        aria-label={tr('workout:swap.trocarExercicio')}
         onClick={(e) => e.stopPropagation()}
         initial={{ y: '100%', opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
@@ -84,15 +86,15 @@ export default function SwapExerciseModal({
         {/* Cabeçalho */}
         <div className="px-5 pb-4 pt-2 sm:pt-5 border-b border-white/[0.06] flex items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
-            <h2 className="text-lg font-bold text-white tracking-[-0.02em]">Trocar exercício</h2>
+            <h2 className="text-lg font-bold text-white tracking-[-0.02em]">{tr('workout:swap.trocarExercicio')}</h2>
             <p className="text-xs text-zinc-400 truncate">
-              Em vez de <span className="text-zinc-200">{exercise.name}</span>
+              <Trans i18nKey="workout:swap.emVezDeC0" values={{ name: exercise.name }} components={{ c0: <span className="text-zinc-200" /> }} />
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label={tr('workout:swap.fechar')}
             className="min-w-[44px] min-h-[44px] -mr-2 -mt-1 rounded-full text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -104,7 +106,7 @@ export default function SwapExerciseModal({
           {substitutes.length === 0 ? (
             <div className="p-6 text-center text-zinc-400 text-sm">
               <AlertCircle className="w-8 h-8 mx-auto mb-2 text-zinc-400" aria-hidden="true" />
-              Sem substitutos diretos para este movimento.
+              {tr('workout:swap.semSubstitutosDiretosPara')}
             </div>
           ) : (
             substitutes.map((sub, idx) => {
@@ -124,7 +126,7 @@ export default function SwapExerciseModal({
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-400">
-                      {recommended && <span className="text-white">Recomendado ·</span>}
+                      {recommended && <span className="text-white">{tr('workout:swap.recomendado')}</span>}
                       <span className="truncate">{sub.equipment}</span>
                       <span>·</span>
                       <span className="truncate">{sub.porcao || sub.target}</span>
@@ -134,7 +136,7 @@ export default function SwapExerciseModal({
                     </h3>
                     {sub.lastWorkingSet && (
                       <p className="text-[11px] text-zinc-400 tabular-nums">
-                        Última: {sub.lastWorkingSet.weight} kg × {sub.lastWorkingSet.reps}
+                        {tr('workout:swap.ultimaKg', { weight: sub.lastWorkingSet.weight, reps: sub.lastWorkingSet.reps })}
                       </p>
                     )}
                   </div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { Trans } from 'react-i18next';
 import { AnimatePresence } from 'motion/react';
 import { Dumbbell, Layers, Plus, Users, X, Zap } from 'lucide-react';
 import RestTimer from './RestTimer';
@@ -67,6 +68,7 @@ import { applyMesoWeekToHint, applyTodayAdjustmentToHint, mesoWeekLabel } from '
 import { applyPlateauToHint, detectPlateau } from '../utils/plateauDetection';
 import { currentMesoParams } from '../utils/mesocycleState';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { tr } from '../i18n/tr.js';
 
 export default function ActiveWorkout({ workout, onBackToDashboard }) {
   const { user, isPro, isTrialActive, trialEndsAt } = useAuth();
@@ -592,7 +594,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
     const computedMinutes = Math.max(1, Math.round(finalSeconds / 60));
     setFinalDurationMinutes(computedMinutes);
     const now = new Date();
-    const workoutTitle = workout?.title || workout?.name || 'Treino Concluído';
+    const workoutTitle = workout?.title || workout?.name || tr('workout:active.treinoConcluido');
     // Mesmo id local e na nuvem: o histórico hidratado do servidor faz merge sem duplicar
     const pendingSessionId = newSessionId();
     const workoutRecord = {
@@ -660,7 +662,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
       startDateIso: new Date(Date.now() - finalSeconds * 1000).toISOString(),
       endDateIso: now.toISOString(),
       elapsedSeconds: finalSeconds,
-      description: `${completedWorkingSetsCount} séries · ${Math.round(totalVolumeKg)} kg — AB Fitness`
+      description: tr('workout:active.seriesKgAbFitness', { completedWorkingSetsCount: completedWorkingSetsCount, value: Math.round(totalVolumeKg) })
     }, user?.id).catch(() => {});
   };
 
@@ -725,13 +727,12 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
         {showHealthNote && (
           <div role="note" className="flex items-center gap-2 -mt-1 -mr-2.5">
             <p className="flex-1 text-[13px] text-zinc-400 leading-snug">
-              Primeiro treino: começa leve e para se sentires dor.{' '}
-              <a href="/aviso-medico" className="underline underline-offset-2 text-zinc-200">Aviso médico</a>
+              <Trans i18nKey="workout:active.primeiroTreinoComecaLeve" values={{ tr: tr('workout:active.avisoMedico') }} components={{ c0: <a href="/aviso-medico" className="underline underline-offset-2 text-zinc-200" /> }} />
             </p>
             <button
               type="button"
               onClick={() => setShowHealthNote(false)}
-              aria-label="Fechar aviso"
+              aria-label={tr('workout:active.fecharAviso')}
               className="shrink-0 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-zinc-500 hover:text-white cursor-pointer"
             >
               <X className="w-4 h-4" aria-hidden="true" />
@@ -749,7 +750,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-medium active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
             >
               <Users className="w-3.5 h-3.5 stroke-[1.75]" />
-              <span>Ao vivo · {Math.max(1, liveMembers.length)}</span>
+              <span>{tr('workout:active.aoVivo', { value: Math.max(1, liveMembers.length) })}</span>
             </button>
           </div>
         )}
@@ -770,9 +771,9 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
               <Dumbbell className="w-5 h-5" strokeWidth={1.85} />
             </span>
             <div className="space-y-1.5">
-              <h2 className="font-heading text-xl font-bold text-white">Treino livre pronto</h2>
+              <h2 className="font-heading text-xl font-bold text-white">{tr('workout:active.treinoLivrePronto')}</h2>
               <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
-                Adiciona o primeiro exercício para começar a registar séries, cargas e descanso ao teu ritmo.
+                {tr('workout:active.adicionaOPrimeiroExercicio')}
               </p>
             </div>
             <button
@@ -784,7 +785,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
               className="min-h-[48px] px-6 rounded-full bg-primary hover:bg-zinc-200 text-app text-xs font-semibold inline-flex items-center gap-2 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.25]" />
-              <span>Adicionar exercício</span>
+              <span>{tr('workout:active.adicionarExercicio')}</span>
             </button>
           </div>
         )}
@@ -907,21 +908,21 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Opções da sessão"
+            aria-label={tr('workout:active.opcoesDaSessao')}
             className="bg-surface border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] overflow-y-auto overscroll-contain p-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block truncate">
-                  {workout?.title || workout?.name || 'Sessão de Treino'}
+                  {workout?.title || workout?.name || tr('workout:active.sessaoDeTreino')}
                 </span>
-                <h3 className="text-base font-bold text-white">Opções da sessão</h3>
+                <h3 className="text-base font-bold text-white">{tr('workout:active.opcoesDaSessao')}</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowContextSheet(false)}
-                aria-label="Fechar opções da sessão"
+                aria-label={tr('workout:active.fecharOpcoesDaSessao')}
                 className="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
                 <X className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
@@ -931,28 +932,28 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
             {hasFatigueAlert && (
               <div className="p-3.5 rounded-2xl bg-surface-2/80 border-l-2 border-accent-hover flex items-center justify-between gap-3 text-xs">
                 <p className="text-zinc-200 leading-relaxed">
-                  <strong className="text-white font-semibold">Músculo em recuperação:</strong> Treina com margem de segurança e preserva a técnica hoje.
+                  <Trans i18nKey="workout:active.c0C0TreinaCom" values={{ tr: tr('workout:active.musculoEmRecuperacao') }} components={{ c0: <strong className="text-white font-semibold" /> }} />
                 </p>
                 <button
                   type="button"
                   onClick={() => setFatigueDismissed(true)}
                   className="min-h-[44px] min-w-[44px] text-[11px] font-semibold text-white bg-accent border border-accent-hover px-3.5 py-1.5 rounded-full shrink-0 cursor-pointer"
                 >
-                  OK
+                  {tr('workout:active.ok')}
                 </button>
               </div>
             )}
 
             {mesoParams && (
               <div className="p-3.5 rounded-2xl bg-surface-2/60 border-l-2 border-accent-hover text-xs text-zinc-200 leading-relaxed">
-                <strong className="text-white font-semibold">Mesociclo:</strong> {mesoWeekLabel(mesoParams)}
+                <strong className="text-white font-semibold">{tr('workout:active.mesociclo')}</strong> {mesoWeekLabel(mesoParams)}
               </div>
             )}
 
             {workout?.coachNotes && (
               <div className="p-3.5 rounded-2xl bg-surface-2/60 border-l-2 border-accent-hover text-xs text-zinc-200 leading-relaxed">
                 <strong className="text-white font-semibold">
-                  Instruções de {workout.trainerName || 'o teu PT'}:
+                  {tr('workout:active.instrucoesDe', { value: workout.trainerName || tr('workout:active.oTeuPt') })}
                 </strong>{' '}
                 {workout.coachNotes}
               </div>
@@ -961,7 +962,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
             {workout?.latestCoachReply?.coach_reply && (
               <div className="p-3.5 rounded-2xl bg-surface-2/60 border-l-2 border-emerald-400/70 text-xs text-zinc-200 leading-relaxed">
                 <strong className="text-white font-semibold">
-                  Resposta de {workout.trainerName || 'o teu PT'}:
+                  {tr('workout:active.respostaDe', { value: workout.trainerName || tr('workout:active.oTeuPt') })}
                 </strong>{' '}
                 "{workout.latestCoachReply.coach_reply}"
               </div>
@@ -979,7 +980,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
               >
                 <span className="flex items-center gap-3">
                   <Layers className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
-                  <span>{isFocusMode ? 'Ver lista completa' : 'Voltar ao modo foco'}</span>
+                  <span>{isFocusMode ? tr('workout:active.verListaCompleta') : tr('workout:active.voltarAoModoFoco')}</span>
                 </span>
               </button>
 
@@ -998,10 +999,10 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
               >
                 <span className="flex items-center gap-3">
                   <Zap className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
-                  <span>Modo Express 30m (45s)</span>
+                  <span>{tr('workout:active.modoExpress30m45s')}</span>
                 </span>
                 <span className="text-[11px] font-semibold text-zinc-300">
-                  {isExpressMode ? 'Ativo' : 'Desativado'}
+                  {isExpressMode ? tr('workout:active.ativo') : tr('workout:active.desativado')}
                 </span>
               </button>
 
@@ -1017,11 +1018,11 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
                 >
                   <span className="flex items-center gap-3">
                     <Users className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
-                    <span>{liveRoomCode ? 'Sala em dupla (ao vivo)' : 'Treinar em dupla'}</span>
+                    <span>{liveRoomCode ? tr('workout:active.salaEmDuplaAo') : tr('workout:active.treinarEmDupla')}</span>
                   </span>
                   {liveRoomCode && (
                     <span className="text-[11px] font-semibold text-emerald-400 tabular-nums">
-                      {Math.max(1, liveMembers.length)} ativo(s)
+                      {tr('workout:active.ativoS', { value: Math.max(1, liveMembers.length) })}
                     </span>
                   )}
                 </button>
@@ -1037,7 +1038,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
                 className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-surface-3 border border-white/[0.06] text-left flex items-center gap-3 text-sm font-medium text-white cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150"
               >
                 <Plus className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
-                <span>Adicionar exercício à sessão</span>
+                <span>{tr('workout:active.adicionarExercicioASessao')}</span>
               </button>
             </div>
           </div>

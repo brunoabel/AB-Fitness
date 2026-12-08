@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
+import { Trans } from 'react-i18next';
 import { useOverlay } from '../../hooks/useOverlay';
 import { Users, Copy, Check, LogOut, X, Radio } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 import { ROOM_CODE_LENGTH, cleanRoomCodeInput, isValidRoomCode, randomRoomCode } from '../../utils/roomCode.js';
+import { tr } from '../../i18n/tr.js';
 
 /**
  * Sheet de Sessão Partilhada em Tempo Real (Supabase Realtime Presence + Broadcast).
@@ -56,19 +58,19 @@ export default function LiveBuddySheet({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Treinar em dupla ao vivo"
+        aria-label={tr('workout:buddy.treinarEmDuplaAo')}
         onClick={(e) => e.stopPropagation()}
         className="bg-surface border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] overflow-y-auto overscroll-contain p-5 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] space-y-4"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-white" strokeWidth={1.75} aria-hidden="true" />
-            <h3 className="text-base font-bold text-white">Treino em dupla</h3>
+            <h3 className="text-base font-bold text-white">{tr('workout:buddy.treinoEmDupla')}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label={tr('workout:buddy.fechar')}
             className="min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -77,12 +79,12 @@ export default function LiveBuddySheet({
 
         {!canUseRealtime ? (
           <p className="text-xs text-zinc-400 leading-relaxed">
-            Inicia sessão para treinar em dupla.
+            {tr('workout:buddy.iniciaSessaoParaTreinar')}
           </p>
         ) : !roomCode ? (
           <div className="space-y-4">
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Partilha o código. As séries de ambos aparecem aqui em tempo real.
+              {tr('workout:buddy.partilhaOCodigoAs')}
             </p>
 
             <button
@@ -90,7 +92,7 @@ export default function LiveBuddySheet({
               onClick={handleCreate}
               className="w-full min-h-[48px] rounded-full bg-primary text-app font-semibold text-sm hover:bg-zinc-200 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
             >
-              Criar sala ao vivo
+              {tr('workout:buddy.criarSalaAoVivo')}
             </button>
 
             <form onSubmit={handleJoin} className="flex items-center gap-2 pt-1">
@@ -98,7 +100,7 @@ export default function LiveBuddySheet({
                 type="text"
                 value={inputCode}
                 onChange={(e) => setInputCode(cleanRoomCodeInput(e.target.value))}
-                placeholder="Código (ex: K7P2QX9M)"
+                placeholder={tr('workout:buddy.codigoExK7p2qx9m')}
                 maxLength={ROOM_CODE_LENGTH}
                 autoCapitalize="characters"
                 autoComplete="off"
@@ -110,7 +112,7 @@ export default function LiveBuddySheet({
                 disabled={!isValidRoomCode(inputCode)}
                 className="min-h-[44px] px-4 rounded-full bg-accent border border-accent-hover text-xs font-semibold text-white disabled:opacity-40 cursor-pointer"
               >
-                Entrar
+                {tr('workout:buddy.entrar')}
               </button>
             </form>
           </div>
@@ -120,7 +122,7 @@ export default function LiveBuddySheet({
               <div>
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400">
                   <Radio className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
-                  Sala ativa
+                  {tr('workout:buddy.salaAtiva')}
                 </span>
                 <p className="font-mono text-lg font-bold tracking-widest text-white mt-0.5">{roomCode}</p>
               </div>
@@ -131,7 +133,7 @@ export default function LiveBuddySheet({
                   className="min-h-[44px] px-3.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
-                  <span>{copied ? 'Copiado' : 'Copiar'}</span>
+                  <span>{copied ? tr('workout:buddy.copiado') : tr('workout:buddy.copiar')}</span>
                 </button>
                 <button
                   type="button"
@@ -139,8 +141,8 @@ export default function LiveBuddySheet({
                     triggerHaptic(10);
                     onLeaveRoom?.();
                   }}
-                  aria-label="Sair da sala"
-                  title="Sair da sala"
+                  aria-label={tr('workout:buddy.sairDaSala')}
+                  title={tr('workout:buddy.sairDaSala')}
                   className="min-h-[44px] min-w-[44px] rounded-full bg-white/[0.04] hover:bg-rose-500/20 text-zinc-400 hover:text-rose-300 flex items-center justify-center cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
@@ -150,7 +152,7 @@ export default function LiveBuddySheet({
 
             <div className="space-y-1.5">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                Na sala ({members.length || 1})
+                {tr('workout:buddy.naSala', { value: members.length || 1 })}
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {members.map((m, i) => (
@@ -166,11 +168,11 @@ export default function LiveBuddySheet({
 
             <div className="space-y-1.5">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                Feed ao vivo
+                {tr('workout:buddy.feedAoVivo')}
               </p>
               {events.length === 0 ? (
                 <p className="text-xs text-zinc-400 py-2">
-                  À espera da primeira série…
+                  {tr('workout:buddy.aEsperaDaPrimeira')}
                 </p>
               ) : (
                 <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1">
@@ -179,9 +181,7 @@ export default function LiveBuddySheet({
                       key={`${ev.sentAt}_${i}`}
                       className="text-xs text-zinc-200 py-2 border-b border-white/[0.06] last:border-b-0 tabular-nums"
                     >
-                      <strong className="text-white font-semibold">{ev.displayName}</strong>{' '}
-                      concluiu <span className="text-zinc-300">{ev.exerciseName}</span>
-                      {ev.weight > 0 ? ` · ${ev.weight} kg × ${ev.reps}` : ev.reps ? ` · ${ev.reps} reps` : ''}
+                      <Trans i18nKey="workout:buddy.c0C0ConcluiuC1" values={{ displayName: ev.displayName, exerciseName: ev.exerciseName, value: ev.weight > 0 ? tr('workout:buddy.kg', { weight: ev.weight, reps: ev.reps }) : ev.reps ? tr('workout:buddy.reps', { reps: ev.reps }) : '' }} components={{ c0: <strong className="text-white font-semibold" />, c1: <span className="text-zinc-300" /> }} />
                     </div>
                   ))}
                 </div>

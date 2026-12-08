@@ -4,6 +4,7 @@ import { X, Dumbbell } from 'lucide-react';
 import { platesPerSide } from '../utils/strengthMetrics';
 import { triggerHaptic } from '../utils/audio';
 import NumberField from './ui/NumberField';
+import { tr } from '../i18n/tr.js';
 
 const PLATE_COLORS = {
   25: { bg: '#ef4444', text: '#ffffff', height: 110, width: 22 },
@@ -43,7 +44,7 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
       <div 
         role="dialog"
         aria-modal="true"
-        aria-label="Calculadora de Anilhas"
+        aria-label={tr('workout:plate.calculadoraDeAnilhas')}
         className="w-full max-w-md max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-32px)] overflow-y-auto overscroll-contain bg-app rounded-t-3xl sm:rounded-2xl border border-white/[0.08] flex flex-col animate-scaleUp"
         onClick={(e) => e.stopPropagation()}
       >
@@ -55,10 +56,10 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
             </div>
             <div>
               <h3 className="text-sm font-bold text-zinc-50">
-                Calculadora de Anilhas
+                {tr('workout:plate.calculadoraDeAnilhas')}
               </h3>
               <p className="text-[11px] text-zinc-400">
-                Distribuição exata por cada lado da barra
+                {tr('workout:plate.distribuicaoExataPorCada')}
               </p>
             </div>
           </div>
@@ -66,7 +67,7 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar calculadora de anilhas"
+            aria-label={tr('workout:plate.fecharCalculadoraDeAnilhas')}
             className="min-w-[44px] min-h-[44px] -mr-2 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5 stroke-[2]" aria-hidden="true" />
@@ -78,13 +79,13 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
           {/* Escolha da Barra */}
           <div>
             <label className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">
-              Peso da Barra
+              {tr('workout:plate.pesoDaBarra')}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { weight: 20, label: '20 kg (Olímpica)' },
-                { weight: 15, label: '15 kg (Técnica)' },
-                { weight: 10, label: '10 kg (EZ)' }
+                { weight: 20, label: tr('workout:plate.t20KgOlimpica') },
+                { weight: 15, label: tr('workout:plate.t15KgTecnica') },
+                { weight: 10, label: tr('workout:plate.t10KgEz') }
               ].map((b) => (
                 <button
                   key={b.weight}
@@ -109,12 +110,12 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
           {/* Carga Alvo Total */}
           <div>
             <label className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block mb-1.5">
-              Carga Alvo Total (Barra + Anilhas)
+              {tr('workout:plate.cargaAlvoTotalBarra')}
             </label>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                aria-label="Diminuir 5 kg"
+                aria-label={tr('workout:plate.diminuir5Kg')}
                 onClick={() => adjustWeight(-5)}
                 className="w-11 h-12 rounded-xl text-zinc-400 hover:text-white font-display font-semibold tabular-nums text-sm active:scale-90 transition-transform cursor-pointer"
               >
@@ -122,7 +123,7 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
               </button>
               <button
                 type="button"
-                aria-label="Diminuir 2,5 kg"
+                aria-label={tr('workout:plate.diminuir25Kg')}
                 onClick={() => adjustWeight(-2.5)}
                 className="w-11 h-12 rounded-xl text-zinc-400 hover:text-white font-display font-semibold tabular-nums text-xs active:scale-90 transition-transform cursor-pointer"
               >
@@ -135,17 +136,17 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
                   step="0.5"
                   value={targetWeight}
                   onCommit={(val) => setTargetWeight(Math.max(barWeight, parseFloat(val) || barWeight))}
-                  ariaLabel={`Carga alvo: ${targetWeight} kg. Mantém premido para editar.`}
+                  ariaLabel={tr('workout:plate.cargaAlvoKgMantem', { targetWeight: targetWeight })}
                   className="h-12"
                 />
                 <span className="absolute right-3 top-4 text-xs font-medium text-zinc-400 pointer-events-none">
-                  kg
+                  {tr('workout:plate.kg')}
                 </span>
               </div>
 
               <button
                 type="button"
-                aria-label="Aumentar 2,5 kg"
+                aria-label={tr('workout:plate.aumentar25Kg')}
                 onClick={() => adjustWeight(2.5)}
                 className="w-11 h-12 rounded-xl text-zinc-400 hover:text-white font-display font-semibold tabular-nums text-xs active:scale-90 transition-transform cursor-pointer"
               >
@@ -153,7 +154,7 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
               </button>
               <button
                 type="button"
-                aria-label="Aumentar 5 kg"
+                aria-label={tr('workout:plate.aumentar5Kg')}
                 onClick={() => adjustWeight(5)}
                 className="w-11 h-12 rounded-xl text-zinc-400 hover:text-white font-display font-semibold tabular-nums text-sm active:scale-90 transition-transform cursor-pointer"
               >
@@ -165,7 +166,7 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
           {/* Desenho da Barra em SVG */}
           <div className="bg-app p-4 rounded-xl border border-white/[0.06]">
             <div className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2 text-center">
-              Visualização por lado da barra
+              {tr('workout:plate.visualizacaoPorLadoDa')}
             </div>
 
             <div className="h-32 flex items-center justify-center overflow-x-auto py-2">
@@ -224,7 +225,7 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
               {calc?.plates && calc.plates.length > 0 ? (
                 <div className="space-y-1">
                   <span className="font-bold text-zinc-100">
-                    Colocar por lado ({calc.perSideKg} kg):
+                    {tr('workout:plate.colocarPorLadoKg', { perSideKg: calc.perSideKg })}
                   </span>
                   <div className="flex flex-wrap items-center justify-center gap-1.5 font-mono font-bold text-xs">
                     {calc.plates.map((p, i) => (
@@ -233,19 +234,19 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
                         className="px-2 py-0.5 rounded text-[11px]"
                         style={{ backgroundColor: PLATE_COLORS[p]?.bg, color: PLATE_COLORS[p]?.text }}
                       >
-                        {p}kg
+                        {tr('workout:plate.kg2', { p })}
                       </span>
                     ))}
                   </div>
                   {calc.remainder > 0 && (
                     <p className="text-[11px] text-zinc-300 font-semibold mt-1">
-                      Aviso: sobram {calc.remainder} kg não atingíveis com o escalonamento padrão.
+                      {tr('workout:plate.avisoSobramKgNao', { remainder: calc.remainder })}
                     </p>
                   )}
                 </div>
               ) : (
                 <span className="text-zinc-400 font-medium">
-                  Apenas a barra sem anilhas ({barWeight} kg).
+                  {tr('workout:plate.apenasABarraSem', { barWeight })}
                 </span>
               )}
             </div>
@@ -256,7 +257,7 @@ export default function PlateCalculatorModal({ initialWeight = 60, onClose }) {
             onClick={onClose}
             className="w-full min-h-[48px] py-3 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-sm transition-colors cursor-pointer"
           >
-            Entendido
+            {tr('workout:plate.entendido')}
           </button>
         </div>
       </div>

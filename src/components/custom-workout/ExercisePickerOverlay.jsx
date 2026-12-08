@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { useOverlay } from '../../hooks/useOverlay';
 import { Dumbbell, Search, Sparkles, X } from 'lucide-react';
 import { EXERCISES_100, MUSCLE_GROUPS } from '../../data/exercises100';
 import { triggerHaptic } from '../../utils/audio';
 
 import { displayLabel } from '../../utils/displayLabel.js';
+import { tr } from '../../i18n/tr.js';
 /** Sub-modal para escolher exercícios da biblioteca oficial ou registar um exercício avulso. */
 export default function ExercisePickerOverlay({ createTempId, onAddExercise, onClose }) {
   useOverlay(onClose);
@@ -14,7 +16,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
 
   const [customExName, setCustomExName] = useState('');
   const [customExGroup, setCustomExGroup] = useState('Peito');
-  const [customExEquip, setCustomExEquip] = useState('Halteres / Máquina');
+  const [customExEquip, setCustomExEquip] = useState(tr('workout:picker.halteresMaquina'));
   const [customExSets, setCustomExSets] = useState(3);
   const [customExReps, setCustomExReps] = useState('10-12');
   const [customExWeight, setCustomExWeight] = useState(10);
@@ -39,12 +41,12 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
       name: ex.nome,
       target: ex.grupo,
       secondary: ex.mecanica || '',
-      equipment: ex.mecanica === 'Composto' ? 'Barra / Halteres livres' : 'Máquina / Polia',
+      equipment: ex.mecanica === 'Composto' ? 'Barra / Halteres livres' : tr('workout:picker.maquinaPolia'),
       suggestedWeight: 10,
       suggestedReps: ex.reps || '10-12',
       defaultSets: ex.series || 3,
       restTime: ex.descanso_seg || 60,
-      badge: ex.mecanica || 'Personal',
+      badge: ex.mecanica || tr('workout:picker.personal'),
       notes: ''
     });
     setSearchTerm('');
@@ -68,7 +70,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
       suggestedReps: customExReps || '10-12',
       defaultSets: Number(customExSets) || 3,
       restTime: Number(customExRest) || 60,
-      badge: 'Personalizado',
+      badge: tr('workout:picker.personalizado'),
       notes: ''
     });
     setCustomExName('');
@@ -76,12 +78,12 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Adicionar exercício ao treino" className="absolute inset-0 z-60 bg-app flex flex-col animate-slideUp">
+    <div role="dialog" aria-modal="true" aria-label={tr('workout:picker.adicionarExercicioAoTreino')} className="absolute inset-0 z-60 bg-app flex flex-col animate-slideUp">
       <div className="p-4 border-b border-white/10 flex items-center justify-between shrink-0 bg-surface">
         <div className="flex items-center gap-2">
           <Dumbbell className="w-4 h-4 text-white" aria-hidden="true" />
           <h3 className="text-sm font-bold text-white">
-            Adicionar Exercício ao Treino
+            {tr('workout:picker.adicionarExercicioAoTreino2')}
           </h3>
         </div>
 
@@ -89,14 +91,14 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
           type="button"
           onClick={onClose}
           className="tap-44 min-w-[44px] min-h-[44px] rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center cursor-pointer transition-colors"
-          aria-label="Fechar seleção"
+          aria-label={tr('workout:picker.fecharSelecao')}
         >
           <X className="w-5 h-5" aria-hidden="true" />
         </button>
       </div>
 
       {/* Abas: Da Biblioteca vs Criar Novo */}
-      <div role="tablist" aria-label="Origem do exercício" className="flex border-b border-white/10 px-4 pt-2 shrink-0 gap-2 text-xs font-bold">
+      <div role="tablist" aria-label={tr('workout:picker.origemDoExercicio')} className="flex border-b border-white/10 px-4 pt-2 shrink-0 gap-2 text-xs font-bold">
         <button
           type="button"
           role="tab"
@@ -111,7 +113,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
               : 'border-transparent text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          Banco Oficial ({EXERCISES_100.length} Exercícios)
+          {tr('workout:picker.bancoOficialExercicios', { length: EXERCISES_100.length })}
         </button>
 
         <button
@@ -128,7 +130,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
               : 'border-transparent text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          Exercício Personalizado (Avulso)
+          {tr('workout:picker.exercicioPersonalizadoAvulso')}
         </button>
       </div>
 
@@ -141,8 +143,8 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Pesquisar exercício por nome ou grupo..."
-                aria-label="Pesquisar exercício"
+                placeholder={tr('workout:picker.pesquisarExercicioPorNome')}
+                aria-label={tr('workout:picker.pesquisarExercicio')}
                 className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-surface border border-white/10 text-base sm:text-xs font-medium text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400"
               />
             </div>
@@ -157,7 +159,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
                     : 'bg-white/[0.04] text-zinc-400 border-white/[0.08] hover:text-white'
                 }`}
               >
-                Todos
+                {tr('workout:picker.todos')}
               </button>
               {MUSCLE_GROUPS.map((group) => (
                 <button
@@ -179,7 +181,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
           <div className="flex-1 overflow-y-auto p-3 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] space-y-2">
             {filteredLibraryExercises.length === 0 ? (
               <div className="p-8 text-center text-zinc-400 text-xs">
-                Nenhum exercício encontrado para "{searchTerm}".
+                {tr('workout:picker.nenhumExercicioEncontradoPara', { searchTerm })}
               </div>
             ) : (
               filteredLibraryExercises.map((ex) => (
@@ -203,7 +205,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
                   </div>
 
                   <span className="min-h-[44px] inline-flex items-center px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/[0.08] text-white text-[11px] font-bold group-hover:bg-white group-hover:text-black transition-colors shrink-0">
-                    + Adicionar
+                    {tr('workout:picker.adicionar')}
                   </span>
                 </button>
               ))
@@ -214,18 +216,18 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
         <form onSubmit={handleSubmitCustom} className="flex-1 overflow-y-auto p-4 pb-[calc(env(safe-area-inset-bottom,0px)+16px)] space-y-3.5">
           <div className="p-3 rounded-xl bg-surface border border-white/10 text-zinc-300 text-xs flex items-center gap-2">
             <Sparkles className="w-4 h-4 shrink-0 text-white" aria-hidden="true" />
-            <span>Registe um exercício exclusivo prescrito pelo seu treinador.</span>
+            <span>{tr('workout:picker.registeUmExercicioExclusivo')}</span>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-zinc-300 mb-1">
-              Nome do Exercício <span className="text-rose-500">*</span>
+              <Trans i18nKey="workout:picker.nomeDoExercicioC0" components={{ c0: <span className="text-rose-500" /> }} />
             </label>
             <input
               type="text"
               value={customExName}
               onChange={(e) => setCustomExName(e.target.value)}
-              placeholder="Ex: Supino Hammer com pega neutra"
+              placeholder={tr('workout:picker.exSupinoHammerCom')}
               required
               className="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 text-base sm:text-xs font-semibold text-white focus:outline-none focus:border-zinc-400"
             />
@@ -234,7 +236,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="block text-xs font-bold text-zinc-300 mb-1">
-                Grupo Muscular
+                {tr('workout:picker.grupoMuscular')}
               </label>
               <select
                 value={customExGroup}
@@ -249,13 +251,13 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
 
             <div>
               <label className="block text-xs font-bold text-zinc-300 mb-1">
-                Equipamento
+                {tr('workout:picker.equipamento')}
               </label>
               <input
                 type="text"
                 value={customExEquip}
                 onChange={(e) => setCustomExEquip(e.target.value)}
-                placeholder="Ex: Máquina / Polia"
+                placeholder={tr('workout:picker.exMaquinaPolia')}
                 className="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 text-base sm:text-xs font-semibold text-white focus:outline-none focus:border-zinc-400"
               />
             </div>
@@ -263,7 +265,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
 
           <div className="grid grid-cols-4 gap-2 text-center">
             <div>
-              <label className="block text-[11px] font-bold text-zinc-400 mb-1">Séries</label>
+              <label className="block text-[11px] font-bold text-zinc-400 mb-1">{tr('workout:picker.series')}</label>
               <input
                 type="number"
                 value={customExSets}
@@ -275,7 +277,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-zinc-400 mb-1">Reps</label>
+              <label className="block text-[11px] font-bold text-zinc-400 mb-1">{tr('workout:picker.reps')}</label>
               <input
                 type="text"
                 value={customExReps}
@@ -286,7 +288,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-zinc-400 mb-1">Carga (kg)</label>
+              <label className="block text-[11px] font-bold text-zinc-400 mb-1">{tr('workout:picker.cargaKg')}</label>
               <input
                 type="number"
                 value={customExWeight}
@@ -296,7 +298,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-zinc-400 mb-1">Descanso (s)</label>
+              <label className="block text-[11px] font-bold text-zinc-400 mb-1">{tr('workout:picker.descansoS')}</label>
               <input
                 type="number"
                 value={customExRest}
@@ -312,7 +314,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
               type="submit"
               className="w-full min-h-[48px] py-3 rounded-xl bg-primary text-app font-bold text-xs shadow-md active:scale-95 transition-colors cursor-pointer"
             >
-              Adicionar Exercício ao Treino
+              {tr('workout:picker.adicionarExercicioAoTreino2')}
             </button>
           </div>
         </form>

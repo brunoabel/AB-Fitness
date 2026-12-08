@@ -5,14 +5,15 @@ import { Trophy, Share2, Check } from 'lucide-react';
 import { sound, triggerHaptic } from '../utils/audio';
 import { ICON_MAP } from './BadgesView';
 import { buildBadgeResultCard, shareBadgeResultCard } from '../utils/badgeResultCard';
+import { tr } from '../i18n/tr.js';
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
-const TIER_LABEL = { gold: 'Medalha de Ouro', silver: 'Medalha de Prata', bronze: 'Medalha de Bronze' };
+const TIER_LABEL = { gold: tr('workout:badge.medalhaDeOuro'), silver: tr('workout:badge.medalhaDePrata'), bronze: tr('workout:badge.medalhaDeBronze') };
 
 const CATEGORY_NARRATIVE = {
-  running: 'Cada quilómetro fica registado. É assim que se constrói uma base aeróbica a sério.',
-  gym: 'Sobrecarga progressiva não é sorte, é disciplina repetida. Continua a somar.',
-  consistency: 'A consistência é o verdadeiro atalho. Hoje provaste isso outra vez.'
+  running: tr('workout:badge.cadaQuilometroFicaRegistado'),
+  gym: tr('workout:badge.sobrecargaProgressivaNaoE'),
+  consistency: tr('workout:badge.aConsistenciaEO')
 };
 
 /**
@@ -25,7 +26,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
   const [copied, setCopied] = useState(false);
   const IconComponent = ICON_MAP[badge?.icon] || Trophy;
   const tierLabel = TIER_LABEL[badge?.tier] || 'Nova Conquista';
-  const narrative = CATEGORY_NARRATIVE[badge?.category] || 'Mais uma prova do teu progresso no AB Fitness.';
+  const narrative = CATEGORY_NARRATIVE[badge?.category] || tr('workout:badge.maisUmaProvaDo');
 
   useEffect(() => {
     const syncTimer = setTimeout(() => {
@@ -45,7 +46,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
     } catch {
       const textToShare = `Desbloqueei "${badge?.title}" no AB Fitness!\n${badge?.desc || ''}`;
       if (navigator.share) {
-        try { await navigator.share({ title: `${badge?.title} · AB Fitness`, text: textToShare }); } catch {}
+        try { await navigator.share({ title: tr('workout:badge.abFitness', { value: badge?.title }), text: textToShare }); } catch {}
       } else {
         try {
           await navigator.clipboard.writeText(textToShare);
@@ -65,7 +66,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
     <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
       <ModalPanel
         onClose={onClose}
-        ariaLabel={badge.title || 'Conquista Desbloqueada'}
+        ariaLabel={badge.title || tr('workout:badge.conquistaDesbloqueada')}
         className="relative w-full max-w-sm bg-gradient-to-b from-[#0E131D] via-[#07090E] to-[#050608] rounded-t-3xl sm:rounded-3xl overflow-y-auto max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-32px)] border border-white/[0.10] border-t-white/[0.18] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95)] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
@@ -123,7 +124,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
             className="mt-5 space-y-1.5"
           >
             <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
-              {tierLabel} · Desbloqueada
+              {tr('workout:badge.desbloqueada', { tierLabel })}
             </span>
             <h2 className="font-heading text-[24px] font-bold text-white tracking-[-0.025em] leading-tight">
               {badge.title}
@@ -160,7 +161,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
             onClick={onClose}
             className="w-full min-h-[52px] rounded-full bg-primary text-app hover:bg-primary-hover glass-btn-primary font-semibold text-[15px] flex items-center justify-center cursor-pointer select-none"
           >
-            Continuar
+            {tr('workout:badge.continuar')}
           </button>
 
           <button
@@ -172,12 +173,12 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
             {copied ? (
               <>
                 <Check className="w-4 h-4 text-emerald-400 stroke-[2.25]" aria-hidden="true" />
-                <span className="text-emerald-400">Resumo copiado</span>
+                <span className="text-emerald-400">{tr('workout:badge.resumoCopiado')}</span>
               </>
             ) : (
               <>
                 <Share2 className="w-4 h-4" strokeWidth={1.9} aria-hidden="true" />
-                <span>{isSharing ? 'A gerar cartão...' : 'Partilhar'}</span>
+                <span>{isSharing ? tr('workout:badge.aGerarCartao') : tr('workout:badge.partilhar')}</span>
               </>
             )}
           </button>

@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 const keepFocus = (e) => {
   e.preventDefault();
@@ -32,7 +33,7 @@ export default function SetInputToolbar({
   return (
     <motion.div
       role="toolbar"
-      aria-label="Atalhos de edição da série"
+      aria-label={tr('workout:toolbar.atalhosDeEdicaoDa')}
       initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
@@ -55,7 +56,7 @@ export default function SetInputToolbar({
                   triggerHaptic(8);
                   onAdjust?.(-weightStep);
                 }}
-                aria-label={`Diminuir ${stepLabel} kg`}
+                aria-label={tr('workout:toolbar.diminuirKg', { stepLabel: stepLabel })}
                 className="min-h-[44px] min-w-[54px] px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-white text-xs font-semibold tabular-nums active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer select-none"
               >
                 -{stepLabel}
@@ -68,7 +69,7 @@ export default function SetInputToolbar({
                   triggerHaptic(8);
                   onAdjust?.(weightStep);
                 }}
-                aria-label={`Aumentar ${stepLabel} kg`}
+                aria-label={tr('workout:toolbar.aumentarKg', { stepLabel: stepLabel })}
                 className="min-h-[44px] min-w-[54px] px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-white text-xs font-semibold tabular-nums active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer select-none"
               >
                 +{stepLabel}
@@ -83,7 +84,7 @@ export default function SetInputToolbar({
                 }}
                 className="min-h-[44px] px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-100 text-xs font-semibold active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer select-none truncate"
               >
-                {isTimed ? 'Tempo' : 'Repetições'}
+                {isTimed ? tr('workout:toolbar.tempo') : tr('workout:toolbar.repeticoes')}
               </button>
             </>
           ) : (
@@ -96,7 +97,7 @@ export default function SetInputToolbar({
                   triggerHaptic(8);
                   onAdjust?.(isDuration ? -5 : -1);
                 }}
-                aria-label={isDuration ? 'Diminuir 5 segundos' : 'Diminuir 1 repetição'}
+                aria-label={isDuration ? tr('workout:toolbar.diminuir5Segundos') : tr('workout:toolbar.diminuir1Repeticao')}
                 className="min-h-[44px] min-w-[48px] px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-white text-xs font-semibold tabular-nums active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer select-none"
               >
                 {isDuration ? '-5s' : '-1'}
@@ -109,7 +110,7 @@ export default function SetInputToolbar({
                   triggerHaptic(8);
                   onAdjust?.(isDuration ? 5 : 1);
                 }}
-                aria-label={isDuration ? 'Aumentar 5 segundos' : 'Aumentar 1 repetição'}
+                aria-label={isDuration ? tr('workout:toolbar.aumentar5Segundos') : tr('workout:toolbar.aumentar1Repeticao')}
                 className="min-h-[44px] min-w-[48px] px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-white text-xs font-semibold tabular-nums active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer select-none"
               >
                 {isDuration ? '+5s' : '+1'}
@@ -124,7 +125,7 @@ export default function SetInputToolbar({
                 className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app text-xs font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer select-none truncate"
               >
                 <Check className="w-3.5 h-3.5 stroke-[2.25] shrink-0" aria-hidden="true" />
-                <span>Concluir série</span>
+                <span>{tr('workout:toolbar.concluirSerie')}</span>
               </button>
             </>
           )}
@@ -138,7 +139,7 @@ export default function SetInputToolbar({
           }}
           className="min-h-[44px] px-4 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.08] text-white text-xs font-semibold active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer select-none shrink-0"
         >
-          OK
+          {tr('workout:toolbar.ok')}
         </button>
       </div>
     </motion.div>

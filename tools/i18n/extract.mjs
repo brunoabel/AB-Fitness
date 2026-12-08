@@ -194,6 +194,64 @@ function mixedToTr(node, kids) {
   return true;
 }
 
+// <p>Olá <strong>{nome}</strong>, tens {n} treinos</p>  ->  <Trans i18nKey values components />
+// Só com elementos filhos simples (texto e expressões sem JSX lá dentro).
+let needsTrans = false;
+function mixedToTrans(node, kids) {
+  const parts = kids.filter((c) => !(c.type === 'JSXText' && !c.value.trim() && c.value.includes('\n')));
+  const simpleExpr = (c) => c.type === 'JSXExpressionContainer' && c.expression.type !== 'JSXEmptyExpression' && !hasJsx(c.expression);
+  const simpleEl = (c) =>
+    c.type === 'JSXElement' &&
+    (c.openingElement.selfClosing || c.children.every((k) => k.type === 'JSXText' || simpleExpr(k)));
+  if (!parts.every((c) => c.type === 'JSXText' || simpleExpr(c) || simpleEl(c))) return false;
+  for (const c of parts) {
+    const exprs = c.type === 'JSXExpressionContainer' ? [c] : c.type === 'JSXElement' ? c.children.filter(simpleExpr) : [];
+    for (const e of exprs) {
+      replaceBranches(e.expression);
+      walk(e.expression, e);
+    }
+  }
+  const taken = new Set();
+  const vars = [];
+  const comps = [];
+  const exprText = (e) => {
+    if (e.type === 'Literal' && typeof e.value === 'string') return e.value;
+    const name = varName(e, taken);
+    const code = s.slice(e.start, e.end);
+    vars.push(name === code ? name : `${name}: ${code}`);
+    return `{{${name}}}`;
+  };
+  let text = '';
+  for (const c of parts) {
+    if (c.type === 'JSXText') text += decode(c.value.replace(/\s+/g, ' '));
+    else if (c.type === 'JSXExpressionContainer') text += exprText(c.expression);
+    else {
+      const tag = `c${comps.length}`;
+      const open = s.slice(c.openingElement.start, c.openingElement.end);
+      comps.push(`${tag}: ${c.openingElement.selfClosing ? open : open.replace(/\s*>$/, ' />')}`);
+      if (c.openingElement.selfClosing) text += `<${tag}/>`;
+      else {
+        let inner = '';
+        for (const k of c.children) inner += k.type === 'JSXText' ? decode(k.value.replace(/\s+/g, ' ')) : exprText(k.expression);
+        text += `<${tag}>${inner}</${tag}>`;
+      }
+    }
+  }
+  text = text.trim();
+  if (!HAS_WORD.test(text.replace(/\{\{\w+\}\}|<\/?c\d+\/?>/g, ''))) return false;
+  const first = parts[0];
+  const last = parts[parts.length - 1];
+  const lead = first.type === 'JSXText' ? first.value.match(/^\s*/)[0] : '';
+  const trail = last.type === 'JSXText' ? last.value.match(/\s*$/)[0] : '';
+  const attrs = [`i18nKey="${full(keyFor(text))}"`];
+  if (vars.length) attrs.push(`values={{ ${vars.join(', ')} }}`);
+  if (comps.length) attrs.push(`components={{ ${comps.join(', ')} }}`);
+  s.overwrite(first.start, last.end, `${lead}<Trans ${attrs.join(' ')} />${trail}`);
+  covered.push([first.start, last.end]);
+  needsTrans = true;
+  return true;
+}
+
 function lineOf(pos) {
   return src.slice(0, pos).split('\n').length;
 }
@@ -266,7 +324,7 @@ function walk(node, parent) {
           const trail = raw.match(/\s*$/)[0];
           const text = decode(raw.trim().replace(/\s+/g, ' '));
           s.overwrite(t.start, t.end, `${lead}{tr('${full(keyFor(text))}')}${trail}`);
-        } else if (mixedToTr(node, kids)) {
+        } else if (mixedToTr(node, kids) || mixedToTrans(node, kids)) {
           return;
         } else {
           report.push(`${lineOf(node.start)}: texto misturado com expressões: ${texts.map((t) => JSON.stringify(t.value.trim().replace(/\s+/g, ' '))).join(' … ')}`);
@@ -308,6 +366,10 @@ if (/\btr\b/.test(src.replace(/import \{[^}]*\btr\b[^}]*\} from '[^']*i18n\/tr\.
 }
 
 const count = Object.keys(dict).length;
+if (needsTrans && !/import \{[^}]*\bTrans\b[^}]*\} from 'react-i18next'/.test(src)) {
+  const firstImport = ast.body.find((n) => n.type === 'ImportDeclaration');
+  s.appendLeft(firstImport ? firstImport.end : 0, "\nimport { Trans } from 'react-i18next';");
+}
 if (count && !src.includes("i18n/tr.js'")) {
   const rel = relative(dirname(abs), resolve(root, 'src/i18n/tr.js')).replace(/^(?!\.)/, './');
   const lastImport = [...ast.body].filter((n) => n.type === 'ImportDeclaration').pop();

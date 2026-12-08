@@ -5,6 +5,7 @@ import { getBestHistorical1RM, getBestHistoricalDuration, isTimedExercise } from
 import { triggerHaptic } from '../../utils/audio';
 
 import { displayLabel } from '../../utils/displayLabel.js';
+import { tr } from '../../i18n/tr.js';
 /** Números das séries de trabalho; aquecimentos aparecem como "W". */
 export function workingSetLabels(sets) {
   let n = 0;
@@ -51,7 +52,7 @@ export default function ExerciseListView({
                     <span className="text-[11px] text-zinc-500">{displayLabel(exercise.target)}</span>
                     {exercise.supersetGroupId && (
                       <span className="px-1.5 py-0.5 rounded bg-accent/70 border border-accent-hover text-[9px] font-semibold uppercase tracking-wider text-white">
-                        Bi-Set
+                        {tr('workout:list.biSet')}
                       </span>
                     )}
                   </div>
@@ -68,17 +69,17 @@ export default function ExerciseListView({
                     triggerHaptic(10);
                   }}
                   className="px-3 rounded-full text-xs font-medium flex items-center gap-1.5 border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer min-h-[44px]"
-                  title={withVideo ? 'Ver vídeo de execução técnica' : 'Ver guia biomecânico'}
+                  title={withVideo ? tr('workout:list.verVideoDeExecucao') : tr('workout:list.verGuiaBiomecanico')}
                 >
                   {withVideo ? (
                     <>
                       <Play className="w-3 h-3 fill-current stroke-[1.75]" />
-                      <span>Vídeo</span>
+                      <span>{tr('workout:list.video')}</span>
                     </>
                   ) : (
                     <>
                       <Eye className="w-3.5 h-3.5 stroke-[1.75]" />
-                      <span>Guia</span>
+                      <span>{tr('workout:list.guia')}</span>
                     </>
                   )}
                 </button>
@@ -90,8 +91,8 @@ export default function ExerciseListView({
                       onOpenSwap(exercise);
                       triggerHaptic(10);
                     }}
-                    aria-label="Trocar exercício"
-                    title="Aparelho ocupado? Trocar exercício"
+                    aria-label={tr('workout:list.trocarExercicio')}
+                    title={tr('workout:list.aparelhoOcupadoTrocarExercicio')}
                     className="rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white border border-white/[0.08] active:scale-[0.98] transition-[background-color,color,transform] duration-150 cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                   >
                     <RefreshCw className="w-3.5 h-3.5 stroke-[1.75]" />
@@ -128,7 +129,7 @@ export default function ExerciseListView({
                     className="px-4 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs font-semibold flex items-center gap-1.5 border border-white/[0.08] cursor-pointer min-h-[44px] active:scale-[0.98] transition-[background-color,transform] duration-150"
                   >
                     <Plus className="w-3.5 h-3.5 stroke-[2]" />
-                    <span>Adicionar série</span>
+                    <span>{tr('workout:list.adicionarSerie')}</span>
                   </button>
                 </div>
               </div>

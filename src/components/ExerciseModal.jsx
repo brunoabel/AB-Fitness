@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Trans } from 'react-i18next';
 import { motion } from 'motion/react';
 import { ModalBackdrop, ModalPanel } from './ui/Modal';
 import { 
@@ -26,6 +27,7 @@ import { useAuth } from '../context';
 import { pushExercisePreferences } from '../services/athleteSyncService';
 
 import { displayLabel } from '../utils/displayLabel.js';
+import { tr } from '../i18n/tr.js';
 const prefIdOf = (exercise) => findExerciseIn100(exercise?.id || exercise?.name || exercise?.nome)?.slug || exercise?.id;
 
 export default function ExerciseModal({ exercise, onClose }) {
@@ -60,34 +62,34 @@ export default function ExerciseModal({ exercise, onClose }) {
   const steps = (bio?.passos && bio.passos.length > 0) 
     ? bio.passos 
     : (visual?.steps || exercise.steps || [
-        'Posicione-se com alinhamento articular neutro e pés firmes no solo.',
-        'Execute a descida (fase excêntrica) de forma controlada em 2 a 3 segundos.',
-        'Suba com aceleração e contração máxima sem perder a postura correta.'
+        tr('workout:exercise.posicioneSeComAlinhamento'),
+        tr('workout:exercise.executeADescidaFase'),
+        tr('workout:exercise.subaComAceleracaoE')
       ]);
 
   // Checkpoints anatômicos
   const checkpoints = (bio?.checkpoints && bio.checkpoints.length > 0)
     ? bio.checkpoints
     : (visual?.checkpoints || [
-        'Coluna vertebral mantida em curvatura neutra e abdómen contraído.',
-        'Trajetória de movimento controlada sem compensações nem impulsos.',
-        'Amplitude completa de movimento sem encurtamento precoce.'
+        tr('workout:exercise.colunaVertebralMantidaEm'),
+        tr('workout:exercise.trajetoriaDeMovimentoControlada'),
+        tr('workout:exercise.amplitudeCompletaDeMovimento')
       ]);
 
   // Padrão de respiração
-  const breathingTip = bio?.respiracao || visual?.breathing || exercise.breathingTip || 'Inspire na fase excêntrica (descida); expire com força na fase concêntrica (subida).';
+  const breathingTip = bio?.respiracao || visual?.breathing || exercise.breathingTip || tr('workout:exercise.inspireNaFaseExcentrica');
 
   // Erro comum a evitar
-  const commonMistake = bio?.erro_comum || visual?.safetyCheck || exercise.beginnerMistake || 'Usar cargas além do controle e balançar o corpo para completar repetições.';
+  const commonMistake = bio?.erro_comum || visual?.safetyCheck || exercise.beginnerMistake || tr('workout:exercise.usarCargasAlemDo');
 
   // Benefício e para que serve
-  const evidenceTip = bio?.beneficio || visual?.evidenceTip || exercise.soccerBenefit || 'A literatura científica demonstra que cadências excêntricas controladas (2-3s) maximizam a hipertrofia e previnem lesões tendíneas.';
+  const evidenceTip = bio?.beneficio || visual?.evidenceTip || exercise.soccerBenefit || tr('workout:exercise.aLiteraturaCientificaDemonstra');
 
   return (
     <ModalBackdrop className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4">
       <ModalPanel 
         onClose={onClose}
-        ariaLabel={`Guia técnico: ${bio?.nome || official100?.nome || exercise.name}`}
+        ariaLabel={tr('workout:exercise.guiaTecnico', { value: bio?.nome || official100?.nome || exercise.name })}
         className="w-full sm:max-w-lg bg-app rounded-t-3xl sm:rounded-2xl overflow-hidden border border-white/[0.08] flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] sm:max-h-[90dvh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -99,7 +101,7 @@ export default function ExerciseModal({ exercise, onClose }) {
             </div>
             <div>
               <p className="text-xs text-zinc-400">
-                Guia técnico · {displayLabel(bio?.grupo || official100?.grupo || exercise.target || visual?.targetGroup)}
+                {tr('workout:exercise.guiaTecnico2', { displayLabel: displayLabel(bio?.grupo || official100?.grupo || exercise.target || visual?.targetGroup) })}
               </p>
               <h2 className="text-base sm:text-lg font-bold text-white leading-tight">
                 {bio?.nome || official100?.nome || exercise.name}
@@ -110,9 +112,9 @@ export default function ExerciseModal({ exercise, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar guia técnico"
+            aria-label={tr('workout:exercise.fecharGuiaTecnico')}
             className="min-h-[44px] min-w-[44px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
-            title="Fechar"
+            title={tr('workout:exercise.fechar')}
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -124,19 +126,17 @@ export default function ExerciseModal({ exercise, onClose }) {
             <div className="flex items-center gap-1.5 shrink-0 text-zinc-400">
               <span className="font-bold text-white uppercase">{displayLabel(bio?.grupo || official100?.grupo)}</span>
               <span>·</span>
-              <span className="uppercase">{official100?.mecanica || 'Composto / Padrão'}</span>
+              <span className="uppercase">{official100?.mecanica || tr('workout:exercise.compostoPadrao')}</span>
               {verifiedVideo && (
                 <span className="flex items-center gap-1 text-white uppercase font-bold">
-                  <span>·</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-accent-hover animate-pulse" />
-                  Vídeo
+                  <Trans i18nKey="workout:exercise.c0C0C1Video" components={{ c0: <span />, c1: <span className="w-1.5 h-1.5 rounded-full bg-accent-hover animate-pulse" /> }} />
                 </span>
               )}
             </div>
             <div className="flex items-center gap-2 shrink-0 text-zinc-300 text-[11px]">
-              <span className="font-bold">{official100?.series || 4} séries</span>
+              <span className="font-bold">{tr('workout:exercise.series', { value: official100?.series || 4 })}</span>
               <span>•</span>
-              <span className="font-bold">{official100?.reps || '8-12'} reps</span>
+              <span className="font-bold">{tr('workout:exercise.reps', { value: official100?.reps || '8-12' })}</span>
               <span>•</span>
               <span className="font-bold text-white flex items-center gap-1">
                 <Clock className="w-3 h-3 text-zinc-400" aria-hidden="true" />
@@ -147,11 +147,11 @@ export default function ExerciseModal({ exercise, onClose }) {
         )}
 
         {/* Abas Superiores de Navegação — indicador desliza entre abas (fluidez nativa) */}
-        <div role="tablist" aria-label="Secções do guia técnico" className="flex border-b border-white/[0.06] px-4 text-xs font-semibold">
+        <div role="tablist" aria-label={tr('workout:exercise.seccoesDoGuiaTecnico')} className="flex border-b border-white/[0.06] px-4 text-xs font-semibold">
           {[
-            { id: 'biomechanics', label: 'Biomecânica' },
-            { id: 'steps', label: 'Passo a Passo' },
-            { id: 'safety', label: 'Postura & Respiração' }
+            { id: 'biomechanics', label: tr('workout:exercise.biomecanica') },
+            { id: 'steps', label: tr('workout:exercise.passoAPasso') },
+            { id: 'safety', label: tr('workout:exercise.posturaRespiracao') }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -190,10 +190,10 @@ export default function ExerciseModal({ exercise, onClose }) {
               <div className="pb-4 border-b border-white/[0.06]">
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-[11px] font-bold tracking-widest uppercase text-zinc-400">
-                    Músculo alvo principal
+                    {tr('workout:exercise.musculoAlvoPrincipal')}
                   </span>
                   <span className="text-[11px] font-bold uppercase text-zinc-400">
-                    {official100?.mecanica || 'Padrão Ouro'}
+                    {official100?.mecanica || tr('workout:exercise.padraoOuro')}
                   </span>
                 </div>
 
@@ -201,17 +201,17 @@ export default function ExerciseModal({ exercise, onClose }) {
                   {displayLabel(bio?.alvo || official100?.grupo || exercise.target)}
                 </h3>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  {bio?.alvo ? `Ativação primária: ${bio.alvo}` : `Foco mecânico direcionado para hipertrofia e força muscular.`}
+                  {bio?.alvo ? tr('workout:exercise.ativacaoPrimaria', { alvo: bio.alvo }) : tr('workout:exercise.focoMecanicoDirecionadoPara')}
                 </p>
 
                 <div className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/[0.06] text-xs">
                   <div>
-                    <span className="text-[11px] uppercase font-bold text-zinc-400 block">Equipamento</span>
-                    <span className="font-bold text-zinc-200 text-xs">{bio?.equipamento || visual?.equipment || 'Livre / Máquina'}</span>
+                    <span className="text-[11px] uppercase font-bold text-zinc-400 block">{tr('workout:exercise.equipamento')}</span>
+                    <span className="font-bold text-zinc-200 text-xs">{bio?.equipamento || visual?.equipment || tr('workout:exercise.livreMaquina')}</span>
                   </div>
                   <div>
-                    <span className="text-[11px] uppercase font-bold text-zinc-400 block">Sinergistas</span>
-                    <span className="font-bold text-zinc-200 text-xs">{bio?.sinergistas || visual?.secondary || 'Cadeia de Estabilização'}</span>
+                    <span className="text-[11px] uppercase font-bold text-zinc-400 block">{tr('workout:exercise.sinergistas')}</span>
+                    <span className="font-bold text-zinc-200 text-xs">{bio?.sinergistas || visual?.secondary || tr('workout:exercise.cadeiaDeEstabilizacao')}</span>
                   </div>
                 </div>
               </div>
@@ -220,14 +220,14 @@ export default function ExerciseModal({ exercise, onClose }) {
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider pb-2">
                   <Layers className="w-4 h-4 text-zinc-400" aria-hidden="true" />
-                  <span>Fases Biomecânicas do Exercício</span>
+                  <span>{tr('workout:exercise.fasesBiomecanicasDoExercicio')}</span>
                 </div>
 
                 <div className="divide-y divide-white/[0.06] border-t border-b border-white/[0.06] text-xs">
                   {[
-                    { dot: 'bg-zinc-500', title: '1. Posição Inicial & Alinhamento Articular', text: visual?.phaseInitial || 'Posicione os pés firmemente e ajuste as articulações com a coluna alinhada antes de aplicar força.' },
-                    { dot: 'bg-accent-hover', title: '2. Pico de Contração (Fase Concêntrica)', text: visual?.phaseConcentric || 'Execute a fase positiva com aceleração consciente e contraia o músculo alvo no pico.' },
-                    { dot: 'bg-white', title: '3. Descida Excêntrica Controlada (2 a 3s)', text: visual?.phaseEccentric || 'Retorne de forma controlada resistindo ao peso para maximizar o estímulo mecânico e hipertrofia.' }
+                    { dot: 'bg-zinc-500', title: tr('workout:exercise.t1PosicaoInicialAlinhamento'), text: visual?.phaseInitial || tr('workout:exercise.posicioneOsPesFirmemente') },
+                    { dot: 'bg-accent-hover', title: tr('workout:exercise.t2PicoDeContracao'), text: visual?.phaseConcentric || tr('workout:exercise.executeAFasePositiva') },
+                    { dot: 'bg-white', title: tr('workout:exercise.t3DescidaExcentricaControlada'), text: visual?.phaseEccentric || tr('workout:exercise.retorneDeFormaControlada') }
                   ].map((phase) => (
                     <div key={phase.title} className="py-2.5">
                       <div className="flex items-center gap-1.5 text-zinc-200 font-bold mb-1 text-[11px]">
@@ -245,7 +245,7 @@ export default function ExerciseModal({ exercise, onClose }) {
                 <Award className="w-4 h-4 text-accent-hover shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <strong className="block text-white font-bold mb-0.5 text-[11px]">
-                    Finalidade & Propósito do Exercício (Para que serve):
+                    {tr('workout:exercise.finalidadePropositoDoExercicio')}
                   </strong>
                   <p className="leading-relaxed text-[11px] text-zinc-400">{evidenceTip}</p>
                 </div>
@@ -257,7 +257,7 @@ export default function ExerciseModal({ exercise, onClose }) {
           {activeTab === 'steps' && (
             <div className="space-y-3 animate-fadeIn">
               <h3 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                Execução Técnica Padrão Ouro
+                {tr('workout:exercise.execucaoTecnicaPadraoOuro')}
               </h3>
               <div className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
                 {steps.map((step, idx) => (
@@ -281,7 +281,7 @@ export default function ExerciseModal({ exercise, onClose }) {
               <div className="pb-4 space-y-2">
                 <div className="flex items-center gap-2 text-zinc-100 font-bold text-xs uppercase tracking-wide">
                   <ShieldCheck className="w-4 h-4 text-emerald-500" aria-hidden="true" />
-                  <span>Checkpoints de Alinhamento e Postura</span>
+                  <span>{tr('workout:exercise.checkpointsDeAlinhamentoE')}</span>
                 </div>
                 <ul className="space-y-1.5 text-xs text-zinc-300">
                   {checkpoints.map((pt, i) => (
@@ -297,7 +297,7 @@ export default function ExerciseModal({ exercise, onClose }) {
               <div className="py-4 space-y-1">
                 <div className="flex items-center gap-2 text-zinc-100 font-bold text-xs uppercase tracking-wide">
                   <Wind className="w-4 h-4 text-accent-hover" aria-hidden="true" />
-                  <span>Padrão de Respiração</span>
+                  <span>{tr('workout:exercise.padraoDeRespiracao')}</span>
                 </div>
                 <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed font-medium">
                   {breathingTip}
@@ -309,7 +309,7 @@ export default function ExerciseModal({ exercise, onClose }) {
                 <div className="border-l-2 border-rose-500/70 pl-3.5 space-y-1">
                   <div className="flex items-center gap-2 text-rose-400 font-bold text-xs uppercase tracking-wide">
                     <AlertCircle className="w-4 h-4 text-rose-500" aria-hidden="true" />
-                    <span>Erro Crítico a Evitar</span>
+                    <span>{tr('workout:exercise.erroCriticoAEvitar')}</span>
                   </div>
                   <p className="text-xs sm:text-sm text-rose-200/90 leading-relaxed font-medium">
                     {commonMistake}
@@ -320,7 +320,7 @@ export default function ExerciseModal({ exercise, onClose }) {
               {/* Intervalo de Descanso */}
               <div className="pt-4 text-xs text-zinc-300 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
-                <span>Intervalo ideal entre séries: <strong className="text-white font-bold font-mono tabular-nums">{exercise.restTime || 60} segundos</strong>.</span>
+                <span><Trans i18nKey="workout:exercise.intervaloIdealEntreSeries" values={{ tr: tr('workout:exercise.segundos', { value: exercise.restTime || 60 }) }} components={{ c0: <strong className="text-white font-bold font-mono tabular-nums" /> }} /></span>
               </div>
             </div>
           )}
@@ -330,8 +330,8 @@ export default function ExerciseModal({ exercise, onClose }) {
         <div className="p-4 pb-[calc(env(safe-area-inset-bottom,0px)+16px)] sm:pb-4 border-t border-white/[0.06] bg-app space-y-3">
           <div className="grid grid-cols-2 gap-2">
             {[
-              { value: 'favorite', label: 'Favorito', Icon: Heart },
-              { value: 'avoid', label: 'Evitar no plano', Icon: Ban }
+              { value: 'favorite', label: tr('workout:exercise.favorito'), Icon: Heart },
+              { value: 'avoid', label: tr('workout:exercise.evitarNoPlano'), Icon: Ban }
             ].map(({ value, label, Icon }) => (
               <button
                 key={value}
@@ -349,7 +349,7 @@ export default function ExerciseModal({ exercise, onClose }) {
           </div>
           {preference && (
             <p className="text-[11px] text-zinc-400 text-center">
-              {preference === 'favorite' ? 'O plano passa a preferir este exercício.' : 'O plano troca este exercício por um equivalente.'} Vale na próxima atualização do plano.
+              {tr('workout:exercise.valeNaProximaAtualizacao', { value: preference === 'favorite' ? tr('workout:exercise.oPlanoPassaA') : tr('workout:exercise.oPlanoTrocaEste') })}
             </p>
           )}
           <button
@@ -357,7 +357,7 @@ export default function ExerciseModal({ exercise, onClose }) {
             onClick={onClose}
             className="w-full min-h-[48px] py-3.5 rounded-full bg-primary text-app hover:bg-primary-hover font-bold text-sm transition-colors active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
           >
-            <span>Executar com Técnica Perfeita</span>
+            <span>{tr('workout:exercise.executarComTecnicaPerfeita')}</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>

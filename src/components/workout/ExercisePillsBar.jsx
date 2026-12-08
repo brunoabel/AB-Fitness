@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, Plus } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 /** Seleção numérica limpa entre exercícios sem repetir o nome exibido logo abaixo. */
 export default function ExercisePillsBar({
@@ -28,9 +29,9 @@ export default function ExercisePillsBar({
               onSelectExercise(ex.id);
               triggerHaptic(8);
             }}
-            aria-label={`${ex.name} (${doneCount}/${sets.length} séries)`}
+            aria-label={tr('workout:pills.series', { name: ex.name, doneCount: doneCount, length: sets.length })}
             aria-current={isCurrent ? 'step' : undefined}
-            title={`${ex.name} · ${doneCount}/${sets.length} séries`}
+            title={tr('workout:pills.series2', { name: ex.name, doneCount: doneCount, length: sets.length })}
             className={`tap-44 w-9 h-9 rounded-full border text-xs font-display font-semibold tabular-nums transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.95] shrink-0 flex items-center justify-center cursor-pointer touch-manipulation ${
               isCurrent
                 ? 'bg-accent text-white border-accent-hover'
@@ -50,8 +51,8 @@ export default function ExercisePillsBar({
             triggerHaptic(8);
             onAddExercise();
           }}
-          aria-label="Adicionar exercício à sessão"
-          title="Adicionar exercício"
+          aria-label={tr('workout:pills.adicionarExercicioASessao')}
+          title={tr('workout:pills.adicionarExercicio')}
           className="tap-44 w-9 h-9 rounded-full border border-dashed border-white/[0.16] text-zinc-400 hover:text-white hover:border-white/30 active:scale-[0.95] transition-[color,border-color,transform] duration-150 shrink-0 flex items-center justify-center cursor-pointer touch-manipulation"
         >
           <Plus className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />
@@ -59,7 +60,7 @@ export default function ExercisePillsBar({
       )}
       {isExpressMode && (
         <span className="shrink-0 ml-auto px-2.5 py-1 rounded-full bg-accent/40 border border-accent-hover text-[11px] font-medium text-zinc-200">
-          Express 45s
+          {tr('workout:pills.express45s')}
         </span>
       )}
     </div>

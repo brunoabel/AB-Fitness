@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Trans } from 'react-i18next';
 import confetti from 'canvas-confetti';
 import { Check, Trophy, Trash2, Play, Square } from 'lucide-react';
 import {
@@ -18,6 +19,7 @@ import NumberField from './ui/NumberField';
 import RirPicker, { rirFromSet, rpeFromRir } from './workout/RirPicker';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { isBeginnerProfile } from './onboarding/profileSchema';
+import { tr } from '../i18n/tr.js';
 
 /**
  * SetRow — Linha de Série de Alta Ergonomia para Treino de Força e Isometria
@@ -392,7 +394,7 @@ export default function SetRow({
               type="button"
               onClick={cycleType}
               disabled={isDone}
-              aria-label={`Tipo de série: ${typeConfig.title}. Tocar para alternar`}
+              aria-label={tr('workout:setRow.tipoDeSerieTocar', { title: typeConfig.title })}
               className={`tap-44 w-9 h-9 rounded-lg flex items-center justify-center font-display font-semibold text-xs tabular-nums transition-transform active:scale-90 border cursor-pointer ${
                 currentType === 'N'
                   ? 'bg-transparent text-zinc-400 border-white/[0.08]'
@@ -402,14 +404,14 @@ export default function SetRow({
                       ? 'bg-violet-400/15 text-violet-300 border-violet-400/30'
                       : 'bg-red-400/15 text-red-400 border-red-400/30'
               }`}
-              title={`Tipo: ${typeConfig.title}. Toque para alternar (Normal, Aquecimento, Drop-set, Falha)`}
+              title={tr('workout:setRow.tipoToqueParaAlternar', { title: typeConfig.title })}
             >
               {typeConfig.label || displayIndex}
             </button>
           )}
 
           <span className="text-[11px] font-semibold text-zinc-400 mt-0.5 uppercase tracking-tighter truncate max-w-full">
-            {isSimpleMode ? 'Série' : (currentType === 'N' ? 'Série' : currentType === 'W' ? 'Aquec.' : currentType === 'D' ? 'Drop' : 'Falha')}
+            {isSimpleMode ? tr('workout:setRow.serie') : (currentType === 'N' ? tr('workout:setRow.serie') : currentType === 'W' ? tr('workout:setRow.aquec') : currentType === 'D' ? tr('workout:setRow.drop') : tr('workout:setRow.falha'))}
           </span>
         </div>
 
@@ -425,12 +427,12 @@ export default function SetRow({
           }`}
           title={
             prev 
-              ? `Última vez: ${prevHintLabel}. Toque para copiar.` 
-              : 'Sem registo anterior'
+              ? tr('workout:setRow.ultimaVezToquePara', { prevHintLabel: prevHintLabel }) 
+              : tr('workout:setRow.semRegistoAnterior')
           }
         >
           <span className="text-[11px] font-semibold uppercase tracking-wider block text-zinc-400">
-            Anterior
+            {tr('workout:setRow.anterior')}
           </span>
           <span className="text-xs font-semibold tabular-nums text-zinc-300">
             {prevHintLabel}
@@ -441,7 +443,7 @@ export default function SetRow({
         <div className="flex flex-col items-center justify-center">
           {isTimed && !allowsWeight ? (
             <div className="flex items-center justify-center w-full h-11 sm:h-12 rounded-lg bg-surface border border-white/[0.06] text-zinc-400 font-bold text-xs select-none">
-              Livre
+              {tr('workout:setRow.livre')}
             </div>
           ) : (
             <>
@@ -450,7 +452,7 @@ export default function SetRow({
                   type="button"
                   onClick={() => adjustWeight(-weightStep)}
                   disabled={isDone}
-                  aria-label={`Diminuir ${stepLabel} kg`}
+                  aria-label={tr('workout:setRow.diminuirKg', { stepLabel: stepLabel })}
                   className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-400 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
                   title={`-${stepLabel} kg`}
                 >
@@ -471,19 +473,19 @@ export default function SetRow({
                     }}
                     disabled={isDone}
                     invalid={invalidShake}
-                    ariaLabel={`Carga: ${set.weight || 'por preencher'} kg. Mantém premido para editar.`}
+                    ariaLabel={tr('workout:setRow.cargaKgMantemPremido', { value: set.weight || 'por preencher' })}
                   />
                   <span className="absolute right-1.5 top-4 text-[11px] font-semibold text-zinc-400 pointer-events-none">
-                    {isTimed ? '+kg' : 'kg'}
+                    {isTimed ? tr('workout:setRow.kg') : 'kg'}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => adjustWeight(weightStep)}
                   disabled={isDone}
-                  aria-label={`Aumentar ${stepLabel} kg`}
+                  aria-label={tr('workout:setRow.aumentarKg', { stepLabel: stepLabel })}
                   className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-400 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
-                  title={`+${stepLabel} kg`}
+                  title={tr('workout:setRow.kg2', { stepLabel: stepLabel })}
                 >
                   +
                 </button>
@@ -494,7 +496,7 @@ export default function SetRow({
                 <button
                   type="button"
                   onClick={() => adjustWeight(-weightStep)}
-                  aria-label={`Diminuir ${stepLabel} kg`}
+                  aria-label={tr('workout:setRow.diminuirKg', { stepLabel: stepLabel })}
                   className="flex-1 h-11 rounded-lg text-xs font-bold tabular-nums text-zinc-400 active:scale-95 active:text-white transition-transform select-none touch-manipulation"
                 >
                   −{stepLabel}
@@ -502,7 +504,7 @@ export default function SetRow({
                 <button
                   type="button"
                   onClick={() => adjustWeight(weightStep)}
-                  aria-label={`Aumentar ${stepLabel} kg`}
+                  aria-label={tr('workout:setRow.aumentarKg', { stepLabel: stepLabel })}
                   className="flex-1 h-11 rounded-lg text-xs font-bold tabular-nums text-zinc-400 active:scale-95 active:text-white transition-transform select-none touch-manipulation"
                 >
                   +{stepLabel}
@@ -522,7 +524,7 @@ export default function SetRow({
                   onClick={() => adjustDuration(-5)}
                   disabled={isDone}
                   className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-500 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
-                  title="-5 segundos"
+                  title={tr('workout:setRow.t5Segundos')}
                 >
                   −
                 </button>
@@ -537,7 +539,7 @@ export default function SetRow({
                     onBlur={() => onFieldBlur?.()}
                     onCommit={(val) => onChange({ seconds: val, reps: val })}
                     disabled={isDone}
-                    ariaLabel={`Duração: ${currentDurationVal || 'por preencher'} segundos. Mantém premido para editar.`}
+                    ariaLabel={tr('workout:setRow.duracaoSegundosMantemPremido', { value: currentDurationVal || 'por preencher' })}
                   />
                   <span className="absolute right-2 top-4 text-[11px] font-semibold text-zinc-500 pointer-events-none">
                     s
@@ -548,7 +550,7 @@ export default function SetRow({
                   onClick={() => adjustDuration(5)}
                   disabled={isDone}
                   className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-500 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
-                  title="+5 segundos"
+                  title={tr('workout:setRow.t5Segundos2')}
                 >
                   +
                 </button>
@@ -559,7 +561,7 @@ export default function SetRow({
                 <button
                   type="button"
                   onClick={() => adjustDuration(-15)}
-                  aria-label="Diminuir 15 segundos"
+                  aria-label={tr('workout:setRow.diminuir15Segundos')}
                   className="flex-1 h-11 rounded-lg text-xs font-bold tabular-nums text-zinc-400 active:scale-95 active:text-white transition-transform select-none touch-manipulation"
                 >
                   −15s
@@ -567,7 +569,7 @@ export default function SetRow({
                 <button
                   type="button"
                   onClick={() => adjustDuration(15)}
-                  aria-label="Aumentar 15 segundos"
+                  aria-label={tr('workout:setRow.aumentar15Segundos')}
                   className="flex-1 h-11 rounded-lg text-xs font-bold tabular-nums text-zinc-400 active:scale-95 active:text-white transition-transform select-none touch-manipulation"
                 >
                   +15s
@@ -582,7 +584,7 @@ export default function SetRow({
                   onClick={() => adjustReps(-1)}
                   disabled={isDone}
                   className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-500 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
-                  title="-1 rep"
+                  title={tr('workout:setRow.t1Rep')}
                 >
                   −
                 </button>
@@ -596,7 +598,7 @@ export default function SetRow({
                     onBlur={() => onFieldBlur?.()}
                     onCommit={(val) => onChange({ reps: val })}
                     disabled={isDone}
-                    ariaLabel={`Repetições: ${set.reps || 'por preencher'}. Mantém premido para editar.`}
+                    ariaLabel={tr('workout:setRow.repeticoesMantemPremidoPara', { value: set.reps || 'por preencher' })}
                   />
                 </div>
                 <button
@@ -604,7 +606,7 @@ export default function SetRow({
                   onClick={() => adjustReps(1)}
                   disabled={isDone}
                   className="hidden sm:flex w-7 h-10 items-center justify-center rounded text-zinc-500 hover:text-white text-base font-bold active:scale-90 transition-transform cursor-pointer disabled:opacity-20"
-                  title="+1 rep"
+                  title={tr('workout:setRow.t1Rep2')}
                 >
                   +
                 </button>
@@ -615,7 +617,7 @@ export default function SetRow({
                 <button
                   type="button"
                   onClick={() => adjustReps(-1)}
-                  aria-label="Diminuir 1 repetição"
+                  aria-label={tr('workout:setRow.diminuir1Repeticao')}
                   className="flex-1 h-11 rounded-lg text-xs font-bold tabular-nums text-zinc-400 active:scale-95 active:text-white transition-transform select-none touch-manipulation"
                 >
                   −1
@@ -623,7 +625,7 @@ export default function SetRow({
                 <button
                   type="button"
                   onClick={() => adjustReps(1)}
-                  aria-label="Aumentar 1 repetição"
+                  aria-label={tr('workout:setRow.aumentar1Repeticao')}
                   className="flex-1 h-11 rounded-lg text-xs font-bold tabular-nums text-zinc-400 active:scale-95 active:text-white transition-transform select-none touch-manipulation"
                 >
                   +1
@@ -640,7 +642,7 @@ export default function SetRow({
             type="button"
             onClick={toggleDone}
             data-on={isDone}
-            aria-label={isDone ? 'Desmarcar série' : 'Concluir série e iniciar descanso'}
+            aria-label={isDone ? tr('workout:setRow.desmarcarSerie') : tr('workout:setRow.concluirSerieEIniciar')}
             className={`w-11 h-11 rounded-full flex items-center justify-center transition-[background-color,border-color,color,transform] duration-150 ease-out cursor-pointer active:scale-95 border select-none ${
               isDone
                 ? 'bg-accent text-white border-accent-hover font-semibold'
@@ -661,9 +663,9 @@ export default function SetRow({
               type="button"
               onClick={applyPreviousValues}
               className="sm:hidden flex items-center gap-1 min-h-[44px] px-2 -ml-1 rounded-md text-zinc-400 active:bg-white/[0.04] tabular-nums select-none touch-manipulation"
-              aria-label={`Copiar última vez: ${prevHintLabel}`}
+              aria-label={tr('workout:setRow.copiarUltimaVez', { prevHintLabel: prevHintLabel })}
             >
-              <span className="uppercase tracking-wider font-semibold">Ant.</span>
+              <span className="uppercase tracking-wider font-semibold">{tr('workout:setRow.ant')}</span>
               <strong className="text-zinc-200 font-semibold">{prevHintLabel}</strong>
             </button>
           )}
@@ -672,7 +674,7 @@ export default function SetRow({
           {isPR && (
             <span className="flex items-center gap-1 font-bold text-white bg-accent/70 px-1.5 py-0.5 rounded border border-accent-hover uppercase tracking-wider">
               <Trophy className="w-3 h-3 stroke-[2.5]" />
-              <span>{isSimpleMode ? 'Novo recorde' : 'Novo PR'}</span>
+              <span>{isSimpleMode ? tr('workout:setRow.novoRecorde') : tr('workout:setRow.novoPr')}</span>
             </span>
           )}
 
@@ -688,7 +690,7 @@ export default function SetRow({
                       ? 'bg-accent/60 text-white border border-accent-hover'
                       : 'text-zinc-400 hover:text-white'
                   }`}
-                  title={isHoldingTimer ? "Parar cronómetro de isometria" : "Iniciar cronómetro de isometria ao vivo"}
+                  title={isHoldingTimer ? tr('workout:setRow.pararCronometroDeIsometria') : tr('workout:setRow.iniciarCronometroDeIsometria')}
                 >
                   {isHoldingTimer ? (
                     <>
@@ -698,19 +700,19 @@ export default function SetRow({
                   ) : (
                     <>
                       <Play className="w-2.5 h-2.5 fill-zinc-300 text-zinc-300" />
-                      <span>Cronometrar</span>
+                      <span>{tr('workout:setRow.cronometrar')}</span>
                     </>
                   )}
                 </button>
               )}
               <span className="text-zinc-400 font-medium tabular-nums">
-                Duração: <strong className="text-zinc-200 font-semibold">{formatDurationSeconds(currentDurationVal || defaultDuration)}</strong>
+                <Trans i18nKey="workout:setRow.duracaoC0C0" values={{ durationSeconds: formatDurationSeconds(currentDurationVal || defaultDuration) }} components={{ c0: <strong className="text-zinc-200 font-semibold" /> }} />
               </span>
             </div>
           ) : (
             currentE1RM && !isSimpleMode && (
               <span className="text-zinc-400 font-medium tabular-nums">
-                1RM est.: <strong className="text-zinc-200 font-semibold">{currentE1RM} kg</strong>
+                <Trans i18nKey="workout:setRow.t1rmEstC0C0" values={{ tr: tr('workout:setRow.kg3', { currentE1RM }) }} components={{ c0: <strong className="text-zinc-200 font-semibold" /> }} />
               </span>
             )
           )}
@@ -722,10 +724,10 @@ export default function SetRow({
             type="button"
             onClick={onRemove}
             className="tap-44 text-zinc-400 hover:text-red-400 p-1 flex items-center gap-1 transition-colors cursor-pointer"
-            title="Eliminar série"
+            title={tr('workout:setRow.eliminarSerie')}
           >
             <Trash2 className="w-3 h-3 stroke-[1.8]" aria-hidden="true" />
-            <span>Eliminar</span>
+            <span>{tr('workout:setRow.eliminar')}</span>
           </button>
         )}
       </div>
@@ -735,7 +737,7 @@ export default function SetRow({
         <div className="mt-2 px-1">
           <RirPicker
             compact
-            label="Quantas mais conseguias?"
+            label={tr('workout:setRow.quantasMaisConseguias')}
             value={rirFromSet(set)}
             target={Number.isFinite(Number(exercise?.targetRir)) ? Number(exercise.targetRir) : null}
             onChange={(rir) => onChange({ rpe: rpeFromRir(rir) })}

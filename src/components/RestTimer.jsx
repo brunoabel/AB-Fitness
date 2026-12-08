@@ -15,6 +15,7 @@ import {
   announceRestStart
 } from '../utils/speech';
 import { restEndLine, restStartLine } from '../utils/liftingVoice';
+import { tr } from '../i18n/tr.js';
 
 // Física de mola nativa da Apple: compacta ↔ expandida, snappy e com ligeiro overshoot
 const ISLAND_SPRING = { type: 'spring', stiffness: 500, damping: 32 };
@@ -502,7 +503,7 @@ export default function RestTimer({
             }}
             role="button"
             tabIndex={0}
-            aria-label={islandExpanded ? 'Recolher descanso' : 'Expandir descanso'}
+            aria-label={islandExpanded ? tr('workout:rest.recolherDescanso') : tr('workout:rest.expandirDescanso')}
             transition={ISLAND_SPRING}
             className={`overflow-hidden bg-black border border-white/[0.14] shadow-[0_10px_30px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.14)] cursor-pointer select-none ${
               islandExpanded ? 'w-[300px] rounded-[28px]' : 'w-[192px] rounded-full'
@@ -530,7 +531,7 @@ export default function RestTimer({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-baseline gap-1.5">
                         <span className="font-mono text-[22px] font-bold tabular-nums text-white leading-none">{formatTime(timeLeft)}</span>
-                        <span className="text-[11px] text-white/50 font-medium">Descanso</span>
+                        <span className="text-[11px] text-white/50 font-medium">{tr('workout:rest.descanso')}</span>
                       </div>
                       {(nextSetInfo || exerciseName) && (
                         <p className="text-[12px] text-white/55 truncate mt-0.5">{nextSetInfo || exerciseName}</p>
@@ -549,7 +550,7 @@ export default function RestTimer({
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); finishNow(); }}
-                      aria-label="Terminar descanso agora"
+                      aria-label={tr('workout:rest.terminarDescansoAgora')}
                       className="min-h-[36px] min-w-[36px] px-3 rounded-full bg-white/10 hover:bg-white/15 text-white flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                     >
                       <SkipForward className="w-4 h-4 fill-current" />
@@ -579,7 +580,7 @@ export default function RestTimer({
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); addTime(15); }}
-                    aria-label="Adicionar 15 segundos de descanso"
+                    aria-label={tr('workout:rest.adicionar15SegundosDe')}
                     className="shrink-0 w-11 h-11 -my-1 rounded-full bg-white/10 hover:bg-white/15 text-white text-[11px] font-bold tabular-nums touch-manipulation active:scale-[0.94] transition-[background-color,transform] duration-150 cursor-pointer flex items-center justify-center"
                   >
                     +15
@@ -610,10 +611,10 @@ export default function RestTimer({
                 <Bell className="w-4 h-4 text-white shrink-0" strokeWidth={1.75} aria-hidden="true" />
                 <div className="min-w-0">
                   <strong className="block text-xs font-semibold leading-tight text-white">
-                    Descanso concluído
+                    {tr('workout:rest.descansoConcluido')}
                   </strong>
                   <span className="text-[11px] text-zinc-300 font-normal block truncate" aria-live="polite">
-                    {overdueSeconds >= 5 ? `Há ${overdueLabel}` : 'Próxima série'}
+                    {overdueSeconds >= 5 ? tr('workout:rest.ha', { overdueLabel: overdueLabel }) : tr('workout:rest.proximaSerie')}
                   </span>
                 </div>
               </div>
@@ -622,7 +623,7 @@ export default function RestTimer({
                 onClick={() => setIsAlerting(false)}
                 className="px-4 py-2 bg-primary text-app text-xs font-semibold rounded-full hover:bg-zinc-200 glass-btn-primary cursor-pointer shrink-0 min-h-[44px]"
               >
-                Pronto
+                {tr('workout:rest.pronto')}
               </button>
             </div>
           </div>
@@ -642,7 +643,7 @@ export default function RestTimer({
                       ? 'bg-white text-black border border-white hover:bg-zinc-200 active:scale-[0.95] transition-[background-color,transform] duration-150 ease-out'
                       : 'glass-btn text-zinc-100'
                   }`}
-                  aria-label={isActive ? 'Pausar descanso' : 'Retomar descanso'}
+                  aria-label={isActive ? tr('workout:rest.pausarDescanso') : tr('workout:rest.retomarDescanso')}
                 >
                   {isActive ? (
                     <Pause className="w-4 h-4 fill-current" aria-hidden="true" />
@@ -671,7 +672,7 @@ export default function RestTimer({
 
                 <div className="min-w-0">
                   <span className="text-[11px] font-medium text-zinc-400 block leading-none mb-1">
-                    {isActive ? 'Descanso' : 'Em pausa'}
+                    {isActive ? tr('workout:rest.descanso') : tr('workout:rest.emPausa')}
                   </span>
                   <div className="flex items-baseline gap-1.5 leading-none">
                     <span className="font-display text-2xl font-bold tracking-[-0.02em] text-white tabular-nums">
@@ -691,7 +692,7 @@ export default function RestTimer({
                     type="button"
                     onClick={() => addTime(15)}
                     className="px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] text-zinc-100 text-xs font-semibold tabular-nums touch-manipulation active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out cursor-pointer min-h-[44px]"
-                    title="+15 segundos"
+                    title={tr('workout:rest.t15Segundos')}
                   >
                     +15s
                   </button>
@@ -701,8 +702,8 @@ export default function RestTimer({
                   type="button"
                   onClick={resetTimer}
                   className="tap-44 p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] active:scale-[0.95] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer"
-                  title="Parar e ocultar temporizador"
-                  aria-label="Ocultar temporizador"
+                  title={tr('workout:rest.pararEOcultarTemporizador')}
+                  aria-label={tr('workout:rest.ocultarTemporizador')}
                 >
                   <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                 </button>
@@ -712,7 +713,7 @@ export default function RestTimer({
                   onClick={() => setIsExpanded(!isExpanded)}
                   aria-expanded={isExpanded}
                   className="tap-44 p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] active:scale-[0.95] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer"
-                  aria-label={isExpanded ? 'Fechar tempos de descanso' : 'Tempos de descanso'}
+                  aria-label={isExpanded ? tr('workout:rest.fecharTemposDeDescanso') : tr('workout:rest.temposDeDescanso')}
                 >
                   {isExpanded ? (
                     <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -728,7 +729,7 @@ export default function RestTimer({
               <div className="px-4 pb-3.5 pt-2 border-t border-white/[0.06] space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-medium text-zinc-400">
-                    Tempo de descanso
+                    {tr('workout:rest.tempoDeDescanso')}
                   </span>
                   {isSpeechSupported() && (
                     <button
@@ -752,7 +753,7 @@ export default function RestTimer({
                       ) : (
                         <VolumeX className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                       )}
-                      <span>Voz {restVoiceEnabled ? 'ativa' : 'desligada'}</span>
+                      <span>{tr('workout:rest.voz', { value: restVoiceEnabled ? tr('workout:rest.ativa') : tr('workout:rest.desligada') })}</span>
                     </button>
                   )}
                 </div>
@@ -785,10 +786,10 @@ export default function RestTimer({
               type="button"
               onClick={toggleTimer}
               className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full glass-btn text-zinc-100 hover:text-white text-xs font-semibold cursor-pointer select-none"
-              title="Iniciar descanso"
+              title={tr('workout:rest.iniciarDescanso')}
             >
               <Play className="w-3 h-3 text-white fill-current" aria-hidden="true" />
-              <span>Descanso</span>
+              <span>{tr('workout:rest.descanso')}</span>
               <span className="font-display tabular-nums text-zinc-400 font-normal">{formatTime(totalSeconds)}</span>
             </button>
           </div>

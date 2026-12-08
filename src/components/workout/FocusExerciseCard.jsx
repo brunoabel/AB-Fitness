@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import {
@@ -42,12 +43,13 @@ import { isBeginnerProfile } from '../onboarding/profileSchema';
 
 import { displayLabel } from '../../utils/displayLabel.js';
 import { useOverlay } from '../../hooks/useOverlay';
+import { tr } from '../../i18n/tr.js';
 const HUMAN_HINT_LABEL = {
-  OVERLOAD: 'Meta de hoje: Subir carga',
-  REP_BUMP: 'Meta de hoje: +1 repetição',
-  MAINTAIN: 'Meta de hoje: Consolidar carga',
+  OVERLOAD: tr('workout:focus.metaDeHojeSubir'),
+  REP_BUMP: tr('workout:focus.metaDeHoje1'),
+  MAINTAIN: tr('workout:focus.metaDeHojeConsolidar'),
   DELOAD: 'Ajuste: Aliviar carga (-5%)',
-  MESO_DELOAD: 'Semana de deload: carga a 90%'
+  MESO_DELOAD: tr('workout:focus.semanaDeDeloadCarga')
 };
 
 const isEmpty = (v) => v === '' || v === null || v === undefined || Number.isNaN(Number(v));
@@ -395,7 +397,7 @@ export default function FocusExerciseCard({
   const showActionableHint = Boolean(progressionHint && progressionHint.type !== 'MAINTAIN');
   const hintMicroLabel = showActionableHint
     ? (progressionHint.suggestedWeight > 0 && progressionHint.suggestedReps
-        ? `Sugerido: ${progressionHint.suggestedWeight} kg × ${progressionHint.suggestedReps}`
+        ? tr('workout:focus.sugeridoKg', { suggestedWeight: progressionHint.suggestedWeight, suggestedReps: progressionHint.suggestedReps })
         : HUMAN_HINT_LABEL[progressionHint.type] || progressionHint.badge)
     : '';
   const currentRir = rirSetIdx !== -1 ? rirFromSet(sets[rirSetIdx]) : null;
@@ -474,8 +476,8 @@ export default function FocusExerciseCard({
               triggerHaptic(8);
             }}
             aria-expanded={showVideo}
-            aria-label={showVideo ? 'Ocultar vídeo de execução' : 'Ver vídeo de execução'}
-            title={showVideo ? 'Ocultar vídeo de execução' : 'Ver vídeo de execução'}
+            aria-label={showVideo ? tr('workout:focus.ocultarVideoDeExecucao') : tr('workout:focus.verVideoDeExecucao')}
+            title={showVideo ? tr('workout:focus.ocultarVideoDeExecucao') : tr('workout:focus.verVideoDeExecucao')}
             className={`w-11 h-11 rounded-full cursor-pointer flex items-center justify-center ${
               showVideo
                 ? 'bg-white text-black border border-white active:scale-[0.95] transition-transform duration-150 ease-out'
@@ -491,8 +493,8 @@ export default function FocusExerciseCard({
               setShowMoreSheet(true);
               triggerHaptic(8);
             }}
-            aria-label="Mais ferramentas do exercício"
-            title="Ferramentas e opções"
+            aria-label={tr('workout:focus.maisFerramentasDoExercicio')}
+            title={tr('workout:focus.ferramentasEOpcoes')}
             className="w-11 h-11 rounded-full glass-btn text-zinc-200 hover:text-white cursor-pointer flex items-center justify-center"
           >
             <MoreHorizontal className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
@@ -524,7 +526,7 @@ export default function FocusExerciseCard({
       {/* 3. NOTA TÉCNICA DO TREINADOR (LINHA SILENCIOSA) */}
       {exercise.notes && (
         <div className="border-l-2 border-accent-hover pl-3 py-0.5 text-xs text-zinc-400 leading-relaxed">
-          <strong className="text-zinc-200 font-semibold">Nota do treinador:</strong> {exercise.notes}
+          <strong className="text-zinc-200 font-semibold">{tr('workout:focus.notaDoTreinador')}</strong> {exercise.notes}
         </div>
       )}
 
@@ -533,9 +535,9 @@ export default function FocusExerciseCard({
         <div className="rounded-[28px] bg-surface-2/65 border border-white/[0.08] border-t-white/[0.14] p-6 text-center space-y-3.5">
           <p className="inline-flex items-center gap-2 text-sm font-semibold text-white">
             <Check className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
-            Séries concluídas
+            {tr('workout:focus.seriesConcluidas')}
           </p>
-          <p className="text-xs text-zinc-400">Toca numa série abaixo para ajustar.</p>
+          <p className="text-xs text-zinc-400">{tr('workout:focus.tocaNumaSerieAbaixo')}</p>
           {onNextExercise && (
             <button
               type="button"
@@ -545,7 +547,7 @@ export default function FocusExerciseCard({
               }}
               className="w-full py-3.5 rounded-full bg-primary text-app hover:bg-zinc-200 glass-btn-primary font-semibold text-[15px] cursor-pointer min-h-[54px]"
             >
-              {isLastExercise ? 'Concluir treino' : 'Próximo exercício'}
+              {isLastExercise ? tr('workout:focus.concluirTreino') : tr('workout:focus.proximoExercicio')}
             </button>
           )}
         </div>
@@ -569,18 +571,18 @@ export default function FocusExerciseCard({
                         type="button"
                         onClick={cycleSetType}
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-white tabular-nums cursor-pointer tap-44 hover:text-zinc-200 transition-colors"
-                        title={`Tipo: ${activeTypeConfig.title} (toca para alternar)`}
+                        title={tr('workout:focus.tipoTocaParaAlternar', { title: activeTypeConfig.title })}
                       >
-                        <span>Série {labels[activeIdx]} de {sets.length}</span>
+                        <span>{tr('workout:focus.serieDe', { value: labels[activeIdx], length: sets.length })}</span>
                         {activeType !== 'N' && (
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/[0.08] text-zinc-200">
-                            {activeType === 'W' ? 'Aquec.' : activeType === 'D' ? 'Drop' : 'Falha'}
+                            {activeType === 'W' ? tr('workout:focus.aquec') : activeType === 'D' ? tr('workout:focus.drop') : tr('workout:focus.falha')}
                           </span>
                         )}
                       </button>
                     ) : (
                       <span className="text-xs font-semibold text-white tabular-nums">
-                        Série {labels[activeIdx]} de {sets.length}
+                        {tr('workout:focus.serieDe', { value: labels[activeIdx], length: sets.length })}
                       </span>
                     )}
                   </div>
@@ -591,7 +593,7 @@ export default function FocusExerciseCard({
                       onClick={applyPreviousToActive}
                       className="text-[11px] font-medium text-zinc-400 hover:text-white tabular-nums cursor-pointer active:scale-[0.98] transition-colors tap-44"
                     >
-                      Ant. {formatPrevLabel(activePrev)}
+                      {tr('workout:focus.ant', { prevLabel: formatPrevLabel(activePrev) })}
                     </button>
                   )}
                 </div>
@@ -617,11 +619,11 @@ export default function FocusExerciseCard({
                   {/* Coluna Carga */}
                   <div className="flex flex-col items-center space-y-2 pr-2">
                     <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
-                      {isTimed && !allowsWeight ? 'Modalidade' : `Carga · ${isTimed ? '+kg' : 'kg'}`}
+                      {isTimed && !allowsWeight ? tr('workout:focus.modalidade') : tr('workout:focus.carga', { value: isTimed ? tr('workout:focus.kg') : 'kg' })}
                     </span>
                     {isTimed && !allowsWeight ? (
                       <div className="h-14 flex items-center justify-center text-lg font-display font-semibold text-zinc-300">
-                        Peso Livre
+                        {tr('workout:focus.pesoLivre')}
                       </div>
                     ) : (
                       <div className="flex items-center justify-center gap-0.5 w-full">
@@ -629,7 +631,7 @@ export default function FocusExerciseCard({
                           type="button"
                           onClick={() => adjustWeight(-weightStep)}
                           disabled={activeIsDone}
-                          aria-label={`Diminuir ${String(weightStep).replace('.', ',')} kg`}
+                          aria-label={tr('workout:focus.diminuirKg', { value: String(weightStep).replace('.', ',') })}
                           className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                         >
                           <Minus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
@@ -652,7 +654,7 @@ export default function FocusExerciseCard({
                             setInvalidWeight(false);
                             onSetUpdate(exercise.id, activeIdx, { weight: e.target.value });
                           }}
-                          aria-label="Carga em quilogramas"
+                          aria-label={tr('workout:focus.cargaEmQuilogramas')}
                           className={`w-full max-w-[96px] h-14 bg-transparent text-center font-display text-[44px] sm:text-5xl font-bold tracking-tight tabular-nums text-white placeholder:text-zinc-600 focus:outline-none rounded-xl ${
                             invalidWeight ? 'ring-2 ring-red-500' : 'focus:bg-white/[0.04]'
                           }`}
@@ -661,7 +663,7 @@ export default function FocusExerciseCard({
                           type="button"
                           onClick={() => adjustWeight(weightStep)}
                           disabled={activeIsDone}
-                          aria-label={`Aumentar ${String(weightStep).replace('.', ',')} kg`}
+                          aria-label={tr('workout:focus.aumentarKg', { value: String(weightStep).replace('.', ',') })}
                           className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                         >
                           <Plus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
@@ -673,7 +675,7 @@ export default function FocusExerciseCard({
                   {/* Coluna Reps ou Tempo */}
                   <div className="flex flex-col items-center space-y-2 pl-2">
                     <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-zinc-400">
-                      {isTimed ? 'Tempo · seg' : repTargetLabel ? `Reps · alvo ${repTargetLabel}` : 'Repetições'}
+                      {isTimed ? tr('workout:focus.tempoSeg') : repTargetLabel ? tr('workout:focus.repsAlvo', { repTargetLabel: repTargetLabel }) : tr('workout:focus.repeticoes')}
                     </span>
                     {isTimed ? (
                       <div className="flex flex-col items-center gap-1.5 w-full">
@@ -682,7 +684,7 @@ export default function FocusExerciseCard({
                             type="button"
                             onClick={() => adjustDuration(-5)}
                             disabled={activeIsDone}
-                            aria-label="Diminuir 5 segundos"
+                            aria-label={tr('workout:focus.diminuir5Segundos')}
                             className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                           >
                             <Minus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
@@ -711,14 +713,14 @@ export default function FocusExerciseCard({
                                 reps: e.target.value
                               })
                             }
-                            aria-label="Duração em segundos"
+                            aria-label={tr('workout:focus.duracaoEmSegundos')}
                             className="w-full max-w-[96px] h-14 bg-transparent text-center font-display text-[44px] sm:text-5xl font-bold tracking-tight tabular-nums text-white placeholder:text-zinc-600 focus:outline-none focus:bg-white/[0.04] rounded-xl"
                           />
                           <button
                             type="button"
                             onClick={() => adjustDuration(5)}
                             disabled={activeIsDone}
-                            aria-label="Aumentar 5 segundos"
+                            aria-label={tr('workout:focus.aumentar5Segundos')}
                             className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                           >
                             <Plus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
@@ -738,12 +740,12 @@ export default function FocusExerciseCard({
                             {isHoldingTimer ? (
                               <>
                                 <Square className="w-2.5 h-2.5 fill-white" aria-hidden="true" />
-                                <span className="tabular-nums">{holdTimerSeconds}s · Parar</span>
+                                <span className="tabular-nums">{tr('workout:focus.sParar', { holdTimerSeconds })}</span>
                               </>
                             ) : (
                               <>
                                 <Play className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
-                                <span>Cronometrar</span>
+                                <span>{tr('workout:focus.cronometrar')}</span>
                               </>
                             )}
                           </button>
@@ -755,7 +757,7 @@ export default function FocusExerciseCard({
                           type="button"
                           onClick={() => adjustReps(-1)}
                           disabled={activeIsDone}
-                          aria-label="Diminuir 1 repetição"
+                          aria-label={tr('workout:focus.diminuir1Repeticao')}
                           className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                         >
                           <Minus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
@@ -772,14 +774,14 @@ export default function FocusExerciseCard({
                           onFocus={(e) => notifyFieldFocus('reps', e)}
                           onBlur={() => onFieldBlur?.()}
                           onChange={(e) => onSetUpdate(exercise.id, activeIdx, { reps: e.target.value })}
-                          aria-label="Repetições"
+                          aria-label={tr('workout:focus.repeticoes')}
                           className="w-full max-w-[96px] h-14 bg-transparent text-center font-display text-[44px] sm:text-5xl font-bold tracking-tight tabular-nums text-white placeholder:text-zinc-600 focus:outline-none focus:bg-white/[0.04] rounded-xl"
                         />
                         <button
                           type="button"
                           onClick={() => adjustReps(1)}
                           disabled={activeIsDone}
-                          aria-label="Aumentar 1 repetição"
+                          aria-label={tr('workout:focus.aumentar1Repeticao')}
                           className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                         >
                           <Plus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
@@ -802,8 +804,8 @@ export default function FocusExerciseCard({
                   <Check className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
                   <span>
                     {activeIsDone
-                      ? `Desmarcar série ${labels[activeIdx]}`
-                      : `Concluir série ${labels[activeIdx]}`}
+                      ? tr('workout:focus.desmarcarSerie', { value: labels[activeIdx] })
+                      : tr('workout:focus.concluirSerie', { value: labels[activeIdx] })}
                   </span>
                 </button>
               </motion.div>
@@ -817,7 +819,7 @@ export default function FocusExerciseCard({
           {showCollapsedRir ? (
             <div className="px-1 flex items-center justify-between gap-2 text-xs">
               <span className="text-zinc-400 tabular-nums">
-                Série {labels[rirSetIdx]} · Reserva: <strong className="text-white font-semibold">{currentRir}</strong> reps
+                <Trans i18nKey="workout:focus.serieReservaC0C0" values={{ value: labels[rirSetIdx], currentRir }} components={{ c0: <strong className="text-white font-semibold" /> }} />
               </span>
               <button
                 type="button"
@@ -827,12 +829,12 @@ export default function FocusExerciseCard({
                 }}
                 className="min-h-[44px] inline-flex items-center text-zinc-400 hover:text-white font-medium cursor-pointer py-1 px-2"
               >
-                Alterar
+                {tr('workout:focus.alterar')}
               </button>
             </div>
           ) : (
             <RirPicker
-              label={`Série ${labels[rirSetIdx]}: quantas reps mais conseguias fazer?`}
+              label={tr('workout:focus.serieQuantasRepsMais', { value: labels[rirSetIdx] })}
               value={currentRir}
               target={Number.isFinite(Number(exercise.targetRir)) ? Number(exercise.targetRir) : null}
               onChange={(rir) => {
@@ -848,10 +850,10 @@ export default function FocusExerciseCard({
       <div className="space-y-1.5">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
-            Séries
+            {tr('workout:focus.series')}
           </span>
           <span className="text-[11px] text-zinc-400 tabular-nums">
-            Descanso {formatRest(exercise.restTime || 60)}
+            {tr('workout:focus.descanso', { rest: formatRest(exercise.restTime || 60) })}
           </span>
         </div>
 
@@ -884,7 +886,7 @@ export default function FocusExerciseCard({
                   ? formatPrevLabel(rowPrev)
                   : `${formatDurationSeconds(defaultDuration)}`
               : planWeight > 0 && planReps
-                ? `${planWeight} kg × ${planReps}`
+                ? tr('workout:focus.kg2', { planWeight: planWeight, planReps: planReps })
                 : planReps
                   ? `${planReps} reps`
                   : 'A preencher';
@@ -920,13 +922,13 @@ export default function FocusExerciseCard({
                   </span>
                   {!isSimpleMode && rowType !== 'N' && (
                     <span className="px-1.5 py-0.5 rounded bg-white/[0.06] text-[10px] font-semibold text-zinc-300">
-                      {rowType === 'W' ? 'Aquec.' : rowType === 'D' ? 'Drop' : 'Falha'}
+                      {rowType === 'W' ? tr('workout:focus.aquec') : rowType === 'D' ? tr('workout:focus.drop') : tr('workout:focus.falha')}
                     </span>
                   )}
                   {isRowPR && (
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-accent/60 border border-accent-hover text-[10px] font-semibold text-white">
                       <Trophy className="w-2.5 h-2.5" aria-hidden="true" />
-                      <span>PR</span>
+                      <span>{tr('workout:focus.pr')}</span>
                     </span>
                   )}
                 </div>
@@ -945,7 +947,7 @@ export default function FocusExerciseCard({
                     e.stopPropagation();
                     handleToggleSetDone(idx, e);
                   }}
-                  aria-label={isRowDone ? `Desmarcar série ${labels[idx]}` : `Concluir série ${labels[idx]}`}
+                  aria-label={isRowDone ? tr('workout:focus.desmarcarSerie', { value: labels[idx] }) : tr('workout:focus.concluirSerie', { value: labels[idx] })}
                   className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center cursor-pointer"
                 >
                   <span
@@ -972,7 +974,7 @@ export default function FocusExerciseCard({
             className="w-full min-h-[48px] px-4 py-2.5 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.03] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2]" aria-hidden="true" />
-            <span>Adicionar série</span>
+            <span>{tr('workout:focus.adicionarSerie')}</span>
           </button>
         </div>
       </div>
@@ -991,7 +993,7 @@ export default function FocusExerciseCard({
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label={`Ferramentas para ${exercise.name}`}
+              aria-label={tr('workout:focus.ferramentasPara', { name: exercise.name })}
               initial={{ y: reducedMotion ? 0 : 28, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: reducedMotion ? 0 : 20, opacity: 0 }}
@@ -1002,14 +1004,14 @@ export default function FocusExerciseCard({
               <div className="flex items-center justify-between pb-1">
                 <div className="min-w-0">
                   <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
-                    Ferramentas
+                    {tr('workout:focus.ferramentas')}
                   </span>
                   <h3 className="text-base font-bold text-white truncate">{exercise.name}</h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowMoreSheet(false)}
-                  aria-label="Fechar ferramentas"
+                  aria-label={tr('workout:focus.fecharFerramentas')}
                   className="p-2 rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                 >
                   <X className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />
@@ -1027,7 +1029,7 @@ export default function FocusExerciseCard({
                   className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-surface-3 border border-white/[0.06] text-left flex items-center gap-3 text-sm font-medium text-white cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
                 >
                   <BookOpen className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" aria-hidden="true" />
-                  <span>Ver guia técnico completo</span>
+                  <span>{tr('workout:focus.verGuiaTecnicoCompleto')}</span>
                 </button>
 
                 {!isTimed && (
@@ -1041,7 +1043,7 @@ export default function FocusExerciseCard({
                     className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-surface-3 border border-white/[0.06] text-left flex items-center gap-3 text-sm font-medium text-white cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
                   >
                     <Dumbbell className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" aria-hidden="true" />
-                    <span>Calculadora de anilhas ({latestWeight} kg)</span>
+                    <span>{tr('workout:focus.calculadoraDeAnilhasKg', { latestWeight })}</span>
                   </button>
                 )}
 
@@ -1056,7 +1058,7 @@ export default function FocusExerciseCard({
                     className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-surface-3 border border-white/[0.06] text-left flex items-center gap-3 text-sm font-medium text-white cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
                   >
                     <Shuffle className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" aria-hidden="true" />
-                    <span>Aparelho ocupado? Trocar exercício</span>
+                    <span>{tr('workout:focus.aparelhoOcupadoTrocarExercicio')}</span>
                   </button>
                 )}
 
@@ -1076,10 +1078,10 @@ export default function FocusExerciseCard({
                   >
                     <span className="flex items-center gap-3">
                       <Zap className="w-4 h-4 text-zinc-300 stroke-[1.75] shrink-0" />
-                      <span>Modo Express 30m (45s de descanso)</span>
+                      <span>{tr('workout:focus.modoExpress30m45s')}</span>
                     </span>
                     <span className="text-[11px] font-semibold text-zinc-300">
-                      {isExpressMode ? 'Ativo' : 'Desativado'}
+                      {isExpressMode ? tr('workout:focus.ativo') : tr('workout:focus.desativado')}
                     </span>
                   </button>
                 )}
@@ -1096,14 +1098,14 @@ export default function FocusExerciseCard({
                     className="w-full px-4 py-3 rounded-2xl bg-surface-2 hover:bg-rose-500/10 border border-white/[0.06] text-left flex items-center gap-3 text-sm font-medium text-rose-300 cursor-pointer active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out"
                   >
                     <Trash2 className="w-4 h-4 stroke-[1.75] shrink-0" />
-                    <span>Eliminar série {labels[activeIdx]}</span>
+                    <span>{tr('workout:focus.eliminarSerie', { value: labels[activeIdx] })}</span>
                   </button>
                 )}
               </div>
 
               {exercise.soccerBenefit && (
                 <div className="pt-2 border-t border-white/[0.06] text-xs text-zinc-300 leading-relaxed">
-                  <strong className="text-white font-semibold">Benefício atlético:</strong>{' '}
+                  <strong className="text-white font-semibold">{tr('workout:focus.beneficioAtletico')}</strong>{' '}
                   {exercise.soccerBenefit}
                 </div>
               )}

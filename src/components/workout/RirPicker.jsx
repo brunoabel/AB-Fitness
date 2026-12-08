@@ -1,5 +1,6 @@
 import React from 'react';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 const OPTIONS = [0, 1, 2, 3, 4];
 
@@ -13,12 +14,12 @@ export const rpeFromRir = (rir) => 10 - Math.min(4, Number(rir));
  * Registo de esforço de uma série concluída: quantas repetições ainda conseguia fazer.
  * Alimenta a progressão (dupla progressão com RIR). Sem resposta, a progressão não assume nenhum valor.
  */
-export default function RirPicker({ value = null, target = null, label = 'Quantas reps mais conseguias fazer?', onChange, compact = false }) {
+export default function RirPicker({ value = null, target = null, label = tr('workout:rir.quantasRepsMaisConseguias'), onChange, compact = false }) {
   return (
     <div className={compact ? 'flex items-center gap-2 flex-wrap' : 'space-y-2'}>
       <div className="flex items-baseline justify-between gap-2">
         <span className={`${compact ? 'text-[11px]' : 'text-xs'} font-semibold text-zinc-400`}>{label}</span>
-        {!compact && Number.isFinite(target) && <span className="text-[11px] text-zinc-400 tabular-nums">Alvo: {target}</span>}
+        {!compact && Number.isFinite(target) && <span className="text-[11px] text-zinc-400 tabular-nums">{tr('workout:rir.alvo', { target })}</span>}
       </div>
       <div role="radiogroup" aria-label={label} className="flex gap-1.5">
         {OPTIONS.map((rir) => {
