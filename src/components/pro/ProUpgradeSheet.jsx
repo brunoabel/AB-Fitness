@@ -12,7 +12,7 @@ import { useOverlay } from '../../hooks/useOverlay';
 import { isNativeApp } from '../../platform/native.js';
 import ProPlanPicker from './ProPlanPicker';
 import { useProOffer } from './useProOffer';
-import { REASON_TITLES, pillarsFor } from './proCopy';
+import { FREE_KEEPS, REASON_TITLES, pillarsFor } from './proCopy';
 
 // Plano Personal Trainer: o que o Trainer Hub já faz hoje (inclui tudo do PRO)
 const TRAINER_BENEFITS = [
@@ -89,14 +89,18 @@ export default function ProUpgradeSheet({ reason = 'default', plan = 'pro', prev
           ))}
         </ul>
       ) : (
-        <ul className="space-y-2">
-          {pillarsFor(reason).map((p) => (
-            <li key={p.id} className="flex items-start gap-2.5 text-[14px] font-medium text-white">
-              <Check className="w-4 h-4 text-pro shrink-0 mt-[3px]" aria-hidden="true" />
-              {p.title}
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-3">
+          {/* O que o PRO faz, em concreto (o nome do pilar sozinho não diz nada) */}
+          <ul className="space-y-2">
+            {pillarsFor(reason).map((p) => (
+              <li key={p.id} className="flex items-start gap-2.5 text-[14px] font-medium text-white">
+                <Check className="w-4 h-4 text-pro shrink-0 mt-[3px]" aria-hidden="true" />
+                {p.short || p.title}
+              </li>
+            ))}
+          </ul>
+          {!proActive && <p className="text-[13px] text-zinc-400">{FREE_KEEPS}</p>}
+        </div>
       )}
 
       {error && <p role="alert" className="text-[12px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2">{error}</p>}

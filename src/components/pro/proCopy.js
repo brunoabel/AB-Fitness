@@ -40,12 +40,15 @@ export function openingCopy({ name, profile, isPro = false }) {
 
 /** Os 5 pilares (nutrição entra na v1.2). */
 export const PRO_PILLARS = [
-  { id: 'plan', title: 'Plano que se ajusta a ti', line: 'Mesociclo com deload, ajustes do dia com o porquê e regresso guiado depois de uma lesão.' },
-  { id: 'progress', title: 'Evolução completa', line: 'Histórico sem limite, previsão do teu 1RM e do tempo de prova, relatórios semanais.' },
-  { id: 'running', title: 'Corrida com plano', line: 'Meia e maratona com sessões por voz e ritmos que se ajustam às tuas corridas.' },
-  { id: 'recovery', title: 'Recuperação de atleta', line: 'Prontidão calibrada a ti, diário de hábitos e previsão de recuperação muscular.' },
-  { id: 'status', title: 'Estatuto e Clube', line: 'Selo PRO em tudo o que partilhas, dez temas exclusivos e AB Coach todos os dias.' }
+  { id: 'plan', title: 'Plano que se ajusta a ti', short: 'Carga, volume e deload ajustados a ti', line: 'Mesociclo com deload, ajustes do dia com o porquê e regresso guiado depois de uma lesão.' },
+  { id: 'progress', title: 'Evolução completa', short: 'Histórico sem limite e previsão do 1RM', line: 'Histórico sem limite, previsão do teu 1RM e do tempo de prova, relatórios semanais.' },
+  { id: 'running', title: 'Corrida com plano', short: 'Planos de meia e maratona com voz', line: 'Meia e maratona com sessões por voz e ritmos que se ajustam às tuas corridas.' },
+  { id: 'recovery', title: 'Recuperação de atleta', short: 'Prontidão e recuperação calibradas a ti', line: 'Prontidão calibrada a ti, diário de hábitos e previsão de recuperação muscular.' },
+  { id: 'status', title: 'Estatuto e Clube', short: 'Selo PRO, 10 temas e AB Coach todos os dias', line: 'Selo PRO em tudo o que partilhas, dez temas exclusivos e AB Coach todos os dias.' }
 ];
+
+/** O que fica no grátis, dito na folha para a escolha ser clara. */
+export const FREE_KEEPS = 'Continua grátis: registo, plano semanal e Clube.';
 
 /**
  * Cartões da comparação lateral (cena 4). As linhas estão espelhadas: a linha i do Grátis é a versão limitada da

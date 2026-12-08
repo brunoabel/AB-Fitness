@@ -1,10 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { firstNameOf, goalPhrase, openingCopy, pillarsFor, ctaLabel, REASON_TITLES, PRO_PILLARS, PRO_CARD, FREE_CARD, plansHeadline, faqItems } from './proCopy.js';
+import { firstNameOf, goalPhrase, openingCopy, pillarsFor, ctaLabel, REASON_TITLES, PRO_PILLARS, FREE_KEEPS, PRO_CARD, FREE_CARD, plansHeadline, faqItems } from './proCopy.js';
 
 const allCopy = () => [
   ...Object.values(REASON_TITLES),
-  ...PRO_PILLARS.flatMap((p) => [p.title, p.line]),
+  ...PRO_PILLARS.flatMap((p) => [p.title, p.short, p.line]), FREE_KEEPS,
   ...PRO_CARD.rows, PRO_CARD.tagline, PRO_CARD.footer,
   ...FREE_CARD.rows.map((r) => r.label), FREE_CARD.tagline, FREE_CARD.footer,
   ...Object.values(openingCopy({ name: 'Ana', profile: { primaryGoal: 'strength' } })),

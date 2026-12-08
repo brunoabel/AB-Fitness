@@ -1,15 +1,9 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowLeft, Check, HandMetal, Lock, X } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 import ProGainChart from './ProGainChart';
 import { FREE_CARD, PRO_CARD } from './proCopy';
-import { SPRING } from './experience/motionSpec';
-
-const TABS = [
-  { id: 'pro', label: 'PRO' },
-  { id: 'free', label: 'Grátis' }
-];
 
 /**
  * Comparação lateral PRO vs. Grátis: dois cartões com scroll-snap horizontal (o PRO primeiro, o Grátis a espreitar).
@@ -22,7 +16,6 @@ export default function PlanCompareCarousel() {
   const cardRefs = useRef([]);
   const touched = useRef(false);
   const [active, setActive] = useState(0);
-  const tabId = useId();
   const { scrollXProgress } = useScroll({ container: scrollerRef });
   const proScale = useTransform(scrollXProgress, [0, 1], reduce ? [1, 1] : [1, 0.95]);
   const proOpacity = useTransform(scrollXProgress, [0, 1], [1, 0.55]);
@@ -85,46 +78,15 @@ export default function PlanCompareCarousel() {
 
   return (
     <section aria-label="Comparar PRO e Grátis">
-      <div className="flex items-center justify-between gap-3">
-        <div role="tablist" aria-label="Plano" className="relative inline-flex p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
-          {TABS.map((t, i) => {
-            const on = active === i;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                aria-controls={`compare-${t.id}`}
-                onClick={() => goTo(i)}
-                className="relative min-h-[36px] min-w-[76px] px-3 rounded-full text-[13px] font-bold cursor-pointer"
-              >
-                {on && (
-                  <motion.span
-                    layoutId={tabId}
-                    transition={SPRING}
-                    aria-hidden="true"
-                    className={`absolute inset-0 rounded-full ${i === 0 ? 'bg-gradient-to-b from-pro-cta to-pro-strong' : 'bg-white/[0.10]'}`}
-                  />
-                )}
-                <span className={`relative ${on ? 'text-white' : 'text-zinc-500'}`}>{t.label}</span>
-              </button>
-            );
-          })}
-        </div>
-        <span className="text-[12px] text-zinc-500" aria-hidden="true">Desliza para comparar</span>
-      </div>
-
       <div
         ref={scrollerRef}
         onScroll={onScroll}
-        className="mt-3 -mx-6 px-6 flex gap-3 overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-6 px-6 flex gap-3 overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {/* PRO */}
         <motion.article
           ref={(n) => (cardRefs.current[0] = n)}
           id="compare-pro"
-          role="tabpanel"
           aria-label="PRO"
           style={{ scale: proScale, opacity: proOpacity }}
           className="relative snap-center shrink-0 w-[86%] rounded-3xl border border-pro/70 bg-gradient-to-b from-pro/[0.16] via-surface-2/60 to-app p-4 shadow-[0_18px_50px_-20px_var(--color-pro-glow)] origin-center"
@@ -138,7 +100,7 @@ export default function PlanCompareCarousel() {
           </header>
           <p className="mt-0.5 text-[13px] font-medium text-pro">{PRO_CARD.tagline}</p>
           <div className="mt-2 -mx-1">
-            <ProGainChart variant="pro" height={72} />
+            <ProGainChart variant="pro" height={56} />
           </div>
           <ul className="mt-2 space-y-2">
             {PRO_CARD.rows.map((label) => (
@@ -157,7 +119,6 @@ export default function PlanCompareCarousel() {
         <motion.article
           ref={(n) => (cardRefs.current[1] = n)}
           id="compare-free"
-          role="tabpanel"
           aria-label="Grátis"
           style={{ scale: freeScale, opacity: freeOpacity }}
           className="relative snap-center shrink-0 w-[86%] rounded-3xl border border-white/[0.06] bg-white/[0.015] p-4 origin-center"
@@ -168,7 +129,7 @@ export default function PlanCompareCarousel() {
           </header>
           <p className="mt-0.5 text-[13px] font-medium text-zinc-500">{FREE_CARD.tagline}</p>
           <div className="mt-2 -mx-1">
-            <ProGainChart variant="free" height={72} />
+            <ProGainChart variant="free" height={56} />
           </div>
           <ul className="mt-2 space-y-2">
             {FREE_CARD.rows.map((r) => (
