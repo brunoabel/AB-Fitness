@@ -54,6 +54,24 @@ Fadiga muscular (mapa de recuperação): rampa semáforo `--color-heat-0..3` (#1
 - Títulos: Plus Jakarta Sans (`font-heading`). Métricas grandes: Plus Jakarta Sans (`font-display`, tabular-nums). Corpo: Inter.
 - Números (cronómetros, cargas, séries, biometria): sempre `tabular-nums`.
 
+## Espaçamento (grelha de 4 pt)
+
+- Margem lateral do ecrã: 16 pt (`px-4`). Entre secções: 20 a 24 pt (`space-y-5` / `space-y-6`). Dentro de um grupo: 8 a 12 pt.
+- Alvo de toque mínimo: 44×44 pt em todo o controlo. Linha de lista: 52 pt de altura.
+- Respeitar as zonas seguras (`safe-top`, `safe-bottom`): nada tocável por baixo da Dynamic Island nem do indicador de início.
+
+## Componentes base
+
+| Componente | Especificação |
+|---|---|
+| CTA principal | `bg-primary text-app rounded-full`, 54 pt de altura, um por ecrã |
+| Botão de ícone | Redondo 44 pt, `glass-btn`, ícone 16 px |
+| Mostrador numérico | `font-display tabular-nums` 44 a 56 px, `−` e `+` sem borda com alvo de 44 pt |
+| Linha de lista | 52 pt, divisória `border-white/[0.06]`, sem caixa à volta; valor à direita |
+| Folha de baixo | `bg-surface rounded-t-3xl`, para ações secundárias (menu `•••`) e confirmações |
+| Controlo segmentado | Separadores com sublinhado ou cápsula `bg-accent/70` no selecionado |
+| Aviso de contexto | Uma linha `text-[13px] text-zinc-400` com fechar; nunca cartão empilhado acima do conteúdo |
+
 ## Movimento
 
 - Easing de saída: `cubic-bezier(0.22, 1, 0.36, 1)`. Molas: `stiffness 300, damping 28`.
