@@ -66,6 +66,7 @@ import RunOverlays from './running/RunOverlays';
 import RunLiveHud from './running/RunLiveHud';
 import RunSummary from './running/RunSummary';
 import RunHome from './running/RunHome';
+import { tr } from '../i18n/tr.js';
 
 export default function RunningHub({ isDark = true, onActiveChange }) {
   const { user } = useAuth();
@@ -880,7 +881,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       // Recordes calculados antes de gravar: o histórico ainda não tem esta corrida
       const records = detectNewRecords(runRecord, getRunsHistory()).filter((r) => r.previousSeconds !== null);
       const recordCue = records.length > 0
-        ? `Novo recorde pessoal: ${records.map((r) => r.label).join(', ')}.`
+        ? tr('running:hub.novoRecorde', { list: records.map((r) => r.label).join(', ') })
         : '';
       try { announceFinish(finalDistance, finalSeconds, recordCue); } catch {}
     }
@@ -915,14 +916,14 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
 
     if (!isSimulation && finalDistance >= 0.2) {
       pushWorkoutToConnectedWearables({
-        name: `Corrida AB Fitness · ${finalDistance.toFixed(2)} km`,
+        name: tr('running:hub.corridaAbFitnessKm', { value: finalDistance.toFixed(2) }),
         sportType: 'Run',
         // Início e fim reais da corrida (com pausas pelo meio), não "agora menos o tempo em movimento"
         startDateIso: new Date(startTimestampRef.current || Date.now() - finalSeconds * 1000).toISOString(),
         endDateIso: new Date().toISOString(),
         elapsedSeconds: finalSeconds,
         distanceMeters: Math.round(finalDistance * 1000),
-        description: `Pace médio ${runRecord.avgPace} · +${Math.round(elevationRef.current)} m — AB Fitness`
+        description: tr('running:hub.paceMedioMAb', { avgPace: runRecord.avgPace, value: Math.round(elevationRef.current) })
       }, userId).catch(() => {});
     }
 

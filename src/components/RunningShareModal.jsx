@@ -4,10 +4,11 @@ import { X, Share2, ImagePlus, Pencil, Loader2 } from 'lucide-react';
 import { ModalBackdrop, ModalPanel } from './ui/Modal';
 import { generateRunShareCanvas, SHARE_STYLES, autoRunTitle, formatDistancePt } from './share/runShareCanvas';
 import { triggerHaptic } from '../utils/audio';
+import { tr } from '../i18n/tr.js';
 
 const FORMATS = [
-  { id: 'story', label: 'Story 9:16' },
-  { id: 'post', label: 'Feed 1:1' }
+  { id: 'story', label: tr('running:share.story916') },
+  { id: 'post', label: tr('running:share.feed11') }
 ];
 
 function Segmented({ options, value, onChange, label }) {
@@ -133,7 +134,7 @@ export default function RunningShareModal({ runData, isOpen, onClose }) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNotice('Imagem guardada. Publica-a no Instagram ou envia por WhatsApp.');
+    setNotice(tr('running:share.imagemGuardada'));
     setTimeout(() => setNotice(''), 3500);
   };
 
@@ -144,15 +145,15 @@ export default function RunningShareModal({ runData, isOpen, onClose }) {
     <ModalBackdrop className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center sm:p-4 bg-black/85 backdrop-blur-xl">
       <ModalPanel
         onClose={onClose}
-        ariaLabel="Partilhar corrida"
+        ariaLabel={tr('running:share.partilharCorrida')}
         className="w-full sm:max-w-md bg-app border border-white/[0.08] rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] overflow-hidden"
       >
         <div className="shrink-0 flex items-center justify-between pl-5 pr-2 pt-3 pb-2">
-          <h2 className="font-heading text-[17px] font-bold text-white">Partilhar corrida</h2>
+          <h2 className="font-heading text-[17px] font-bold text-white">{tr('running:share.partilharCorrida')}</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label={tr('running:share.fechar')}
             className="w-11 h-11 rounded-full flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -174,7 +175,7 @@ export default function RunningShareModal({ runData, isOpen, onClose }) {
                 : 'var(--color-app)'
             }}
           >
-            {previewUrl && <img src={previewUrl} alt="Pré-visualização do cartão" className="absolute inset-0 w-full h-full object-cover" />}
+            {previewUrl && <img src={previewUrl} alt={tr('running:share.preVisualizacaoDoCartao')} className="absolute inset-0 w-full h-full object-cover" />}
             {rendering && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/30">
                 <Loader2 className="w-5 h-5 text-white animate-spin" aria-hidden="true" />
@@ -186,12 +187,12 @@ export default function RunningShareModal({ runData, isOpen, onClose }) {
                 onClick={pickPhoto}
                 className="absolute inset-x-6 bottom-6 min-h-[44px] rounded-full bg-primary text-app text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <ImagePlus className="w-4 h-4" aria-hidden="true" /> Escolher foto
+                <ImagePlus className="w-4 h-4" aria-hidden="true" /> {tr('running:share.escolherFoto')}
               </button>
             )}
           </div>
           {transparentPreview && (
-            <p className="text-center text-[12px] text-zinc-400">Fundo transparente: cola-o por cima de uma foto no Story.</p>
+            <p className="text-center text-[12px] text-zinc-400">{tr('running:share.fundoTransparenteColaO')}</p>
           )}
 
           <label className="flex items-center gap-2 min-h-[48px] px-4 rounded-2xl bg-surface border border-white/[0.08] focus-within:border-white/25">
@@ -201,18 +202,18 @@ export default function RunningShareModal({ runData, isOpen, onClose }) {
               value={title}
               maxLength={40}
               onChange={(e) => setTitle(e.target.value)}
-              aria-label="Título da corrida"
+              aria-label={tr('running:share.tituloDaCorrida')}
               className="flex-1 min-w-0 bg-transparent text-base text-white font-semibold outline-none placeholder:text-zinc-500"
               placeholder={autoRunTitle(runDate)}
             />
           </label>
 
-          <Segmented label="Estilo do cartão" options={SHARE_STYLES} value={style} onChange={handleStyle} />
-          <Segmented label="Formato" options={FORMATS} value={aspectRatio} onChange={(id) => { triggerHaptic(8); setAspectRatio(id); }} />
+          <Segmented label={tr('running:share.estiloDoCartao')} options={SHARE_STYLES} value={style} onChange={handleStyle} />
+          <Segmented label={tr('running:share.formato')} options={FORMATS} value={aspectRatio} onChange={(id) => { triggerHaptic(8); setAspectRatio(id); }} />
 
           {style === 'photo' && photoUrl && (
             <button type="button" onClick={pickPhoto} className="w-full min-h-[44px] text-[13px] font-semibold text-zinc-400 hover:text-white cursor-pointer">
-              Trocar foto
+              {tr('running:share.trocarFoto')}
             </button>
           )}
           <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhoto} className="hidden" />
@@ -227,7 +228,7 @@ export default function RunningShareModal({ runData, isOpen, onClose }) {
             className="w-full min-h-[52px] rounded-full bg-primary text-app font-bold text-[15px] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
             <Share2 className="w-[18px] h-[18px]" aria-hidden="true" />
-            Partilhar
+            {tr('running:share.partilhar')}
           </button>
         </div>
       </ModalPanel>

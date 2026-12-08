@@ -14,6 +14,7 @@ import {
   stopNativeRunLocationWatch,
   getNativeBufferedLocations
 } from '../platform/nativeLocation.js';
+import { tr } from '../i18n/tr.js';
 
 /** Gere permissões GPS, watcher de geolocalização e modo simulação de passadeira. */
 export default function useRunGpsWatch({
@@ -87,7 +88,7 @@ export default function useRunGpsWatch({
         if (perm.state === 'granted') {
           if (perm.accurate === false) {
             setGpsErrorCode('COARSE');
-            setGpsError('A localização está em modo aproximado. Ativa a Localização Precisa para medir a corrida com exatidão.');
+            setGpsError(tr('running:gps.aLocalizacaoEstaEm'));
           } else {
             setGpsError(null);
             setGpsErrorCode(null);
@@ -171,7 +172,7 @@ export default function useRunGpsWatch({
         setIsGpsWarmedUp(false);
         setGpsErrorCode('COARSE');
         setGpsError(
-          `Localização aproximada detetada (±${roundedAcc}m). Ative a "Localização Precisa" nas definições para medir a corrida.`
+          tr('running:gps.localizacaoAproximadaDetetadaM', { roundedAcc: roundedAcc })
         );
         return;
       }
@@ -265,18 +266,18 @@ export default function useRunGpsWatch({
       setPermissionState('denied');
       setGpsErrorCode('DENIED');
       setGpsError(
-        'Permissão de localização negada. Abra as definições do dispositivo e autorize o acesso à Localização Precisa.'
+        tr('running:gps.permissaoDeLocalizacaoNegada')
       );
     } else if (err?.code === 2) {
       setGpsErrorCode('UNAVAILABLE');
       setGpsError(
-        'Sinal de GPS indisponível. Verifique se os Serviços de Localização (GPS) estão ligados no dispositivo e se está ao ar livre.'
+        tr('running:gps.sinalDeGpsIndisponivel')
       );
     } else if (err?.code === 3) {
       setGpsErrorCode('TIMEOUT');
-      setGpsError('A procurar satélites GPS. Fica num local aberto.');
+      setGpsError(tr('running:gps.aProcurarSatelitesGps'));
     } else {
-      setGpsError('Sinal de GPS fraco ou permissão pendente.');
+      setGpsError(tr('running:gps.sinalDeGpsFraco'));
     }
   }, []);
 
@@ -312,7 +313,7 @@ export default function useRunGpsWatch({
           setPermissionState(perm.state);
           if (perm.state === 'granted' && perm.accurate === false) {
             setGpsErrorCode('COARSE');
-            setGpsError('A localização está em modo aproximado. Ativa a Localização Precisa para medir a corrida com exatidão.');
+            setGpsError(tr('running:gps.aLocalizacaoEstaEm'));
           } else if (perm.state === 'granted') {
             setGpsError(null);
             setGpsErrorCode(null);
@@ -336,7 +337,7 @@ export default function useRunGpsWatch({
 
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
       queueMicrotask(() => {
-        setGpsError('Geolocalização não suportada neste navegador/dispositivo.');
+        setGpsError(tr('running:gps.geolocalizacaoNaoSuportadaNeste'));
         setGpsErrorCode('UNAVAILABLE');
       });
       return undefined;
@@ -425,7 +426,7 @@ export default function useRunGpsWatch({
       setGpsErrorCode(null);
     } else {
       setGpsErrorCode('COARSE');
-      setGpsError(`Localização aproximada ativa (±${acc}m). Ative a Localização Precisa.`);
+      setGpsError(tr('running:gps.localizacaoAproximadaAtivaM', { acc: acc }));
     }
   }, []);
 
@@ -433,9 +434,9 @@ export default function useRunGpsWatch({
     if (err?.code === 1) {
       setPermissionState('denied');
       setGpsErrorCode('DENIED');
-      setGpsError('Permissão negada. Autorize a localização nas definições.');
+      setGpsError(tr('running:gps.permissaoNegadaAutorizeA'));
     } else {
-      setGpsError('Não foi possível obter o sinal GPS. Verifique se a localização está ligada.');
+      setGpsError(tr('running:gps.naoFoiPossivelObter'));
     }
   }, []);
 
@@ -446,7 +447,7 @@ export default function useRunGpsWatch({
       return;
     }
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
-      setGpsError('Geolocalização não suportada neste dispositivo.');
+      setGpsError(tr('running:gps.geolocalizacaoNaoSuportadaNeste2'));
       return;
     }
     navigator.geolocation.getCurrentPosition(applyPrewarmPosition, applyPrewarmError, {

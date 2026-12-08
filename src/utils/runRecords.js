@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr.js';
 /**
  * runRecords.js — Recordes pessoais automáticos (melhor esforço) a partir dos parciais por km.
  * 1, 5 e 10 km: melhor janela de parciais consecutivos. Meia e maratona: melhor janela de 21/42 parciais
@@ -5,11 +6,11 @@
  */
 
 export const RECORD_DISTANCES = [
-  { id: '1k', km: 1, label: '1 km' },
-  { id: '5k', km: 5, label: '5 km' },
-  { id: '10k', km: 10, label: '10 km' },
-  { id: 'half', km: 21.0975, label: 'Meia' },
-  { id: 'marathon', km: 42.195, label: 'Maratona' }
+  { id: '1k', km: 1, label: tr('running:records.t1Km') },
+  { id: '5k', km: 5, label: tr('running:records.t5Km') },
+  { id: '10k', km: 10, label: tr('running:records.t10Km') },
+  { id: 'half', km: 21.0975, label: tr('running:records.meia') },
+  { id: 'marathon', km: 42.195, label: tr('running:records.maratona') }
 ];
 
 function splitSeconds(run) {

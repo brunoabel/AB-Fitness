@@ -1,5 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 import RunPermissionModal from './RunPermissionModal';
+import { tr } from '../../i18n/tr.js';
 
 const RunningShareModal = lazy(() => import('../RunningShareModal'));
 const BadgeCelebrationModal = lazy(() => import('../BadgeCelebrationModal'));
@@ -34,10 +35,10 @@ export default function RunOverlays({
             {countdown}
           </span>
           <p className="text-sm font-medium text-zinc-300 mt-4">
-            Prepara-te, a corrida vai começar
+            {tr('running:overlays.preparaTeACorrida')}
           </p>
           <span className="text-xs font-semibold text-zinc-400 hover:text-white mt-3 transition-colors">
-            Tocar para arrancar já
+            {tr('running:overlays.tocarParaArrancarJa')}
           </span>
         </button>
       )}

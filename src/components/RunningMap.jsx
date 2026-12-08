@@ -20,13 +20,14 @@ import {
   hasRecentAreaPrefetch,
   prefetchAreaTiles
 } from './running/mapTileCache';
+import { tr } from '../i18n/tr.js';
 
 // Provedores Globais de Mapas Ultrarrápidos, 100% Livres de Watermark e Chaves de API
 const MAP_LAYERS = {
   'satellite': {
     id: 'satellite',
-    name: 'Satélite HD',
-    badge: 'Aéreo Real',
+    name: tr('running:map.sateliteHd'),
+    badge: tr('running:map.aereoReal'),
     icon: Satellite,
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     subdomains: [],
@@ -35,8 +36,8 @@ const MAP_LAYERS = {
   },
   'strava-dark': {
     id: 'strava-dark',
-    name: 'Mapa Escuro',
-    badge: 'Noturno',
+    name: tr('running:map.mapaEscuro'),
+    badge: tr('running:map.noturno'),
     icon: Moon,
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
     subdomains: [],
@@ -45,8 +46,8 @@ const MAP_LAYERS = {
   },
   'outdoor': {
     id: 'outdoor',
-    name: 'Ruas & Parques',
-    badge: 'Outdoor',
+    name: tr('running:map.ruasParques'),
+    badge: tr('running:map.outdoor'),
     icon: MapIcon,
     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     subdomains: [],
@@ -56,8 +57,8 @@ const MAP_LAYERS = {
   },
   'topography': {
     id: 'topography',
-    name: 'Topografia',
-    badge: 'Altimetria',
+    name: tr('running:map.topografia'),
+    badge: tr('running:map.altimetria'),
     icon: Mountain,
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
     subdomains: [],
@@ -881,12 +882,12 @@ function RunningMapComponent({
           {showOfflineBadge ? (
             <>
               <WifiOff className="w-3 h-3 text-zinc-300 shrink-0" aria-hidden="true" />
-              <span>SEM REDE</span>
+              <span>{tr('running:map.semRede')}</span>
             </>
           ) : (
             <>
               <span className={`w-2 h-2 rounded-full ${!isLive ? 'bg-zinc-500' : hasFix ? 'bg-emerald-400' : 'bg-white animate-pulse'}`} aria-hidden="true" />
-              <span>{!isLive ? 'PERCURSO' : hasFix ? 'GPS AO VIVO' : 'A LOCALIZAR'}</span>
+              <span>{!isLive ? tr('running:map.percurso') : hasFix ? tr('running:map.gpsAoVivo') : tr('running:map.aLocalizar')}</span>
             </>
           )}
         </div>
@@ -899,10 +900,10 @@ function RunningMapComponent({
               setShowLayerMenu((prev) => !prev);
               triggerHaptic(8);
             }}
-            aria-label="Alternar estilo do mapa e cache offline"
+            aria-label={tr('running:map.alternarEstiloDoMapa')}
             aria-expanded={showLayerMenu}
             className="min-h-[36px] flex items-center gap-1.5 bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/15 text-white text-[11px] font-bold shadow-md hover:bg-black/90 active:scale-95 transition-all cursor-pointer"
-            title="Alternar estilo do mapa"
+            title={tr('running:map.alternarEstiloDoMapa2')}
           >
             <activeLayer.icon className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
             <span className="text-[11px] hidden sm:inline">{activeLayer.name}</span>
@@ -911,7 +912,7 @@ function RunningMapComponent({
           {showLayerMenu && (
             <div className="absolute top-full left-0 mt-1.5 w-52 max-h-[244px] overflow-y-auto overscroll-contain bg-surface/95 backdrop-blur-xl border border-white/[0.12] rounded-2xl p-1.5 shadow-2xl z-50 animate-fadeIn space-y-1">
               <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400 border-b border-white/[0.08]">
-                Camada do Mapa
+                {tr('running:map.camadaDoMapa')}
               </div>
               {Object.values(MAP_LAYERS).map((layer) => (
                 <button
@@ -944,12 +945,12 @@ function RunningMapComponent({
                     <Download className="w-3.5 h-3.5 text-emerald-400 shrink-0" strokeWidth={2} aria-hidden="true" />
                     <span className="truncate">
                       {!isOnline
-                        ? 'Sem ligação'
+                        ? tr('running:map.semLigacao')
                         : prefetchState.status === 'downloading'
-                          ? `A guardar (${prefetchState.pct}%)`
+                          ? tr('running:map.aGuardar', { pct: prefetchState.pct })
                           : isAreaSaved
-                            ? 'Zona guardada'
-                            : 'Guardar zona offline'}
+                            ? tr('running:map.zonaGuardada')
+                            : tr('running:map.guardarZonaOffline')}
                     </span>
                   </span>
                   {isAreaSaved && prefetchState.status !== 'downloading' && (
@@ -967,7 +968,7 @@ function RunningMapComponent({
           <button
             type="button"
             aria-pressed={paceHeatmapMode}
-            aria-label="Alternar mapa de calor por ritmo"
+            aria-label={tr('running:map.alternarMapaDeCalor')}
             onClick={() => {
               setPaceHeatmapMode((prev) => !prev);
               triggerHaptic(10);
@@ -977,10 +978,10 @@ function RunningMapComponent({
                 ? 'bg-emerald-500/25 border-emerald-400/50 text-emerald-300'
                 : 'bg-black/80 border-white/15 text-zinc-300 hover:text-white'
             }`}
-            title="Alternar mapa de calor por ritmo (Pace Heatmap)"
+            title={tr('running:map.alternarMapaDeCalor2')}
           >
             <Activity className="w-3.5 h-3.5 text-emerald-400" strokeWidth={2} aria-hidden="true" />
-            <span className="text-[11px] hidden sm:inline">{paceHeatmapMode ? 'Ritmo ON' : 'Ritmo'}</span>
+            <span className="text-[11px] hidden sm:inline">{paceHeatmapMode ? tr('running:map.ritmoOn') : tr('running:map.ritmo')}</span>
           </button>
         )}
       </div>
@@ -990,24 +991,24 @@ function RunningMapComponent({
         <button
           type="button"
           onClick={handleRecenter}
-          aria-label="Recentrar mapa no corredor"
+          aria-label={tr('running:map.recentrarMapaNoCorredor')}
           className={`min-h-[44px] min-w-[44px] px-2.5 rounded-full flex items-center justify-center gap-1.5 backdrop-blur-md border shadow-lg transition-transform active:scale-90 cursor-pointer ${
             autoFollow
               ? 'px-0 bg-primary text-app border-primary'
               : 'bg-black/85 text-white border-white/25'
           }`}
-          title="Recentralizar no Corredor"
+          title={tr('running:map.recentralizarNoCorredor')}
         >
           <Navigation2 className="w-4 h-4 fill-current rotate-45 shrink-0" aria-hidden="true" />
-          {!autoFollow && <span className="text-[11px] font-bold pr-1">Recentrar</span>}
+          {!autoFollow && <span className="text-[11px] font-bold pr-1">{tr('running:map.recentrar')}</span>}
         </button>
 
         <button
           type="button"
           onClick={toggleExpand}
-          aria-label={isExpanded ? 'Minimizar mapa' : 'Expandir mapa'}
+          aria-label={isExpanded ? tr('running:map.minimizarMapa') : tr('running:map.expandirMapa')}
           className="min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center bg-black/80 text-zinc-300 hover:text-white backdrop-blur-md border border-white/15 shadow-lg transition-transform active:scale-90 cursor-pointer"
-          title={isExpanded ? 'Minimizar' : 'Expandir Mapa'}
+          title={isExpanded ? tr('running:map.minimizar') : tr('running:map.expandirMapa2')}
         >
           {isExpanded ? <Minimize2 className="w-4 h-4" aria-hidden="true" /> : <Maximize2 className="w-4 h-4" aria-hidden="true" />}
         </button>
@@ -1016,16 +1017,16 @@ function RunningMapComponent({
       {/* Legenda de Ritmo ou Motor GPS Proprietário */}
       {paceHeatmapMode && effectiveCoordinates.length >= 2 ? (
         <div className="absolute bottom-2 left-3 z-10 flex items-center gap-2 bg-black/85 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/10 text-[10px] font-display tabular-nums text-zinc-300 pointer-events-none">
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400" /> &lt;4&apos;40&quot;</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-accent-hover" /> 5&apos;20&quot;</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400" /> 6&apos;20&quot;</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-400" /> &gt;7&apos;00&quot;</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400" /> {tr('running:map.t4Apos40')}</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-accent-hover" /> {tr('running:map.t5Apos20')}</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400" /> {tr('running:map.t6Apos20')}</span>
+          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-400" /> {tr('running:map.t7Apos00')}</span>
         </div>
       ) : (
         <div className="absolute bottom-2 left-3 z-10 flex items-center gap-1.5 text-[11px] font-medium text-zinc-300 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 pointer-events-none">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-          <span className="font-semibold text-white">AB GPS Engine</span>
-          <span className="text-zinc-400">• Kalman 2D</span>
+          <span className="font-semibold text-white">{tr('running:map.abGpsEngine')}</span>
+          <span className="text-zinc-400">{tr('running:map.kalman2d')}</span>
         </div>
       )}
     </div>

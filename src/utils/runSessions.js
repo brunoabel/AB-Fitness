@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr.js';
 /**
  * runSessions.js — Sessões de corrida guiadas por voz (Z2, limiar, intervalados, longão).
  * Lógica pura: estrutura das sessões, passo atual a partir do tempo em movimento/distância e falas de transição.
@@ -26,11 +27,11 @@ const PARAM_RANGE = { z2_easy: [10, 120], tempo: [10, 60], intervals: [2, 12], l
 
 const STRUCTURES = {
   z2_easy: (m) => ({
-    label: `Z2 ${m} min`,
+    label: tr('running:sessions.z2Min', { m: m }),
     steps: [{ kind: 'easy', seconds: min(m) }]
   }),
   tempo: (m) => ({
-    label: `Limiar ${m} min`,
+    label: tr('running:sessions.limiarMin', { m: m }),
     steps: [
       { kind: 'warmup', seconds: min(10) },
       { kind: 'tempo', seconds: min(m) },
@@ -38,7 +39,7 @@ const STRUCTURES = {
     ]
   }),
   intervals: (reps) => ({
-    label: `Tiros ${reps}×2 min`,
+    label: tr('running:sessions.tiros2Min', { reps: reps }),
     steps: [
       { kind: 'warmup', seconds: min(10) },
       ...intervalBlock(reps, min(2), min(2)),
@@ -46,7 +47,7 @@ const STRUCTURES = {
     ]
   }),
   long_run: (km) => ({
-    label: `Longão ${km} km`,
+    label: tr('running:sessions.longaoKm', { km: km }),
     steps: [{ kind: 'long', km }]
   })
 };
@@ -90,30 +91,31 @@ export function describeGuidedTarget(target) {
   if (!target?.guided) return '';
   switch (target.guided) {
     case 'z2_easy':
-      return `${target.param} min em ritmo de conversa. Se não consegues falar, abranda.`;
+      return tr('running:sessions.minEmRitmoDe', { param: target.param });
     case 'tempo':
-      return `10 min leve · ${target.param} min a ritmo de limiar · 10 min leve.`;
+      return tr('running:sessions.t10MinLeveMin', { param: target.param });
     case 'intervals':
-      return `10 min leve · ${target.param} × (2 min forte + 2 min leve) · 5 min leve.`;
+      return tr('running:sessions.t10MinLeve2', { param: target.param });
     case 'long_run':
-      return `${target.value} km sempre em ritmo leve. A voz avisa a meio e nos últimos 2 km.`;
+      return tr('running:sessions.kmSempreEmRitmo', { value: target.value });
     default:
       return '';
   }
 }
 
 const STEP_LABELS = {
-  warmup: 'Aquecimento',
-  easy: 'Ritmo leve',
-  tempo: 'Limiar',
-  hard: 'Forte',
-  recover: 'Recupera',
-  cooldown: 'Volta à calma',
-  long: 'Longão'
+  warmup: 'running:sessions.aquecimento',
+  easy: 'running:sessions.ritmoLeve',
+  tempo: 'running:sessions.limiar',
+  hard: 'running:sessions.forte',
+  recover: 'running:sessions.recupera',
+  cooldown: 'running:sessions.voltaACalma',
+  long: 'running:sessions.longao'
 };
 
 export function stepLabel(step) {
-  return STEP_LABELS[step?.kind] || '';
+  const key = STEP_LABELS[step?.kind];
+  return key ? tr(key) : '';
 }
 
 /**
@@ -134,27 +136,26 @@ export function resolveGuidedStep(target, elapsedSeconds = 0) {
 }
 
 function minutesText(sec) {
-  const m = Math.round(sec / 60);
-  return m === 1 ? '1 minuto' : `${m} minutos`;
+  return tr('voice:minutes', { count: Math.round(sec / 60) });
 }
 
 /** Fala ao entrar num passo (índice 0 = arranque). */
 export function buildStepCue(step) {
-  if (!step) return 'Sessão concluída. Bom trabalho. Podes terminar a corrida.';
+  if (!step) return tr('running:sessions.sessaoConcluidaBomTrabalho');
   const dur = minutesText(step.seconds || 0);
   switch (step.kind) {
     case 'warmup':
-      return `Aquecimento. ${dur} em ritmo leve.`;
+      return tr('running:sessions.cueAquecimento', { dur });
     case 'easy':
-      return `${dur} em ritmo de conversa.`;
+      return tr('running:sessions.emRitmoDeConversa', { dur: dur });
     case 'tempo':
-      return `Limiar. ${dur} em esforço forte mas controlado.`;
+      return tr('running:sessions.limiarEmEsforcoForte', { dur: dur });
     case 'hard':
-      return `Série ${step.rep} de ${step.reps}. Forte, ${dur}.`;
+      return tr('running:sessions.serieDeForte', { rep: step.rep, reps: step.reps, dur: dur });
     case 'recover':
-      return `Recupera. Trote leve, ${dur}.`;
+      return tr('running:sessions.cueRecupera', { dur });
     case 'cooldown':
-      return `Volta à calma. ${dur} leves.`;
+      return tr('running:sessions.voltaACalmaLeves', { dur: dur });
     default:
       return '';
   }
@@ -168,9 +169,9 @@ export function longRunMilestoneCue(target, prevKm, nowKm) {
   if (target?.guided !== 'long_run' || !(target.value > 0)) return null;
   const total = target.value;
   const half = total / 2;
-  if (prevKm < half && nowKm >= half) return `Metade do longão. Mantém o ritmo leve.`;
+  if (prevKm < half && nowKm >= half) return tr('running:sessions.metadeDoLongaoMantem');
   const lastTwo = total - 2;
-  if (total >= 6 && prevKm < lastTwo && nowKm >= lastTwo) return 'Faltam 2 quilómetros. Termina com calma.';
+  if (total >= 6 && prevKm < lastTwo && nowKm >= lastTwo) return tr('running:sessions.faltam2QuilometrosTermina');
   return null;
 }
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { AlertTriangle, Download, MoreHorizontal, Play, Share2, Trash2 } from 'lucide-react';
 import { downloadGPX, formatDuration } from '../../utils/runningService';
 import {
@@ -25,6 +26,7 @@ import { RECORD_DISTANCES, computePersonalRecords, formatRecordTime } from '../.
 import { challengeProgress, computeMonthKm, monthLabel } from '../../utils/runChallenge';
 import RacePlanSection from './RacePlanSection';
 import LiveShareRow from './LiveShareRow';
+import { tr } from '../../i18n/tr.js';
 
 /** Ecrã inicial de Corrida: progresso semanal editorial, objetivo em 1 toque, arranque limpo e histórico sem caixas. */
 export default function RunHome({
@@ -108,14 +110,14 @@ export default function RunHome({
         <div className="flex items-end justify-between gap-4">
           <div>
             <span className="text-xs font-medium text-zinc-400 block">
-              Esta semana
+              {tr('running:home.estaSemana')}
             </span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <span className="font-display font-bold text-4xl sm:text-5xl text-white tabular-nums tracking-[-0.03em]">
                 {weekly.weekKm.toFixed(1)}
               </span>
               <span className="text-base font-medium text-zinc-400">
-                km
+                {tr('running:home.km')}
               </span>
             </div>
           </div>
@@ -130,7 +132,7 @@ export default function RunHome({
             className="min-h-[44px] px-3.5 rounded-full glass-btn text-xs font-semibold text-zinc-100 cursor-pointer shrink-0 tabular-nums"
             title="Tocar para ajustar a tua meta semanal"
           >
-            Meta: {weekly.goalKm} km
+            {tr('running:home.metaKm', { goalKm: weekly.goalKm })}
           </button>
         </div>
 
@@ -150,15 +152,14 @@ export default function RunHome({
           </p>
           {totalKmsAccumulated > 0 && (
             <span className="text-zinc-400 tabular-nums">
-              Total: {totalKmsAccumulated.toFixed(0)} km · {runsHistory.length} {runsHistory.length === 1 ? 'corrida' : 'corridas'}
+              {tr('running:home.totalKm', { value: totalKmsAccumulated.toFixed(0), length: runsHistory.length, value2: runsHistory.length === 1 ? tr('running:home.corrida') : tr('running:home.corridas') })}
             </span>
           )}
         </div>
 
         {monthChallenge.km > 0 && (
           <p className="text-xs text-zinc-400 tabular-nums">
-            Desafio de {monthLabel()}: <span className="text-white font-semibold">{monthChallenge.km.toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km</span>
-            {monthChallenge.next ? ` · faltam ${monthChallenge.remaining.toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km para ${monthChallenge.next} km` : ' · todos os níveis feitos'}
+            <Trans i18nKey="running:home.desafioDeC0Km" values={{ monthLabel: monthLabel(), value: monthChallenge.km.toLocaleString('pt-PT', { maximumFractionDigits: 1 }), value2: monthChallenge.next ? tr('running:home.faltamKmParaKm', { value: monthChallenge.remaining.toLocaleString('pt-PT', { maximumFractionDigits: 1 }), next: monthChallenge.next }) : tr('running:home.todosOsNiveisFeitos') }} components={{ c0: <span className="text-white font-semibold" /> }} />
           </p>
         )}
 
@@ -170,7 +171,7 @@ export default function RunHome({
             <div className="pl-3 py-1 border-l-2 border-white/30 flex items-center justify-between gap-3">
               <div className="min-w-0 space-y-0.5">
                 <p className="text-[12px] font-semibold text-white">
-                  Sugestão híbrida hoje: {hybridRunSuggestion.label}
+                  {tr('running:home.sugestaoHibridaHoje', { label: hybridRunSuggestion.label })}
                 </p>
                 <p className="text-[11px] text-zinc-400 leading-relaxed">
                   {hybridRunSuggestion.desc}
@@ -189,7 +190,7 @@ export default function RunHome({
                   }}
                   className="min-h-[44px] px-3.5 rounded-full glass-btn text-xs font-semibold text-zinc-100 cursor-pointer shrink-0"
                 >
-                  Guiar sessão
+                  {tr('running:home.guiarSessao')}
                 </button>
               )}
             </div>
@@ -201,14 +202,14 @@ export default function RunHome({
       {raceTeaser && (
         <div className="pl-3 py-1 border-l-2 border-accent-hover flex items-center justify-between gap-3">
           <p className="text-[12px] text-zinc-300 leading-relaxed min-w-0">
-            Pelo teu ritmo, a meia maratona anda perto de <span className="text-white font-semibold tabular-nums">{formatRecordTime(raceTeaser.half)}</span>.
+            <Trans i18nKey="running:home.peloTeuRitmoA" values={{ recordTime: formatRecordTime(raceTeaser.half) }} components={{ c0: <span className="text-white font-semibold tabular-nums" /> }} />
           </p>
           <div className="flex items-center shrink-0">
             <button type="button" onClick={() => { triggerHaptic(8); openSheet('race_plan'); }} className="min-h-[44px] px-3 text-xs font-semibold text-white cursor-pointer">
-              Preparar a meia
+              {tr('running:home.prepararAMeia')}
             </button>
-            <button type="button" aria-label="Agora não" onClick={() => { snoozeTrigger('race_plan'); setTeaserSnoozed(true); }} className="min-h-[44px] min-w-[44px] text-xs text-zinc-500 cursor-pointer">
-              Agora não
+            <button type="button" aria-label={tr('running:home.agoraNao')} onClick={() => { snoozeTrigger('race_plan'); setTeaserSnoozed(true); }} className="min-h-[44px] min-w-[44px] text-xs text-zinc-500 cursor-pointer">
+              {tr('running:home.agoraNao')}
             </button>
           </div>
         </div>
@@ -226,7 +227,7 @@ export default function RunHome({
 
       {/* 2. Seletor de Objetivo + Botão Herói de Arranque */}
       <div className="space-y-4">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="radiogroup" aria-label="Objetivo da corrida">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="radiogroup" aria-label={tr('running:home.objetivoDaCorrida')}>
           {RUN_TARGETS.map((t) => {
             const active = (selectedTarget?.id || 'free') === t.id;
             return (
@@ -261,10 +262,10 @@ export default function RunHome({
             aria-expanded={showGuided || Boolean(selectedTarget?.guided)}
             className="min-h-[44px] inline-flex items-center text-xs font-semibold text-zinc-400 hover:text-white cursor-pointer py-1"
           >
-            Sessões guiadas por voz
+            {tr('running:home.sessoesGuiadasPorVoz')}
           </button>
           {(showGuided || selectedTarget?.guided) && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="radiogroup" aria-label="Sessão guiada">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar" role="radiogroup" aria-label={tr('running:home.sessaoGuiada')}>
               {guidedOptions.map((t) => {
                 const active = selectedTarget?.id === t.id;
                 return (
@@ -288,7 +289,7 @@ export default function RunHome({
                     }`}
                   >
                     {t.label}
-                    {isProSession(t) && <span className="ml-1.5 text-[10px] font-bold tracking-wider text-zinc-500">PRO</span>}
+                    {isProSession(t) && <span className="ml-1.5 text-[10px] font-bold tracking-wider text-zinc-500">{tr('running:home.pro')}</span>}
                   </button>
                 );
               })}
@@ -307,16 +308,16 @@ export default function RunHome({
           <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/25 text-red-200 text-xs space-y-1.5">
             <div className="flex items-center gap-2 font-bold text-red-300">
               <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{gpsError || (isNativeApp() ? 'Localização desativada para a app.' : 'Localização bloqueada no navegador.')}</span>
+              <span>{gpsError || (isNativeApp() ? tr('running:home.localizacaoDesativadaParaA') : tr('running:home.localizacaoBloqueadaNoNavegador'))}</span>
             </div>
             <p className="text-zinc-300 leading-relaxed">
               {isNativeApp() ? (
                 <>
-                  No iPhone: <em>Definições &gt; Privacidade e Segurança &gt; Serviços de Localização &gt; AB Fitness</em> (ativar Localização Precisa).
+                  <Trans i18nKey="running:home.noIphoneC0Definicoes" components={{ c0: <em /> }} />
                 </>
               ) : (
                 <>
-                  No iPhone: <em>Definições &gt; Privacidade &gt; Localização &gt; Safari</em> (ativar Localização Precisa). No Android: toca no cadeado junto ao endereço &gt; <em>Permissões &gt; Localização</em>.
+                  <Trans i18nKey="running:home.noIphoneC0Definicoes2" components={{ c0: <em />, c1: <em /> }} />
                 </>
               )}
             </p>
@@ -331,8 +332,8 @@ export default function RunHome({
           <Play className="w-5 h-5 fill-current" aria-hidden="true" />
           <span>
             {selectedTarget && selectedTarget.type !== 'free'
-              ? `Começar · ${selectedTarget.label}`
-              : 'Começar Corrida'}
+              ? tr('running:home.comecar', { label: selectedTarget.label })
+              : tr('running:home.comecarCorrida')}
           </span>
         </button>
       </div>
@@ -340,7 +341,7 @@ export default function RunHome({
       {/* Recordes pessoais automáticos (melhor esforço nos parciais por km) */}
       {Object.keys(records).length > 0 && (
         <div className="space-y-2">
-          <h2 className="font-heading text-base font-bold text-white tracking-tight">Recordes</h2>
+          <h2 className="font-heading text-base font-bold text-white tracking-tight">{tr('running:home.recordes')}</h2>
           <dl className="grid grid-cols-3 sm:grid-cols-5 gap-y-3 gap-x-4 py-3 border-y border-white/[0.06]">
             {RECORD_DISTANCES.filter((d) => records[d.id]).map((d) => (
               <div key={d.id}>
@@ -358,7 +359,7 @@ export default function RunHome({
       <div className="space-y-2 pt-2">
         <div className="flex items-center justify-between">
           <h2 className="font-heading text-base font-bold text-white tracking-tight">
-            Últimas corridas
+            {tr('running:home.ultimasCorridas')}
           </h2>
           {runsHistory.length > 0 && (
             <span className="text-xs text-zinc-400 tabular-nums">
@@ -369,7 +370,7 @@ export default function RunHome({
 
         {runsHistory.length === 0 ? (
           <p className="py-6 text-sm text-zinc-400 border-t border-white/[0.06]">
-            Ainda sem corridas. A tua primeira marca aparece aqui.
+            {tr('running:home.aindaSemCorridasA')}
           </p>
         ) : (
           <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
@@ -385,14 +386,14 @@ export default function RunHome({
                     <div className="flex items-baseline gap-2">
                       <span className="font-display font-semibold text-lg text-white tabular-nums tracking-[-0.02em]">
                         {Number(run.distanceKm).toFixed(2)}
-                        <span className="text-xs font-medium text-zinc-400 ml-1">km</span>
+                        <span className="text-xs font-medium text-zinc-400 ml-1">{tr('running:home.km')}</span>
                       </span>
                       <span className="text-xs text-zinc-400">
                         · {formatRunRelativeDate(run.date || run.timestamp)}
                       </span>
                       {run.isSimulation && (
                         <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.1] text-zinc-300 font-medium">
-                          Passadeira
+                          {tr('running:home.passadeira')}
                         </span>
                       )}
                     </div>
@@ -401,7 +402,7 @@ export default function RunHome({
                       <span>·</span>
                       <span>{formatDuration(run.durationSeconds)}</span>
                       <span>·</span>
-                      <span>{run.calories} kcal</span>
+                      <span>{tr('running:home.kcal', { calories: run.calories })}</span>
                     </div>
                   </div>
 
@@ -414,9 +415,9 @@ export default function RunHome({
                         setOpenMenuRunId(menuOpen ? null : run.id);
                       }}
                       className="min-h-[44px] min-w-[44px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
-                      aria-label="Mais opções"
+                      aria-label={tr('running:home.maisOpcoes')}
                       aria-expanded={menuOpen}
-                      title="Mais opções"
+                      title={tr('running:home.maisOpcoes')}
                     >
                       <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -437,7 +438,7 @@ export default function RunHome({
                         className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
                       >
                         <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Partilhar cartão</span>
+                        <span>{tr('running:home.partilharCartao')}</span>
                       </button>
                       {run.coordinates && run.coordinates.length > 0 && (
                         <button
@@ -450,7 +451,7 @@ export default function RunHome({
                           className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
                         >
                           <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Exportar GPX</span>
+                          <span>{tr('running:home.exportarGpx')}</span>
                         </button>
                       )}
                       <button
@@ -468,7 +469,7 @@ export default function RunHome({
                         className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{confirmDeleteRunId === run.id ? 'Confirmar eliminação' : 'Eliminar registo'}</span>
+                        <span>{confirmDeleteRunId === run.id ? tr('running:home.confirmarEliminacao') : tr('running:home.eliminarRegisto')}</span>
                       </button>
                     </div>
                   )}
@@ -489,7 +490,7 @@ export default function RunHome({
           }}
           className="min-h-[44px] inline-flex items-center hover:text-zinc-200 transition-colors cursor-pointer py-1"
         >
-          {isSimulation ? 'Sair do modo passadeira (voltar ao GPS)' : 'Correr sem GPS (modo passadeira)'}
+          {isSimulation ? tr('running:home.sairDoModoPassadeira') : tr('running:home.correrSemGpsModo')}
         </button>
 
         {isSimulation && (
@@ -501,7 +502,7 @@ export default function RunHome({
             }}
             className="min-h-[44px] inline-flex items-center text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer py-1"
           >
-            Perfil: {simulationMode === 'noisy' ? 'Variação alta' : 'Estável'}
+            {tr('running:home.perfil', { value: simulationMode === 'noisy' ? tr('running:home.variacaoAlta') : tr('running:home.estavel') })}
           </button>
         )}
       </div>

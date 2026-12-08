@@ -5,25 +5,26 @@ import {
   formatPace,
   haversineDistanceMeters
 } from './runningService.js';
+import { tr } from '../i18n/tr.js';
 
 /** Classificação simples e humana da qualidade do sinal GPS. */
 export function getGpsSignalBadge({ isSimulation, gpsErrorCode, permissionState, gpsAccuracy }) {
   if (isSimulation) {
-    return { label: 'Passadeira', color: 'bg-amber-400', text: 'text-amber-300' };
+    return { label: tr('running:sessionHelpers.passadeira'), color: 'bg-amber-400', text: 'text-amber-300' };
   }
   if (gpsErrorCode === 'DENIED' || permissionState === 'denied') {
-    return { label: 'GPS bloqueado', color: 'bg-rose-500', text: 'text-rose-400' };
+    return { label: tr('running:sessionHelpers.gpsBloqueado'), color: 'bg-rose-500', text: 'text-rose-400' };
   }
   if (gpsErrorCode === 'COARSE') {
-    return { label: 'Localização aproximada', color: 'bg-rose-500', text: 'text-rose-400' };
+    return { label: tr('running:sessionHelpers.localizacaoAproximada'), color: 'bg-rose-500', text: 'text-rose-400' };
   }
   if (gpsAccuracy === null) {
-    return { label: 'A localizar...', color: 'bg-amber-400', text: 'text-amber-300' };
+    return { label: tr('running:sessionHelpers.aLocalizar'), color: 'bg-amber-400', text: 'text-amber-300' };
   }
   if (gpsAccuracy <= DEFAULT_TRACKING_CONFIG.maxAccuracyMeters) {
-    return { label: 'GPS pronto', color: 'bg-emerald-400', text: 'text-emerald-300' };
+    return { label: tr('running:sessionHelpers.gpsPronto'), color: 'bg-emerald-400', text: 'text-emerald-300' };
   }
-  return { label: 'A ajustar sinal...', color: 'bg-amber-400', text: 'text-amber-300' };
+  return { label: tr('running:sessionHelpers.aAjustarSinal'), color: 'bg-amber-400', text: 'text-amber-300' };
 }
 
 /** Calcula deslocamento horizontal, calorias e ganho de altimetria filtrando ruído vertical. */

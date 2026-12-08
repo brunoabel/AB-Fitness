@@ -2,6 +2,7 @@ import React from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { saveVoiceCuesPreference } from '../../utils/speech';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 /** Cabeçalho editorial da Corrida: limpo, sem jargões nem cartões repetidos. */
 export default function RunHeader({
@@ -27,9 +28,9 @@ export default function RunHeader({
         : 'bg-zinc-500';
 
   const statusText = isSimulation
-    ? 'Passadeira'
+    ? tr('running:sessionHelpers.passadeira')
     : gpsBlocked
-      ? 'Sem GPS'
+      ? tr('running:header.semGps')
       : gpsReady
         ? 'GPS Pronto'
         : 'GPS';
@@ -37,7 +38,7 @@ export default function RunHeader({
   return (
     <header className="flex items-center justify-between gap-4">
       <h1 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-[-0.025em]">
-        Corrida
+        {tr('running:header.corrida')}
       </h1>
 
       <div className="flex items-center gap-2 shrink-0">
@@ -51,7 +52,7 @@ export default function RunHeader({
               }
             }}
             className="min-h-[44px] inline-flex items-center gap-2 px-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-xs font-semibold text-zinc-300 transition-colors cursor-pointer"
-            title={isSimulation ? 'Modo passadeira ativo' : 'Verificar sinal de localização'}
+            title={isSimulation ? tr('running:header.modoPassadeiraAtivo') : tr('running:header.verificarSinalDeLocalizacao')}
           >
             <span className={`w-2 h-2 rounded-full ${statusDot}`} aria-hidden="true" />
             <span>{statusText}</span>
@@ -72,8 +73,8 @@ export default function RunHeader({
               ? 'bg-accent text-white border-accent-hover'
               : 'bg-transparent text-zinc-400 hover:text-white border-white/[0.08]'
           }`}
-          aria-label={voiceEnabled ? 'Desativar voz do treinador' : 'Ativar voz do treinador'}
-          title={voiceEnabled ? 'Voz nos fones ligada' : 'Voz nos fones desligada'}
+          aria-label={voiceEnabled ? tr('running:header.desativarVozDoTreinador') : tr('running:header.ativarVozDoTreinador')}
+          title={voiceEnabled ? tr('running:header.vozNosFonesLigada') : tr('running:header.vozNosFonesDesligada')}
         >
           {voiceEnabled ? <Volume2 className="w-4 h-4 stroke-[2]" aria-hidden="true" /> : <VolumeX className="w-4 h-4 stroke-[1.75]" aria-hidden="true" />}
         </button>

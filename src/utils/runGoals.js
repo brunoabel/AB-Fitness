@@ -5,22 +5,23 @@
 
 import { formatDuration } from './runningService.js';
 import { parseGuidedTargetId } from './runSessions.js';
+import { tr } from '../i18n/tr.js';
 
 export const RUN_TARGETS = [
-  { id: 'free', label: 'Livre', type: 'free', value: 0 },
-  { id: '3km', label: '3 km', type: 'distance', value: 3 },
-  { id: '5km', label: '5 km', type: 'distance', value: 5 },
-  { id: '10km', label: '10 km', type: 'distance', value: 10 },
-  { id: '21km', label: '21 km', type: 'distance', value: 21.0975 },
-  { id: '42km', label: '42 km', type: 'distance', value: 42.195 },
-  { id: '20min', label: '20 min', type: 'time', value: 20 * 60 }
+  { id: 'free', label: tr('running:goals.livre'), type: 'free', value: 0 },
+  { id: '3km', label: tr('running:goals.t3Km'), type: 'distance', value: 3 },
+  { id: '5km', label: tr('running:goals.t5Km'), type: 'distance', value: 5 },
+  { id: '10km', label: tr('running:goals.t10Km'), type: 'distance', value: 10 },
+  { id: '21km', label: tr('running:goals.t21Km'), type: 'distance', value: 21.0975 },
+  { id: '42km', label: tr('running:goals.t42Km'), type: 'distance', value: 42.195 },
+  { id: '20min', label: tr('running:goals.t20Min'), type: 'time', value: 20 * 60 }
 ];
 
 export const RUN_SESSION_TYPES = [
-  { id: 'z2_easy', label: 'Z2 Regenerativa', interference: 'low', desc: 'Ritmo conversacional, compatível com dias de pernas.' },
-  { id: 'tempo', label: 'Limiar / Tempo', interference: 'medium', desc: 'Esforço sustentado; evitar logo após pernas pesadas.' },
-  { id: 'intervals', label: 'Intervalados / Tiros', interference: 'high', desc: 'Alta intensidade neuromuscular; exige ≥48h de pernas frescas.' },
-  { id: 'long_run', label: 'Longão', interference: 'high', desc: 'Alto volume excêntrico; afastar de treinos pesados de inferiores.' }
+  { id: 'z2_easy', label: tr('running:goals.z2Regenerativa'), interference: 'low', desc: tr('running:goals.ritmoConversacionalCompativelCom') },
+  { id: 'tempo', label: tr('running:goals.limiarTempo'), interference: 'medium', desc: tr('running:goals.esforcoSustentadoEvitarLogo') },
+  { id: 'intervals', label: tr('running:goals.intervaladosTiros'), interference: 'high', desc: tr('running:goals.altaIntensidadeNeuromuscularExige') },
+  { id: 'long_run', label: tr('running:goals.longao'), interference: 'high', desc: tr('running:goals.altoVolumeExcentricoAfastar') }
 ];
 
 /** Recomenda a sessão de corrida compatível com a fadiga atual de membros inferiores. */
@@ -74,11 +75,11 @@ export function computeWeeklyRunProgress(runs = [], goalKm = 10, now = new Date(
   const goalReached = weekKm >= safeGoal;
   const pct = Math.min(100, Math.round((weekKm / safeGoal) * 100));
 
-  let motivationLine = 'Primeira corrida da semana: 15 minutos já contam.';
+  let motivationLine = tr('running:goals.primeiraCorridaDaSemana');
   if (goalReached) {
-    motivationLine = 'Meta semanal batida — todo o extra agora é bónus.';
+    motivationLine = tr('running:goals.metaSemanalBatidaTodo');
   } else if (weekRuns > 0) {
-    motivationLine = `Faltam ${remainingKm.toFixed(1)} km para fechar a tua meta semanal.`;
+    motivationLine = tr('running:goals.faltamKmParaFechar', { value: remainingKm.toFixed(1) });
   }
 
   return {
@@ -135,9 +136,9 @@ export function evaluateRunAchievements(run, history = [], target = null) {
 
   let badgeLabel = null;
   if (isDistanceRecord) {
-    badgeLabel = 'Maior Distância';
+    badgeLabel = tr('running:goals.maiorDistancia');
   } else if (targetCompleted) {
-    badgeLabel = target.guided ? 'Sessão guiada concluída' : `Meta ${target.label} Cumprida`;
+    badgeLabel = target.guided ? tr('running:goals.sessaoGuiadaConcluida') : `Meta ${target.label} Cumprida`;
   }
 
   return { badgeLabel, isDistanceRecord, targetCompleted };
@@ -146,7 +147,7 @@ export function evaluateRunAchievements(run, history = [], target = null) {
 /** Formata data da corrida de forma humana ("Hoje", "Ontem" ou "12 Nov"). */
 export function formatRunRelativeDate(dateInput, now = new Date()) {
   const ts = typeof dateInput === 'number' ? dateInput : new Date(dateInput || 0).getTime();
-  if (!ts || Number.isNaN(ts)) return 'Recente';
+  if (!ts || Number.isNaN(ts)) return tr('running:goals.recente');
 
   const startOfToday = new Date(now);
   startOfToday.setHours(0, 0, 0, 0);
@@ -155,8 +156,8 @@ export function formatRunRelativeDate(dateInput, now = new Date()) {
   startOfTarget.setHours(0, 0, 0, 0);
 
   const diffDays = Math.round((startOfToday.getTime() - startOfTarget.getTime()) / 86400000);
-  if (diffDays === 0) return 'Hoje';
-  if (diffDays === 1) return 'Ontem';
+  if (diffDays === 0) return tr('running:goals.hoje');
+  if (diffDays === 1) return tr('running:goals.ontem');
 
-  return new Date(ts).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' }).replace('.', '');
+  return new Date(ts).toLocaleDateString(tr('common:localeTag'), { day: '2-digit', month: 'short' }).replace('.', '');
 }

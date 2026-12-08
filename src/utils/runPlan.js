@@ -5,12 +5,13 @@
  */
 
 import { buildGuidedTarget, guidedTypeFromTargetId } from './runSessions.js';
+import { tr } from '../i18n/tr.js';
 
 export const RACES = {
   '5k': { id: '5k', label: '5K', km: 5, weeks: 6, minWeeks: 4, startLong: 5, peakLong: 8, taperWeeks: 1, targetId: '5km' },
   '10k': { id: '10k', label: '10K', km: 10, weeks: 8, minWeeks: 6, startLong: 7, peakLong: 14, taperWeeks: 1, targetId: '10km' },
-  half: { id: 'half', label: 'Meia maratona', km: 21.0975, weeks: 12, minWeeks: 8, startLong: 9, peakLong: 19, taperWeeks: 2, targetId: '21km' },
-  marathon: { id: 'marathon', label: 'Maratona', km: 42.195, weeks: 16, minWeeks: 12, startLong: 14, peakLong: 32, taperWeeks: 3, targetId: '42km' }
+  half: { id: 'half', label: tr('running:plan.meiaMaratona'), km: 21.0975, weeks: 12, minWeeks: 8, startLong: 9, peakLong: 19, taperWeeks: 2, targetId: '21km' },
+  marathon: { id: 'marathon', label: tr('running:plan.maratona'), km: 42.195, weeks: 16, minWeeks: 12, startLong: 14, peakLong: 32, taperWeeks: 3, targetId: '42km' }
 };
 export const RACE_ORDER = ['5k', '10k', 'half', 'marathon'];
 
@@ -70,7 +71,7 @@ export function buildRacePlan({ raceId, raceDate, runsPerWeek = 3, today = new D
     if (isRace) {
       const sessions = [session('z2_easy', buildGuidedTarget('z2_easy', { param: 20 }))];
       if (extraZ2) sessions.push(session('z2_easy', buildGuidedTarget('z2_easy', { param: 20 })));
-      sessions.push(session('race', { id: race.targetId, label: `Prova ${race.label}`, type: 'distance', value: race.km }));
+      sessions.push(session('race', { id: race.targetId, label: tr('running:plan.prova', { label: race.label }), type: 'distance', value: race.km }));
       weeks.push({ index: i, start, phase: 'race', sessions });
       continue;
     }
@@ -165,5 +166,5 @@ export function describePlan(plan) {
   }, 0);
   const n = plan.weeks.length;
   const taper = plan.race.taperWeeks;
-  return `${n} semanas · longão até ${peak} km · ${taper === 1 ? 'semana da prova mais leve' : `redução nas ${taper} últimas`}`;
+  return tr('running:plan.semanasLongaoAteKm', { n: n, peak: peak, value: taper === 1 ? 'semana da prova mais leve' : tr('running:plan.reducaoNasUltimas', { taper: taper }) });
 }

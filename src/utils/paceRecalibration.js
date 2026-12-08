@@ -6,6 +6,7 @@
 import { computePersonalRecords } from './runRecords.js';
 import { parseSessionTime } from './sessionTime.js';
 import { riegel } from './forecasts.js';
+import { tr } from '../i18n/tr.js';
 
 const DAY = 86400000;
 
@@ -48,6 +49,6 @@ export function paceLineFor(guidedType, zonesResult) {
   const key = { z2_easy: 'easy', tempo: 'threshold', intervals: 'intervals', long_run: 'long' }[guidedType];
   const z = zonesResult.zones[key];
   if (!z) return '';
-  const label = { easy: 'Ritmo leve', threshold: 'Limiar', intervals: 'Tiros', long: 'Longão' }[key];
-  return `${label} a ${formatPace(z[0])} a ${formatPace(z[1])}/km, pelas tuas corridas recentes${zonesResult.eased ? ' e aliviado pela prontidão de hoje' : ''}.`;
+  const label = { easy: tr('running:sessions.ritmoLeve'), threshold: tr('running:sessions.limiar'), intervals: tr('running:recal.tiros'), long: tr('running:recal.longao') }[key];
+  return tr('running:recal.zona', { label, from: formatPace(z[0]), to: formatPace(z[1]), eased: zonesResult.eased ? tr('running:recal.eAliviadoPelaProntidao') : '' });
 }

@@ -4,6 +4,7 @@
  */
 
 import { isNativeApp, nativeSpeak, nativeStopSpeech } from '../platform/native.js';
+import { tr } from '../i18n/tr.js';
 
 const STORAGE_VOICE_KEY = 'ab_fitness_voice_cues_enabled_v1';
 const STORAGE_REST_VOICE_KEY = 'ab_fitness_rest_voice_cues_v1';
@@ -65,7 +66,8 @@ export const stopSpeaking = () => {
 
 function speakRaw(text) {
   if (!text) return;
-  if (nativeSpeak(text, { lang: 'pt-PT' })) return;
+  const lang = tr('voice:lang');
+  if (nativeSpeak(text, { lang })) return;
   if (!isSpeechSupported()) return;
 
   try {
@@ -73,15 +75,18 @@ function speakRaw(text) {
     synth.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'pt-PT';
+    utterance.lang = lang;
     utterance.rate = 1.05;
     utterance.pitch = 1.0;
     utterance.volume = 1.0;
 
     const voices = synth.getVoices ? synth.getVoices() : [];
     if (voices && voices.length > 0) {
-      const ptVoice = voices.find((v) => v.lang && (v.lang.startsWith('pt') || v.lang.includes('Portuguese')));
-      if (ptVoice) utterance.voice = ptVoice;
+      // Primeiro a variante exata (pt-BR, en-US), depois qualquer voz da mesma língua
+      const norm = (l) => String(l || '').replace('_', '-').toLowerCase();
+      const base = lang.split('-')[0].toLowerCase();
+      const voice = voices.find((v) => norm(v.lang) === lang.toLowerCase()) || voices.find((v) => norm(v.lang).startsWith(base));
+      if (voice) utterance.voice = voice;
     }
 
     synth.speak(utterance);
@@ -101,15 +106,15 @@ export const speakText = (text) => {
 export const announceRestCountdown = (seconds) => {
   if (!getRestVoiceCuesPreference()) return;
   const s = Number(seconds);
-  if (s === 10) speakRaw('Dez segundos.');
-  else if (s > 0) speakRaw(`${s} segundos.`);
+  if (s === 10) speakRaw(tr('voice:tenSeconds'));
+  else if (s > 0) speakRaw(tr('voice:secondsDot', { count: s }));
 };
 
 /** spokenLine vem de utils/liftingVoice (por extenso); nextSetInfo é o texto do ecrã, só como recurso. */
 export const announceRestComplete = (nextSetInfo, spokenLine = '') => {
   if (!getRestVoiceCuesPreference()) return;
   if (spokenLine) return speakRaw(spokenLine);
-  speakRaw(nextSetInfo ? `Descanso concluído. ${nextSetInfo}.` : 'Descanso concluído. Próxima série.');
+  speakRaw(nextSetInfo ? tr('voice:restDoneInfo', { info: nextSetInfo }) : tr('voice:restDoneNext'));
 };
 
 export const announceRestStart = (spokenLine) => {
@@ -128,11 +133,11 @@ export const announceSplit = (km, durationSeconds, paceStr, previousDurationSeco
   
   let timeText = '';
   if (splitMinutes > 0 && splitSeconds > 0) {
-    timeText = `${splitMinutes} ${splitMinutes === 1 ? 'minuto' : 'minutos'} e ${splitSeconds} segundos`;
+    timeText = tr('voice:minutesAndSeconds', { min: tr('voice:minutes', { count: splitMinutes }), sec: tr('voice:seconds', { count: splitSeconds }) });
   } else if (splitMinutes > 0) {
-    timeText = `${splitMinutes} ${splitMinutes === 1 ? 'minuto' : 'minutos'}`;
+    timeText = tr('voice:minutes', { count: splitMinutes });
   } else {
-    timeText = `${splitSeconds} segundos`;
+    timeText = tr('voice:seconds', { count: splitSeconds });
   }
 
   // Converter pace (ex: "5'12\"" ou "5:12") para pronúncia limpa
@@ -140,7 +145,7 @@ export const announceSplit = (km, durationSeconds, paceStr, previousDurationSeco
   if (paceStr) {
     const match = paceStr.match(/(\d+)[':](\d+)/);
     if (match) {
-      paceText = `Ritmo: ${match[1]} e ${match[2]} por quilômetro.`;
+      paceText = tr('voice:pace', { min: match[1], sec: match[2] });
     }
   }
 
@@ -149,35 +154,35 @@ export const announceSplit = (km, durationSeconds, paceStr, previousDurationSeco
   if (previousDurationSeconds && previousDurationSeconds > 0) {
     const diff = Math.round(previousDurationSeconds - durationSeconds);
     if (diff >= 5) {
-      coachTip = `Excelente aceleração! Estás ${diff} segundos mais rápido que o quilómetro anterior.`;
+      coachTip = tr('voice:faster', { count: diff });
     } else if (diff <= -6) {
-      coachTip = `Ritmo baixou ${Math.abs(diff)} segundos. Ajusta a respiração e foca na técnica de passada.`;
+      coachTip = tr('voice:slower', { count: Math.abs(diff) });
     } else {
-      coachTip = 'Ritmo consistente e estável. Excelente controle de esforço!';
+      coachTip = tr('voice:steady');
     }
   } else if (km === 1) {
-    coachTip = 'Primeiro quilômetro concluído. Aquece o corpo e encontra o teu ritmo ideal.';
+    coachTip = tr('voice:firstKm');
   }
 
-  const message = `Quilômetro ${km} concluído. Parcial: ${timeText}. ${paceText} ${coachTip}`.trim();
+  const message = `${tr('voice:split', { km, time: timeText })} ${paceText} ${coachTip}`.trim();
   speakText(message);
 };
 
 export const announceStart = () => {
-  speakText('Corrida iniciada. Bom treino, atleta!');
+  speakText(tr('voice:runStart'));
 };
 
 export const announcePause = () => {
-  speakText('Corrida pausada.');
+  speakText(tr('voice:runPaused'));
 };
 
 export const announceResume = () => {
-  speakText('Corrida retomada.');
+  speakText(tr('voice:runResumed'));
 };
 
 export const announceFinish = (distanceKm, durationSeconds, extra = '') => {
-  const kmFormatted = Number(distanceKm || 0).toFixed(1);
+  const kmFormatted = Number(distanceKm || 0).toLocaleString(tr('common:localeTag'), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const mins = Math.floor((durationSeconds || 0) / 60);
   // speakRaw cancela a fala anterior: o recorde vai na mesma frase para não ser cortado
-  speakText(`Treino de corrida concluído! Distância total de ${kmFormatted} quilômetros em ${mins} minutos. Parabéns!${extra ? ` ${extra}` : ''}`);
+  speakText(`${tr('voice:runFinish', { km: kmFormatted, mins })}${extra ? ` ${extra}` : ''}`);
 };

@@ -7,6 +7,7 @@ import { AUTO_PAUSE_PREF_KEY } from './runPrefs';
 import { saveVoiceCuesPreference } from '../../utils/speech';
 import { triggerHaptic } from '../../utils/audio';
 import { isNativeApp } from '../../platform/native.js';
+import { tr } from '../../i18n/tr.js';
 
 const RunningMap = lazy(() => import('../RunningMap'));
 
@@ -79,7 +80,7 @@ function RunLiveHudComponent({
             <span className={`text-xs font-semibold ${
               sessionStatus === 'running' && !isAutoPaused ? 'text-emerald-300' : 'text-white'
             }`}>
-              {sessionStatus === 'paused' ? 'Em pausa' : isAutoPaused ? 'Pausa automática' : 'Em corrida'}
+              {sessionStatus === 'paused' ? tr('running:hud.emPausa') : isAutoPaused ? tr('running:hud.pausaAutomatica') : tr('running:hud.emCorrida')}
             </span>
 
             <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400 truncate">
@@ -103,7 +104,7 @@ function RunLiveHudComponent({
               }`}
             >
               <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Mapa</span>
+              <span>{tr('running:hud.mapa')}</span>
             </button>
 
             <button
@@ -120,8 +121,8 @@ function RunLiveHudComponent({
                   ? 'bg-accent text-white border-accent-hover'
                   : 'bg-transparent text-zinc-400 border-white/[0.1]'
               }`}
-              title="Voz nos fones"
-              aria-label={voiceEnabled ? 'Desativar voz nos fones' : 'Ativar voz nos fones'}
+              title={tr('running:hud.vozNosFones')}
+              aria-label={voiceEnabled ? tr('running:hud.desativarVozNosFones') : tr('running:hud.ativarVozNosFones')}
             >
               {voiceEnabled ? <Volume2 className="w-3.5 h-3.5" aria-hidden="true" /> : <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />}
             </button>
@@ -145,9 +146,9 @@ function RunLiveHudComponent({
                   ? 'bg-accent/60 text-white border-accent-hover'
                   : 'bg-transparent text-zinc-400 border-white/[0.08]'
               }`}
-              title="Pausar automaticamente ao parar"
+              title={tr('running:hud.pausarAutomaticamenteAoParar')}
             >
-              Auto-Pausa
+              {tr('running:hud.autoPausa')}
             </button>
             )}
           </div>
@@ -161,7 +162,7 @@ function RunLiveHudComponent({
               <p className="font-semibold">{gpsError}</p>
               {(gpsErrorCode === 'DENIED' || gpsErrorCode === 'COARSE') && (
                 <p className="text-rose-200/80">
-                  Ativa a &ldquo;Localização Precisa&rdquo; {isNativeApp() ? 'nas Definições do dispositivo.' : 'nas definições do navegador.'}
+                  {tr('running:hud.ativaALdquoLocalizacao', { value: isNativeApp() ? tr('running:hud.nasDefinicoesDoDispositivo') : tr('running:hud.nasDefinicoesDoNavegador') })}
                 </p>
               )}
             </div>
@@ -174,11 +175,11 @@ function RunLiveHudComponent({
           {guidedStep && (
             <div className="pb-2 space-y-1.5" aria-live="polite">
               {guidedStep.done ? (
-                <span className="text-sm font-semibold text-emerald-300">Sessão concluída. Podes terminar.</span>
+                <span className="text-sm font-semibold text-emerald-300">{tr('running:hud.sessaoConcluidaPodesTerminar')}</span>
               ) : (
                 <>
                   <span className="text-xs font-medium text-zinc-400 block tabular-nums">
-                    {guidedStep.step.rep ? `Série ${guidedStep.step.rep} de ${guidedStep.step.reps}` : selectedTarget?.label}
+                    {guidedStep.step.rep ? tr('running:hud.serieDe', { rep: guidedStep.step.rep, reps: guidedStep.step.reps }) : selectedTarget?.label}
                   </span>
                   <div className="flex items-center justify-center gap-3">
                     <span
@@ -200,13 +201,13 @@ function RunLiveHudComponent({
           )}
 
           <span className="text-xs font-semibold uppercase tracking-widest text-zinc-400 block">
-            Distância
+            {tr('running:hud.distancia')}
           </span>
           <div className="flex items-baseline justify-center gap-2">
             <span className="font-display font-bold text-6xl sm:text-7xl tracking-[-0.03em] text-white tabular-nums">
               {distanceKm.toFixed(2)}
             </span>
-            <span className="text-xl font-medium text-zinc-400">km</span>
+            <span className="text-xl font-medium text-zinc-400">{tr('running:hud.km')}</span>
           </div>
 
           {targetProgress && (
@@ -221,7 +222,7 @@ function RunLiveHudComponent({
               </div>
               <p className={`text-xs tabular-nums ${targetProgress.reached ? 'text-emerald-300 font-bold' : 'text-zinc-400'}`}>
                 {targetProgress.reached
-                  ? `Objetivo ${targetProgress.targetLabel} cumprido`
+                  ? tr('running:hud.objetivoCumprido', { targetLabel: targetProgress.targetLabel })
                   : `${targetProgress.currentLabel} / ${targetProgress.targetLabel}`}
               </p>
             </div>
@@ -252,7 +253,7 @@ function RunLiveHudComponent({
           <div className="py-4 pr-4 border-r border-white/[0.06]">
             <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-1">
               <Zap className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} aria-hidden="true" />
-              <span>Ritmo</span>
+              <span>{tr('running:hud.ritmo')}</span>
             </div>
             <span className="font-display text-3xl font-semibold tracking-[-0.02em] text-white tabular-nums block">
               {sessionStatus === 'paused' || isAutoPaused
@@ -260,37 +261,37 @@ function RunLiveHudComponent({
                 : formatPace(currentPaceSeconds || avgPaceSeconds)}
             </span>
             <span className="text-[11px] text-zinc-400 block mt-0.5 font-display tabular-nums">
-              Médio {formatPace(avgPaceSeconds)}
+              {tr('running:hud.medio', { pace: formatPace(avgPaceSeconds) })}
             </span>
           </div>
 
           <div className="py-4 pl-4">
             <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-1">
               <Timer className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} aria-hidden="true" />
-              <span>Tempo</span>
+              <span>{tr('running:hud.tempo')}</span>
             </div>
             <span className="font-display text-3xl font-semibold tracking-[-0.02em] text-white tabular-nums block">
               {formatDuration(elapsedSeconds)}
             </span>
             <span className="text-[11px] text-zinc-400 block mt-0.5 font-display tabular-nums">
-              {speedKmh} <span className="text-zinc-400">km/h</span>
+              {speedKmh} <span className="text-zinc-400">{tr('running:hud.kmH')}</span>
             </span>
           </div>
 
           <div className="py-4 pr-4 border-r border-white/[0.06]">
             <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-1">
               <Flame className="w-3.5 h-3.5 text-zinc-300" strokeWidth={1.75} aria-hidden="true" />
-              <span>Calorias</span>
+              <span>{tr('running:hud.calorias')}</span>
             </div>
             <span className="font-display text-3xl font-semibold tracking-[-0.02em] text-white tabular-nums">
-              {calories} <span className="text-xs font-medium text-zinc-400">kcal</span>
+              {calories} <span className="text-xs font-medium text-zinc-400">{tr('running:hud.kcal')}</span>
             </span>
           </div>
 
           <div className="py-4 pl-4">
             <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-1">
               <Navigation2 className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.75} aria-hidden="true" />
-              <span>Subida</span>
+              <span>{tr('running:hud.subida')}</span>
             </div>
             <span className="font-display text-3xl font-semibold tracking-[-0.02em] text-white tabular-nums">
               +{elevationGainM} <span className="text-xs font-medium text-zinc-400">m</span>
@@ -305,7 +306,7 @@ function RunLiveHudComponent({
           return (
             <div className="pt-2 space-y-2">
               <span className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400 block">
-                Parciais por km
+                {tr('running:hud.parciaisPorKm')}
               </span>
               <div className="divide-y divide-white/[0.06] border-t border-white/[0.06] max-h-36 overflow-y-auto pr-1">
                 {splits.map((s) => {
@@ -322,9 +323,9 @@ function RunLiveHudComponent({
                       />
                       <div className="relative z-10 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-white">KM {s.km}</span>
+                          <span className="font-semibold text-white">{tr('running:hud.km2', { km: s.km })}</span>
                           {isFastest && (
-                            <span className="text-[11px] font-sans font-semibold text-emerald-300">Mais rápido</span>
+                            <span className="text-[11px] font-sans font-semibold text-emerald-300">{tr('running:hud.maisRapido')}</span>
                           )}
                         </div>
                         <div className="flex items-center gap-3">
@@ -353,7 +354,7 @@ function RunLiveHudComponent({
                 className="flex-1 min-h-[56px] px-5 rounded-full bg-accent/60 hover:bg-accent text-white border border-accent-hover font-semibold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
               >
                 <Pause className="w-5 h-5 fill-current" aria-hidden="true" />
-                <span>Pausar</span>
+                <span>{tr('running:hud.pausar')}</span>
               </button>
             ) : (
               <>
@@ -366,7 +367,7 @@ function RunLiveHudComponent({
                   className="flex-1 min-h-[56px] px-5 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-base flex items-center justify-center gap-2 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
                 >
                   <Play className="w-5 h-5 fill-current" aria-hidden="true" />
-                  <span>Retomar</span>
+                  <span>{tr('running:hud.retomar')}</span>
                 </button>
 
                 <button
@@ -387,7 +388,7 @@ function RunLiveHudComponent({
                   }`}
                 >
                   <Square className="w-4 h-4 fill-current" aria-hidden="true" />
-                  <span>{confirmFinish ? 'Confirmar fim' : 'Terminar'}</span>
+                  <span>{confirmFinish ? tr('running:hud.confirmarFim') : tr('running:hud.terminar')}</span>
                 </button>
               </>
             )}
@@ -410,7 +411,7 @@ function RunLiveHudComponent({
                 confirmDiscard ? 'text-rose-400 font-bold' : 'text-zinc-400 hover:text-rose-400'
               }`}
             >
-              {confirmDiscard ? 'Toca novamente para descartar a corrida' : 'Descartar treino'}
+              {confirmDiscard ? tr('running:hud.tocaNovamenteParaDescartar') : tr('running:hud.descartarTreino')}
             </button>
           )}
         </div>

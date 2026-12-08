@@ -1,4 +1,5 @@
 import { formatPace } from './runningService.js';
+import { tr } from '../i18n/tr.js';
 
 function getRunAvgPace(run) {
   const explicit = Number(run?.avgPaceSeconds || 0);
@@ -29,7 +30,7 @@ export function selectGhostReference(runsHistory = [], selectedTarget = null) {
   const pool = realRuns.length > 0 ? realRuns : valid;
 
   let chosen = null;
-  let modeLabel = 'Melhor ritmo';
+  let modeLabel = tr('running:ghost.melhorRitmo');
 
   if (selectedTarget?.type === 'distance' && Number(selectedTarget?.value) > 0) {
     const targetKm = Number(selectedTarget.value);
@@ -116,13 +117,13 @@ export function evaluateGhostPacer({ distanceKm = 0, elapsedSeconds = 0, ghostRu
   const absDeltaSeconds = Math.abs(deltaSeconds);
 
   let status = 'on_pace';
-  let statusText = 'No ritmo';
+  let statusText = tr('running:ghost.noRitmo');
   if (deltaSeconds > 2) {
     status = 'ahead';
-    statusText = `${formatGhostDelta(deltaSeconds)} à frente`;
+    statusText = tr('running:ghost.aFrente', { ghostDelta: formatGhostDelta(deltaSeconds) });
   } else if (deltaSeconds < -2) {
     status = 'behind';
-    statusText = `${formatGhostDelta(deltaSeconds)} atrás`;
+    statusText = tr('running:ghost.atras', { ghostDelta: formatGhostDelta(deltaSeconds) });
   }
 
   const distanceDeltaMeters = Math.round((deltaSeconds / ghostRun.avgPaceSeconds) * 1000);
@@ -134,7 +135,7 @@ export function evaluateGhostPacer({ distanceKm = 0, elapsedSeconds = 0, ghostRu
     distanceDeltaMeters,
     ghostPaceSeconds: ghostRun.avgPaceSeconds,
     ghostPaceFormatted: formatPace(ghostRun.avgPaceSeconds),
-    label: ghostRun.label || 'Ghost',
+    label: ghostRun.label || tr('running:ghost.ghost'),
     statusText,
   };
 }

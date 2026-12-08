@@ -51,7 +51,7 @@ const used = new Set(Object.keys(existing));
 for (const [k, v] of Object.entries(existing)) if (!byText.has(v)) byText.set(v, k);
 
 // Entidades HTML no texto JSX (&amp;, &nbsp;) passam a caracteres: no JSON não são interpretadas
-const decode = (t) => t.replace(/&amp;/g, '&').replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+const decode = (t) => t.replace(/&amp;/g, '&').replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'").replace(/&ldquo;/g, '\u201c').replace(/&rdquo;/g, '\u201d');
 
 function slug(text) {
   const words = text

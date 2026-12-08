@@ -4,6 +4,7 @@
  */
 import { registerPlugin } from '@capacitor/core';
 import { isNativeApp, platformName } from './native.js';
+import { tr } from '../i18n/tr.js';
 
 let bgLocationPlugin = null;
 function getPlugin() {
@@ -44,7 +45,7 @@ export function normalizeNativeLocation(loc) {
 export function mapNativeLocationError(err) {
   const rawCode = Number(err?.code);
   const code = rawCode === 1 || rawCode === 2 || rawCode === 3 ? rawCode : 2;
-  const message = typeof err?.message === 'string' && err.message ? err.message : 'Erro de localização nativa.';
+  const message = typeof err?.message === 'string' && err.message ? err.message : tr('running:location.erroDeLocalizacaoNativa');
   return { code, message };
 }
 
@@ -78,12 +79,12 @@ export async function requestNativeLocationPermission({ background = true } = {}
 
 export async function getNativeCurrentPosition() {
   if (!isNativeBackgroundLocationAvailable()) {
-    throw mapNativeLocationError({ code: 2, message: 'Localização nativa indisponível.' });
+    throw mapNativeLocationError({ code: 2, message: tr('running:location.localizacaoNativaIndisponivel') });
   }
   try {
     const raw = await getPlugin().getCurrentPosition();
     const normalized = normalizeNativeLocation(raw);
-    if (!normalized) throw mapNativeLocationError({ code: 2, message: 'Coordenadas inválidas.' });
+    if (!normalized) throw mapNativeLocationError({ code: 2, message: tr('running:location.coordenadasInvalidas') });
     return normalized;
   } catch (err) {
     throw mapNativeLocationError(err);
