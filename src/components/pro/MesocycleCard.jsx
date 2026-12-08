@@ -7,7 +7,7 @@ import { triggerHaptic } from '../../utils/audio';
  * Mesociclo visível no painel. PRO: semana atual e RIR alvo. Grátis: a semana 1 aberta e as seguintes em prévia,
  * com uma ligação discreta para a folha (nunca modal).
  */
-export default function MesocycleCard({ mesocycle, weekNumber = 1, isDeload = false, canUse = false, onUpgrade }) {
+export default function MesocycleCard({ mesocycle, weekNumber = 1, isDeload = false, canUse = false, onUpgrade, onOpenReport }) {
   const points = useMemo(() => mesocycleCurvePoints(mesocycle), [mesocycle]);
   if (!mesocycle) return null;
   const total = mesocycle.totalWeeks || points.length;
@@ -33,6 +33,12 @@ export default function MesocycleCard({ mesocycle, weekNumber = 1, isDeload = fa
             className="tap-44 text-[12px] font-semibold text-zinc-300 hover:text-white cursor-pointer"
           >
             Ver com o PRO
+          </button>
+        )}
+        {/* PRO: o resumo do último mesociclo terminado, sempre à mão (o aviso no Início só aparece uma vez) */}
+        {canUse && onOpenReport && (
+          <button type="button" onClick={onOpenReport} className="tap-44 text-[12px] font-semibold text-zinc-300 hover:text-white cursor-pointer">
+            Último resumo
           </button>
         )}
       </div>

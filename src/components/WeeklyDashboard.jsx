@@ -33,11 +33,13 @@ const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
 const ImportHistoryPrompt = lazy(() => import('./ImportHistoryPrompt'));
 const FootballWeekCard = lazy(() => import('./football/FootballWeekCard'));
 const TrainingBlockModal = lazy(() => import('./blocks/TrainingBlockModal'));
+const MesocycleReportSheet = lazy(() => import('./pro/MesocycleReportSheet'));
 
 import { loadMesocycle, startReactiveDeload, dismissDeloadRecommendation, isDeloadRecommendationDismissed } from '../utils/mesocycleState';
 import { getWorkoutHistory, getRunsHistory, getSavedUserProfile } from '../utils/storage';
 import { createFreeWorkout, getCurrentReadinessScore } from '../utils/activeWorkoutHelpers';
 import { getActiveBlock, computeBlockReport } from '../utils/trainingBlocks';
+import { lastFinishedMesocycle, computeMesocycleReport } from '../utils/mesocycleReport';
 import { computeWorkloadACWR } from '../utils/workloadAcwr';
 import { valueMomentPaywall, isValuePaywallSnoozed, snoozeValuePaywall } from '../utils/valueMoment';
 import { readWeekReschedule, writeWeekReschedule, proposeReschedule, applyWeekReschedule, WEEKDAY_NAMES } from '../utils/weekReschedule';
@@ -51,6 +53,7 @@ import { planExtrasFromStorage, planSignature, isPlanUpdateDismissed, dismissPla
 import { getFootballSessions, matchDayIdOf } from '../utils/football';
 // Lazy: evita arrastar o catálogo de 348 exercícios (227KB) para o chunk inicial —
 // DailyBriefing usa useMuscleRecovery, que também depende do catálogo (getCatalogEntry).
+const MESO_REPORT_SEEN_KEY = 'ab_meso_report_seen_v1';
 const MuscleRecoveryMap = lazy(() => import('./MuscleRecoveryMap'));
 const DailyBriefing = lazy(() => import('./DailyBriefing'));
 const HydrationStrip = lazy(() => import('./HydrationStrip'));
@@ -393,12 +396,49 @@ export default function WeeklyDashboard({
   }, [durationKey]);
   const durationLabel = estimatedMinutes ? `${estimatedMinutes} min` : selectedWorkout?.duration;
 
+  // Resumo do último mesociclo (PRO): aviso no Início nas 2 semanas a seguir ao fim, uma vez por mesociclo
+  const mesoReport = useMemo(() => {
+    if (!canUseMesocycle) return null;
+    return computeMesocycleReport(lastFinishedMesocycle(meso.state), {
+      workouts: getWorkoutHistory(),
+      runs: getRunsHistory(),
+      daysPerWeek: getLocalFitnessProfile()?.daysPerWeek
+    });
+  }, [canUseMesocycle, meso]);
+  const [mesoReportOpen, setMesoReportOpen] = useState(false);
+  const [mesoReportSeen, setMesoReportSeen] = useState(() => {
+    try {
+      return localStorage.getItem(MESO_REPORT_SEEN_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const markMesoReportSeen = () => {
+    const key = mesoReport?.block.startDate || null;
+    setMesoReportSeen(key);
+    try {
+      if (key) localStorage.setItem(MESO_REPORT_SEEN_KEY, key);
+    } catch {}
+  };
+  const openMesoReport = () => {
+    triggerHaptic(8);
+    markMesoReportSeen();
+    setMesoReportOpen(true);
+  };
+  const mesoReportFresh = Boolean(
+    mesoReport &&
+      mesoReportSeen !== mesoReport.block.startDate &&
+      localDateKey(new Date(Date.now() - 14 * 86400000)) <= mesoReport.block.endDate
+  );
+
   // Um só aviso de plano de cada vez (regra dos 4 pontos focais): o mais urgente primeiro, a importação no fim
   const hasHistory = getWorkoutHistory().length > 0;
   const planNotice = lastMove
     ? 'lastMove'
     : activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload
       ? 'deload'
+      : mesoReportFresh
+        ? 'mesoReport'
       : softTrigger === 'plan_adjusted'
         ? 'plan_adjusted'
         : reschedule
@@ -768,6 +808,7 @@ export default function WeeklyDashboard({
           weekNumber={meso.weekNumber}
           isDeload={meso.isDeload}
           canUse={canUseMesocycle}
+          onOpenReport={mesoReport ? openMesoReport : undefined}
           onUpgrade={(preview) => openSheet('mesocycles', { preview })}
         />
         </div>
@@ -899,6 +940,16 @@ export default function WeeklyDashboard({
         )}
 
         {/* Deload reativo: sinais de fadiga acumulada nos últimos 7 dias */}
+        {planNotice === 'mesoReport' && (
+          <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 border border-white/[0.08] px-4 py-3">
+            <p className="text-xs text-zinc-300">
+              Mesociclo concluído: {mesoReport.workoutsCompleted} {mesoReport.workoutsCompleted === 1 ? 'treino' : 'treinos'}, {mesoReport.consistencyPct}% de consistência.
+            </p>
+            <button type="button" onClick={openMesoReport} className="shrink-0 min-h-[44px] px-2 text-xs font-semibold text-white cursor-pointer">
+              Ver resumo
+            </button>
+          </div>
+        )}
         {planNotice === 'deload' && (
           <div className="rounded-2xl bg-surface-2 border border-white/[0.08] p-4 space-y-3">
             <div className="space-y-1">
@@ -991,6 +1042,7 @@ export default function WeeklyDashboard({
       <Suspense fallback={null}>
         <AnimatePresence>
           {upgradeReason && <ProUpgradeSheet key="pro-upgrade" reason={upgradeReason} onClose={() => setUpgradeReason(null)} />}
+          {mesoReportOpen && mesoReport && <MesocycleReportSheet key="meso-report" report={mesoReport} onClose={() => setMesoReportOpen(false)} />}
           {showBlockModal && (
             <TrainingBlockModal
               key="training-block-modal"

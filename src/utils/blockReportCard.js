@@ -164,7 +164,8 @@ function drawBlockHierarchy(ctx, report, content, { ink, sub, faint, showLogo, l
     text(ctx, shortDatePt(new Date()), CARD_W - PAD, 156, { size: 30, weight: 600, color: sub, align: 'right' });
   }
 
-  text(ctx, 'RELATÓRIO DE BLOCO', PAD, 330, { size: 30, weight: 700, color: sub, spacing: 3 });
+  // `cardLabel`: o resumo do mesociclo (utils/mesocycleReport.js) usa o mesmo cartão com outro título
+  text(ctx, report?.cardLabel || 'RELATÓRIO DE BLOCO', PAD, 330, { size: 30, weight: 700, color: sub, spacing: 3 });
   const titleLines = wrapText(ctx, content.headline, CARD_W - PAD * 2, 2, `700 64px ${FONT}`);
   titleLines.forEach((line, i) => text(ctx, line, PAD, 420 + i * 78, { size: 64, weight: 700, color: ink }));
 
@@ -240,6 +241,6 @@ export async function buildBlockReportCard(report, variant = 'card') {
   return drawTransparentSticker(report, content, config);
 }
 
-export async function shareBlockReportCard(blob) {
-  return shareImageBlob(blob, 'ab-fitness-bloco.png');
+export async function shareBlockReportCard(blob, fileName = 'ab-fitness-bloco.png') {
+  return shareImageBlob(blob, fileName);
 }
