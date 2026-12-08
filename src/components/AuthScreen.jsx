@@ -1,21 +1,50 @@
-import React, { useState } from 'react';
-import { 
-  Lock, 
-  Mail, 
-  User, 
-  ArrowRight, 
-  UserCheck, 
-  CheckCircle2, 
-  AlertCircle,
-  ShieldCheck,
-  ChevronRight
-} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../context';
 import { triggerHaptic } from '../utils/audio';
-import ABLogo from './ABLogo';
 import ConsentCheckboxes from './legal/ConsentCheckboxes';
 import SignupCodeForm from './SignupCodeForm';
 import { friendlyError } from './ui/friendlyError';
+import { ModalBackdrop, ModalPanel } from './ui/Modal';
+
+/**
+ * Barra olímpica de perfil (direção B do login): atravessa o ecrã e recebe as placas ao abrir,
+ * de fora para dentro, como quem carrega a barra. Branco e cinzento: a safira fica para o PRO.
+ */
+const PLATES = [
+  // [x, y, largura, altura, cor] do lado esquerdo; o direito é o espelho
+  [52, 44, 10, 32, '#71717a'],
+  [64, 14, 16, 92, '#ffffff'],
+  [82, 22, 14, 76, '#ffffff'],
+  [98, 34, 10, 52, '#d4d4d8']
+];
+
+function BarbellMark() {
+  const reduce = useReducedMotion();
+  return (
+    <svg viewBox="0 0 390 120" className="w-full h-auto" aria-hidden="true">
+      <rect x="0" y="57" width="390" height="6" rx="1" fill="#3f3f46" />
+      {PLATES.map(([x, y, w, h, fill], i) => (
+        <React.Fragment key={i}>
+          {[['l', x], ['r', 390 - x - w]].map(([side, px]) => (
+            <motion.rect
+              key={side}
+              x={px}
+              y={y}
+              width={w}
+              height={h}
+              rx={w > 12 ? 3 : 2}
+              fill={fill}
+              initial={reduce ? false : { opacity: 0, x: side === 'l' ? -36 : 36 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.15 + (PLATES.length - 1 - i) * 0.07, type: 'spring', stiffness: 420, damping: 34 }}
+            />
+          ))}
+        </React.Fragment>
+      ))}
+    </svg>
+  );
+}
 
 // hideGuest: no convite de PT o vínculo exige conta, por isso o modo convidado não aparece
 export default function AuthScreen({ hideGuest = false }) {
@@ -35,11 +64,28 @@ export default function AuthScreen({ hideGuest = false }) {
   const [consentTried, setConsentTried] = useState(false);
 
   const [resetting, setResetting] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // Sem ligação: o email não funciona, a entrada sem conta sim
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
 
   const handleForgotPassword = async () => {
     setErrorMessage('');
     setSuccessMessage('');
     triggerHaptic(10);
+    if (!email.trim()) {
+      setErrorMessage('Escreve o teu email para receberes o link.');
+      return;
+    }
     setResetting(true);
     try {
       await requestPasswordReset(email);
@@ -53,13 +99,15 @@ export default function AuthScreen({ hideGuest = false }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    // Fecha o teclado já: no iOS, se o ecrã seguinte monta com ele aberto, os ecrãs fixos ficam deslocados
+    document.activeElement?.blur?.();
     setErrorMessage('');
     setSuccessMessage('');
     setResendSuccess('');
     triggerHaptic(15);
 
     if (!email || !password) {
-      setErrorMessage('Preencha o seu e-mail e a palavra-passe para continuar.');
+      setErrorMessage('Escreve o email e a palavra-passe.');
       return;
     }
 
@@ -70,7 +118,7 @@ export default function AuthScreen({ hideGuest = false }) {
 
     if (mode === 'register' && !(consent.terms && consent.health)) {
       setConsentTried(true);
-      setErrorMessage('Para criar conta, aceite os termos e o consentimento para dados de saúde.');
+      setErrorMessage('Para criar conta, aceita os termos e o consentimento para dados de saúde.');
       return;
     }
 
@@ -82,22 +130,22 @@ export default function AuthScreen({ hideGuest = false }) {
       } else {
         const res = await signUpWithEmail(email, password, fullName, consent);
         if (res?.session) {
-          setSuccessMessage('Conta criada com sucesso! A ligar ao painel...');
+          setSuccessMessage('Conta criada. A entrar...');
         } else {
           setPendingConfirmationEmail(email.trim());
-          setSuccessMessage('Conta criada! Enviámos um e-mail com um código de 8 dígitos para aceder ao AB Fitness.');
+          setSuccessMessage('Conta criada. Enviámos um código de 8 dígitos para o teu email.');
         }
       }
     } catch (err) {
       console.error(err);
       const msg = err.message || '';
       if (msg.includes('Invalid login credentials')) {
-        setErrorMessage('E-mail ou palavra-passe incorretos.');
+        setErrorMessage('Email ou palavra-passe incorretos.');
       } else if (msg.includes('User already registered')) {
-        setErrorMessage('Este e-mail já está registado. Inicie sessão.');
+        setErrorMessage('Este email já tem conta. Toca em Entrar.');
       } else if (msg.toLowerCase().includes('email not confirmed') || err.code === 'email_not_confirmed') {
         setPendingConfirmationEmail(email.trim());
-        setErrorMessage('O seu e-mail ainda não foi confirmado. Verifique a caixa de entrada ou reenvie a confirmação abaixo.');
+        setErrorMessage('O teu email ainda não foi confirmado. Usa o código que enviámos ou reenvia-o.');
       } else {
         setErrorMessage(friendlyError(err, 'Não foi possível autenticar. Tenta de novo.'));
       }
@@ -137,263 +185,210 @@ export default function AuthScreen({ hideGuest = false }) {
     continueAsGuest();
   };
 
+  const switchMode = (next) => {
+    setMode(next);
+    setErrorMessage('');
+    setSuccessMessage('');
+    setResendSuccess('');
+    setPendingConfirmationEmail('');
+    triggerHaptic(10);
+  };
+
+  const openEmail = () => {
+    triggerHaptic(10);
+    setSheetOpen(true);
+  };
+
+  // Erro e confirmações junto à ação que os causou (formulário ou código de confirmação)
+  const messages = (
+    <>
+      {errorMessage && (
+        <p role="alert" className="text-[13px] leading-relaxed text-rose-300 border-l-2 border-rose-400/70 pl-3">{errorMessage}</p>
+      )}
+      {successMessage && (
+        <p role="status" className="text-[13px] leading-relaxed text-emerald-300 border-l-2 border-emerald-400/70 pl-3">{successMessage}</p>
+      )}
+      {resendSuccess && (
+        <p role="status" className="text-[13px] leading-relaxed text-emerald-300 border-l-2 border-emerald-400/70 pl-3">{resendSuccess}</p>
+      )}
+    </>
+  );
+
+  const field = 'w-full h-[54px] px-4 bg-app text-white text-base rounded-2xl border border-white/[0.12] focus:outline-none focus:border-white/50 transition-colors placeholder:text-zinc-500';
+
   return (
-    <div className="min-h-dvh bg-app flex flex-col justify-between items-center px-5 py-8 safe-top safe-bottom text-zinc-100">
-      <div className="w-full max-w-sm mx-auto flex-1 flex flex-col justify-center">
-        
-        {/* Topo / Marca AB Fitness */}
-        <div className="text-center mb-8 animate-fadeIn flex flex-col items-center">
-          <ABLogo size={110} showText={true} />
-          <p className="text-xs text-zinc-400 font-medium mt-3 tracking-wide">
-            Força e corrida com um plano que se ajusta a ti
-          </p>
-        </div>
+    <div className="relative min-h-dvh bg-app text-white flex flex-col safe-top safe-bottom overflow-hidden">
+      <div className="px-6 pt-5">
+        <img src="/ab-logo.png" alt="AB Fitness" width="34" height="34" className="w-[34px] h-[34px] object-contain" />
+      </div>
 
-        {/* Fluxo Aberto de Autenticação em OLED #000000 */}
-        <div>
+      {/* O elemento memorável: a barra carrega-se ao abrir */}
+      <div className="flex-1 flex flex-col justify-center gap-8 min-h-[320px]">
+        <BarbellMark />
+        <h1 className="px-6 font-heading text-[34px] leading-[1.1] font-bold tracking-[-0.025em] max-w-[420px]">
+          Treina com um plano que se ajusta a ti.
+        </h1>
+      </div>
 
-          {/* Alternador de Abas: Iniciar Sessão / Registar */}
-          <div role="tablist" aria-label="Autenticação" className="flex items-center justify-center gap-8 border-b border-white/[0.08] mb-6">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'login'}
-              onClick={() => {
-                setMode('login');
-                setErrorMessage('');
-                setSuccessMessage('');
-                setResendSuccess('');
-                setPendingConfirmationEmail('');
-                triggerHaptic(10);
-              }}
-              className={`min-h-[44px] pb-2.5 text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-px ${
-                mode === 'login'
-                  ? 'text-white border-accent-hover'
-                  : 'text-zinc-400 hover:text-zinc-200 border-transparent'
-              }`}
-            >
-              Iniciar Sessão
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'register'}
-              onClick={() => {
-                setMode('register');
-                setErrorMessage('');
-                setSuccessMessage('');
-                setResendSuccess('');
-                setPendingConfirmationEmail('');
-                triggerHaptic(10);
-              }}
-              className={`min-h-[44px] pb-2.5 text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-px ${
-                mode === 'register'
-                  ? 'text-white border-accent-hover'
-                  : 'text-zinc-400 hover:text-zinc-200 border-transparent'
-              }`}
-            >
-              Registar
-            </button>
-          </div>
-
-          {/* Feedback de Mensagem de Erro / Sucesso */}
-          {errorMessage && (
-            <div role="alert" className="mb-4 p-3 rounded-2xl bg-rose-950/40 border border-rose-900/60 text-rose-300 text-xs flex items-center gap-2 animate-shake">
-              <AlertCircle className="w-4 h-4 flex-shrink-0 text-rose-500" aria-hidden="true" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-
-          {successMessage && (
-            <div role="status" className="mb-4 p-3 rounded-2xl bg-emerald-950/40 border border-emerald-900/60 text-emerald-300 text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-emerald-500" aria-hidden="true" />
-              <span>{successMessage}</span>
-            </div>
-          )}
-
-          {resendSuccess && (
-            <div role="status" className="mb-4 p-3 rounded-2xl bg-emerald-950/40 border border-emerald-900/60 text-emerald-300 text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0 text-emerald-500" aria-hidden="true" />
-              <span>{resendSuccess}</span>
-            </div>
-          )}
-
-          {/* Reenvio de e-mail de confirmação */}
-          {pendingConfirmationEmail && (
-            <div className="mb-4 p-3.5 rounded-2xl bg-surface-2/80 border border-accent-hover/60 text-xs space-y-2">
-              <div className="flex items-center gap-2 text-white font-semibold">
-                <Mail className="w-4 h-4 flex-shrink-0 text-zinc-300" />
-                <span>Confirmação pendente</span>
-              </div>
-              <p className="text-[11px] text-zinc-300 leading-relaxed">
-                Enviámos um código para <strong className="text-white">{pendingConfirmationEmail}</strong>. Escreva-o abaixo ou toque na ligação do e-mail. Verifique também a pasta de spam.
-              </p>
-              <SignupCodeForm
-                email={pendingConfirmationEmail}
-                onVerified={() => {
-                  setPendingConfirmationEmail('');
-                  setErrorMessage('');
-                  setResendSuccess('');
-                  setSuccessMessage('E-mail confirmado. A entrar...');
-                }}
-              />
-              <button
-                type="button"
-                onClick={handleResendConfirmation}
-                disabled={resending}
-                className="w-full min-h-[44px] py-2 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.1] active:scale-[0.99] border border-white/[0.08] text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-              >
-                {resending ? (
-                  <div className="w-4 h-4 border-2 border-zinc-400 border-t-white rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <Mail className="w-3.5 h-3.5 text-zinc-300" aria-hidden="true" />
-                    <span>Reenviar e-mail de confirmação</span>
-                  </>
-                )}
-              </button>
-            </div>
-          )}
-
-          {/* Formulário Touch-Friendly */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === 'register' && (
-              <div>
-                <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5 ml-1">
-                  Nome Completo
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" aria-hidden="true" />
-                  <input
-                    type="text"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="O seu nome ou alcunha de treino"
-                    className="w-full pl-10 pr-4 py-3 bg-surface text-white rounded-2xl border border-white/[0.08] focus:outline-none focus:border-accent-hover text-base sm:text-sm transition-colors placeholder:text-zinc-500"
-                  />
-                </div>
-              </div>
-            )}
-
-            <div>
-              <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5 ml-1">
-                E-mail
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" aria-hidden="true" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="exemplo@email.com"
-                  autoComplete="email"
-                  className="w-full pl-10 pr-4 py-3 bg-surface text-white rounded-2xl border border-white/[0.08] focus:outline-none focus:border-accent-hover text-base sm:text-sm transition-colors placeholder:text-zinc-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5 ml-1">
-                Palavra-passe
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" aria-hidden="true" />
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-                  minLength={mode === 'register' ? 8 : undefined}
-                  className="w-full pl-10 pr-4 py-3 bg-surface text-white rounded-2xl border border-white/[0.08] focus:outline-none focus:border-accent-hover text-base sm:text-sm transition-colors placeholder:text-zinc-500"
-                />
-              </div>
-              {mode === 'register' && (
-                <p className="text-[11px] text-zinc-400 mt-1 ml-1">Mínimo de 8 caracteres.</p>
-              )}
-              {mode === 'login' && (
-                <button
-                  type="button"
-                  onClick={handleForgotPassword}
-                  disabled={resetting}
-                  className="mt-1 min-h-[44px] px-1 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer disabled:opacity-60"
-                >
-                  {resetting ? 'A enviar...' : 'Esqueci-me da palavra-passe'}
-                </button>
-              )}
-            </div>
-
-            {mode === 'register' && <ConsentCheckboxes value={consent} onChange={setConsent} showErrors={consentTried} />}
-
-            {/* Botão de Ação Principal */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full min-h-[48px] py-3.5 mt-2 rounded-full bg-primary text-app hover:bg-primary-hover font-bold text-sm active:scale-[0.98] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-zinc-400 border-t-white rounded-full animate-spin" />
-              ) : (
-                <>
-                  <span>{mode === 'login' ? 'Iniciar Sessão' : 'Criar Conta'}</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </>
-              )}
-            </button>
-          </form>
-
-          {!hideGuest && (<>
-          {/* Divisor Visual */}
-          <div className="relative my-6 text-center">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-white/[0.08]" />
-            </div>
-            <span className="relative bg-app px-3 text-xs text-zinc-400 font-medium">
-              ou acesso rápido
-            </span>
-          </div>
-
-          {/* Botão de Modo Convidado / Offline-first */}
+      {/* Zona do polegar: um botão principal, a entrada sem conta e a linha legal */}
+      <div className="px-6 pb-6 w-full max-w-md mx-auto flex flex-col gap-2.5">
+        <button
+          type="button"
+          onClick={openEmail}
+          className="w-full min-h-[54px] rounded-full bg-primary text-app font-semibold text-[16px] glass-btn-primary cursor-pointer active:scale-[0.98] transition-transform"
+        >
+          Continuar com email
+        </button>
+        {!hideGuest && (
           <button
             type="button"
             onClick={handleGuestAccess}
-            className="w-full min-h-[48px] py-3 px-4 rounded-2xl bg-surface hover:bg-surface-2 border border-white/[0.08] hover:border-accent-hover text-zinc-200 font-semibold text-xs flex items-center justify-between active:scale-[0.98] transition-colors cursor-pointer"
+            className="w-full min-h-[44px] text-[15px] font-medium text-zinc-300 hover:text-white cursor-pointer"
           >
-            <div className="flex items-center gap-2.5 text-left">
-              <UserCheck className="w-4 h-4 text-zinc-300 flex-shrink-0" aria-hidden="true" />
-              <div>
-                <span className="block font-bold">Entrar como Convidado</span>
-                <span className="block text-[11px] text-zinc-400 font-normal">
-                  Experimente sem registo imediato
-                </span>
-              </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-zinc-400" aria-hidden="true" />
+            Entrar sem conta
           </button>
-          </>)}
-        </div>
-
-        {/* Badge Informativo de Segurança */}
-        <div className="mt-6 text-center">
-          <div className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
-            <span>Dados e histórico protegidos com encriptação</span>
-          </div>
-        </div>
-
+        )}
+        <p className="mt-1 text-center text-[12px] leading-relaxed text-zinc-500">
+          Ao continuar aceitas os{' '}
+          <a href="/termos" className="text-zinc-400 underline underline-offset-2 decoration-white/25">Termos</a> e a{' '}
+          <a href="/privacidade" className="text-zinc-400 underline underline-offset-2 decoration-white/25">Política de Privacidade</a>.
+        </p>
       </div>
 
-      {/* Assinatura no Rodapé */}
-      <footer className="w-full text-center pt-6 text-[11px] text-zinc-400 space-y-2">
-        <p className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-          <a href="/termos" className="underline underline-offset-2 hover:text-zinc-300">Termos</a>
-          <a href="/privacidade" className="underline underline-offset-2 hover:text-zinc-300">Privacidade</a>
-          <a href="/aviso-medico" className="underline underline-offset-2 hover:text-zinc-300">Aviso médico</a>
-          <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-zinc-300">Livro de Reclamações</a>
-        </p>
-        <p>Desenvolvido por <strong className="text-zinc-300 font-bold">Bruno Abel Studio</strong></p>
-      </footer>
+      <AnimatePresence>
+        {sheetOpen && (
+          <ModalBackdrop key="email-sheet" className="fixed inset-0 z-[80] bg-black/60 flex items-end justify-center" onClick={() => setSheetOpen(false)}>
+            <ModalPanel
+              onClose={() => setSheetOpen(false)}
+              ariaLabel={mode === 'login' ? 'Entrar com email' : 'Criar conta'}
+              className="w-full sm:max-w-md bg-surface border-t border-white/[0.08] rounded-t-[28px] px-6 pt-2.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[92dvh] overflow-y-auto overscroll-contain"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mx-auto mb-5 h-[5px] w-9 rounded-full bg-white/20" aria-hidden="true" />
+
+              <div role="tablist" aria-label="Conta" className="grid grid-cols-2 p-[3px] rounded-full bg-app border border-white/[0.08] mb-5">
+                {[['login', 'Entrar'], ['register', 'Criar conta']].map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === id}
+                    onClick={() => switchMode(id)}
+                    className={`min-h-[40px] rounded-full text-[14px] font-semibold cursor-pointer transition-colors ${
+                      mode === id ? 'bg-accent text-white border border-accent-hover' : 'text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
+              {!online && (
+                <p role="status" className="mb-4 text-[13px] leading-relaxed text-zinc-300 border-l-2 border-white/30 pl-3">
+                  Sem ligação. Para entrar com email precisas de internet{hideGuest ? '.' : '; podes entrar sem conta e ligar a conta depois.'}
+                </p>
+              )}
+              {pendingConfirmationEmail ? (
+                <div className="space-y-3">
+                  {messages}
+                  <p className="text-[14px] leading-relaxed text-zinc-300">
+                    Enviámos um código para <strong className="text-white font-semibold">{pendingConfirmationEmail}</strong>. Escreve-o abaixo ou abre a ligação do email.
+                  </p>
+                  <SignupCodeForm
+                    email={pendingConfirmationEmail}
+                    onVerified={() => {
+                      setPendingConfirmationEmail('');
+                      setErrorMessage('');
+                      setResendSuccess('');
+                      setSuccessMessage('Email confirmado. A entrar...');
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleResendConfirmation}
+                    disabled={resending}
+                    className="w-full min-h-[44px] text-[14px] font-medium text-zinc-300 hover:text-white cursor-pointer disabled:opacity-60"
+                  >
+                    {resending ? 'A reenviar...' : 'Reenviar o email'}
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-2.5" noValidate>
+                  {mode === 'register' && (
+                    <input
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Nome"
+                      aria-label="Nome"
+                      autoComplete="name"
+                      className={field}
+                    />
+                  )}
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Email"
+                    aria-label="Email"
+                    autoComplete="email"
+                    inputMode="email"
+                    enterKeyHint="next"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    className={field}
+                  />
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={mode === 'register' ? 'Palavra-passe (mínimo 8 caracteres)' : 'Palavra-passe'}
+                    aria-label="Palavra-passe"
+                    autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                    minLength={mode === 'register' ? 8 : undefined}
+                    enterKeyHint="go"
+                    className={field}
+                  />
+
+                  {mode === 'register' && (
+                    <div className="pt-1.5">
+                      <ConsentCheckboxes value={consent} onChange={setConsent} showErrors={consentTried} />
+                    </div>
+                  )}
+
+                  {/* Mensagens junto ao botão: ficam à vista mesmo com a folha rolada */}
+                  {messages}
+                  <button
+                    type="submit"
+                    disabled={loading || !online}
+                    className="w-full min-h-[54px] mt-1.5 rounded-full bg-primary text-app font-semibold text-[16px] inline-flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-transform disabled:opacity-60"
+                  >
+                    {loading && <span className="w-4 h-4 border-2 border-zinc-400 border-t-app rounded-full animate-spin" aria-hidden="true" />}
+                    {loading ? (mode === 'login' ? 'A entrar...' : 'A criar conta...') : mode === 'login' ? 'Entrar' : 'Criar conta'}
+                  </button>
+
+                  {mode === 'login' && (
+                    <button
+                      type="button"
+                      onClick={handleForgotPassword}
+                      disabled={resetting || !online}
+                      className="min-h-[44px] text-[14px] font-medium text-zinc-300 hover:text-white cursor-pointer disabled:opacity-60"
+                    >
+                      {resetting ? 'A enviar...' : 'Esqueci-me da palavra-passe'}
+                    </button>
+                  )}
+                </form>
+              )}
+
+              <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-zinc-500">
+                <a href="/aviso-medico" className="min-h-[32px] inline-flex items-center underline underline-offset-2 decoration-white/20">Aviso médico</a>
+                <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" className="min-h-[32px] inline-flex items-center underline underline-offset-2 decoration-white/20">Livro de Reclamações</a>
+              </p>
+            </ModalPanel>
+          </ModalBackdrop>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
-
