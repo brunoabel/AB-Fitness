@@ -1,10 +1,49 @@
 import { useEffect, useRef } from 'react';
 import { lockBodyScroll, unlockBodyScroll } from '../utils/scrollLock';
+import { isNativeApp } from '../platform/native.js';
 
 // Overlays abertos, do mais antigo para o mais recente: só o de cima responde ao "voltar"
 const stack = [];
 // Retrocessos que nós próprios pedimos ao fechar pela interface: o popstate respetivo não fecha mais nada
 let selfPops = 0;
+
+// O WKWebView da app não tem o gesto de voltar do iOS ligado: deslizar da margem esquerda para a direita com um
+// overlay aberto faz history.back(), que fecha só o de cima. No browser não se liga (o Safari já tem o seu gesto).
+// Zonas com gesto próprio (ecrã empurrado do Perfil) marcam-se com data-own-back.
+const EDGE_PX = 18;
+let edgeBound = false;
+function bindEdgeBack() {
+  if (edgeBound || typeof document === 'undefined' || !isNativeApp()) return;
+  edgeBound = true;
+  let start = null;
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      const t = e.touches[0];
+      start =
+        stack.length && e.touches.length === 1 && t.clientX <= EDGE_PX && !e.target.closest?.('[data-own-back]')
+          ? { x: t.clientX, y: t.clientY }
+          : null;
+    },
+    { passive: true }
+  );
+  document.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!start) return;
+      const t = e.touches[0];
+      const dx = t.clientX - start.x;
+      const dy = Math.abs(t.clientY - start.y);
+      if (dy > 40 && dy > dx) start = null;
+      else if (dx > 72 && dy < dx * 0.5) {
+        start = null;
+        window.history.back();
+      }
+    },
+    { passive: true }
+  );
+  document.addEventListener('touchend', () => (start = null), { passive: true });
+}
 
 /**
  * Base comum dos ecrãs e folhas sobrepostos: bloqueia o scroll do fundo e liga o gesto/botão "voltar" ao fecho.
@@ -20,6 +59,7 @@ export function useOverlay(onClose, { enabled = true } = {}) {
 
   useEffect(() => {
     if (!enabled || typeof window === 'undefined') return undefined;
+    bindEdgeBack();
     lockBodyScroll();
     const marker = { abOverlay: `${Date.now()}-${Math.random()}` };
     let pushed = false;

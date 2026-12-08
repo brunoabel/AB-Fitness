@@ -9,7 +9,7 @@ import { isAthleteVerified, isAthleteCeo } from '../../utils/userVerification';
 import { listDirectMessages, markConversationRead, sendDirectMessage } from '../../services/socialService';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { triggerHaptic } from '../../utils/audio';
-import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
+import { useOverlay } from '../../hooks/useOverlay';
 import { buildThread, lastSeenMineId, timeLabel } from '../../utils/chatThread';
 import { friendlyError } from '../ui/friendlyError';
 
@@ -60,6 +60,7 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
   const thread = useMemo(() => buildThread(messages, currentUserId), [messages, currentUserId]);
   const seenId = useMemo(() => lastSeenMineId(messages, currentUserId), [messages, currentUserId]);
 
+  useOverlay(onClose);
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') {
@@ -68,10 +69,8 @@ export default function DirectMessageSheet({ friend, currentUserId, currentUserP
       }
     };
     window.addEventListener('keydown', onKey);
-    lockBodyScroll();
     return () => {
       window.removeEventListener('keydown', onKey);
-      unlockBodyScroll();
     };
   }, [onClose, menuOpen]);
 

@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { lockBodyScroll, unlockBodyScroll } from '../utils/scrollLock';
+import { useOverlay } from '../hooks/useOverlay';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react';
 import { useSwipeBack } from '../hooks/useGestures';
 import {
@@ -171,6 +171,7 @@ export default function SidebarDrawer({
     refreshWearables
   } = useAthleteIdentity({ refreshKey: isOpen, completedDays, schedule });
 
+  useOverlay(onClose, { enabled: Boolean(isOpen) });
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKey = (e) => {
@@ -180,10 +181,8 @@ export default function SidebarDrawer({
       }
     };
     window.addEventListener('keydown', onKey);
-    lockBodyScroll();
     return () => {
       window.removeEventListener('keydown', onKey);
-      unlockBodyScroll();
     };
   }, [isOpen, onClose]);
 
@@ -203,7 +202,7 @@ export default function SidebarDrawer({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Menu do atleta">
+        <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Menu do atleta" data-own-back>
           <motion.div
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             initial={{ opacity: 0 }}

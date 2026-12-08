@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { lockBodyScroll, unlockBodyScroll } from '../../utils/scrollLock';
+import { useOverlay } from '../../hooks/useOverlay';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import {
   X,
@@ -117,14 +117,13 @@ export default function WearablesModal({ isOpen, onClose }) {
     };
   }, [isOpen, userId]);
 
+  useOverlay(onClose, { enabled: Boolean(isOpen) });
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    lockBodyScroll();
     return () => {
       window.removeEventListener('keydown', onKey);
-      unlockBodyScroll();
     };
   }, [isOpen, onClose]);
 

@@ -40,6 +40,7 @@ import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
 import { isBeginnerProfile } from '../onboarding/profileSchema';
 
 import { displayLabel } from '../../utils/displayLabel.js';
+import { useOverlay } from '../../hooks/useOverlay';
 const HUMAN_HINT_LABEL = {
   OVERLOAD: 'Meta de hoje: Subir carga',
   REP_BUMP: 'Meta de hoje: +1 repetição',
@@ -96,6 +97,8 @@ export default function FocusExerciseCard({
   const reducedMotion = useReducedMotion();
   const [showVideo, setShowVideo] = useState(false);
   const [showMoreSheet, setShowMoreSheet] = useState(false);
+  // Folha de ferramentas: fundo parado e voltar fecha-a
+  useOverlay(() => setShowMoreSheet(false), { enabled: showMoreSheet });
   const [selectedSetIdx, setSelectedSetIdx] = useState(null);
   const [invalidWeight, setInvalidWeight] = useState(false);
   const [rirExpandedForIdx, setRirExpandedForIdx] = useState(null);
