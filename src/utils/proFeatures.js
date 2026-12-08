@@ -15,6 +15,7 @@ export const PRO_FEATURES = Object.freeze([
   'extra_workouts_unlimited',
   'plan_regenerate',
   'custom_workouts_unlimited',
+  'lifting_voice',
   // Evolução completa
   'strength_history_full',
   'forecasts',

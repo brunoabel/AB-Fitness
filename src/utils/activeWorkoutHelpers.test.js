@@ -83,6 +83,8 @@ describe('buildInitialExercisesData: alvo de repetições do plano', () => {
   });
 });
 
+const screenOnly = ({ voice, ...rest }) => rest;
+
 describe('computeNextUpForRest — próximo exercício e próxima série na Live Activity', () => {
   it('mostra a série seguinte do mesmo exercício quando ainda há séries pendentes', async () => {
     const { computeNextUpForRest } = await import('./activeWorkoutHelpers.js');
@@ -101,11 +103,27 @@ describe('computeNextUpForRest — próximo exercício e próxima série na Live
       ]
     };
     const next = computeNextUpForRest(exercises, data, 'ex1');
-    assert.deepEqual(next, {
+    assert.deepEqual(screenOnly(next), {
       exerciseName: 'Puxada Frontal',
       nextSetInfo: 'Série 2 de 3 · 50 kg × 10',
       nextSetShort: 'série 2'
     });
+  });
+
+  it('dá à voz o novo exercício e a subida de carga face à última vez', async () => {
+    const { computeNextUpForRest } = await import('./activeWorkoutHelpers.js');
+    const exercises = [{ id: 'ex1', name: 'Puxada Frontal' }, { id: 'ex2', name: 'Remada Apoiada' }];
+    const data = {
+      ex1: [{ weight: 50, reps: 10, completed: true, type: 'N' }],
+      ex2: [{ weight: 24.5, reps: 10, completed: false, type: 'N' }, { weight: 24.5, reps: 10, completed: false, type: 'N' }]
+    };
+    const prev = { ex2: [{ weight: 22, reps: 10 }] };
+    const { voice } = computeNextUpForRest(exercises, data, 'ex1', prev);
+    assert.equal(voice.changedExercise, true);
+    assert.equal(voice.exerciseName, 'Remada Apoiada');
+    assert.equal(voice.setNumber, 1);
+    assert.equal(voice.totalSets, 2);
+    assert.equal(voice.deltaKg, 2.5);
   });
 
   it('avança para o próximo exercício quando todas as séries do exercício atual estão concluídas', async () => {
@@ -125,7 +143,7 @@ describe('computeNextUpForRest — próximo exercício e próxima série na Live
       ]
     };
     const next = computeNextUpForRest(exercises, data, 'ex1');
-    assert.deepEqual(next, {
+    assert.deepEqual(screenOnly(next), {
       exerciseName: 'Remada Apoiada',
       nextSetInfo: 'Série 1 de 3 · 22 kg × 10',
       nextSetShort: 'série 1'
@@ -142,12 +160,12 @@ describe('computeNextUpForRest — próximo exercício e próxima série na Live
       'ex-peso-livre': [{ weight: 0, reps: 12, completed: false, done: false, type: 'N' }],
       'prancha-abdominal': [{ seconds: 45, reps: 45, completed: false, done: false, type: 'N' }]
     };
-    assert.deepEqual(computeNextUpForRest(exercises, data, 'ex-peso-livre'), {
+    assert.deepEqual(screenOnly(computeNextUpForRest(exercises, data, 'ex-peso-livre')), {
       exerciseName: 'Flexões',
       nextSetInfo: 'Série 1 de 1 · 12 reps',
       nextSetShort: 'série 1'
     });
-    assert.deepEqual(computeNextUpForRest(exercises, data, 'prancha-abdominal'), {
+    assert.deepEqual(screenOnly(computeNextUpForRest(exercises, data, 'prancha-abdominal')), {
       exerciseName: 'Prancha Abdominal',
       nextSetInfo: 'Série 1 de 1 · 45s',
       nextSetShort: 'série 1'

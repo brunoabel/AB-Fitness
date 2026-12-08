@@ -105,9 +105,16 @@ export const announceRestCountdown = (seconds) => {
   else if (s > 0) speakRaw(`${s} segundos.`);
 };
 
-export const announceRestComplete = (nextSetInfo) => {
+/** spokenLine vem de utils/liftingVoice (por extenso); nextSetInfo é o texto do ecrã, só como recurso. */
+export const announceRestComplete = (nextSetInfo, spokenLine = '') => {
   if (!getRestVoiceCuesPreference()) return;
+  if (spokenLine) return speakRaw(spokenLine);
   speakRaw(nextSetInfo ? `Descanso concluído. ${nextSetInfo}.` : 'Descanso concluído. Próxima série.');
+};
+
+export const announceRestStart = (spokenLine) => {
+  if (!getRestVoiceCuesPreference() || !spokenLine) return;
+  speakRaw(spokenLine);
 };
 
 /**

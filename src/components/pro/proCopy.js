@@ -40,7 +40,7 @@ export function openingCopy({ name, profile, isPro = false }) {
 
 /** Os 5 pilares (nutrição entra na v1.2). */
 export const PRO_PILLARS = [
-  { id: 'plan', title: 'Plano que se ajusta a ti', short: 'Carga, volume e deload ajustados a ti', line: 'Mesociclo com deload, ajustes do dia com o porquê e regresso guiado depois de uma lesão.' },
+  { id: 'plan', title: 'Plano que se ajusta a ti', short: 'Carga, volume e deload ajustados a ti', line: 'Mesociclo com deload, ajustes do dia com o porquê, coach por voz no descanso e regresso guiado depois de uma lesão.' },
   { id: 'progress', title: 'Evolução completa', short: 'Histórico sem limite e previsão do 1RM', line: 'Histórico sem limite, previsão do teu 1RM e do tempo de prova, relatórios semanais.' },
   { id: 'running', title: 'Corrida com plano', short: 'Planos de meia e maratona com voz', line: 'Meia e maratona com sessões por voz e ritmos que se ajustam às tuas corridas.' },
   { id: 'recovery', title: 'Recuperação de atleta', short: 'Prontidão e recuperação calibradas a ti', line: 'Prontidão calibrada a ti, diário de hábitos e previsão de recuperação muscular.' },

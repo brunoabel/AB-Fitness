@@ -323,6 +323,17 @@ export function computeNextUpForRest(
   const prevSet = prevSets?.[targetSetIdx] || (targetSetIdx === 0 ? pastWeights?.[targetEx.id]?.[0] : null);
 
   let metric = '';
+  const voice = {
+    exerciseName: targetEx.name || targetEx.nome || '',
+    changedExercise: !sets.some((s) => s?.completed || s?.done),
+    isWarmup,
+    setNumber: isWarmup ? 0 : Math.max(1, workingCountBefore),
+    totalSets: totalLabel,
+    weight: null,
+    reps: '',
+    seconds: 0,
+    deltaKg: 0
+  };
   if (isTimedExercise(targetEx, targetEx.id)) {
     const rawSec = pendingSet.seconds !== undefined ? pendingSet.seconds : pendingSet.reps;
     const sec = Number(rawSec) || Number(prevSet?.seconds ?? prevSet?.reps) || getDefaultDurationSeconds(targetEx, targetEx.id);
@@ -331,6 +342,8 @@ export function computeNextUpForRest(
       ? Number(pendingSet.weight)
       : Number(prevSet?.weight) || 0;
     metric = rawWeight > 0 ? `${durLabel} · +${rawWeight} kg` : durLabel;
+    voice.seconds = sec;
+    voice.weight = rawWeight > 0 ? rawWeight : null;
   } else {
     const rawWeight = pendingSet.weight !== '' && pendingSet.weight !== null && pendingSet.weight !== undefined
       ? Number(pendingSet.weight)
@@ -341,6 +354,13 @@ export function computeNextUpForRest(
       : (prevSet?.reps ?? targetEx.suggestedReps ?? '');
     const repsStr = rawReps !== '' && rawReps !== null && rawReps !== undefined ? String(rawReps) : '';
 
+    voice.weight = hasWeight ? rawWeight : null;
+    voice.reps = repsStr;
+    const prevKg = Number(prevSet?.weight);
+    if (hasWeight && Number.isFinite(prevKg) && prevKg > 0 && rawWeight > prevKg) {
+      voice.deltaKg = Math.round((rawWeight - prevKg) * 100) / 100;
+    }
+
     if (hasWeight && repsStr) metric = `${rawWeight} kg × ${repsStr}`;
     else if (hasWeight) metric = `${rawWeight} kg`;
     else if (repsStr) metric = `${repsStr} reps`;
@@ -349,6 +369,7 @@ export function computeNextUpForRest(
   return {
     exerciseName: targetEx.name || targetEx.nome || '',
     nextSetInfo: metric ? `${setOrder} · ${metric}` : setOrder,
-    nextSetShort
+    nextSetShort,
+    voice
   };
 }

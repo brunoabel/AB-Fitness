@@ -11,8 +11,10 @@ import {
   saveRestVoiceCuesPreference,
   unlockSpeechIOS,
   announceRestCountdown,
-  announceRestComplete
+  announceRestComplete,
+  announceRestStart
 } from '../utils/speech';
+import { restEndLine, restStartLine } from '../utils/liftingVoice';
 
 // Física de mola nativa da Apple: compacta ↔ expandida, snappy e com ligeiro overshoot
 const ISLAND_SPRING = { type: 'spring', stiffness: 500, damping: 32 };
@@ -27,6 +29,8 @@ export default function RestTimer({
   exerciseName,
   nextSetInfo,
   nextSetShort = '',
+  voiceCue = null,
+  coachVoice = false,
   initialRestState = null,
   onRestStateChange,
   onFinish,
@@ -78,6 +82,10 @@ export default function RestTimer({
   nextSetInfoRef.current = nextSetInfo;
   const nextSetShortRef = useRef(nextSetShort);
   nextSetShortRef.current = nextSetShort;
+  const voiceCueRef = useRef(voiceCue);
+  voiceCueRef.current = voiceCue;
+  const coachVoiceRef = useRef(coachVoice);
+  coachVoiceRef.current = coachVoice;
   const isActiveRef = useRef(isActive);
   isActiveRef.current = isActive;
   const timeLeftRef = useRef(timeLeft);
@@ -100,7 +108,7 @@ export default function RestTimer({
       sound.playTimerComplete();
       triggerHaptic([40, 100, 40, 120]);
       if (restVoiceEnabledRef.current) {
-        announceRestComplete(nextSetInfoRef.current);
+        announceRestComplete(nextSetInfoRef.current, restEndLine(voiceCueRef.current, { coach: coachVoiceRef.current }));
       }
     }
     onRestStateChangeRef.current?.(null);
@@ -122,6 +130,9 @@ export default function RestTimer({
     setIsAlerting(false);
     sound.playStartRest();
     triggerHaptic(20);
+    if (coachVoiceRef.current && restVoiceEnabledRef.current) {
+      announceRestStart(restStartLine(seconds, voiceCueRef.current));
+    }
     onRestStateChangeRef.current?.({ endAt, totalSeconds: seconds, pausedRemaining: null });
     scheduleRestEndNotification({
       endAt,

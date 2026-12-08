@@ -86,6 +86,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   const [showHealthNote, setShowHealthNote] = useState(() => !pastHistory?.length);
   const prevIndex = useMemo(() => buildPrevIndex(pastHistory), [pastHistory]);
   const [readinessScore] = useState(() => getCurrentReadinessScore());
+  const canLiftingVoice = canAccessFeature('lifting_voice', { is_pro: isPro, trial_ends_at: isTrialActive ? trialEndsAt : null });
   const canDetectPlateau = canAccessFeature('plateau_detection', { is_pro: isPro, trial_ends_at: isTrialActive ? trialEndsAt : null });
 
   // Semana do mesociclo: só PRO/teste com perfil de onboarding e só nos treinos do plano semanal
@@ -856,6 +857,8 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
           exerciseName={restNextUp.exerciseName || activeExercise?.name}
           nextSetInfo={nextSetInfo}
           nextSetShort={restNextUp.nextSetShort}
+          voiceCue={restNextUp.voice || null}
+          coachVoice={canLiftingVoice}
           initialRestState={activeDraft?.restTimerState || null}
           onRestStateChange={setRestTimerState}
           compactInHeader={keyboard.open && !restForceExpanded}
