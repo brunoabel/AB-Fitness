@@ -30,7 +30,7 @@ export async function wipeLocalData() {
  * Elimina a conta no servidor: cancela eventual subscrição Stripe, corre `delete_user_account_and_data`
  * e só depois apaga as fotografias do Storage com paginação e service role. Por fim limpa os dados locais.
  */
-export async function deleteMyAccount(userId) {
+export async function deleteMyAccount(userId, { appleAuthorizationCode = '' } = {}) {
   if (!canUseSocial(userId)) return { ok: false, error: 'Sem sessão iniciada.' };
   try {
     const { data } = await supabase.auth.getSession();
@@ -40,7 +40,7 @@ export async function deleteMyAccount(userId) {
     const res = await fetch(apiUrl('/api/stripe-cancel-account'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ deleteAccount: true, confirm: 'ELIMINAR' })
+      body: JSON.stringify({ deleteAccount: true, confirm: 'ELIMINAR', ...(appleAuthorizationCode ? { appleAuthorizationCode } : {}) })
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {

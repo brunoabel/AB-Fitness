@@ -40,6 +40,18 @@ export async function appleCredential() {
   return { token: res?.identityToken || '', nonce, fullName };
 }
 
+/** Conta criada com a Apple (identidade apple ligada ao utilizador). */
+export function usesAppleSignIn(user) {
+  const providers = user?.app_metadata?.providers || [user?.app_metadata?.provider];
+  return providers.includes('apple');
+}
+
+/** Pede à Apple um código novo para o servidor revogar a autorização ao apagar a conta. */
+export async function appleAuthorizationCode() {
+  const res = await socialPlugin().signInWithApple({});
+  return res?.authorizationCode || '';
+}
+
 /** Abre o URL do Supabase na folha segura do iOS e devolve o que vier no retorno. */
 export async function nativeWebAuth(url) {
   const res = await socialPlugin().startWebAuth({ url, callbackScheme: NATIVE_CALLBACK_SCHEME });

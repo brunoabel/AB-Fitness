@@ -55,8 +55,10 @@ public final class SocialAuthPlugin: CAPPlugin, CAPBridgedPlugin, ASAuthorizatio
             call.reject("A Apple não devolveu o token.", "NO_TOKEN")
             return
         }
+        let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) } ?? ""
         call.resolve([
             "identityToken": token,
+            "authorizationCode": code,
             "givenName": credential.fullName?.givenName ?? "",
             "familyName": credential.fullName?.familyName ?? "",
             "email": credential.email ?? ""

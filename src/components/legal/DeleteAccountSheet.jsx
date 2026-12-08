@@ -4,6 +4,7 @@ import { TriangleAlert } from 'lucide-react';
 import { Sheet } from '../social/ui';
 import { useAuth } from '../../context';
 import { deleteMyAccount } from '../../services/accountService';
+import { appleAuthorizationCode, isAuthCanceled, usesAppleSignIn } from '../../platform/socialAuth';
 import { triggerHaptic } from '../../utils/audio';
 import { isNativeApp } from '../../platform/native.js';
 import { friendlyError } from '../ui/friendlyError';
@@ -27,6 +28,7 @@ export default function DeleteAccountSheet({ onClose }) {
   const erasedItems = [
     ...ERASED_BASE,
     ...(isNativeApp() ? [] : ['Subscrição paga no site (cancelada de imediato)']),
+    ...(isNativeApp() && usesAppleSignIn(user) ? ['Ligação à tua conta Apple (a Apple pede para confirmares)'] : []),
     'Dados guardados neste aparelho'
   ];
 
@@ -36,7 +38,18 @@ export default function DeleteAccountSheet({ onClose }) {
     setBusy(true);
     setError('');
     try {
-      const res = await deleteMyAccount(user?.id);
+      // Conta da Apple na app iOS: a Apple confirma uma vez e o servidor revoga o acesso antes de apagar
+      let appleCode = '';
+      if (isNativeApp() && usesAppleSignIn(user)) {
+        try {
+          appleCode = await appleAuthorizationCode();
+        } catch (err) {
+          setBusy(false);
+          if (!isAuthCanceled(err)) setError('Não foi possível confirmar com a Apple. Tenta de novo.');
+          return;
+        }
+      }
+      const res = await deleteMyAccount(user?.id, { appleAuthorizationCode: appleCode });
       if (!res.ok) {
         setBusy(false);
         setError(friendlyError(res.error, 'Não foi possível eliminar a conta. Tenta de novo.'));

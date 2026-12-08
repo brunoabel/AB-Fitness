@@ -10,6 +10,7 @@ import { applyCors } from './_cors.js';
 import { fetchWithTimeout } from './_fetch.js';
 import { buildEntitlementPatch, mergeOtherAccessSources } from '../src/utils/stripeEntitlements.js';
 import { loadVipGrants } from './_vipGrants.js';
+import { appleRevokeConfig, revokeAppleAuthorization } from './_appleRevoke.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
@@ -151,6 +152,13 @@ export default async function handler(req, res) {
     auth: { persistSession: false },
     global: { fetch: fetchWithTimeout }
   });
+
+  // Conta com Sign in with Apple: revoga a autorização na Apple antes de apagar (exigência da Apple).
+  // Uma falha aqui não impede o apagamento: o utilizador pode sempre revogar em Definições > Apple ID.
+  if (typeof body?.appleAuthorizationCode === 'string' && body.appleAuthorizationCode) {
+    const revoked = await revokeAppleAuthorization(body.appleAuthorizationCode, appleRevokeConfig());
+    if (!revoked.ok) console.error('Revogação Apple falhou na eliminação de conta:', revoked.reason);
+  }
 
   // Elimina primeiro o utilizador em auth.users (ON DELETE CASCADE limpa todas as tabelas relacionais);
   // só depois apaga as fotografias no Storage (incluindo assessment-photos privadas).
