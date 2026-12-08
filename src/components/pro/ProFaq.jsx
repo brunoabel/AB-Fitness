@@ -2,6 +2,7 @@ import React, { useId, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Plus } from 'lucide-react';
 import { EASE, SPRING } from './experience/motionSpec';
+import { tr } from '../../i18n/tr.js';
 
 /** Objeções em acordeão (uma aberta de cada vez). `items`: [{ id, q, a }] de faqItems(). */
 export default function ProFaq({ items }) {
@@ -10,8 +11,8 @@ export default function ProFaq({ items }) {
   const baseId = useId();
   if (!items?.length) return null;
   return (
-    <section aria-label="Perguntas frequentes">
-      <h2 className="text-micro uppercase tracking-wider text-zinc-400">Perguntas frequentes</h2>
+    <section aria-label={tr('pro:faq.perguntasFrequentes')}>
+      <h2 className="text-micro uppercase tracking-wider text-zinc-400">{tr('pro:faq.perguntasFrequentes')}</h2>
       <ul className="mt-2 divide-y divide-white/[0.06] border-y border-white/[0.06]">
         {items.map((item) => {
           const on = open === item.id;

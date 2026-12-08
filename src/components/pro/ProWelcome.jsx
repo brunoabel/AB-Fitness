@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { HandMetal } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 const PIECES = 64;
 const EASE = [0.22, 1, 0.36, 1];
@@ -35,7 +36,7 @@ export default function ProWelcome({ name, onDone }) {
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label="Bem-vindo ao Clube PRO"
+      aria-label={tr('pro:welcome.bemVindoAoClube')}
       className="fixed inset-0 z-[110] bg-app flex flex-col items-center justify-center px-8 text-center overflow-hidden"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -76,13 +77,13 @@ export default function ProWelcome({ name, onDone }) {
       </motion.div>
 
       <motion.p initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE, delay: 0.45 }} className="relative mt-8 text-[13px] font-bold uppercase tracking-[0.2em] text-pro">
-        PRO ativo
+        {tr('pro:welcome.proAtivo')}
       </motion.p>
       <motion.h1 initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: EASE, delay: 0.55 }} className="relative mt-3 font-heading text-[34px] leading-[1.08] font-bold tracking-tight text-white text-balance">
-        {first ? `${first}, bem-vindo ao Clube PRO.` : 'Bem-vindo ao Clube PRO.'}
+        {first ? tr('pro:welcome.bemVindoAoClube2', { first: first }) : tr('pro:welcome.bemVindoAoClube3')}
       </motion.h1>
       <motion.p initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE, delay: 0.7 }} className="relative mt-3 text-body text-zinc-300 max-w-sm">
-        O teu plano passa a ajustar-se a ti todos os dias, e o Selo PRO já aparece no teu perfil e no Clube.
+        {tr('pro:welcome.oTeuPlanoPassa')}
       </motion.p>
 
       <motion.button
@@ -99,7 +100,7 @@ export default function ProWelcome({ name, onDone }) {
         }}
         className="relative mt-10 w-full max-w-sm min-h-[56px] rounded-full glass-btn-pro font-bold text-[17px] cursor-pointer"
       >
-        Ver o meu mesociclo
+        {tr('pro:welcome.verOMeuMesociclo')}
       </motion.button>
       <motion.button
         type="button"
@@ -109,7 +110,7 @@ export default function ProWelcome({ name, onDone }) {
         onClick={() => onDone?.()}
         className="relative mt-2 w-full max-w-sm min-h-[48px] rounded-full text-[15px] font-medium text-zinc-300 cursor-pointer"
       >
-        Agora não
+        {tr('pro:welcome.agoraNao')}
       </motion.button>
     </motion.div>,
     document.body

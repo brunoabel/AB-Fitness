@@ -1,6 +1,7 @@
 import React, { useId, useMemo } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { describeCurve } from '../../utils/mesocycleCurve';
+import { tr } from '../../i18n/tr.js';
 
 const EASE = [0.22, 1, 0.36, 1];
 const W = 320;
@@ -113,10 +114,10 @@ export default function MesocycleCurve({ points = [], currentWeek = 1, lockedFro
             )}
             <circle cx={c.x} cy={c.y} r={isNow ? 4.5 : 3.25} fill={locked ? '#000000' : '#ffffff'} stroke={locked ? 'rgba(255,255,255,0.4)' : 'none'} strokeWidth="1.25" />
             <text x={c.x} y={c.y - 10} textAnchor="middle" className="tabular-nums" fontSize="9.5" fill={locked ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.62)'}>
-              {c.isDeload ? 'Deload' : `RIR ${c.targetRir}`}
+              {c.isDeload ? tr('pro:curve.deload') : tr('pro:curve.rir', { targetRir: c.targetRir })}
             </text>
             <text x={c.x} y={BOTTOM + 20} textAnchor="middle" fontSize="10.5" fontWeight={isNow ? 700 : 500} fill={isNow ? '#ffffff' : locked ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.55)'}>
-              {`S${c.week}`}
+              {tr('pro:curve.semana', { week: c.week })}
             </text>
           </motion.g>
         );

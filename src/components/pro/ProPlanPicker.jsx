@@ -15,6 +15,7 @@ import { trackFunnel } from '../../services/funnelEvents';
 import { scheduleTrialReminder } from '../../platform/nativeNotifications.js';
 import { friendlyError } from '../ui/friendlyError';
 import { ctaLabel } from './proCopy';
+import { tr } from '../../i18n/tr.js';
 
 // Gestão de subscrições da Apple: abre a página da conta no iOS (o nativeBoot entrega URLs externos ao sistema)
 const APPLE_SUBSCRIPTIONS_URL = 'https://apps.apple.com/account/subscriptions';
@@ -87,7 +88,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       if (tries >= ACTIVATION_POLLS) {
         clearInterval(timer);
         setActivating(false);
-        setMessage('Compra concluída. O plano fica ativo em instantes; se não aparecer, toca em Restaurar compras.');
+        setMessage(tr('pro:picker.compraConcluidaOPlano'));
       }
     }, ACTIVATION_POLL_MS);
     return () => clearInterval(timer);
@@ -110,7 +111,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       const { error: err, code } = await startProCheckout(chosenKey);
       if (err) {
         setStatus('idle');
-        setError(friendlyError(err, 'Não foi possível iniciar a subscrição. Tenta de novo.'));
+        setError(friendlyError(err, tr('pro:picker.naoFoiPossivelIniciar')));
         setAlreadySubscribed(code === 'already_subscribed');
       }
       return;
@@ -132,7 +133,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       setActivating(true);
       return;
     }
-    if (res.error) setError(friendlyError(res.error, 'Não foi possível concluir a compra. Tenta de novo.'));
+    if (res.error) setError(friendlyError(res.error, tr('pro:picker.naoFoiPossivelConcluir')));
   };
 
   const handleRestore = async () => {
@@ -146,11 +147,11 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       trackFunnel('restore', { reason });
       await syncNativePurchase();
       refreshProfile?.();
-      setMessage('Compras restauradas com sucesso.');
+      setMessage(tr('pro:picker.comprasRestauradasComSucesso'));
       setActivating(true);
       return;
     }
-    if (res.error) setError(friendlyError(res.error, 'Não foi possível restaurar compras. Tenta de novo.'));
+    if (res.error) setError(friendlyError(res.error, tr('pro:picker.naoFoiPossivelRestaurar')));
   };
 
   const handleManage = async () => {
@@ -163,15 +164,15 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
     const { error: err } = await openBillingPortal();
     if (err) {
       setStatus('idle');
-      setError(friendlyError(err, 'Não foi possível abrir a gestão da subscrição. Tenta de novo.'));
+      setError(friendlyError(err, tr('pro:picker.naoFoiPossivelAbrir')));
     }
   };
 
   const legalLinks = (
     <div className="flex items-center justify-center gap-4 text-[12px] text-zinc-400">
-      <a href="/termos" className="min-h-[44px] inline-flex items-center hover:text-zinc-200 underline underline-offset-2">Termos de Utilização</a>
+      <a href="/termos" className="min-h-[44px] inline-flex items-center hover:text-zinc-200 underline underline-offset-2">{tr('pro:picker.termosDeUtilizacao')}</a>
       <span aria-hidden="true">·</span>
-      <a href="/privacidade" className="min-h-[44px] inline-flex items-center hover:text-zinc-200 underline underline-offset-2">Política de Privacidade</a>
+      <a href="/privacidade" className="min-h-[44px] inline-flex items-center hover:text-zinc-200 underline underline-offset-2">{tr('pro:picker.politicaDePrivacidade')}</a>
     </div>
   );
 
@@ -182,15 +183,15 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
         <p className="text-[13px] text-zinc-400 leading-relaxed">
           {webCheckout
             ? hasSubscription
-              ? 'Mudas de plano, atualizas o cartão ou cancelas no portal de pagamento.'
-              : 'O acesso PRO está incluído na tua conta.'
-            : 'Se assinaste pela App Store, geres ou cancelas a subscrição nas Definições da conta Apple.'}
+              ? tr('pro:picker.mudasDePlanoAtualizas')
+              : tr('pro:picker.oAcessoProEsta')
+            : tr('pro:picker.seAssinastePelaApp')}
         </p>
         {error && <p role="alert" className="text-[12px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2">{error}</p>}
         {canManage && (
           <button type="button" onClick={handleManage} disabled={status === 'loading'} className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 bg-primary text-app font-semibold text-[15px] rounded-full px-4 disabled:opacity-60 cursor-pointer active:scale-[0.98] transition-transform">
             {status === 'loading' && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-            {webCheckout ? 'Gerir subscrição' : 'Gerir na App Store'}
+            {webCheckout ? tr('pro:picker.gerirSubscricao') : tr('pro:picker.gerirNaAppStore')}
           </button>
         )}
       </div>
@@ -216,27 +217,27 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
   // Cartões: o anual primeiro, com faixa, âncora riscada e custo por treino; o mensal simples ao lado serve de âncora
   const cards = isTrainerPlan
     ? plans.trainer?.priceString
-      ? [{ id: 'trainer', title: 'Personal Trainer', p: plans.trainer, per: 'por mês' }]
+      ? [{ id: 'trainer', title: tr('pro:picker.personalTrainer'), p: plans.trainer, per: tr('pro:picker.porMes') }]
       : []
     : [
         hasAnnual && {
           id: 'annual',
-          title: 'Anual',
+          title: tr('pro:picker.anual'),
           p: plans.annual,
-          per: 'por ano',
+          per: tr('pro:picker.porAno'),
           anchor: annualizedMonthly(plans.monthly, plans.annual),
-          detail: [monthlyEq && `${monthlyEq}/mês`, perSession && `${perSession} por treino`].filter(Boolean).join(' · '),
-          ribbon: savings > 0 ? `Melhor valor · Poupa ${savings}%` : 'Melhor valor'
+          detail: [monthlyEq && tr('pro:picker.porMesCurto', { value: monthlyEq }), perSession && tr('pro:picker.porTreino', { perSession: perSession })].filter(Boolean).join(' · '),
+          ribbon: savings > 0 ? tr('pro:picker.melhorValorPoupa', { savings }) : tr('pro:picker.melhorValor')
         },
-        plans.monthly?.priceString && { id: 'monthly', title: 'Mensal', p: plans.monthly, per: 'por mês' }
+        plans.monthly?.priceString && { id: 'monthly', title: tr('pro:picker.mensal'), p: plans.monthly, per: tr('pro:picker.porMes') }
       ].filter(Boolean);
   const selectable = cards.length > 1;
-  const ctaText = activating ? 'A ativar o teu plano' : alreadySubscribed ? 'Gerir subscrição' : ctaLabel({ trialDays, isTrainer: isTrainerPlan });
+  const ctaText = activating ? tr('pro:picker.aAtivarOTeu') : alreadySubscribed ? tr('pro:picker.gerirSubscricao') : ctaLabel({ trialDays, isTrainer: isTrainerPlan });
 
   const cardsBlock = (
     <>
       {cards.length > 0 && (
-        <div role={selectable ? 'radiogroup' : undefined} aria-label={selectable ? 'Escolhe o plano' : undefined} className="space-y-3 pt-2">
+        <div role={selectable ? 'radiogroup' : undefined} aria-label={selectable ? tr('pro:picker.escolheOPlano') : undefined} className="space-y-3 pt-2">
           {cards.map((c) => {
             const on = !selectable || billing === c.id;
             const Tag = selectable ? motion.button : motion.div;
@@ -277,7 +278,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
                   <span className="shrink-0 text-right">
                     {c.anchor && (
                       <span className="block text-[12px] text-zinc-500 tabular-nums">
-                        <span className="sr-only">12 meses no mensal: </span>
+                        <span className="sr-only">{tr('pro:picker.t12MesesNoMensal')} </span>
                         <s>{c.anchor}</s>
                       </span>
                     )}
@@ -297,7 +298,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       {loadError && (
         <div role="alert" className="flex items-center justify-between gap-3 text-[12px] text-zinc-200 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2">
           <span>{loadError}</span>
-          <button type="button" onClick={reload} className="shrink-0 min-h-[44px] px-2 font-semibold text-white underline underline-offset-2 cursor-pointer">Tentar de novo</button>
+          <button type="button" onClick={reload} className="shrink-0 min-h-[44px] px-2 font-semibold text-white underline underline-offset-2 cursor-pointer">{tr('pro:picker.tentarDeNovo')}</button>
         </div>
       )}
       {error && <p role="alert" className="text-[12px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2">{error}</p>}
@@ -308,7 +309,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
     <>
       {unavailable ? (
         <p className="text-[13px] text-zinc-300 bg-surface-2 border-l-2 border-accent-hover rounded-r-lg px-3 py-2.5">
-          Os planos da App Store não estão disponíveis neste momento. Tenta novamente dentro de instantes ou usa Restaurar compras.
+          {tr('pro:picker.osPlanosDaApp')}
         </p>
       ) : (
         <motion.button
@@ -362,7 +363,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
                     {ctaText}
                   </motion.button>
                   <p className="mt-1.5 text-center text-[11px] text-zinc-400 tabular-nums">
-                    {`${trialDays > 0 ? 'Sem cobrança hoje. Depois, ' : ''}${chosen.priceString} ${period === 'year' ? 'por ano' : 'por mês'}.`}
+                    {`${trialDays > 0 ? tr('pro:picker.semCobrancaHojeDepois') : ''}${chosen.priceString} ${period === 'year' ? tr('pro:picker.porAno') : tr('pro:picker.porMes')}.`}
                   </p>
                 </div>
               </motion.div>
@@ -376,9 +377,9 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
     <>
       {!unavailable && chosen?.priceString && !alreadySubscribed && (
         <p className="-mt-1 text-[12px] text-zinc-300 text-center tabular-nums">
-          {trialDays > 0 ? 'Sem cobrança hoje. Depois, ' : ''}
+          {trialDays > 0 ? tr('pro:picker.semCobrancaHojeDepois') : ''}
           <AnimatedPrice plan={chosen} className="font-semibold text-white" />
-          {` ${period === 'year' ? 'por ano' : 'por mês'}. Cancelas quando quiseres.`}
+          {tr('pro:picker.cancelasQuandoQuiseres', { value: period === 'year' ? tr('pro:picker.porAno') : tr('pro:picker.porMes') })}
         </p>
       )}
     </>
@@ -387,7 +388,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
     <>
       {onContinueFree && (
         <button type="button" onClick={onContinueFree} className="w-full min-h-[44px] text-[14px] font-medium text-zinc-400 hover:text-white cursor-pointer">
-          Continuar grátis
+          {tr('pro:picker.continuarGratis')}
         </button>
       )}
     </>
@@ -395,7 +396,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
   const timelineBlock = (
     <>
       {timeline.length > 0 && (
-        <ol className="relative pl-5 space-y-3 rounded-2xl" aria-label="Como funciona o teste grátis">
+        <ol className="relative pl-5 space-y-3 rounded-2xl" aria-label={tr('pro:picker.comoFuncionaOTeste')}>
           <span aria-hidden="true" className="absolute left-[5px] top-1.5 bottom-1.5 w-px bg-gradient-to-b from-pro to-white/[0.12]" />
           {timeline.map((step, i) => (
             <li key={step.label} className="relative">
@@ -421,7 +422,7 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
       {!webCheckout && (
         <button type="button" onClick={handleRestore} disabled={busy} className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 text-[13px] font-medium text-zinc-300 hover:text-white disabled:opacity-60 cursor-pointer">
           {restoreStatus === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
-          Restaurar compras
+          {tr('pro:picker.restaurarCompras')}
         </button>
       )}
     </>
@@ -445,11 +446,11 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
             {!webCheckout && (
               <button type="button" onClick={handleRestore} disabled={busy} className="min-h-[44px] inline-flex items-center gap-1.5 font-medium text-zinc-200 hover:text-white disabled:opacity-60 cursor-pointer">
                 {restoreStatus === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
-                Restaurar compras
+                {tr('pro:picker.restaurarCompras')}
               </button>
             )}
-            <a href="/termos" className="min-h-[44px] inline-flex items-center underline underline-offset-2 hover:text-zinc-200">Termos</a>
-            <a href="/privacidade" className="min-h-[44px] inline-flex items-center underline underline-offset-2 hover:text-zinc-200">Privacidade</a>
+            <a href="/termos" className="min-h-[44px] inline-flex items-center underline underline-offset-2 hover:text-zinc-200">{tr('pro:picker.termos')}</a>
+            <a href="/privacidade" className="min-h-[44px] inline-flex items-center underline underline-offset-2 hover:text-zinc-200">{tr('pro:picker.privacidade')}</a>
           </div>
         </div>
       </div>

@@ -17,9 +17,10 @@ import SceneCoachOpen from './SceneCoachOpen';
 import SceneAdaptivePlan from './SceneAdaptivePlan';
 import SceneAthleteCard from './SceneAthleteCard';
 import ScenePlans from './ScenePlans';
+import { tr } from '../../../i18n/tr.js';
 
 const SCENES = ['Abertura', 'Plano que se ajusta', 'Estatuto', 'Planos'];
-const CTA = ['Ver como funciona', 'Continuar', 'Continuar'];
+const CTA = ['pro:experience.verComoFunciona', 'pro:experience.continuar', 'pro:experience.continuar'];
 const PRO_DEBUT_THEME = 'sapphire';
 
 function focusables(root) {
@@ -115,9 +116,9 @@ export default function ProExperience({ onClose, source = 'menu', initialScene =
     cover_style: social?.cover_style || PRO_DEBUT_THEME
   };
   const metrics = [
-    { id: 'meso', label: 'Mesociclo', value: 'S1', unit: '/5' },
-    { id: 'days', label: 'Dias/semana', value: String(fitness?.daysPerWeek || 4), unit: '' },
-    { id: 'session', label: 'Por sessão', value: String(fitness?.sessionMinutes || 60), unit: 'min' }
+    { id: 'meso', label: tr('pro:experience.mesociclo'), value: 'S1', unit: '/5' },
+    { id: 'days', label: tr('pro:experience.diasSemana'), value: String(fitness?.daysPerWeek || 4), unit: '' },
+    { id: 'session', label: tr('pro:experience.porSessao'), value: String(fitness?.sessionMinutes || 60), unit: 'min' }
   ];
 
   const variants = {
@@ -132,7 +133,7 @@ export default function ProExperience({ onClose, source = 'menu', initialScene =
         ref={rootRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Apresentação do AB Fitness PRO"
+        aria-label={tr('pro:experience.apresentacaoDoAbFitness')}
         tabIndex={-1}
         onKeyDown={onKeyDown}
         className="fixed inset-0 z-[95] bg-app flex flex-col outline-none"
@@ -143,10 +144,10 @@ export default function ProExperience({ onClose, source = 'menu', initialScene =
       >
         {/* Cromado: progresso, "Ver planos" e fechar (no máximo 4 pontos focais com o conteúdo e o CTA) */}
         <div className="shrink-0 px-6 pt-[calc(env(safe-area-inset-top,0px)+10px)]">
-          <ol className="flex gap-1.5" aria-label={`Cena ${scene + 1} de ${SCENES.length}`}>
+          <ol className="flex gap-1.5" aria-label={tr('pro:experience.cenaDe', { value: scene + 1, length: SCENES.length })}>
             {SCENES.map((label, i) => (
               <li key={label} className="flex-1">
-                <button type="button" onClick={() => go(i)} aria-label={`Ir para ${label}`} aria-current={i === scene ? 'step' : undefined} className="w-full py-3 cursor-pointer">
+                <button type="button" onClick={() => go(i)} aria-label={tr('pro:experience.irPara', { label: label })} aria-current={i === scene ? 'step' : undefined} className="w-full py-3 cursor-pointer">
                   <span className="block h-[3px] rounded-full bg-white/[0.12] overflow-hidden">
                     <motion.span className="block h-full bg-white origin-left" initial={false} animate={{ scaleX: i <= scene ? 1 : 0 }} transition={{ duration: UNIT, ease: EASE }} />
                   </span>
@@ -157,12 +158,12 @@ export default function ProExperience({ onClose, source = 'menu', initialScene =
           <div className="flex items-center justify-between -mt-1">
             {scene < 3 ? (
               <button type="button" onClick={() => go(3)} className="min-h-[44px] -ml-1 px-1 text-[13px] font-semibold text-zinc-300 hover:text-white cursor-pointer">
-                Ver planos
+                {tr('pro:experience.verPlanos')}
               </button>
             ) : (
               <span />
             )}
-            <button type="button" onClick={close} aria-label="Fechar" className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center rounded-full text-zinc-300 hover:text-white cursor-pointer">
+            <button type="button" onClick={close} aria-label={tr('pro:experience.fechar')} className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center rounded-full text-zinc-300 hover:text-white cursor-pointer">
               <span className="w-8 h-8 rounded-full bg-white/[0.08] inline-flex items-center justify-center">
                 <X className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
               </span>
@@ -170,7 +171,7 @@ export default function ProExperience({ onClose, source = 'menu', initialScene =
           </div>
         </div>
 
-        <p className="sr-only" aria-live="polite">{`Cena ${scene + 1} de ${SCENES.length}: ${SCENES[scene]}`}</p>
+        <p className="sr-only" aria-live="polite">{tr('pro:experience.cenaDe2', { value: scene + 1, length: SCENES.length, value2: SCENES[scene] })}</p>
 
         <div className="relative flex-1 min-h-0 overflow-hidden">
           <AnimatePresence initial={false} custom={dir} mode="popLayout">
@@ -191,7 +192,7 @@ export default function ProExperience({ onClose, source = 'menu', initialScene =
                 if (info.offset.x < -60 || info.velocity.x < -400) go(scene + 1);
                 else if (info.offset.x > 60 || info.velocity.x > 400) go(scene - 1);
               }}
-              aria-label={`Cena ${scene + 1} de ${SCENES.length}`}
+              aria-label={tr('pro:experience.cenaDe', { value: scene + 1, length: SCENES.length })}
               className="absolute inset-0 overflow-y-auto overscroll-contain px-6 pt-2 pb-8 touch-pan-y"
             >
               <div className="max-w-md mx-auto w-full">
@@ -212,7 +213,7 @@ export default function ProExperience({ onClose, source = 'menu', initialScene =
               onClick={() => go(scene + 1)}
               className="w-full max-w-md mx-auto block min-h-[54px] rounded-full bg-primary text-app font-semibold text-[16px] cursor-pointer"
             >
-              {CTA[scene]}
+              {tr(CTA[scene])}
             </motion.button>
           </div>
         )}

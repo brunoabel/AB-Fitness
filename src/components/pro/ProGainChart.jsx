@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { EASE } from './experience/motionSpec';
+import { tr } from '../../i18n/tr.js';
 
 // Ilustração (não são dados do utilizador): 8 semanas, mesociclo 4+1 com deload na S5 vs. progressão sem ajuste que estagna
 const PRO = [100, 104, 108, 112, 106, 115, 119, 124];
@@ -47,7 +48,7 @@ export default function ProGainChart({ variant = 'pro', height = 96 }) {
       viewBox={`0 0 ${W} ${height}`}
       className="w-full h-auto overflow-visible"
       role="img"
-      aria-label={isPro ? 'Ilustração: com o PRO a carga sobe semana a semana, com um deload na semana 5.' : 'Ilustração: sem ajuste, a carga estagna a partir da semana 4.'}
+      aria-label={isPro ? tr('pro:gain.ilustracaoComOPro') : tr('pro:gain.ilustracaoSemAjusteA')}
     >
       <defs>
         <linearGradient id={`area-${id}`} x1="0" y1="0" x2="0" y2="1">
@@ -65,13 +66,13 @@ export default function ProGainChart({ variant = 'pro', height = 96 }) {
             <circle cx={end[0]} cy={end[1]} r="10" className="fill-pro/25" />
             <circle cx={end[0]} cy={end[1]} r="4.5" className="fill-pro" />
           </motion.g>
-          <motion.text {...fade(0.9)} x={points[4][0]} y={points[4][1] + 15} textAnchor="middle" className="fill-zinc-500 text-[10px] font-medium">Deload</motion.text>
+          <motion.text {...fade(0.9)} x={points[4][0]} y={points[4][1] + 15} textAnchor="middle" className="fill-zinc-500 text-[10px] font-medium">{tr('pro:gain.deload')}</motion.text>
         </>
       ) : (
         <>
           <path d={path} fill="none" className="stroke-zinc-600" strokeWidth="2.5" strokeDasharray="2 6" strokeLinecap="round" />
           <circle cx={end[0]} cy={end[1]} r="4" className="fill-zinc-700" />
-          <text x={end[0]} y={end[1] - 10} textAnchor="end" className="fill-zinc-500 text-[11px] font-semibold">Platô</text>
+          <text x={end[0]} y={end[1] - 10} textAnchor="end" className="fill-zinc-500 text-[11px] font-semibold">{tr('pro:gain.plato')}</text>
         </>
       )}
     </svg>

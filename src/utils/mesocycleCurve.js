@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr.js';
 /**
  * Pontos da curva do mesociclo (pura): estímulo semanal = séries x multiplicador de carga, normalizado a 0..1.
  * Com o plano real (generateMesocyclePlan) usa as séries do atleta; sem ele usa as regras de mesocycleWeek.js.
@@ -38,5 +39,5 @@ export function describeCurve(points) {
   if (!points?.length) return '';
   const up = points.filter((p) => !p.isDeload).length;
   const rir = points.filter((p) => !p.isDeload).map((p) => p.targetRir).join(', ');
-  return `Mesociclo de ${points.length} semanas: ${up} semanas a subir com RIR ${rir} e uma semana de deload no fim.`;
+  return tr('pro:curve.descricao', { total: points.length, up, rir });
 }

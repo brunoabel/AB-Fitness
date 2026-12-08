@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { EASE } from './motionSpec';
+import { tr } from '../../../i18n/tr.js';
 
 /** Cena 1: o AB Coach abre a conversa com o nome e o objetivo reais. */
 export default function SceneCoachOpen({ copy }) {
@@ -10,10 +11,10 @@ export default function SceneCoachOpen({ copy }) {
   return (
     <div className="flex flex-col">
       <div className="relative -mx-6 aspect-[4/3] max-h-[38vh] overflow-hidden">
-        <img src="/coach/ab-coach-hello.jpg" alt="AB Coach" width={800} height={600} decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_30%]" />
+        <img src="/coach/ab-coach-hello.jpg" alt={tr('pro:sceneCoach.abCoach')} width={800} height={600} decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_30%]" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-app to-transparent" />
       </div>
-      <p className="mt-2 text-micro uppercase tracking-wider text-zinc-400">AB Fitness PRO</p>
+      <p className="mt-2 text-micro uppercase tracking-wider text-zinc-400">{tr('pro:sceneCoach.abFitnessPro')}</p>
       <h1 className="mt-2 font-heading text-[30px] leading-[1.12] font-bold tracking-[-0.025em] text-white">
         {reduce
           ? copy.title
@@ -37,7 +38,7 @@ export default function SceneCoachOpen({ copy }) {
       >
         {copy.subtitle}
       </motion.p>
-      <p className="mt-3 text-[13px] font-semibold text-zinc-400">AB Coach</p>
+      <p className="mt-3 text-[13px] font-semibold text-zinc-400">{tr('pro:sceneCoach.abCoach')}</p>
     </div>
   );
 }

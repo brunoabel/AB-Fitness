@@ -6,6 +6,7 @@ import { jointSafeSubstitute } from '../../../engine/jointSafeSwap';
 import { triggerHaptic } from '../../../utils/audio';
 import { DEMO_SCENARIOS, scenarioSignals } from './demoSession';
 import { EASE } from './motionSpec';
+import { tr } from '../../../i18n/tr.js';
 
 /** Cena 2: a curva do mesociclo real a desenhar-se e o treino de exemplo a mudar com o motor real. */
 export default function SceneAdaptivePlan({ points, session }) {
@@ -24,15 +25,15 @@ export default function SceneAdaptivePlan({ points, session }) {
 
   return (
     <div className="flex flex-col">
-      <p className="text-micro uppercase tracking-wider text-zinc-400">Plano que se ajusta</p>
-      <h1 className="mt-2 font-heading text-title-xl font-bold tracking-tight text-white">Quatro semanas a subir. Uma para recuperar.</h1>
+      <p className="text-micro uppercase tracking-wider text-zinc-400">{tr('pro:sceneAdaptive.planoQueSeAjusta')}</p>
+      <h1 className="mt-2 font-heading text-title-xl font-bold tracking-tight text-white">{tr('pro:sceneAdaptive.quatroSemanasASubir')}</h1>
       <MesocycleCurve points={points} currentWeek={1} className="mt-5" />
-      <p className="mt-1 text-[13px] text-zinc-400">A carga sobe um pouco cada semana e o deload chega antes do cansaço.</p>
+      <p className="mt-1 text-[13px] text-zinc-400">{tr('pro:sceneAdaptive.aCargaSobeUm')}</p>
 
       <div className="mt-7 pt-5 border-t border-white/[0.06]">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-[14px] text-zinc-200">Toca num cenário e vê o treino de hoje mudar.</p>
-          <span className="text-micro uppercase tracking-wider text-zinc-500 shrink-0">Exemplo</span>
+          <p className="text-[14px] text-zinc-200">{tr('pro:sceneAdaptive.tocaNumCenarioE')}</p>
+          <span className="text-micro uppercase tracking-wider text-zinc-500 shrink-0">{tr('pro:sceneAdaptive.exemplo')}</span>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           {DEMO_SCENARIOS.map((s) => {
@@ -59,7 +60,7 @@ export default function SceneAdaptivePlan({ points, session }) {
               <li key={session.exercises[i].id} className="px-4 py-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-[14px] font-medium text-white truncate">{ex.name}</span>
-                  <span className="text-[13px] text-zinc-400 tabular-nums shrink-0">{ex.defaultSets} séries</span>
+                  <span className="text-[13px] text-zinc-400 tabular-nums shrink-0">{tr('pro:sceneAdaptive.series', { defaultSets: ex.defaultSets })}</span>
                 </div>
                 <AnimatePresence initial={false}>
                   {change && (

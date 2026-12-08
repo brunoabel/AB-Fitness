@@ -13,14 +13,15 @@ import { isNativeApp } from '../../platform/native.js';
 import ProPlanPicker from './ProPlanPicker';
 import { useProOffer } from './useProOffer';
 import { FREE_KEEPS, REASON_TITLES, pillarsFor } from './proCopy';
+import { tr } from '../../i18n/tr.js';
 
 // Plano Personal Trainer: o que o Trainer Hub já faz hoje (inclui tudo do PRO)
 const TRAINER_BENEFITS = [
-  'Trainer Hub com a tua lista de atletas, código de convite e construtor de programas',
-  'Alertas de risco e check-ins pós-treino de cada atleta',
+  tr('pro:sheet.trainerHubComA'),
+  tr('pro:sheet.alertasDeRiscoE'),
   // Na app iOS o código não concede o teste PRO (App Store 3.1.1): a linha só aparece na web
-  ...(isNativeApp() ? [] : ['Os teus atletas ganham 14 dias de PRO ao entrar com o teu código']),
-  'Alunos ilimitados (o plano grátis vai até 3) e tudo o que o PRO desbloqueia'
+  ...(isNativeApp() ? [] : [tr('pro:sheet.osTeusAtletasGanham')]),
+  tr('pro:sheet.alunosIlimitadosOPlano')
 ];
 
 /**
@@ -37,7 +38,7 @@ export default function ProUpgradeSheet({ reason = 'default', plan = 'pro', prev
   const reduce = useReducedMotion();
   const [freeStatus, setFreeStatus] = useState('idle');
   const [error, setError] = useState('');
-  const title = isTrainerPlan ? 'Acompanha os teus atletas na AB Fitness' : proActive ? 'O teu PRO está ativo' : REASON_TITLES[reason] || REASON_TITLES.default;
+  const title = isTrainerPlan ? 'Acompanha os teus atletas na AB Fitness' : proActive ? tr('pro:sheet.oTeuProEsta') : REASON_TITLES[reason] || REASON_TITLES.default;
 
   useEffect(() => {
     if (!proActive) trackFunnel('paywall_view', { reason: isTrainerPlan ? 'trainer' : reason });
@@ -63,7 +64,7 @@ export default function ProUpgradeSheet({ reason = 'default', plan = 'pro', prev
     const { error: err } = await startFreeTrainer();
     setFreeStatus('idle');
     if (err) {
-      setError(friendlyError(err, 'Não foi possível ativar a conta de treinador. Tenta de novo.'));
+      setError(friendlyError(err, tr('pro:sheet.naoFoiPossivelAtivar')));
       return;
     }
     refreshProfile?.();
@@ -73,7 +74,7 @@ export default function ProUpgradeSheet({ reason = 'default', plan = 'pro', prev
   const header = (
     <div className="space-y-4">
       <div className="space-y-1">
-        <p className="text-micro uppercase tracking-wider text-zinc-400">{isTrainerPlan ? 'AB Fitness Personal Trainer' : 'AB Fitness PRO'}</p>
+        <p className="text-micro uppercase tracking-wider text-zinc-400">{isTrainerPlan ? tr('pro:sheet.abFitnessPersonalTrainer') : tr('pro:sheet.abFitnessPro')}</p>
         <h2 className="font-heading text-title-xl font-bold text-white tracking-tight">{title}</h2>
       </div>
 
@@ -117,10 +118,10 @@ export default function ProUpgradeSheet({ reason = 'default', plan = 'pro', prev
           className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 glass-btn text-zinc-100 font-semibold text-[13px] rounded-xl px-4 py-3 disabled:opacity-60 cursor-pointer"
         >
           {freeStatus === 'loading' && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
-          {L('Começar grátis com até 3 alunos', 'Começar grátis com até 3 alunos')}
+          {tr('pro:sheet.comecarGratisComAte')}
         </button>
         <p className="text-[11px] text-zinc-400 text-center">
-          {L('Sem cartão. Assinas quando quiseres alunos ilimitados.', 'Sem cartão. Assine quando quiser alunos ilimitados.')}
+          {tr('pro:sheet.semCartaoAssinasQuando')}
         </p>
       </div>
     ) : null;
@@ -138,7 +139,7 @@ export default function ProUpgradeSheet({ reason = 'default', plan = 'pro', prev
       transition={{ duration: 0.3, ease: EASE }}
     >
       <div className="shrink-0 flex justify-end px-4 pt-[calc(env(safe-area-inset-top,0px)+6px)]">
-        <button type="button" onClick={close} aria-label="Fechar" className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-zinc-300 hover:text-white cursor-pointer">
+        <button type="button" onClick={close} aria-label={tr('pro:sheet.fechar')} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full text-zinc-300 hover:text-white cursor-pointer">
           <span className="w-8 h-8 rounded-full bg-white/[0.08] inline-flex items-center justify-center">
             <X className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
           </span>

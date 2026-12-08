@@ -1,3 +1,4 @@
+import { tr } from '../i18n/tr.js';
 /**
  * Apresentação de preços do PRO (pura, testável). Regra da Apple 3.1.2(c): o valor faturado
  * ("34,99 € por ano") é sempre o texto de preço principal; o equivalente mensal e a poupança são secundários.
@@ -87,10 +88,10 @@ export function perSessionPrice(annual, sessionsPerWeek) {
  */
 export function billingTerms({ priceString, period, trialDays = 0, store = 'apple' }) {
   if (!priceString) return '';
-  const per = period === 'year' ? 'por ano' : 'por mês';
-  const where = store === 'apple' ? 'nas Definições da conta Apple' : 'na gestão da subscrição';
-  const start = trialDays > 0 ? `${trialDays} dias grátis, depois ${priceString} ${per}.` : `${priceString} ${per}.`;
-  return `${start} Renova automaticamente até cancelares, no mínimo 24 horas antes do fim do período, ${where}.`;
+  const per = period === 'year' ? tr('pro:price.porAno') : tr('pro:price.porMes');
+  const where = store === 'apple' ? tr('pro:price.nasDefinicoesDaConta') : tr('pro:price.naGestaoDaSubscricao');
+  const start = trialDays > 0 ? tr('pro:price.diasGratisDepois', { trialDays: trialDays, priceString: priceString, per: per }) : tr('pro:price.text2', { priceString: priceString, per: per });
+  return tr('pro:price.renovaAutomaticamenteAteCancelares', { start: start, where: where });
 }
 
 /** Linha temporal do teste: [{ day, label }]. Vazia sem teste. */
@@ -98,8 +99,8 @@ export function trialTimeline({ trialDays = 0, priceString = '', period = 'year'
   if (!(trialDays > 0) || !priceString) return [];
   const remindDay = Math.max(1, trialDays - 2);
   return [
-    { day: 0, label: 'Hoje', text: 'Acesso PRO completo.' },
-    { day: remindDay, label: `Dia ${remindDay}`, text: 'Avisamos-te antes de cobrar.' },
-    { day: trialDays, label: `Dia ${trialDays}`, text: `${priceString} ${period === 'year' ? 'por ano' : 'por mês'}, salvo se cancelares.` }
+    { day: 0, label: tr('pro:price.hoje'), text: tr('pro:price.acessoProCompleto') },
+    { day: remindDay, label: tr('pro:price.dia', { remindDay: remindDay }), text: tr('pro:price.avisamosTeAntesDe') },
+    { day: trialDays, label: tr('pro:price.dia2', { trialDays: trialDays }), text: tr('pro:price.salvoSeCancelares', { priceString: priceString, value: period === 'year' ? tr('pro:price.porAno') : tr('pro:price.porMes') }) }
   ];
 }

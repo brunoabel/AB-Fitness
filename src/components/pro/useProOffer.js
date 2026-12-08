@@ -6,6 +6,7 @@ import { useAuth } from '../../context';
 import { WEB_TRIAL_DAYS } from '../../utils/stripeEntitlements';
 import { savingsPct } from '../../utils/priceDisplay';
 import { friendlyError } from '../ui/friendlyError';
+import { tr } from '../../i18n/tr.js';
 
 /** Preço web da Stripe ({ amount em cêntimos, currency, interval }) no mesmo formato do StoreKit. */
 function fromStripe(p, trialDays = 0) {
@@ -49,10 +50,10 @@ export function useProOffer({ enabled = true } = {}) {
       fetchNativeOfferings(user?.id)
         .then((o) => {
           if (!alive) return;
-          if (!o) throw new Error('Não foi possível carregar os planos da App Store.');
+          if (!o) throw new Error(tr('pro:offer.naoFoiPossivelCarregar'));
           setPlans({ monthly: o.pro, annual: o.proAnnual, trainer: o.trainer });
         })
-        .catch((err) => alive && setError(friendlyError(err, 'Não foi possível carregar os planos da App Store.')))
+        .catch((err) => alive && setError(friendlyError(err, tr('pro:offer.naoFoiPossivelCarregar'))))
         .finally(() => alive && setLoading(false));
     }
     return () => {

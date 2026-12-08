@@ -6,6 +6,7 @@ import ProFaq from '../ProFaq';
 import PlanCompareCarousel from '../PlanCompareCarousel';
 import { faqItems, plansHeadline } from '../proCopy';
 import { SPRING } from './motionSpec';
+import { tr } from '../../../i18n/tr.js';
 
 const STAGGER = 0.07;
 
@@ -27,8 +28,8 @@ export default function ScenePlans({ offer, isPro, name = '', onClose, onActivat
   if (isPro) {
     return (
       <div className="flex flex-col">
-        <p className="text-micro uppercase tracking-wider text-zinc-400">AB Fitness PRO</p>
-        <h1 className="mt-2 font-heading text-title-xl font-bold tracking-tight text-white">O teu PRO está ativo</h1>
+        <p className="text-micro uppercase tracking-wider text-zinc-400">{tr('pro:scenePlans.abFitnessPro')}</p>
+        <h1 className="mt-2 font-heading text-title-xl font-bold tracking-tight text-white">{tr('pro:scenePlans.oTeuProEsta')}</h1>
         <div className="mt-6">
           <ProPlanPicker offer={offer} reason="pro_intro" onActivated={onActivated} />
         </div>

@@ -24,7 +24,9 @@ if (!ns || !prefix || !file) {
 }
 const flags = process.argv.slice(5);
 const dry = flags.includes('--dry');
-const all = flags.includes('--all');
+const all = flags.includes('--all') || flags.includes('--any');
+// --any: qualquer literal com espaço é texto (ficheiros só de copy, como proCopy.js)
+const any = flags.includes('--any');
 const root = resolve(dirname(new URL(import.meta.url).pathname), '../..');
 const abs = resolve(file);
 const src = readFileSync(abs, 'utf8');
@@ -335,7 +337,7 @@ function walk(node, parent) {
       break;
     }
     case 'Literal': {
-      if (typeof node.value === 'string' && !done.has(node.start) && LOOKS_PT.test(node.value) && /\s/.test(node.value.trim()) && !NOT_TEXT.test(node.value.trim())) {
+      if (typeof node.value === 'string' && !done.has(node.start) && (any || LOOKS_PT.test(node.value)) && /\s/.test(node.value.trim()) && !NOT_TEXT.test(node.value.trim())) {
         if (all && !(parent?.type === 'JSXAttribute')) return replaceLit(node);
         report.push(`${lineOf(node.start)}: literal por tratar: ${JSON.stringify(node.value)}`);
       }
@@ -343,7 +345,7 @@ function walk(node, parent) {
     }
     case 'TemplateLiteral': {
       const raw = node.quasis.map((q) => q.value.cooked).join('{}');
-      if (!done.has(node.start) && LOOKS_PT.test(raw) && /\s/.test(raw.trim()) && !NOT_TEXT.test(raw.trim())) {
+      if (!done.has(node.start) && (any || LOOKS_PT.test(raw)) && /\s/.test(raw.trim()) && !NOT_TEXT.test(raw.trim())) {
         if (all && !node.expressions.some(hasJsx)) return replaceLit(node);
         report.push(`${lineOf(node.start)}: template por tratar: \`${raw}\``);
       }

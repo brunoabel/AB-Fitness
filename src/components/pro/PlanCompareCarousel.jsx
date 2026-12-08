@@ -4,6 +4,7 @@ import { ArrowLeft, Check, HandMetal, Lock, X } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 import ProGainChart from './ProGainChart';
 import { FREE_CARD, PRO_CARD } from './proCopy';
+import { tr } from '../../i18n/tr.js';
 
 /**
  * Comparação lateral PRO vs. Grátis: dois cartões com scroll-snap horizontal (o PRO primeiro, o Grátis a espreitar).
@@ -77,7 +78,7 @@ export default function PlanCompareCarousel() {
   };
 
   return (
-    <section aria-label="Comparar PRO e Grátis">
+    <section aria-label={tr('pro:compare.compararProEGratis')}>
       <div
         ref={scrollerRef}
         onScroll={onScroll}
@@ -87,7 +88,7 @@ export default function PlanCompareCarousel() {
         <motion.article
           ref={(n) => (cardRefs.current[0] = n)}
           id="compare-pro"
-          aria-label="PRO"
+          aria-label={tr('pro:compare.pro')}
           style={{ scale: proScale, opacity: proOpacity }}
           className="relative snap-center shrink-0 w-[86%] rounded-3xl border border-pro/70 bg-gradient-to-b from-pro/[0.16] via-surface-2/60 to-app p-4 shadow-[0_18px_50px_-20px_var(--color-pro-glow)] origin-center"
         >
@@ -96,7 +97,7 @@ export default function PlanCompareCarousel() {
               <HandMetal className="w-[18px] h-[18px] text-pro rotate-[14deg]" strokeWidth={2.25} aria-hidden="true" />
               {PRO_CARD.title}
             </span>
-            <span className="rounded-full bg-gradient-to-r from-pro-cta to-pro-strong px-2 py-[3px] text-[10px] font-bold uppercase tracking-wider text-white">Recomendado</span>
+            <span className="rounded-full bg-gradient-to-r from-pro-cta to-pro-strong px-2 py-[3px] text-[10px] font-bold uppercase tracking-wider text-white">{tr('pro:compare.recomendado')}</span>
           </header>
           <p className="mt-0.5 text-[13px] font-medium text-pro">{PRO_CARD.tagline}</p>
           <div className="mt-2 -mx-1">
@@ -119,7 +120,7 @@ export default function PlanCompareCarousel() {
         <motion.article
           ref={(n) => (cardRefs.current[1] = n)}
           id="compare-free"
-          aria-label="Grátis"
+          aria-label={tr('pro:compare.gratis')}
           style={{ scale: freeScale, opacity: freeOpacity }}
           className="relative snap-center shrink-0 w-[86%] rounded-3xl border border-white/[0.06] bg-white/[0.015] p-4 origin-center"
         >
@@ -137,7 +138,7 @@ export default function PlanCompareCarousel() {
                 <span aria-hidden="true" className="shrink-0 w-[18px] h-[18px] rounded-full bg-white/[0.05] inline-flex items-center justify-center">
                   {r.kind === 'no' ? <X className="w-3 h-3 text-zinc-500" strokeWidth={3} /> : <Lock className="w-2.5 h-2.5 text-zinc-500" strokeWidth={2.5} />}
                 </span>
-                <span className="sr-only">{r.kind === 'no' ? 'Não incluído: ' : 'Limitado: '}</span>
+                <span className="sr-only">{r.kind === 'no' ? tr('pro:compare.naoIncluido') : tr('pro:compare.limitado')}</span>
                 {r.label}
               </li>
             ))}
@@ -146,7 +147,7 @@ export default function PlanCompareCarousel() {
             <p className="text-[12px] text-zinc-600">{FREE_CARD.footer}</p>
             <button type="button" onClick={() => goTo(0)} className="shrink-0 min-h-[44px] -my-2 inline-flex items-center gap-1 text-[12px] font-semibold text-pro cursor-pointer">
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              Ver o PRO
+              {tr('pro:compare.verOPro')}
             </button>
           </div>
         </motion.article>

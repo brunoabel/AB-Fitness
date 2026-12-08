@@ -1,13 +1,14 @@
+import { tr } from '../../i18n/tr.js';
 /**
- * Copy do AB Fitness PRO (PT-PT), fonte única para a apresentação e para a folha de upgrade.
+ * Copy do AB Fitness PRO (textos em src/i18n/locales/<idioma>/pro.json), fonte única para a apresentação e para a folha de upgrade.
  * Regras: nenhuma promessa sem código por trás, sem travessões, sem emojis.
  */
 
 const GOAL_PHRASE = {
-  hypertrophy: 'ganhar massa muscular',
-  fat_loss: 'perder gordura sem perder força',
-  strength: 'ficar mais forte',
-  conditioning: 'ganhar resistência'
+  hypertrophy: tr('pro:copy.ganharMassaMuscular'),
+  fat_loss: tr('pro:copy.perderGorduraSemPerder'),
+  strength: tr('pro:copy.ficarMaisForte'),
+  conditioning: tr('pro:copy.ganharResistencia')
 };
 
 /** Primeiro nome a partir do nome completo (vazio quando não há). */
@@ -18,9 +19,9 @@ export function firstNameOf(fullName) {
 
 /** "ganhar massa muscular e correr melhor" a partir do perfil de treino. */
 export function goalPhrase(profile) {
-  const base = GOAL_PHRASE[profile?.primaryGoal] || 'treinar com consistência';
+  const base = GOAL_PHRASE[profile?.primaryGoal] || tr('pro:copy.treinarComConsistencia');
   const runs = Array.isArray(profile?.sports) && profile.sports.includes('corrida');
-  return runs ? `${base} e correr melhor` : base;
+  return runs ? tr('pro:copy.eCorrerMelhor', { base: base }) : base;
 }
 
 /** Títulos da cena 1. */
@@ -28,27 +29,27 @@ export function openingCopy({ name, profile, isPro = false }) {
   const goal = goalPhrase(profile);
   if (isPro) {
     return {
-      title: name ? `${name}, o teu PRO está a trabalhar contigo.` : 'O teu PRO está a trabalhar contigo.',
-      subtitle: `O teu objetivo é ${goal}. Ajusto a carga, o volume e o descanso à semana que tiveste de facto.`
+      title: name ? tr('pro:copy.oTeuProEsta', { name: name }) : tr('pro:copy.oTeuProEsta2'),
+      subtitle: tr('pro:copy.oTeuObjetivoE', { goal: goal })
     };
   }
   return {
-    title: name ? `${name}, o teu plano está feito. O PRO faz com que aprenda contigo.` : 'O teu plano está feito. O PRO faz com que aprenda contigo.',
-    subtitle: `O teu objetivo é ${goal}. Ajusto a carga, o volume e o descanso à semana que tiveste de facto.`
+    title: name ? tr('pro:copy.oTeuPlanoEsta', { name: name }) : tr('pro:copy.oTeuPlanoEsta2'),
+    subtitle: tr('pro:copy.oTeuObjetivoE', { goal: goal })
   };
 }
 
 /** Os 5 pilares (nutrição entra na v1.2). */
 export const PRO_PILLARS = [
-  { id: 'plan', title: 'Plano que se ajusta a ti', short: 'Carga, volume e deload ajustados a ti', line: 'Mesociclo com deload, ajustes do dia com o porquê, coach por voz no descanso e regresso guiado depois de uma lesão.' },
-  { id: 'progress', title: 'Evolução completa', short: 'Histórico sem limite e previsão do 1RM', line: 'Histórico sem limite, previsão do teu 1RM e do tempo de prova, relatórios semanais.' },
-  { id: 'running', title: 'Corrida com plano', short: 'Planos de meia e maratona com voz', line: 'Meia e maratona com sessões por voz e ritmos que se ajustam às tuas corridas.' },
-  { id: 'recovery', title: 'Recuperação de atleta', short: 'Prontidão e recuperação calibradas a ti', line: 'Prontidão calibrada a ti, diário de hábitos e previsão de recuperação muscular.' },
-  { id: 'status', title: 'Estatuto e Clube', short: 'Selo PRO, 10 temas e AB Coach todos os dias', line: 'Selo PRO em tudo o que partilhas, dez temas exclusivos e AB Coach todos os dias.' }
+  { id: 'plan', title: tr('pro:copy.planoQueSeAjusta'), short: tr('pro:copy.cargaVolumeEDeload'), line: tr('pro:copy.mesocicloComDeloadAjustes') },
+  { id: 'progress', title: tr('pro:copy.evolucaoCompleta'), short: tr('pro:copy.historicoSemLimiteE'), line: tr('pro:copy.historicoSemLimitePrevisao') },
+  { id: 'running', title: tr('pro:copy.corridaComPlano'), short: tr('pro:copy.planosDeMeiaE'), line: tr('pro:copy.meiaEMaratonaCom') },
+  { id: 'recovery', title: tr('pro:copy.recuperacaoDeAtleta'), short: tr('pro:copy.prontidaoERecuperacaoCalibradas'), line: tr('pro:copy.prontidaoCalibradaATi') },
+  { id: 'status', title: tr('pro:copy.estatutoEClube'), short: tr('pro:copy.seloPro10Temas'), line: tr('pro:copy.seloProEmTudo') }
 ];
 
 /** O que fica no grátis, dito na folha para a escolha ser clara. */
-export const FREE_KEEPS = 'Continua grátis: registo, plano semanal e Clube.';
+export const FREE_KEEPS = tr('pro:copy.continuaGratisRegistoPlano');
 
 /**
  * Cartões da comparação lateral (cena 4). As linhas estão espelhadas: a linha i do Grátis é a versão limitada da
@@ -56,42 +57,42 @@ export const FREE_KEEPS = 'Continua grátis: registo, plano semanal e Clube.';
  * FREE_RACE_DISTANCES, 6 temas base): contraste forte, nenhuma mentira (Guideline 2.3.1 da Apple).
  */
 export const PRO_CARD = {
-  title: 'PRO',
-  tagline: 'Carga, deload e ajustes do dia.',
+  title: tr('pro:copy.pro'),
+  tagline: tr('pro:copy.cargaDeloadEAjustes'),
   rows: [
-    'Treino ajustado à tua prontidão',
-    'Platô apanhado em 3 sessões',
-    'Previsão de 1RM e de prova',
-    'Meia e maratona com voz',
-    'Histórico completo, sem limite',
-    'Selo PRO e 10 temas exclusivos'
+    tr('pro:copy.treinoAjustadoATua'),
+    tr('pro:copy.platoApanhadoEm3'),
+    tr('pro:copy.previsaoDe1rmE'),
+    tr('pro:copy.meiaEMaratonaCom2'),
+    tr('pro:copy.historicoCompletoSemLimite'),
+    tr('pro:copy.seloProE10')
   ],
-  footer: 'Mais tudo o que o grátis tem.'
+  footer: tr('pro:copy.maisTudoOQue')
 };
 
 export const FREE_CARD = {
-  title: 'Grátis',
-  tagline: 'Registas e decides tu.',
+  title: tr('pro:copy.gratis'),
+  tagline: tr('pro:copy.registasEDecidesTu'),
   rows: [
-    { label: 'Ajuste do dia manual: menos 1 série', kind: 'limit' },
-    { label: 'Platô sem aviso', kind: 'no' },
-    { label: 'Sem previsão de 1RM nem de prova', kind: 'no' },
-    { label: 'Só planos de 5K e 10K', kind: 'limit' },
-    { label: 'Só 3 meses de histórico', kind: 'limit' },
-    { label: 'Sem selo, só os 6 temas base', kind: 'limit' }
+    { label: tr('pro:copy.ajusteDoDiaManual'), kind: 'limit' },
+    { label: tr('pro:copy.platoSemAviso'), kind: 'no' },
+    { label: tr('pro:copy.semPrevisaoDe1rm'), kind: 'no' },
+    { label: tr('pro:copy.soPlanosDe5k'), kind: 'limit' },
+    { label: tr('pro:copy.so3MesesDe'), kind: 'limit' },
+    { label: tr('pro:copy.semSeloSoOs'), kind: 'limit' }
   ],
-  footer: 'Inclui registo, plano semanal e Clube.'
+  footer: tr('pro:copy.incluiRegistoPlanoSemanal')
 };
 
 /** Topo da cena 4 (quem ainda não é PRO), com o primeiro nome quando existe. */
 export function plansHeadline({ trialDays = 0, name = '' } = {}) {
   return {
-    eyebrow: trialDays > 0 ? `${trialDays} dias grátis no plano anual` : 'AB Fitness PRO',
+    eyebrow: trialDays > 0 ? tr('pro:copy.diasGratisNoPlano', { trialDays: trialDays }) : tr('pro:copy.abFitnessPro'),
     // A promessa única do PRO, a mesma na apresentação, na folha e na loja
     // Espaço fixo em "O PRO": o "O" nunca fica sozinho no fim da linha
-    title: name ? `${name}, o grátis regista. O\u00a0PRO decide.` : 'O grátis regista. O\u00a0PRO decide.',
+    title: name ? tr('pro:copy.oGratisRegistaO', { name: name }) : tr('pro:copy.oGratisRegistaO2'),
     // Segunda linha em safira, fechada pelo ícone do Selo PRO: pertença e estatuto além do resultado
-    belong: 'Evolui como membro PRO.'
+    belong: tr('pro:copy.evoluiComoMembroPro')
   };
 }
 
@@ -106,56 +107,56 @@ export function faqItems({ trialDays = 0, store = 'apple' } = {}) {
     const remind = Math.max(1, trialDays - 2);
     items.push({
       id: 'trial',
-      q: `Como funcionam os ${trialDays} dias grátis?`,
+      q: tr('pro:copy.comoFuncionamOsDias', { trialDays: trialDays }),
       a: store === 'apple'
-        ? `Tens o PRO completo desde hoje. No dia ${remind} avisamos-te por notificação. Se cancelares antes do dia ${trialDays}, não pagas nada.`
-        : `Tens o PRO completo desde hoje. Se cancelares antes do dia ${trialDays}, não pagas nada.`
+        ? tr('pro:copy.tensOProCompleto', { remind: remind, trialDays: trialDays })
+        : tr('pro:copy.tensOProCompleto2', { trialDays: trialDays })
     });
   }
   items.push({
     id: 'cancel',
-    q: 'Posso cancelar quando quiser?',
+    q: tr('pro:copy.possoCancelarQuandoQuiser'),
     a: store === 'apple'
-      ? 'Sim. Nas Definições da conta Apple, até 24 horas antes da renovação. O PRO continua ativo até ao fim do período pago.'
-      : 'Sim. Depois de assinares, abres esta página e tocas em Gerir subscrição. O PRO continua ativo até ao fim do período pago.'
+      ? tr('pro:copy.simNasDefinicoesDa')
+      : tr('pro:copy.simDepoisDeAssinares')
   });
   items.push({
     id: 'why',
-    q: 'O grátis já regista tudo. Porque pagar?',
-    a: 'O PRO decide por ti quanto subir na carga, quando fazer deload e o que mudar no treino quando dormiste mal, correste ontem ou tens dores.'
+    q: tr('pro:copy.oGratisJaRegista'),
+    a: tr('pro:copy.oProDecidePor')
   });
   items.push({
     id: 'downgrade',
-    q: 'E se voltar ao grátis?',
-    a: 'Nada do que registaste se apaga. Treinos, corridas e treinos personalizados ficam guardados; a evolução volta a mostrar os últimos 3 meses.'
+    q: tr('pro:copy.eSeVoltarAo'),
+    a: tr('pro:copy.nadaDoQueRegistaste')
   });
   return items;
 }
 
 /** Títulos da folha por contexto. */
 export const REASON_TITLES = {
-  default: 'O grátis regista. O\u00a0PRO decide.',
-  mesocycles: 'O teu mesociclo está pronto',
-  plan_adjusted: 'O teu plano pede um ajuste',
-  today_adjusted: 'O teu treino de hoje, ajustado',
-  forecast: 'Vê até onde chegas em 8 semanas',
-  race_plan: 'Estás pronto para a meia',
-  streak_shield: 'Protege a tua chama',
-  coach_limit: 'Fala com o AB Coach todos os dias',
-  custom_workouts: 'Cria todos os treinos que quiseres',
-  extra_workouts: 'Gera treinos sempre que precisares',
-  history: 'A tua evolução completa',
-  weekly_report: 'O que fazer na próxima semana',
-  card_themes: 'Dez temas exclusivos para o teu cartão',
-  private_challenges: 'Cria desafios com os teus amigos',
-  return_to_training: 'Volta a treinar com um plano de regresso',
-  plan_regenerate: 'Refaz o plano quando mudas de objetivo',
-  structured_voice: 'Sessões estruturadas por voz',
-  readiness: 'A tua prontidão, calibrada a ti',
-  recovery: 'Quando estás pronto outra vez',
-  body_compare: 'Compara a tua evolução lado a lado',
-  trial_ending: 'O teu teste PRO está a terminar',
-  trial_ended: 'O teu teste PRO terminou'
+  default: tr('pro:copy.oGratisRegistaO2'),
+  mesocycles: tr('pro:copy.oTeuMesocicloEsta'),
+  plan_adjusted: tr('pro:copy.oTeuPlanoPede'),
+  today_adjusted: tr('pro:copy.oTeuTreinoDe'),
+  forecast: tr('pro:copy.veAteOndeChegas'),
+  race_plan: tr('pro:copy.estasProntoParaA'),
+  streak_shield: tr('pro:copy.protegeATuaChama'),
+  coach_limit: tr('pro:copy.falaComOAb'),
+  custom_workouts: tr('pro:copy.criaTodosOsTreinos'),
+  extra_workouts: tr('pro:copy.geraTreinosSempreQue'),
+  history: tr('pro:copy.aTuaEvolucaoCompleta'),
+  weekly_report: tr('pro:copy.oQueFazerNa'),
+  card_themes: tr('pro:copy.dezTemasExclusivosPara'),
+  private_challenges: tr('pro:copy.criaDesafiosComOs'),
+  return_to_training: tr('pro:copy.voltaATreinarCom'),
+  plan_regenerate: tr('pro:copy.refazOPlanoQuando'),
+  structured_voice: tr('pro:copy.sessoesEstruturadasPorVoz'),
+  readiness: tr('pro:copy.aTuaProntidaoCalibrada'),
+  recovery: tr('pro:copy.quandoEstasProntoOutra'),
+  body_compare: tr('pro:copy.comparaATuaEvolucao'),
+  trial_ending: tr('pro:copy.oTeuTestePro'),
+  trial_ended: tr('pro:copy.oTeuTestePro2')
 };
 
 /** Pilar a destacar primeiro em cada contexto. */
@@ -174,6 +175,6 @@ export function pillarsFor(reason) {
 }
 
 export function ctaLabel({ trialDays = 0, isTrainer = false } = {}) {
-  if (isTrainer) return 'Assinar Personal Trainer';
-  return trialDays > 0 ? `Começar ${trialDays} dias grátis` : 'Assinar PRO';
+  if (isTrainer) return tr('pro:copy.assinarPersonalTrainer');
+  return trialDays > 0 ? tr('pro:copy.comecarDiasGratis', { trialDays: trialDays }) : tr('pro:copy.assinarPro');
 }

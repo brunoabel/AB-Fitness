@@ -3,13 +3,14 @@
  * da demonstração "Hoje, ajustado". Rotulados "Exemplo" no ecrã: nunca se fazem passar por dados do dia.
  */
 import { getExerciseMeta } from '../../../engine/exerciseMeta.js';
+import { tr } from '../../../i18n/tr.js';
 
 export const DEMO_PROFILE = { primaryGoal: 'hypertrophy', experienceLevel: 'intermediate', daysPerWeek: 4, sessionMinutes: 60, trainingLocation: 'gym' };
 
 export const DEMO_SCENARIOS = [
-  { id: 'sleep', label: 'Dormi mal', signals: { readiness: 52 } },
-  { id: 'run', label: 'Longão ontem', signals: { runYesterday: { kind: 'long', distanceKm: 16 } } },
-  { id: 'shoulder', label: 'Dor no ombro', signals: { painAreas: ['shoulder'] } }
+  { id: 'sleep', label: tr('pro:demo.dormiMal'), signals: { readiness: 52 } },
+  { id: 'run', label: tr('pro:demo.longaoOntem'), signals: { runYesterday: { kind: 'long', distanceKm: 16 } } },
+  { id: 'shoulder', label: tr('pro:demo.dorNoOmbro'), signals: { painAreas: ['shoulder'] } }
 ];
 
 const LEGS = new Set(['quads', 'hamstrings', 'glutes']);
