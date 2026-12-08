@@ -5,7 +5,6 @@ import ProtocolPassport from './ProtocolPassport';
 import CoachIntro from './CoachIntro';
 import { CALIBRATION_STEPS, coachLineFor } from './calibrationSteps';
 import { CoachLine } from './controls';
-import CalibrationBackdrop from './stages/CalibrationBackdrop';
 import { useHorizontalPager } from '../../hooks/useGestures';
 import { fieldsFilled, normalizeProfile } from './profileSchema';
 import { buildPlanFromProfile } from '../../data/planFromProfile';
@@ -20,7 +19,6 @@ import { trackFunnel } from '../../services/funnelEvents';
 
 const MIN_BUILD_MS = 2500;
 const TOTAL = CALIBRATION_STEPS.length;
-const pad = (n) => String(n).padStart(2, '0');
 // Mola tensa e interrompível (320/32): a pergunta sai para a esquerda e a próxima entra da direita
 const STEP_SPRING = { type: 'spring', stiffness: 320, damping: 32 };
 const STEP_VARIANTS = {
@@ -46,9 +44,10 @@ function reducer(state, action) {
 /**
  * Calibração biométrica do AB Coach: um conceito por ecrã, controlos táteis,
  * e síntese final do protocolo antes de gravar e redirecionar.
- * @param {{ userId?: string, userName?: string, onComplete: Function, onClose?: Function }} props
+ * O plano é aplicado logo que fica gerado (onPlanReady), para não se perder se a pessoa sair no ecrã final.
+ * @param {{ userId?: string, userName?: string, onComplete: Function, onPlanReady?: Function, onClose?: Function }} props
  */
-export default function OnboardingCoach({ userId, userName, onComplete, onClose }) {
+export default function OnboardingCoach({ userId, userName, onComplete, onPlanReady, onClose }) {
   const [{ step, dir, profile }, dispatch] = useReducer(reducer, undefined, () => ({
     step: 0,
     dir: 1,
@@ -64,6 +63,11 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
 
   const current = CALIBRATION_STEPS[step];
   const mainRef = useRef(null);
+  // O iOS pode deixar a página deslocada depois do teclado do login, e o ecrã fixo aparecia a meio
+  useEffect(() => {
+    document.activeElement?.blur?.();
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, []);
   // Avanço automático pendente: { from, ms, nonce } (cada toque novo reinicia a contagem)
   const [pending, setPending] = useState(null);
   useEffect(() => {
@@ -146,6 +150,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
       if (result.error) notes.push('Perfil guardado neste aparelho. A sincronização com a conta falhou e volta a ser tentada na próxima abertura.');
       await new Promise((r) => setTimeout(r, Math.max(0, MIN_BUILD_MS - (Date.now() - started))));
       setBuild({ ready: true, plan, notes });
+      onPlanReady?.(plan);
       trackFunnel('onboarding_done', { reason: finalProfile.primaryGoal, days: finalProfile.daysPerWeek });
     } catch {
       setBuild(null);
@@ -169,15 +174,13 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
           <ProtocolPassport profile={profile} build={build} onFinish={() => onComplete({ plan: build.plan, profile, notes: build.notes })} />
         ) : (
           <>
-            <CalibrationBackdrop step={step} />
             <header className="relative z-10 shrink-0 px-4 pt-[calc(env(safe-area-inset-top,0px)+10px)] pb-2 max-w-md mx-auto w-full">
               <div className="flex items-center justify-between h-11">
                 <button type="button" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label="Etapa anterior" className="w-11 h-11 -ml-2.5 rounded-xl flex items-center justify-center text-zinc-400 hover:text-zinc-100 disabled:opacity-0 cursor-pointer">
                   <ChevronLeft className="w-5 h-5" strokeWidth={1.75} />
                 </button>
-                <span className="text-micro uppercase tracking-wider text-zinc-400 font-medium">
-                  AB Coach · <span className="tabular-nums text-zinc-100">{pad(step + 1)}</span>
-                  <span className="tabular-nums text-zinc-500"> / {pad(TOTAL)}</span>
+                <span className="text-[13px] font-medium tabular-nums text-zinc-400">
+                  <span className="text-zinc-100">{step + 1}</span> de {TOTAL}
                 </span>
                 {close ? (
                   <button type="button" onClick={close} aria-label="Fechar" className="w-11 h-11 -mr-2.5 rounded-xl flex items-center justify-center text-zinc-500 hover:text-zinc-100 cursor-pointer">
@@ -187,7 +190,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
               </div>
               <div className="mt-1 h-[3px] rounded-full bg-white/[0.08] overflow-hidden" role="progressbar" aria-valuemin={1} aria-valuemax={TOTAL} aria-valuenow={step + 1}>
                 <motion.span
-                  className="block h-full rounded-full bg-gradient-to-r from-pro-strong to-pro origin-left"
+                  className="block h-full rounded-full bg-pro origin-left"
                   initial={false}
                   animate={{ scaleX: progress }}
                   transition={{ type: 'spring', stiffness: 160, damping: 24 }}
@@ -230,7 +233,7 @@ export default function OnboardingCoach({ userId, userName, onComplete, onClose 
                 onClick={next}
                 disabled={!valid}
                 whileTap={valid ? { scale: 0.98 } : undefined}
-                className={`max-w-md mx-auto w-full min-h-[56px] rounded-full font-bold text-body flex items-center justify-center cursor-pointer disabled:cursor-not-allowed ${valid ? 'glass-btn-pro' : 'bg-surface-2 text-zinc-500'}`}
+                className={`max-w-md mx-auto w-full min-h-[56px] rounded-full font-bold text-body flex items-center justify-center cursor-pointer disabled:cursor-not-allowed ${valid ? 'bg-primary text-app' : 'bg-surface-2 text-zinc-500'}`}
               >
                 {isLast ? 'Gerar o meu plano' : valid ? 'Continuar' : 'Escolhe uma opção'}
               </motion.button>

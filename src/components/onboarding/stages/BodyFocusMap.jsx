@@ -123,7 +123,7 @@ export default function BodyFocusMap({ profile, set }) {
           {['front', 'back'].map((view) => (
             <div key={view} className="flex flex-col items-center">
               <Figure view={view} focusSet={focusSet} painSet={painSet} mode={mode} onRegion={onRegion} reduce={reduce} />
-              <span className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{view === 'front' ? 'Frente' : 'Costas'}</span>
+              <span className="mt-1 text-[12px] font-medium text-zinc-500">{view === 'front' ? 'Frente' : 'Costas'}</span>
             </div>
           ))}
         </div>

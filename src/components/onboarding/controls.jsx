@@ -11,25 +11,10 @@ const ICONS = { Mars, Venus, CircleDashed, Dumbbell, Flame, Weight, HeartPulse, 
 const SPRING = { type: 'spring', stiffness: 300, damping: 28 };
 
 export const MicroLabel = ({ children, className = '' }) => (
-  <span className={`block text-micro uppercase tracking-wider text-zinc-400 font-medium ${className}`}>{children}</span>
+  <span className={`block text-[13px] text-zinc-400 font-medium ${className}`}>{children}</span>
 );
 
-/** Barras de carga 1–4 (intensidade do objetivo ou do nível). */
-function IntensityBars({ level, active }) {
-  return (
-    <span className="flex items-end gap-[3px] h-4" aria-label={`Intensidade ${level} de 4`}>
-      {[1, 2, 3, 4].map((i) => (
-        <span
-          key={i}
-          className={`w-[4px] rounded-[1px] transition-colors ${i <= level ? (active ? 'bg-pro' : 'bg-zinc-600') : 'bg-white/[0.08]'}`}
-          style={{ height: `${4 + i * 3}px` }}
-        />
-      ))}
-    </span>
-  );
-}
-
-/** Cartão tátil em marinho elevado: ícone 36×36, título, dica, barras de intensidade opcionais. */
+/** Cartão tátil em marinho elevado: ícone 36×36, título e dica. */
 export function OptionCard({ option, selected, onSelect, meta }) {
   const Icon = ICONS[option.icon];
   return (
@@ -55,9 +40,9 @@ export function OptionCard({ option, selected, onSelect, meta }) {
       <span className="flex-1 min-w-0">
         <span className="block font-heading text-section font-semibold text-zinc-100">{option.label}</span>
         {option.hint && <span className="block text-[13px] leading-snug text-zinc-400 mt-0.5">{option.hint}</span>}
-        {meta && <span className="block text-micro uppercase tracking-wider text-zinc-500 mt-1 tabular-nums">{meta}</span>}
+        {meta && <span className="block text-[12px] text-zinc-500 mt-1 tabular-nums">{meta}</span>}
       </span>
-      {option.intensity ? <IntensityBars level={option.intensity} active={selected} /> : selected && <Check className="w-4 h-4 text-pro" strokeWidth={2.5} />}
+      {selected && <Check className="w-4 h-4 text-pro" strokeWidth={2.5} />}
     </motion.button>
   );
 }
@@ -228,10 +213,9 @@ export function CoachLine({ text }) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-          className="flex items-start gap-2.5 rounded-2xl border border-pro/30 bg-pro/[0.08] px-3.5 py-3 text-[13px] leading-snug text-zinc-200"
+          className="border-l-2 border-pro/60 pl-3 text-[14px] leading-snug text-zinc-300"
         >
-          <span className="mt-0.5 shrink-0 inline-flex items-center rounded-full bg-gradient-to-b from-pro-cta to-pro-strong px-1.5 py-[2px] text-[11px] font-bold uppercase tracking-wider text-white">Coach</span>
-          <span>{text}</span>
+          {text}
         </motion.p>
       )}
     </AnimatePresence>

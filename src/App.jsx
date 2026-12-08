@@ -1088,8 +1088,8 @@ function AppContent() {
             userId={user?.id}
             userName={(user?.user_metadata?.full_name || '').split(' ')[0] || ''}
             onClose={() => setShowOnboardingModal(false)}
-            onComplete={({ plan }) => {
-              handleOnboardingComplete(plan);
+            onPlanReady={handleOnboardingComplete}
+            onComplete={() => {
               setShowOnboardingModal(false);
               setCurrentView('dashboard');
               setActiveTab('dashboard');

@@ -57,7 +57,7 @@ const LEVEL_COACH = {
 const coachFor = {
   goal: (p) => (isBeginnerProfile(p) ? GOAL_COACH_SIMPLE : GOAL_COACH)[p.primaryGoal] || null,
   level: (p) => LEVEL_COACH_SIMPLE[p.experienceLevel] || LEVEL_COACH[p.experienceLevel] || null,
-  body: (p) => (Number(p.weightKg) > 0 ? 'O peso fica como primeiro registo do teu portfólio corporal.' : null),
+  body: (p) => (Number(p.weightKg) > 0 ? 'O peso fica como o primeiro registo da tua evolução.' : null),
   restrictions: (p) => {
     const inj = Array.isArray(p.injuries) ? p.injuries : [];
     const pri = Array.isArray(p.priorityMuscles) ? p.priorityMuscles : [];
@@ -194,9 +194,9 @@ function SportScreeningControl({ profile, set }) {
   return (
     <div className="space-y-6">
       <SportWeekMap profile={profile} />
-      <div role="radiogroup" aria-label="É atleta híbrido?" className="space-y-2.5">
-        <OptionCard option={{ id: true, label: 'Sim, sou atleta híbrido', hint: 'Pratico desporto além do ginásio', icon: 'Trophy' }} selected={profile.hasSport === true} onSelect={() => chooseHasSport(true)} />
-        <OptionCard option={{ id: false, label: 'Não, foco exclusivo em musculação', hint: 'Avança diretamente para o treino', icon: 'Dumbbell' }} selected={profile.hasSport === false} onSelect={() => chooseHasSport(false)} />
+      <div role="radiogroup" aria-label="Praticas outro desporto?" className="space-y-2.5">
+        <OptionCard option={{ id: true, label: 'Sim, pratico', hint: 'Ajusto os dias e a carga à tua modalidade', icon: 'Trophy' }} selected={profile.hasSport === true} onSelect={() => chooseHasSport(true)} />
+        <OptionCard option={{ id: false, label: 'Não, só musculação', icon: 'Dumbbell' }} selected={profile.hasSport === false} onSelect={() => chooseHasSport(false)} />
       </div>
 
       <AnimatePresence initial={false}>
@@ -322,14 +322,14 @@ function SportScreeningControl({ profile, set }) {
 
 /** Um conceito por ecrã. `fields` define quando o CTA fica ativo. */
 export const CALIBRATION_STEPS = [
-  { id: 'level', title: 'Há quanto tempo treinas?', sub: 'Arrasta pela linha do tempo.', fields: ['experienceLevel'], render: (p) => <LevelStage value={p.profile.experienceLevel} onSelect={(v) => p.set('experienceLevel', v)} /> },
-  { id: 'goal', title: 'Qual é o teu objetivo principal?', sub: 'Vê o teu treino mudar a cada escolha.', fields: ['primaryGoal'], render: (p) => <GoalStage value={p.profile.primaryGoal} simple={isBeginnerProfile(p.profile)} onSelect={(v) => p.set('primaryGoal', v)} /> },
-  { id: 'body', title: 'A tua biometria', sub: 'Idade, peso e altura, com a mesma fita.', fields: ['age', 'weightKg', 'heightCm'], render: (p) => <BodyStatsStage {...p} /> },
-  { id: 'frequency', title: 'Em que dias treinas?', sub: 'Arrasta o dedo pelos dias. O plano monta-se ao vivo.', fields: ['daysPerWeek'], render: (p) => <FrequencyStage {...p} /> },
+  { id: 'level', title: 'Há quanto tempo treinas?', sub: 'Toca ou arrasta na linha.', fields: ['experienceLevel'], render: (p) => <LevelStage value={p.profile.experienceLevel} onSelect={(v) => p.set('experienceLevel', v)} /> },
+  { id: 'goal', title: 'Qual é o teu objetivo principal?', sub: 'Muda as repetições e as pausas do teu treino.', fields: ['primaryGoal'], render: (p) => <GoalStage value={p.profile.primaryGoal} simple={isBeginnerProfile(p.profile)} onSelect={(v) => p.set('primaryGoal', v)} /> },
+  { id: 'body', title: 'Idade, peso e altura', sub: 'Toca num valor e arrasta a fita.', fields: ['age', 'weightKg', 'heightCm'], render: (p) => <BodyStatsStage {...p} /> },
+  { id: 'frequency', title: 'Em que dias treinas?', sub: 'Toca ou arrasta pelos dias.', fields: ['daysPerWeek'], render: (p) => <FrequencyStage {...p} /> },
   {
     id: 'sport',
     title: 'Praticas outro desporto?',
-    sub: 'Protegemos a recuperação entre a musculação e a tua modalidade.',
+    sub: 'Assim a musculação não tira recuperação ao teu desporto.',
     fields: (profile) => {
       if (profile.hasSport !== true) return ['hasSport'];
       const base = ['hasSport', 'sports', 'sportDays', 'sportIntensity'];
@@ -338,6 +338,6 @@ export const CALIBRATION_STEPS = [
     render: (p) => <SportScreeningControl {...p} />
   },
   { id: 'minutes', title: 'Quanto tempo tens por sessão?', sub: 'Arrasta o fim da sessão e vê o que cabe.', fields: ['sessionMinutes'], render: (p) => <MinutesStage {...p} /> },
-  { id: 'location', title: 'Onde vais treinar?', sub: 'Um ponto por exercício da base. Acende o que o teu local permite.', fields: ['trainingLocation'], render: (p) => <LocationStage {...p} /> },
+  { id: 'location', title: 'Onde vais treinar?', sub: 'Cada ponto é um exercício que dá para fazer lá.', fields: ['trainingLocation'], render: (p) => <LocationStage {...p} /> },
   { id: 'restrictions', title: 'Foco e zonas a proteger', sub: 'Toca no corpo: músculos a destacar ou zonas com dor. Opcional.', fields: [], render: (p) => <BodyFocusMap {...p} /> }
 ];

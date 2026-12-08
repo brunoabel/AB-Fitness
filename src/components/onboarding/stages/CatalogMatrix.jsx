@@ -34,7 +34,7 @@ export default function CatalogMatrix({ counts, value, onSelect, children }) {
               disponíveis
             </span>
           </p>
-          <span className="pb-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-500 tabular-nums">{total ? `de ${total}` : 'a ler catálogo'}</span>
+          <span className="pb-1 text-[12px] font-medium text-zinc-500 tabular-nums">{total ? '' : 'A ler o catálogo'}</span>
         </div>
 
         <div

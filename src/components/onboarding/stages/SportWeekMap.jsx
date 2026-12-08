@@ -22,7 +22,7 @@ export default function SportWeekMap({ profile }) {
 
   const lane = (label, has, kind) => (
     <div className="flex items-center gap-2">
-      <span className="w-[58px] shrink-0 text-[11px] font-bold uppercase tracking-wider text-zinc-500">{label}</span>
+      <span className="w-[58px] shrink-0 text-[12px] font-medium text-zinc-500">{label}</span>
       <div className="flex-1 grid grid-cols-7 gap-1.5">
         {WEEK_DAYS.map((w) => {
           const on = has(w.index);

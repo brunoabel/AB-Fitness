@@ -37,7 +37,7 @@ function RestRing({ seconds }) {
       <span className="absolute inset-0 flex items-center justify-center leading-none">
         <AnimatedCount value={seconds || 0} format={(n) => (seconds ? `${n}s` : '-')} className="font-display text-[15px] font-bold text-white" />
       </span>
-      <span className="absolute -bottom-4 inset-x-0 text-center text-[11px] font-bold uppercase tracking-wider text-zinc-500">pausa</span>
+      <span className="absolute -bottom-4 inset-x-0 text-center text-[12px] font-medium text-zinc-500">Pausa</span>
     </div>
   );
 }
@@ -56,8 +56,7 @@ export default function GoalStage({ value, onSelect, simple = false }) {
       <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-4 pt-4 pb-3" aria-live="polite">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">{simple ? 'Repetições por série' : 'Espectro de repetições'}</p>
-            {!sig && <p className="mt-1 text-[13px] text-zinc-300">Toca num objetivo e vê o treino mudar.</p>}
+            <p className="text-[12px] font-medium text-zinc-400">{simple ? 'Repetições por série' : 'Espectro de repetições'}</p>
           </div>
           <RestRing seconds={sig?.compound.rest} />
         </div>
@@ -86,7 +85,7 @@ export default function GoalStage({ value, onSelect, simple = false }) {
 
         {/* Eixo das repetições, alinhado com as faixas */}
         <div className="mt-1.5 flex items-center gap-3" aria-hidden="true">
-          <span className="w-[74px] shrink-0 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">reps</span>
+          <span className="w-[74px] shrink-0 text-[12px] font-medium text-zinc-500">Reps</span>
           <span className="relative flex-1 h-4">
             {AXIS_TICKS.map((n) => (
               <span key={n} className="absolute text-[11px] tabular-nums text-zinc-500 -translate-x-1/2" style={{ left: `${((n - REP_AXIS.min) / span) * 100}%` }}>
@@ -123,11 +122,6 @@ export default function GoalStage({ value, onSelect, simple = false }) {
               <span className="flex items-center justify-between">
                 <span className={`w-8 h-8 rounded-xl flex items-center justify-center ${on ? 'bg-gradient-to-b from-pro-cta to-pro-strong text-white' : 'bg-white/[0.05] text-zinc-300'}`}>
                   {Icon && <Icon className="w-[17px] h-[17px]" strokeWidth={1.9} aria-hidden="true" />}
-                </span>
-                <span className="flex items-end gap-[3px] h-3.5" aria-hidden="true">
-                  {[1, 2, 3, 4].map((k) => (
-                    <span key={k} className={`w-[3px] rounded-[1px] ${k <= g.intensity ? (on ? 'bg-pro' : 'bg-zinc-600') : 'bg-white/[0.08]'}`} style={{ height: `${3 + k * 2.5}px` }} />
-                  ))}
                 </span>
               </span>
               <span>

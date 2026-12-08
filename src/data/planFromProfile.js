@@ -443,7 +443,7 @@ export function buildPlanFromProfile(profile, extras = {}) {
   const balanced = balancePlan(adapted, ctx);
   balanced.days.forEach((day, idx) => { adapted[idx] = day; });
   const validation = validatePlan(adapted, { ...ctx, insertions: balanced.insertions });
-  if (balanced.removed.length) notes.push(`Para caber em ${ctx.sessionMinutes} min, tirei ${balanced.removed.join(', ')}.`);
+  if (balanced.removed.length) notes.push(`Para caber em ${ctx.sessionMinutes} min, tirei ${[...new Set(balanced.removed)].join(', ')}.`);
   if (balanced.added.length) notes.push(`Acrescentei ${balanced.added.join(', ')} para chegar ao volume semanal mínimo.`);
   if (balanced.trimmed.length) notes.push(`Tirei ${balanced.trimmed.join(', ')} para o volume semanal não passar do recomendado para o teu nível.`);
   const timeBound = validation.filter((i) => i.code === 'VOL_LOW' && i.reason === 'time').map((i) => MUSCLE_LABEL[i.muscle]);

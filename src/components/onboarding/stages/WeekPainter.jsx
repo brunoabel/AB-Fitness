@@ -140,7 +140,7 @@ export default function WeekPainter({ profile, set, summary }) {
 
       {/* Atalhos de frequência */}
       <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Atalho: dias por semana">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mr-1">Rápido</span>
+        <span className="text-[12px] font-medium text-zinc-500 mr-1">Ou escolhe</span>
         {DAYS.map((d) => (
           <button
             key={d}
@@ -181,7 +181,7 @@ export default function WeekPainter({ profile, set, summary }) {
             </AnimatePresence>
           </ul>
         ) : (
-          <p className="text-[13px] text-zinc-400">{count === 1 ? 'Mais um dia, no mínimo 2.' : 'Arrasta o dedo pelos dias em que treinas.'}</p>
+          <p className="text-[13px] text-zinc-400">{count === 1 ? 'Mais um dia, no mínimo 2.' : ''}</p>
         )}
       </div>
     </div>

@@ -87,7 +87,7 @@ export default function BodyStatsStage({ profile, set, units, setUnits }) {
                 on ? 'bg-pro/[0.10] border-pro' : 'bg-surface-2 border-white/[0.07]'
               }`}
             >
-              <span className={`text-[11px] font-bold uppercase tracking-wider ${on ? 'text-pro' : 'text-zinc-400'}`}>{m.label}</span>
+              <span className={`text-[12px] font-medium ${on ? 'text-pro' : 'text-zinc-400'}`}>{m.label}</span>
               <span className="flex items-baseline gap-1">
                 <span className="font-display text-[28px] font-bold leading-none tracking-[-0.03em] tabular-nums text-white">{m.value}</span>
                 {m.unit && <span className="text-[12px] font-semibold text-zinc-400">{m.unit}</span>}
@@ -137,7 +137,7 @@ export default function BodyStatsStage({ profile, set, units, setUnits }) {
 
       {/* Género: opcional, só referência */}
       <div className="space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+        <p className="text-[12px] font-medium text-zinc-400">
           Género <span className="normal-case tracking-normal font-medium text-zinc-500">· opcional, só no teu perfil</span>
         </p>
         <div role="radiogroup" aria-label="Género (opcional)" className="grid grid-cols-3 gap-2">

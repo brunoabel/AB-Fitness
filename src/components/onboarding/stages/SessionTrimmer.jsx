@@ -158,7 +158,7 @@ export default function SessionTrimmer({ value, onChange, preview }) {
       {/* O primeiro treino real para este tempo: os exercícios entram e saem com a duração */}
       {stats?.firstDay?.length > 0 && (
         <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-4 py-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">O teu primeiro treino</p>
+          <p className="text-[12px] font-medium text-zinc-500">O teu primeiro treino</p>
           <ol className="mt-2 space-y-1.5">
             <AnimatePresence initial={false}>
               {stats.firstDay.slice(0, 4).map((e, i) => (

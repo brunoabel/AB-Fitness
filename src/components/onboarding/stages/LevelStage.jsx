@@ -69,15 +69,19 @@ export default function LevelStage({ value, onSelect }) {
     <div className="space-y-5">
       {/* Linha do tempo */}
       <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-4 pt-4 pb-3">
-        <div className="flex justify-between gap-2" aria-hidden="true">
+        <div className="flex justify-between gap-2 -mt-2" role="radiogroup" aria-label="Nível">
           {LEVEL_ZONES.map((z) => (
-            <span
+            <button
               key={z.id}
-              className={`text-[12px] font-bold transition-colors ${value === z.id ? 'text-pro' : 'text-zinc-500'}`}
+              type="button"
+              role="radio"
+              aria-checked={value === z.id}
+              onClick={() => apply((z.from + z.to) / 2)}
+              className={`min-h-[44px] text-[13px] font-semibold transition-colors cursor-pointer ${value === z.id ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'}`}
               style={{ width: `${(z.to - z.from) * 100}%`, textAlign: z.id === 'beginner' ? 'left' : z.id === 'advanced' ? 'right' : 'center' }}
             >
               {labelOf(LEVELS, z.id)}
-            </span>
+            </button>
           ))}
         </div>
 
@@ -96,7 +100,7 @@ export default function LevelStage({ value, onSelect }) {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           onKeyDown={onKeyDown}
-          className="relative mt-3 h-12 touch-none select-none cursor-pointer outline-none"
+          className="relative mt-1 h-12 touch-none select-none cursor-pointer outline-none"
         >
           <span className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[6px] rounded-full bg-white/[0.06]" />
           {LEVEL_ZONES.slice(1).map((z) => (
@@ -116,13 +120,6 @@ export default function LevelStage({ value, onSelect }) {
             animate={{ left: `${shown * 100}%`, scale: dragging ? 1.18 : 1 }}
             transition={dragging || reduce ? { scale: SPRING, left: { duration: 0 } } : SPRING}
           >
-            {pos == null && !reduce && (
-              <motion.span
-                className="absolute -inset-2 rounded-full border-2 border-pro/60"
-                animate={{ scale: [1, 1.6], opacity: [0.7, 0] }}
-                transition={{ duration: 1.4, repeat: Infinity, ease: 'easeOut' }}
-              />
-            )}
           </motion.span>
         </div>
 
@@ -142,7 +139,7 @@ export default function LevelStage({ value, onSelect }) {
       {/* Grelha: séries iniciais nos básicos pesados, com as repetições de reserva vazadas */}
       <div className="rounded-3xl border border-white/[0.07] bg-surface-2/70 px-4 py-4" aria-live="polite">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Um exercício pesado, para ti</p>
+          <p className="text-[12px] font-medium text-zinc-500">Exemplo num exercício pesado</p>
           {grid && (
             <p className="text-[12px] tabular-nums text-zinc-300">
               <span className="font-bold text-white">{grid.sets}</span> séries · reserva <span className="font-bold text-pro">{grid.rir}</span>
@@ -162,7 +159,7 @@ export default function LevelStage({ value, onSelect }) {
                   transition={SPRING}
                   className="flex items-center gap-1.5"
                 >
-                  <span className="w-12 shrink-0 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Série {s + 1}</span>
+                  <span className="w-12 shrink-0 text-[12px] font-medium text-zinc-500">Série {s + 1}</span>
                   {Array.from({ length: REPS_PER_SET }, (_, r) => {
                     const reserve = r >= REPS_PER_SET - grid.rir;
                     return (
@@ -180,7 +177,7 @@ export default function LevelStage({ value, onSelect }) {
             <p className="pt-1 text-[11px] text-zinc-500">Cheio: repetições que fazes. Vazado: as que ficam de reserva.</p>
           </div>
         ) : (
-          <p className="mt-2 text-[13px] text-zinc-400">Arrasta o marcador até ao tempo que já treinas.</p>
+          <p className="mt-2 text-[13px] text-zinc-400">Toca no tempo que já treinas.</p>
         )}
       </div>
     </div>
