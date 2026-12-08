@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { animate, motion, useDragControls, useMotionValue, useReducedMotion } from 'motion/react';
 import { triggerHaptic } from '../../utils/audio';
 import { usePullToDismiss } from '../../hooks/useGestures';
+import { useOverlay } from '../../hooks/useOverlay';
 
 /**
  * Peças de modal com entrada/saída animadas, fechar com Escape e gesto 1:1 de arrastar para baixo no mobile.
@@ -39,6 +40,8 @@ export function ModalPanel({
   const panelRef = useRef(null);
   // Toque: puxar para baixo de qualquer ponto quando o conteúdo está no topo (a pega serve o rato)
   usePullToDismiss(panelRef, y, onClose, { enabled: canSwipe });
+  // Fundo parado e botão/gesto voltar a fechar este modal (só quando há como fechar)
+  useOverlay(onClose, { enabled: Boolean(onClose) });
 
   useEffect(() => {
     if (!onClose) return undefined;
