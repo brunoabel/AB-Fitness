@@ -686,6 +686,19 @@ function AppContent() {
     }
   };
 
+  // Pedidos de navegação de fora da árvore (ex.: celebração PRO > "Ver o meu mesociclo"): abre Treino e desce até à âncora
+  useEffect(() => {
+    const onNavigate = (e) => {
+      if (currentView !== 'dashboard' && currentView !== 'admin') return;
+      const { tab = 'dashboard', anchor } = e.detail || {};
+      if (currentView === 'admin') setCurrentView('dashboard');
+      setActiveTab(tab);
+      if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450);
+    };
+    window.addEventListener('ab:navigate', onNavigate);
+    return () => window.removeEventListener('ab:navigate', onNavigate);
+  }, [currentView]);
+
   // Deslizar entre separadores (Treino, Corrida, Amigos, Perfil) como no Instagram. Parado com corrida em curso
   // no separador Corrida e fora do painel principal; mapas, carrosséis e folhas abertas ficam com o gesto.
   const tabPagerRef = useRef(null);

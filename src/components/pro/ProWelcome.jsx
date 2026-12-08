@@ -94,10 +94,22 @@ export default function ProWelcome({ name, onDone }) {
         onClick={() => {
           triggerHaptic(12);
           onDone?.();
+          // Passo seguinte depois de pagar: o plano de 5 semanas que o PRO desbloqueou
+          window.dispatchEvent(new CustomEvent('ab:navigate', { detail: { tab: 'dashboard', anchor: 'ab-mesocycle' } }));
         }}
         className="relative mt-10 w-full max-w-sm min-h-[56px] rounded-full glass-btn-pro font-bold text-[17px] cursor-pointer"
       >
-        Começar
+        Ver o meu mesociclo
+      </motion.button>
+      <motion.button
+        type="button"
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.4, delay: 1.05 }}
+        onClick={() => onDone?.()}
+        className="relative mt-2 w-full max-w-sm min-h-[48px] rounded-full text-[15px] font-medium text-zinc-300 cursor-pointer"
+      >
+        Agora não
       </motion.button>
     </motion.div>,
     document.body
