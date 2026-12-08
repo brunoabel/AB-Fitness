@@ -35,7 +35,7 @@ const FootballWeekCard = lazy(() => import('./football/FootballWeekCard'));
 const TrainingBlockModal = lazy(() => import('./blocks/TrainingBlockModal'));
 
 import { loadMesocycle, startReactiveDeload, dismissDeloadRecommendation, isDeloadRecommendationDismissed } from '../utils/mesocycleState';
-import { getWorkoutHistory, getRunsHistory } from '../utils/storage';
+import { getWorkoutHistory, getRunsHistory, getSavedUserProfile } from '../utils/storage';
 import { createFreeWorkout, getCurrentReadinessScore } from '../utils/activeWorkoutHelpers';
 import { getActiveBlock, computeBlockReport } from '../utils/trainingBlocks';
 import { computeWorkloadACWR } from '../utils/workloadAcwr';
@@ -128,7 +128,7 @@ export default function WeeklyDashboard({
   const [weekPlan, setWeekPlan] = useState(() => readWeekReschedule());
   const [lastMove, setLastMove] = useState(null);
   const displaySchedule = applyWeekReschedule(schedule, weekPlan.moves);
-  const reschedule = weekPlan.dismissed ? null : proposeReschedule({ schedule, completedDays, moves: weekPlan.moves });
+  const reschedule = weekPlan.dismissed ? null : proposeReschedule({ schedule, completedDays, moves: weekPlan.moves, planStart: getSavedUserProfile()?.createdAt });
   const rescheduleTitle = reschedule ? schedule.find((d) => d.dayId === reschedule.fromDayId)?.title : '';
   const acceptReschedule = () => {
     if (!reschedule) return;
@@ -367,6 +367,48 @@ export default function WeeklyDashboard({
 
   const isSelectedDayCompleted = completedDays.some((c) => (c?.dayId ?? c) === selectedDayId);
 
+  // Duração do cartão pelo mesmo modelo de tempo do motor (séries × (execução + descanso)), não o texto fixo do modelo
+  const [estimatedMinutes, setEstimatedMinutes] = useState(null);
+  const durationKey = selectedWorkout?.isRestDay
+    ? ''
+    : (selectedWorkout?.exercises || []).map((e) => `${e.id}:${e.defaultSets}:${e.restTime}`).join('|');
+  useEffect(() => {
+    const exs = selectedWorkout?.exercises;
+    if (selectedWorkout?.isRestDay || !Array.isArray(exs) || !exs.length) {
+      setEstimatedMinutes(null);
+      return undefined;
+    }
+    let alive = true;
+    import('../engine/volume')
+      .then(({ sessionMinutes, SETUP_MIN_PER_EXERCISE }) => {
+        if (!alive) return;
+        const min = sessionMinutes(exs) + SETUP_MIN_PER_EXERCISE * exs.length;
+        setEstimatedMinutes(min > 0 ? Math.max(10, Math.round(min / 5) * 5) : null);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [durationKey]);
+  const durationLabel = estimatedMinutes ? `${estimatedMinutes} min` : selectedWorkout?.duration;
+
+  // Um só aviso de plano de cada vez (regra dos 4 pontos focais): o mais urgente primeiro, a importação no fim
+  const hasHistory = getWorkoutHistory().length > 0;
+  const planNotice = lastMove
+    ? 'lastMove'
+    : activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload
+      ? 'deload'
+      : softTrigger === 'plan_adjusted'
+        ? 'plan_adjusted'
+        : reschedule
+          ? 'reschedule'
+          : planUpdate && onApplyPlan
+            ? 'planUpdate'
+            : volumeNote
+              ? 'volumeNote'
+              : null;
+
   const totalExercisesCount = Array.isArray(selectedWorkout?.exercises) ? selectedWorkout.exercises.length : 0;
   const totalSetsCount = Array.isArray(selectedWorkout?.exercises)
     ? selectedWorkout.exercises.reduce((acc, ex) => acc + (Number(ex.defaultSets) || 3), 0)
@@ -496,11 +538,6 @@ export default function WeeklyDashboard({
         </section>
       )}
 
-      {/* Primeiro acesso: trazer o histórico da Hevy ou da Strong (some quando há treinos) */}
-      <Suspense fallback={null}>
-        <ImportHistoryPrompt />
-      </Suspense>
-
       {/* 2. ÚNICO PROTAGONISTA EM DESTAQUE — PALCO DO TREINO DO DIA */}
       <section aria-label="Treino em Destaque" className="space-y-4">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#0E131D] via-[#080A0F] to-[#050608] border border-white/[0.08] border-t-white/[0.14] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)] p-6 sm:p-7">
@@ -516,10 +553,10 @@ export default function WeeklyDashboard({
               )}
             </span>
 
-            {!selectedWorkout.isRestDay && selectedWorkout.duration && (
+            {!selectedWorkout.isRestDay && durationLabel && (
               <span className="flex items-center gap-1.5 tabular-nums shrink-0 text-zinc-300 font-medium">
                 <Clock className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} aria-hidden="true" />
-                {selectedWorkout.duration}
+                {durationLabel}
               </span>
             )}
           </div>
@@ -744,15 +781,15 @@ export default function WeeklyDashboard({
       )}
 
       {/* 3. AVISOS ACIONÁVEIS DE PLANO / DELOAD (só aparecem quando há ação ou ajuste de volume) */}
-      {volumeNote || (planUpdate && onApplyPlan) || reschedule || lastMove || softTrigger === 'plan_adjusted' || (activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload) ? (
+      {planNotice ? (
       <section aria-label="Recomendações do plano" className="space-y-3">
-        {volumeNote && (
+        {planNotice === 'volumeNote' && (
           <p role="status" className="rounded-2xl bg-surface-2 border border-white/[0.08] px-4 py-3 text-xs text-zinc-300 leading-relaxed">
             {volumeNote}
           </p>
         )}
         {/* Plano recalculado (corridas registadas, preferências de exercícios, calibração individual) */}
-        {planUpdate && onApplyPlan && (
+        {planNotice === 'planUpdate' && (
           <div className="rounded-2xl bg-surface-2 border border-white/[0.08] p-4 space-y-3">
             <div className="space-y-1">
               <p className="text-sm font-semibold text-white">Plano atualizado disponível</p>
@@ -787,7 +824,7 @@ export default function WeeklyDashboard({
         )}
 
         {/* Reorganizar semana: um treino desta semana ficou por fazer e há um dia livre pela frente */}
-        {reschedule && !lastMove && (
+        {planNotice === 'reschedule' && (
           <div className="rounded-2xl bg-surface-2 border border-white/[0.08] p-4 space-y-3">
             <div className="space-y-1">
               <p className="text-sm font-semibold text-white">Ficou um treino por fazer</p>
@@ -814,7 +851,7 @@ export default function WeeklyDashboard({
             </div>
           </div>
         )}
-        {lastMove && (
+        {planNotice === 'lastMove' && (
           <div role="status" className="flex items-center justify-between gap-3 rounded-2xl bg-surface-2 border border-white/[0.08] px-4 py-3">
             <p className="text-xs text-zinc-300">
               Semana reorganizada: o treino de {WEEKDAY_NAMES[lastMove.fromDayId]} passou para {WEEKDAY_NAMES[lastMove.toDayId]}.
@@ -826,7 +863,7 @@ export default function WeeklyDashboard({
         )}
 
         {/* Momento de valor (sem PRO): o plano detetou fadiga; o mesociclo ajustaria as próximas semanas */}
-        {softTrigger === 'plan_adjusted' && (
+        {planNotice === 'plan_adjusted' && (
           <div className="rounded-2xl bg-surface-2 border border-accent-hover/60 p-4 space-y-3">
             <div className="space-y-1">
               <p className="text-sm font-semibold text-white">O teu plano detetou fadiga acumulada</p>
@@ -862,7 +899,7 @@ export default function WeeklyDashboard({
         )}
 
         {/* Deload reativo: sinais de fadiga acumulada nos últimos 7 dias */}
-        {activeMesoWeek && canUseMesocycle && deloadAdvice && !meso.isDeload && (
+        {planNotice === 'deload' && (
           <div className="rounded-2xl bg-surface-2 border border-white/[0.08] p-4 space-y-3">
             <div className="space-y-1">
               <p className="text-sm font-semibold text-white">Sinais de fadiga acumulada</p>
@@ -889,12 +926,19 @@ export default function WeeklyDashboard({
           </div>
         )}
       </section>
-      ) : null}
+      ) : (
+        /* Primeiro acesso: trazer o histórico da Hevy ou da Strong (some quando há treinos) */
+        <Suspense fallback={null}>
+          <ImportHistoryPrompt />
+        </Suspense>
+      )}
 
-      {/* 4. MAPA FISIOLÓGICO DE RECUPERAÇÃO MUSCULAR */}
-      <Suspense fallback={<div className="h-[340px]" />}>
-        <MuscleRecoveryMap />
-      </Suspense>
+      {/* 4. MAPA FISIOLÓGICO DE RECUPERAÇÃO MUSCULAR (só com treinos: sem histórico estaria sempre a 100%) */}
+      {hasHistory && (
+        <Suspense fallback={<div className="h-[340px]" />}>
+          <MuscleRecoveryMap />
+        </Suspense>
+      )}
 
       {/* 5. HIDRATAÇÃO DIÁRIA & LEMBRETES */}
       <Suspense fallback={null}>

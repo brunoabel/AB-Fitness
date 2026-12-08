@@ -54,7 +54,7 @@ export function writeWeekReschedule(state, storage = defaultStorage()) {
  * Proposta de reorganização (lógica pura): o primeiro treino falhado desta semana (antes de hoje, sem treino
  * registado nesse dia) vai para o primeiro dia livre de hoje até domingo. `null` quando não há nada a fazer.
  */
-export function proposeReschedule({ schedule = [], completedDays = [], moves = [], today = new Date() } = {}) {
+export function proposeReschedule({ schedule = [], completedDays = [], moves = [], today = new Date(), planStart = null } = {}) {
   const dates = weekDates(today);
   const done = new Set(completedDays.map((c) => c?.date).filter(Boolean));
   const todayKey = localDateKey(today);
@@ -62,9 +62,12 @@ export function proposeReschedule({ schedule = [], completedDays = [], moves = [
   const movedTo = new Set(moves.map((m) => m.toDayId));
   const order = [1, 2, 3, 4, 5, 6, 0]; // segunda a domingo
 
+  // Dias antes de o plano existir não contam como falhados (um utilizador novo não "falhou" a segunda-feira)
+  const startKey = planStart ? localDateKey(new Date(planStart)) : null;
   const missed = order.find((dayId) => {
     const date = dates[dayId];
     if (!date || date >= todayKey || movedFrom.has(dayId)) return false;
+    if (startKey && date < startKey) return false;
     return isTrainingDay(schedule.find((d) => d.dayId === dayId)) && !done.has(date);
   });
   if (missed === undefined) return null;

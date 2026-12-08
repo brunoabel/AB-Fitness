@@ -26,6 +26,12 @@ describe('reorganizar semana', () => {
     assert.equal(week.find((d) => d.dayId === 2).isRestDay, true);
   });
 
+  it('ignora os dias anteriores ao início do plano (utilizador novo não falhou nada)', () => {
+    // Plano criado na quarta (25): segunda e terça não contam; a quarta falhada já conta
+    assert.equal(proposeReschedule({ schedule, completedDays: [{ date: '2026-11-25' }], today: thursday, planStart: '2026-11-25T08:00:00' }), null);
+    assert.deepEqual(proposeReschedule({ schedule, completedDays: [], today: thursday, planStart: '2026-11-25T08:00:00' }), { fromDayId: 3, toDayId: 6 });
+  });
+
   it('nada a propor sem falhas, sem dia livre ou com o treino já movido', () => {
     const all = ['2026-11-23', '2026-11-24', '2026-11-25'].map((date) => ({ date }));
     assert.equal(proposeReschedule({ schedule, completedDays: all, today: thursday }), null);
