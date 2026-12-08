@@ -16,6 +16,9 @@ const rawKey = typeof import.meta !== 'undefined' && import.meta.env ? import.me
 const supabaseUrl = isValidEnvValue(rawUrl) ? rawUrl.trim() : DEFAULT_SUPABASE_URL;
 const supabaseAnonKey = isValidEnvValue(rawKey) ? rawKey.trim() : DEFAULT_SUPABASE_ANON_KEY;
 
+export const SUPABASE_URL = supabaseUrl;
+export const SUPABASE_ANON_KEY = supabaseAnonKey;
+
 // Verifica se as credenciais do Supabase foram configuradas
 export const isSupabaseConfigured = () => {
   return Boolean(

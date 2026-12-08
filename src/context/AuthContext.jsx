@@ -6,7 +6,9 @@ import { PRIVATE_LAUNCH_MODE } from '../config/launchMode';
 import { claimLocalDataOwner, clearUserScopedData, GUEST_USER_ID } from '../utils/userDataReset';
 import { isRepeatedSignupResponse } from '../utils/vipPass.js';
 
-import { publicOrigin } from '../platform/native.js';
+import { publicOrigin, isNativeApp } from '../platform/native.js';
+import SocialConsentGate, { needsSocialConsentCheck } from '../components/legal/SocialConsentGate';
+import { appleCredential, nativeWebAuth, NATIVE_REDIRECT_URL } from '../platform/socialAuth.js';
 const GUEST_STORAGE_KEY = 'ab_fitness_guest_mode_v1';
 const GUEST_USER = Object.freeze({
   id: GUEST_USER_ID,
@@ -196,6 +198,51 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  const adoptSession = (data) => {
+    setUser(data.user);
+    setSession(data.session);
+    setIsGuest(false);
+    localStorage.removeItem(GUEST_STORAGE_KEY);
+    return data;
+  };
+
+  // Entrar com a Apple (só na app iOS): folha nativa, token validado pelo Supabase com o nonce original
+  const signInWithApple = async () => {
+    if (!configured || !supabase) throw new Error('Supabase não configurado.');
+    const { token, nonce, fullName } = await appleCredential();
+    if (!token) throw new Error('A Apple não devolveu o token.');
+    const { data, error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token, nonce });
+    if (error) throw error;
+    // A Apple só envia o nome na primeira autorização: guarda-o se a conta ainda não tem nome
+    if (fullName && !data.user?.user_metadata?.full_name) {
+      const { data: updated } = await supabase.auth.updateUser({ data: { full_name: fullName } });
+      if (updated?.user) data.user = updated.user;
+    }
+    return adoptSession(data);
+  };
+
+  // Entrar com o Google: no site redireciona; na app abre a folha segura do iOS e volta com a sessão
+  const signInWithGoogle = async () => {
+    if (!configured || !supabase) throw new Error('Supabase não configurado.');
+    if (!isNativeApp()) {
+      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${publicOrigin()}/` } });
+      if (error) throw error;
+      return null;
+    }
+    const { data: oauth, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: NATIVE_REDIRECT_URL, skipBrowserRedirect: true }
+    });
+    if (error) throw error;
+    const back = await nativeWebAuth(oauth.url);
+    if (back.error) throw new Error(back.error);
+    const result = back.code
+      ? await supabase.auth.exchangeCodeForSession(back.code)
+      : await supabase.auth.setSession({ access_token: back.accessToken, refresh_token: back.refreshToken });
+    if (result.error) throw result.error;
+    return adoptSession(result.data);
+  };
+
   // Repor palavra-passe: envia o link por e-mail (abre no site; a nova palavra-passe serve também na app)
   const requestPasswordReset = async (emailToReset) => {
     if (!configured || !supabase) {
@@ -371,6 +418,8 @@ export function AuthProvider({ children }) {
     refreshProfile,
     isConfigured: configured,
     signInWithEmail,
+    signInWithApple,
+    signInWithGoogle,
     signUpWithEmail,
     resendConfirmationEmail,
     verifySignupCode,
@@ -410,6 +459,9 @@ export function AuthProvider({ children }) {
             </button>
           </div>
         </div>
+      )}
+      {user && !isGuest && !isSuspended && needsSocialConsentCheck(user) && (
+        <SocialConsentGate key={user.id} user={user} onSignOut={() => signOut()} />
       )}
       {passwordRecovery && user && (
         <Suspense fallback={null}>

@@ -6,6 +6,22 @@ import ConsentCheckboxes from './legal/ConsentCheckboxes';
 import SignupCodeForm from './SignupCodeForm';
 import { friendlyError } from './ui/friendlyError';
 import { ModalBackdrop, ModalPanel } from './ui/Modal';
+import { enabledSocialProviders, isAuthCanceled } from '../platform/socialAuth';
+
+const AppleLogo = () => (
+  <svg viewBox="0 0 17 20" className="w-[17px] h-[20px] -mt-0.5" aria-hidden="true" fill="currentColor">
+    <path d="M14.2 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.7 4.7 2 5.8 1.1 7.4c-1.9 3.3-.5 8.1 1.3 10.7.9 1.3 1.9 2.7 3.3 2.6 1.3-.1 1.8-.9 3.4-.9s2 .9 3.4.8c1.4 0 2.3-1.3 3.2-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.9-1.1-2.9-4.4zM11.6 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z" />
+  </svg>
+);
+
+const GoogleLogo = () => (
+  <svg viewBox="0 0 48 48" className="w-[18px] h-[18px]" aria-hidden="true">
+    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+  </svg>
+);
 
 /**
  * Barra olímpica de perfil (direção B do login): atravessa o ecrã e recebe as placas ao abrir,
@@ -48,7 +64,10 @@ function BarbellMark() {
 
 // hideGuest: no convite de PT o vínculo exige conta, por isso o modo convidado não aparece
 export default function AuthScreen({ hideGuest = false }) {
-  const { signInWithEmail, signUpWithEmail, resendConfirmationEmail, requestPasswordReset, continueAsGuest } = useAuth();
+  const { signInWithEmail, signInWithApple, signInWithGoogle, signUpWithEmail, resendConfirmationEmail, requestPasswordReset, continueAsGuest } = useAuth();
+  const [providers, setProviders] = useState({ apple: false, google: false });
+  const [socialBusy, setSocialBusy] = useState(null); // 'apple' | 'google' | null
+  const [socialError, setSocialError] = useState('');
 
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [email, setEmail] = useState('');
@@ -77,6 +96,32 @@ export default function AuthScreen({ hideGuest = false }) {
       window.removeEventListener('offline', off);
     };
   }, []);
+
+  useEffect(() => {
+    let alive = true;
+    enabledSocialProviders().then((p) => alive && setProviders(p));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const handleSocial = async (which) => {
+    if (socialBusy) return;
+    setSocialError('');
+    triggerHaptic(12);
+    setSocialBusy(which);
+    try {
+      await (which === 'apple' ? signInWithApple() : signInWithGoogle());
+    } catch (err) {
+      if (!isAuthCanceled(err)) {
+        setSocialError(friendlyError(err, `Não foi possível entrar com ${which === 'apple' ? 'a Apple' : 'o Google'}. Tenta de novo.`));
+      }
+    } finally {
+      setSocialBusy(null);
+    }
+  };
+  const hasSocial = providers.apple || providers.google;
+  const darkBtn = 'w-full min-h-[54px] rounded-full bg-surface-2 border border-white/[0.12] text-white font-semibold text-[16px] cursor-pointer active:scale-[0.98] transition-transform disabled:opacity-50 inline-flex items-center justify-center gap-2.5';
 
   const handleForgotPassword = async () => {
     setErrorMessage('');
@@ -223,7 +268,7 @@ export default function AuthScreen({ hideGuest = false }) {
       </div>
 
       {/* O elemento memorável: a barra carrega-se ao abrir */}
-      <div className="flex-1 flex flex-col justify-center gap-8 min-h-[320px]">
+      <div className="flex-1 flex flex-col justify-center gap-6 min-h-[230px]">
         <BarbellMark />
         <h1 className="px-6 font-heading text-[34px] leading-[1.1] font-bold tracking-[-0.025em] max-w-[420px]">
           Treina com um plano que se ajusta a ti.
@@ -232,10 +277,42 @@ export default function AuthScreen({ hideGuest = false }) {
 
       {/* Zona do polegar: um botão principal, a entrada sem conta e a linha legal */}
       <div className="px-6 pb-6 w-full max-w-md mx-auto flex flex-col gap-2.5">
+        {socialError && (
+          <p role="alert" className="text-[13px] leading-snug text-rose-400 text-center">{socialError}</p>
+        )}
+        {hasSocial && !online && (
+          <p role="status" className="text-[13px] leading-snug text-zinc-400 text-center">Sem ligação. Para entrar com uma conta precisas de internet.</p>
+        )}
+        {/* Apple primeiro (guideline 4.8), com o mesmo peso do Google */}
+        {providers.apple && (
+          <button
+            type="button"
+            onClick={() => handleSocial('apple')}
+            disabled={Boolean(socialBusy) || !online}
+            aria-busy={socialBusy === 'apple'}
+            className="w-full min-h-[54px] rounded-full bg-white text-black font-semibold text-[16px] cursor-pointer active:scale-[0.98] transition-transform disabled:opacity-50 inline-flex items-center justify-center gap-2.5"
+          >
+            <AppleLogo />
+            {socialBusy === 'apple' ? 'A entrar' : 'Continuar com a Apple'}
+          </button>
+        )}
+        {providers.google && (
+          <button
+            type="button"
+            onClick={() => handleSocial('google')}
+            disabled={Boolean(socialBusy) || !online}
+            aria-busy={socialBusy === 'google'}
+            className={providers.apple ? darkBtn : darkBtn.replace('bg-surface-2 border border-white/[0.12] text-white', 'bg-white text-black')}
+          >
+            <GoogleLogo />
+            {socialBusy === 'google' ? 'A entrar' : 'Continuar com o Google'}
+          </button>
+        )}
         <button
           type="button"
           onClick={openEmail}
-          className="w-full min-h-[54px] rounded-full bg-primary text-app font-semibold text-[16px] glass-btn-primary cursor-pointer active:scale-[0.98] transition-transform"
+          disabled={Boolean(socialBusy)}
+          className={hasSocial ? darkBtn : 'w-full min-h-[54px] rounded-full bg-primary text-app font-semibold text-[16px] glass-btn-primary cursor-pointer active:scale-[0.98] transition-transform'}
         >
           Continuar com email
         </button>

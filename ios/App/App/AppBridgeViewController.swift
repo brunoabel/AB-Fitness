@@ -9,6 +9,7 @@ final class AppBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(AppleHealthPlugin())
         bridge?.registerPluginInstance(BackgroundLocationPlugin())
         bridge?.registerPluginInstance(ScreenAwakePlugin())
+        bridge?.registerPluginInstance(SocialAuthPlugin())
     }
 }
 
