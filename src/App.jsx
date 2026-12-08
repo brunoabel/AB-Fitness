@@ -81,6 +81,7 @@ import { isNativeApp, publicOrigin } from './platform/native.js';
 import { endRestLiveActivity } from './platform/nativeLiveActivity.js';
 import { cancelRestEndNotification } from './platform/nativeNotifications.js';
 import { ProPaywallProvider } from './context/ProPaywallProvider';
+import ConfirmSheet from './components/ui/ConfirmSheet';
 import { useProPaywall } from './hooks/useProPaywall';
 import { useEdgeSwipe, useHorizontalPager } from './hooks/useGestures';
 import { hasSeenOnce, markSeenOnce } from './utils/paywallCadence';
@@ -623,7 +624,10 @@ function AppContent() {
     };
   }, [user, isGuest]);
 
-  const handleStartWorkout = (workout) => {
+  // Treino à espera de confirmação para descartar o que está em curso (folha de app, não window.confirm)
+  const [pendingStart, setPendingStart] = useState(null);
+  const handleStartWorkout = (workout, opts) => {
+    const discardConfirmed = opts?.discardConfirmed === true;
     // Há um treino de outro dia por acabar: abrir este escrevia por cima do rascunho sem aviso
     const pending = getActiveDraft();
     const targetDayId = workout?.dayId ?? workout?.id;
@@ -631,8 +635,10 @@ function AppContent() {
       (sets) => Array.isArray(sets) && sets.some((st) => st?.completed || st?.done)
     );
     if (pending && pending.workoutDayId !== targetDayId && pendingHasSets) {
-      const ok = window.confirm('Tens um treino por acabar. Se abrires este, o treino em curso é descartado. Continuar?');
-      if (!ok) return;
+      if (!discardConfirmed) {
+        setPendingStart(workout);
+        return;
+      }
       saveActiveDraft(null);
       setResumableDraft(null);
       cancelRestEndNotification();
@@ -1021,6 +1027,22 @@ function AppContent() {
           </>
         )}
 
+        <AnimatePresence>
+          {pendingStart && (
+            <ConfirmSheet
+              key="confirm-discard-workout"
+              title="Tens um treino por acabar"
+              message="Se abrires este, o treino em curso é descartado."
+              confirmLabel="Descartar e abrir"
+              onCancel={() => setPendingStart(null)}
+              onConfirm={() => {
+                const next = pendingStart;
+                setPendingStart(null);
+                handleStartWorkout(next, { discardConfirmed: true });
+              }}
+            />
+          )}
+        </AnimatePresence>
         {/* Modal de Demonstração Biomecânica de Exercício */}
         <AnimatePresence>
           {selectedExerciseForModal && (

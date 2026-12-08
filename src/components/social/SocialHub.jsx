@@ -65,7 +65,7 @@ const SEGMENTS = [
  * pedidos pendentes logo a seguir, e três separadores (Feed, Ranking, Desafios) em vez de uma pilha longa.
  */
 export default function SocialHub({ onNavigateTab }) {
-  const { user } = useAuth();
+  const { user, isGuest, signOut } = useAuth();
   const reducedMotion = useReducedMotion();
   const userId = user?.id;
   const enabled = canUseSocial(userId);
@@ -352,6 +352,16 @@ export default function SocialHub({ onNavigateTab }) {
         <p className="mt-2.5 text-body text-zinc-400 max-w-sm mx-auto leading-relaxed">
           Cria uma conta para teres perfil de atleta, entrar no clube semanal e comparar a evolução com o teu grupo.
         </p>
+        {/* Sem saída o ecrã era um beco: o convidado vai direto ao ecrã de registo */}
+        {isGuest && (
+          <button
+            type="button"
+            onClick={() => signOut()}
+            className="mt-7 w-full max-w-xs mx-auto min-h-[52px] inline-flex items-center justify-center rounded-full bg-primary text-app font-semibold text-[15px] cursor-pointer"
+          >
+            Criar conta grátis
+          </button>
+        )}
       </section>
     );
   }
