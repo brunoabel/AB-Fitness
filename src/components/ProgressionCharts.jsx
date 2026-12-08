@@ -1,9 +1,14 @@
-import React, { useState, useMemo } from 'react';
-import { 
-  Dumbbell, 
+import React, { useState, useMemo, useRef } from 'react';
+import { AnimatePresence } from 'motion/react';
+import {
+  Dumbbell,
   ArrowUpRight,
-  Activity
+  Activity,
+  Check,
+  ChevronDown,
+  Trophy
 } from 'lucide-react';
+import { ModalBackdrop, ModalPanel } from './ui/Modal';
 import { triggerHaptic } from '../utils/audio';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { isBeginnerProfile } from './onboarding/profileSchema';
@@ -169,61 +174,131 @@ export default function ProgressionCharts() {
     [hasProAccess, acwr.ready, history, runsHistory]
   );
 
-  const exerciseKeys = useMemo(() => Object.keys(progressionData), [progressionData]);
+  // Exercícios do mais recente para o mais antigo (o que treinaste esta semana aparece primeiro)
+  const exerciseKeys = useMemo(
+    () =>
+      Object.keys(progressionData).sort((a, b) => {
+        const la = progressionData[a].sessions.at(-1)?.ts || 0;
+        const lb = progressionData[b].sessions.at(-1)?.ts || 0;
+        return lb - la;
+      }),
+    [progressionData]
+  );
   const defaultExKey = useMemo(
     () => exerciseKeys.find((k) => progressionData[k].sessions.length >= 2) || exerciseKeys[0] || '',
     [exerciseKeys, progressionData]
   );
   const [selectedExKey, setSelectedExKey] = useState('');
-  const [hoveredPoint, setHoveredPoint] = useState(null);
+  const [selectedPoint, setSelectedPoint] = useState(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [showAllRecords, setShowAllRecords] = useState(false);
+  const chartRef = useRef(null);
 
-  const activeExKey = (selectedExKey && progressionData[selectedExKey]) 
-    ? selectedExKey 
+  const activeExKey = (selectedExKey && progressionData[selectedExKey])
+    ? selectedExKey
     : defaultExKey;
 
   const currentEx = activeExKey ? progressionData[activeExKey] : null;
-  const sessions = currentEx?.sessions || [];
+  const sessions = useMemo(() => currentEx?.sessions || [], [currentEx]);
   const hasEnoughData = sessions.length >= 2;
   const forecast = useMemo(() => {
     const list = currentEx?.sessions || [];
     return isSimpleMode ? null : project1RM(list.map((x) => ({ ts: x.ts, e1rm: x.estimated1RM })));
   }, [currentEx, isSimpleMode]);
 
+  // Recorde de cada exercício: a melhor sessão (1RM estimado; no modo simples, a maior carga)
+  const records = useMemo(
+    () =>
+      Object.entries(progressionData)
+        .map(([key, ex]) => {
+          const best = ex.sessions.reduce((acc, s) => {
+            if (!acc) return s;
+            return isSimpleMode
+              ? (s.weight > acc.weight || (s.weight === acc.weight && s.reps > acc.reps) ? s : acc)
+              : (s.estimated1RM > acc.estimated1RM ? s : acc);
+          }, null);
+          return best ? { key, name: ex.name, best } : null;
+        })
+        .filter(Boolean)
+        .sort((a, b) => (b.best.ts || 0) - (a.best.ts || 0)),
+    [progressionData, isSimpleMode]
+  );
+  const currentRecord = records.find((r) => r.key === activeExKey)?.best || null;
+  const visibleRecords = showAllRecords ? records : records.slice(0, 5);
+
+  const selectExercise = (key) => {
+    setSelectedExKey(key);
+    setSelectedPoint(null);
+    setPickerOpen(false);
+    triggerHaptic(10);
+  };
+
   // Parâmetros do gráfico SVG
   const chartWidth = 340;
   const chartHeight = 150;
-  const paddingX = 25;
-  const paddingTop = 20;
-  const paddingBottom = 30;
+  const paddingX = 8;
+  const paddingTop = 14;
+  const paddingBottom = 26;
 
   let points = [];
   let linePath = '';
   let areaPath = '';
+  let minW = 0;
+  let maxW = 0;
+
+  // Muitas sessões viram ruído (dias pesados e leves alternados): com mais de 12, um ponto por semana, a melhor
+  const chartSessions = useMemo(() => {
+    if (sessions.length <= 12 || sessions.some((x) => !(x.ts > 0))) return sessions;
+    const byWeek = new Map();
+    for (const x of sessions) {
+      const d = new Date(x.ts);
+      const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)).getTime();
+      const prev = byWeek.get(monday);
+      if (!prev || x.weight > prev.weight || (x.weight === prev.weight && x.reps >= prev.reps)) byWeek.set(monday, x);
+    }
+    return [...byWeek.entries()].sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+  }, [sessions]);
+  const isWeekly = chartSessions !== sessions;
 
   if (hasEnoughData) {
-    const weights = sessions.map(s => s.weight);
-    const minW = Math.max(0, Math.min(...weights) - 5);
-    const maxW = Math.max(...weights) + 5;
+    const weights = chartSessions.map(s => s.weight);
+    minW = Math.max(0, Math.min(...weights) - 2.5);
+    maxW = Math.max(...weights) + 2.5;
     const range = maxW - minW || 1;
 
-    points = sessions.map((s, idx) => {
-      const x = paddingX + (idx / (sessions.length - 1)) * (chartWidth - paddingX * 2);
+    points = chartSessions.map((s, idx) => {
+      const x = paddingX + (idx / Math.max(1, chartSessions.length - 1)) * (chartWidth - paddingX * 2);
       const y = paddingTop + (1 - (s.weight - minW) / range) * (chartHeight - paddingTop - paddingBottom);
       return { ...s, x, y };
     });
 
-    linePath = points.reduce((acc, pt, i, arr) => {
-      if (i === 0) return `M ${pt.x} ${pt.y}`;
-      const prev = arr[i - 1];
-      const cp1x = prev.x + (pt.x - prev.x) / 2;
-      const cp1y = prev.y;
-      const cp2x = prev.x + (pt.x - prev.x) / 2;
-      const cp2y = pt.y;
-      return `${acc} C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${pt.x} ${pt.y}`;
-    }, '');
+    // Segmentos retos: a curva suavizada exagerava subidas e descidas entre sessões
+    linePath = points.map((pt, i) => `${i ? 'L' : 'M'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(' ');
 
     areaPath = `${linePath} L ${points[points.length - 1].x} ${chartHeight - paddingBottom} L ${points[0].x} ${chartHeight - paddingBottom} Z`;
   }
+
+  const shortDate = (s) =>
+    s?.ts > 0 ? new Date(s.ts).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '') : s?.date || '';
+  const kg = (n) => `${String(n).replace('.', ',')} kg`;
+  const detailIdx = selectedPoint !== null && points[selectedPoint] ? selectedPoint : points.length - 1;
+  const detail = points[detailIdx];
+
+  // Toque ou arrasto no gráfico escolhe a sessão mais próxima (alvo do tamanho do gráfico, não de um ponto de 7 px)
+  const pickPointAt = (clientX) => {
+    const el = chartRef.current;
+    if (!el || !points.length) return;
+    const rect = el.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * chartWidth;
+    let nearest = 0;
+    points.forEach((p, i) => {
+      if (Math.abs(p.x - x) < Math.abs(points[nearest].x - x)) nearest = i;
+    });
+    if (nearest !== selectedPoint) {
+      setSelectedPoint(nearest);
+      triggerHaptic(6);
+    }
+  };
 
   const activeVolumeRegions = useMemo(() => {
     return MUSCLE_REGIONS
@@ -234,40 +309,29 @@ export default function ProgressionCharts() {
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      {/* 1. VISUALIZAÇÃO DE SOBRECARGA PROGRESSIVA POR EXERCÍCIO */}
-      <div className="pt-1 space-y-4">
-        
-        {/* Cabeçalho e Seletor */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div>
-            <div className="flex items-center gap-1.5 text-zinc-400 text-xs font-medium">
-              <Dumbbell className="w-3.5 h-3.5 text-zinc-300" aria-hidden="true" />
-              <span>{currentEx?.splitGroup || 'Sobrecarga Real'}</span>
-            </div>
-            <h3 className="text-base font-bold text-white mt-0.5">
-              {currentEx?.name || 'Progressão de Cargas'}
-            </h3>
-          </div>
+      {/* 1. EVOLUÇÃO POR EXERCÍCIO */}
+      <div className="pt-1 space-y-5">
 
-          {exerciseKeys.length > 0 && (
-            <select
-              aria-label="Selecionar exercício"
-              value={activeExKey}
-              onChange={(e) => {
-                setSelectedExKey(e.target.value);
-                setHoveredPoint(null);
-                triggerHaptic(10);
-              }}
-              className="min-h-[44px] px-4 rounded-full bg-surface text-zinc-100 text-base sm:text-xs font-semibold border border-white/[0.1] focus:border-accent-hover outline-none cursor-pointer max-w-xs truncate transition-colors"
-            >
-              {exerciseKeys.map((key) => (
-                <option key={key} value={key} className="bg-zinc-950 text-white">
-                  {progressionData[key]?.name}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
+        {/* Título que é o seletor (folha de baixo com a lista; sem select do browser nem nome repetido) */}
+        {exerciseKeys.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              triggerHaptic(8);
+              setPickerOpen(true);
+            }}
+            aria-haspopup="dialog"
+            className="group w-full min-h-[44px] text-left cursor-pointer"
+          >
+            <span className="block text-xs font-medium text-zinc-400 truncate">{currentEx?.splitGroup || 'Geral'}</span>
+            <span className="mt-0.5 flex items-center gap-1.5 min-w-0">
+              <span className="font-heading text-[22px] font-bold text-white tracking-tight leading-tight truncate">
+                {currentEx?.name}
+              </span>
+              <ChevronDown className="w-5 h-5 shrink-0 text-zinc-400 group-hover:text-white transition-colors" strokeWidth={2} aria-hidden="true" />
+            </span>
+          </button>
+        )}
 
         {hasOlderHistory && (
           <p className="flex items-center justify-between gap-3 text-[12px] text-zinc-400">
@@ -285,107 +349,90 @@ export default function ProgressionCharts() {
           </p>
         )}
 
-        {/* Estado com Dados Suficientes (>= 2 sessões) */}
         {hasEnoughData ? (
           <>
-            {/* Ledger Editorial de Métricas */}
-            <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] py-3">
-              <div className="pr-3">
-                <span className="text-[11px] text-zinc-400 block">Carga Inicial</span>
-                <span className="text-sm font-bold font-display tabular-nums text-white mt-0.5 block">
-                  {currentEx.initialWeight} kg
-                </span>
+            {/* Número principal: a sessão escolhida no gráfico (por omissão, a última) */}
+            <div className="flex items-end justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400 tabular-nums">
+                  {isWeekly ? `Melhor da semana · ${shortDate(detail)}` : detailIdx === points.length - 1 ? 'Última sessão' : shortDate(detail)}
+                </p>
+                <p className="mt-1 font-display font-bold text-white tabular-nums tracking-tight leading-none">
+                  <span className="text-[48px]">{String(detail.weight).replace('.', ',')}</span>
+                  <span className="ml-1 text-lg text-zinc-400 font-semibold">kg</span>
+                  <span className="ml-2 text-lg text-zinc-300 font-semibold">× {detail.reps}</span>
+                </p>
               </div>
-
-              <div className="px-3">
-                <span className="text-[11px] text-zinc-400 block">Carga Atual</span>
-                <span className="text-sm font-bold font-display tabular-nums text-white mt-0.5 block">
-                  {currentEx.currentWeight} kg
-                </span>
-              </div>
-
-              <div className="pl-3">
-                <span className="text-[11px] text-emerald-400 block">Ganho Total</span>
-                <span className="text-sm font-bold font-display tabular-nums text-emerald-400 flex items-center gap-0.5 mt-0.5">
+              <div className="text-right shrink-0 pb-1">
+                <p className="inline-flex items-center gap-0.5 text-sm font-bold font-display tabular-nums text-emerald-400">
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  {currentEx.gainPercent}
-                </span>
+                  {currentEx.gainPercent.replace('.', ',')}
+                </p>
+                <p className="text-[11px] text-zinc-400 tabular-nums">desde {shortDate(sessions[0])}</p>
               </div>
             </div>
 
-            {/* Gráfico SVG */}
-            <div className="relative pt-2">
-              <svg 
-                className="w-full h-44 overflow-visible" 
+            {/* Gráfico: rótulos só no início e no fim, escala à direita, toque em qualquer ponto da largura */}
+            <div className="relative">
+              <svg
+                ref={chartRef}
+                className="w-full h-44 overflow-visible touch-pan-y select-none"
                 viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                role="img"
+                aria-label={`Evolução de ${currentEx.name}: de ${kg(currentEx.initialWeight)} para ${kg(currentEx.currentWeight)} em ${sessions.length} sessões`}
+                onPointerDown={(e) => pickPointAt(e.clientX)}
+                onPointerMove={(e) => {
+                  if (e.buttons || e.pointerType === 'touch') pickPointAt(e.clientX);
+                }}
               >
                 <defs>
                   <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2B4A7A" stopOpacity="0.4" />
-                    <stop offset="100%" stopColor="#2B4A7A" stopOpacity="0.0" />
+                    <stop offset="0%" style={{ stopColor: 'var(--color-accent-hover)', stopOpacity: 0.45 }} />
+                    <stop offset="100%" style={{ stopColor: 'var(--color-accent-hover)', stopOpacity: 0 }} />
                   </linearGradient>
                 </defs>
 
-                <line x1={paddingX} y1={paddingTop} x2={chartWidth - paddingX} y2={paddingTop} stroke="currentColor" className="text-zinc-800" strokeDasharray="4 4" strokeWidth="1" />
-                <line x1={paddingX} y1={chartHeight / 2} x2={chartWidth - paddingX} y2={chartHeight / 2} stroke="currentColor" className="text-zinc-800" strokeDasharray="4 4" strokeWidth="1" />
+                <line x1={paddingX} y1={paddingTop} x2={chartWidth - paddingX} y2={paddingTop} stroke="currentColor" className="text-zinc-800" strokeDasharray="3 5" strokeWidth="1" />
                 <line x1={paddingX} y1={chartHeight - paddingBottom} x2={chartWidth - paddingX} y2={chartHeight - paddingBottom} stroke="currentColor" className="text-zinc-800" strokeWidth="1" />
 
                 <path d={areaPath} fill="url(#areaGrad)" />
+                <path d={linePath} fill="none" stroke="currentColor" className="text-white" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
 
-                <path 
-                  d={linePath} 
-                  fill="none" 
-                  stroke="currentColor" 
-                  className="text-white"
-                  strokeWidth="2.5" 
-                  strokeLinecap="round" 
-                  strokeLinejoin="round" 
-                />
+                {/* Guia vertical e ponto da sessão escolhida */}
+                <line x1={detail.x} y1={paddingTop - 4} x2={detail.x} y2={chartHeight - paddingBottom} stroke="currentColor" className="text-white/25" strokeWidth="1" />
+                {points.length <= 16 &&
+                  points.map((pt, i) => (i === detailIdx ? null : <circle key={i} cx={pt.x} cy={pt.y} r="2.5" className="fill-zinc-500" />))}
+                <circle cx={detail.x} cy={detail.y} r="5" className="fill-app stroke-white" strokeWidth="2.5" />
 
-                {points.map((pt, i) => {
-                  const isHovered = hoveredPoint === i;
-                  return (
-                    <g key={i}>
-                      <circle
-                        cx={pt.x}
-                        cy={pt.y}
-                        r={isHovered ? 5.5 : 3.5}
-                        className="fill-app stroke-white cursor-pointer transition-[r,stroke-width] duration-150"
-                        strokeWidth={isHovered ? 2.5 : 2}
-                        onMouseEnter={() => setHoveredPoint(i)}
-                        onTouchStart={() => setHoveredPoint(i)}
-                      />
-                      <text
-                        x={pt.x}
-                        y={chartHeight - 12}
-                        textAnchor="middle"
-                        className="text-[11px] tabular-nums fill-zinc-400 font-medium"
-                      >
-                        {pt.date}
-                      </text>
-                    </g>
-                  );
-                })}
+                <text x={chartWidth - paddingX} y={paddingTop - 4} textAnchor="end" className="text-[10px] tabular-nums fill-zinc-500">{kg(Math.round(maxW))}</text>
+                <text x={paddingX} y={chartHeight - 8} textAnchor="start" className="text-[11px] tabular-nums fill-zinc-400 font-medium">{shortDate(sessions[0])}</text>
+                <text x={chartWidth - paddingX} y={chartHeight - 8} textAnchor="end" className="text-[11px] tabular-nums fill-zinc-400 font-medium">{shortDate(sessions[sessions.length - 1])}</text>
               </svg>
-
-              {hoveredPoint !== null && points[hoveredPoint] && (
-                <div 
-                  className="absolute -top-3 left-1/2 -translate-x-1/2 bg-surface-2 text-white px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 border border-accent-hover animate-fadeIn whitespace-nowrap"
-                >
-                  <span className="tabular-nums text-zinc-300">{points[hoveredPoint].date}:</span>
-                  <span className="font-bold font-display tabular-nums">
-                    {points[hoveredPoint].weight} kg
-                  </span>
-                  <span className="text-[11px] text-zinc-300 tabular-nums">
-                    ({points[hoveredPoint].reps} reps{!isSimpleMode ? ` · 1RM ~${points[hoveredPoint].estimated1RM} kg` : ''})
-                  </span>
-                </div>
-              )}
             </div>
+
+            {/* Três números, uma linha cada, sem repetir o número principal */}
+            <dl className="grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] py-3">
+              <div className="pr-3">
+                <dt className="text-[11px] text-zinc-400">Início</dt>
+                <dd className="mt-0.5 text-sm font-bold font-display tabular-nums text-white">{kg(currentEx.initialWeight)}</dd>
+              </div>
+              <div className="px-3">
+                <dt className="text-[11px] text-zinc-400">Recorde</dt>
+                <dd className="mt-0.5 text-sm font-bold font-display tabular-nums text-white">
+                  {currentRecord ? `${String(currentRecord.weight).replace('.', ',')} × ${currentRecord.reps}` : '–'}
+                </dd>
+              </div>
+              <div className="pl-3">
+                <dt className="text-[11px] text-zinc-400">{isSimpleMode ? 'Sessões' : '1RM estimado'}</dt>
+                <dd className="mt-0.5 text-sm font-bold font-display tabular-nums text-white">
+                  {isSimpleMode ? sessions.length : kg(Math.max(...sessions.map((s) => s.estimated1RM)))}
+                </dd>
+              </div>
+            </dl>
 
             {/* Previsão a 8 semanas (PRO); o grátis vê que existe, com o número escondido */}
             {forecast && (
-              <div className="flex items-center justify-between gap-3 py-2.5 border-t border-white/[0.06]">
+              <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <span className="block text-[11px] text-zinc-400">Previsão do 1RM em {forecast.weeks} semanas</span>
                   {hasProAccess ? (
@@ -411,50 +458,110 @@ export default function ProgressionCharts() {
                 )}
               </div>
             )}
-
-            <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-2 border-t border-white/[0.06]">
-              <span className="flex items-center gap-1 font-medium">
-                {isSimpleMode ? (
-                  <>
-                    Maior Carga Registada:{' '}
-                    <strong className="font-display tabular-nums text-white font-bold">
-                      {Math.max(...sessions.map((s) => s.weight))} kg
-                    </strong>
-                  </>
-                ) : (
-                  <>
-                    1RM Máximo Estimado:{' '}
-                    <strong className="font-display tabular-nums text-white font-bold">
-                      {Math.max(...sessions.map((s) => s.estimated1RM))} kg
-                    </strong>
-                  </>
-                )}
-              </span>
-              <span className="text-[11px]">Toque nos pontos para detalhes</span>
-            </div>
           </>
         ) : (
-          /* Estado Vazio Elegante (<2 sessões) */
+          /* Estado vazio (< 2 sessões) */
           <div className="py-10 text-center space-y-3 border-t border-white/[0.06]">
             <div className="w-10 h-10 rounded-full bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mx-auto text-zinc-400">
               <Dumbbell className="w-5 h-5 stroke-[1.75]" aria-hidden="true" />
             </div>
             <div className="space-y-1">
               <h4 className="text-sm font-semibold text-white">
-                {exerciseKeys.length === 0 ? 'Sem treinos registados' : 'Sessões insuficientes'}
+                {exerciseKeys.length === 0 ? 'Sem treinos registados' : 'Falta uma sessão'}
               </h4>
               <p className="text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
                 {exerciseKeys.length === 0
-                  ? 'Completa os teus treinos no AB Fitness para gerar a progressão de cargas real.'
-                  : sessions.length === 1
-                    ? 'Tens 1 sessão registada deste exercício. Regista mais uma para traçar a curva de sobrecarga.'
-                    : 'Conclui pelo menos 2 sessões para gerar a curva de progressão e 1RM.'}
+                  ? 'Conclui o teu primeiro treino e a evolução de cada exercício aparece aqui.'
+                  : 'Tens 1 sessão registada deste exercício. Na próxima, a curva aparece aqui.'}
               </p>
             </div>
           </div>
         )}
 
       </div>
+
+      {/* RECORDES PESSOAIS: o melhor de cada exercício, do mais recente para o mais antigo */}
+      {records.length > 0 && (
+        <section aria-label="Recordes pessoais" className="pt-6 border-t border-white/[0.06] space-y-2">
+          <div className="flex items-center gap-2">
+            <Trophy className="w-4 h-4 text-zinc-400" strokeWidth={1.75} aria-hidden="true" />
+            <h4 className="text-sm font-semibold text-white">Recordes pessoais</h4>
+          </div>
+          <ul className="divide-y divide-white/[0.06]">
+            {visibleRecords.map((r) => (
+              <li key={r.key}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    selectExercise(r.key);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="w-full min-h-[52px] py-2 flex items-center justify-between gap-3 text-left cursor-pointer active:bg-white/[0.03]"
+                >
+                  <span className="min-w-0">
+                    <span className={`block text-[14px] truncate ${r.key === activeExKey ? 'text-white font-semibold' : 'text-zinc-200'}`}>{r.name}</span>
+                    <span className="block text-[11px] text-zinc-500 tabular-nums">{shortDate(r.best)}</span>
+                  </span>
+                  <span className="shrink-0 text-[14px] font-display font-semibold tabular-nums text-white">
+                    {String(r.best.weight).replace('.', ',')} kg × {r.best.reps}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {records.length > 5 && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(6);
+                setShowAllRecords((v) => !v);
+              }}
+              className="min-h-[44px] text-[12px] font-semibold text-zinc-300 hover:text-white cursor-pointer"
+            >
+              {showAllRecords ? 'Mostrar menos' : `Ver todos (${records.length})`}
+            </button>
+          )}
+        </section>
+      )}
+
+      <AnimatePresence>
+        {pickerOpen && (
+          <ModalBackdrop key="exercise-picker" className="fixed inset-0 z-[120] bg-black/70 flex items-end sm:items-center justify-center sm:p-4" onClick={() => setPickerOpen(false)}>
+            <ModalPanel
+              onClose={() => setPickerOpen(false)}
+              ariaLabel="Escolher exercício"
+              className="w-full sm:max-w-md bg-surface border border-white/[0.08] rounded-t-3xl sm:rounded-3xl pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] max-h-[80dvh] flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h2 className="px-5 mt-3 mb-2 font-heading text-[18px] font-bold text-white tracking-tight">Exercícios</h2>
+              <ul className="overflow-y-auto overscroll-contain px-5 divide-y divide-white/[0.06]">
+                {exerciseKeys.map((key) => {
+                  const ex = progressionData[key];
+                  const isActive = key === activeExKey;
+                  return (
+                    <li key={key}>
+                      <button
+                        type="button"
+                        onClick={() => selectExercise(key)}
+                        aria-current={isActive ? 'true' : undefined}
+                        className="w-full min-h-[52px] py-2 flex items-center justify-between gap-3 text-left cursor-pointer"
+                      >
+                        <span className="min-w-0">
+                          <span className={`block text-[15px] truncate ${isActive ? 'text-white font-semibold' : 'text-zinc-200'}`}>{ex.name}</span>
+                          <span className="block text-[11px] text-zinc-500 tabular-nums">
+                            {ex.sessions.length} {ex.sessions.length === 1 ? 'sessão' : 'sessões'} · {kg(ex.currentWeight)}
+                          </span>
+                        </span>
+                        {isActive && <Check className="w-4 h-4 shrink-0 text-pro" strokeWidth={2.5} aria-hidden="true" />}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </ModalPanel>
+          </ModalBackdrop>
+        )}
+      </AnimatePresence>
 
       {/* 2. VOLUME SEMANAL REAL POR GRUPO MUSCULAR */}
       <div className="pt-6 border-t border-white/[0.06] space-y-3.5">
@@ -476,7 +583,7 @@ export default function ProgressionCharts() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-zinc-300 font-medium">{reg.label}</span>
                     <span className="tabular-nums font-semibold text-white">
-                      {reg.sets} <span className="text-[11px] text-zinc-400 font-normal">séries</span>
+                      {String(reg.sets).replace('.', ',')} <span className="text-[11px] text-zinc-400 font-normal">séries</span>
                     </span>
                   </div>
                   <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
