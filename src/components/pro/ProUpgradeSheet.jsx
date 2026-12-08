@@ -9,6 +9,7 @@ import { L } from '../../utils/hubLocale';
 import { trackFunnel } from '../../services/funnelEvents';
 import { friendlyError } from '../ui/friendlyError';
 import { useOverlay } from '../../hooks/useOverlay';
+import { isNativeApp } from '../../platform/native.js';
 import ProPlanPicker from './ProPlanPicker';
 import { useProOffer } from './useProOffer';
 import { REASON_TITLES, pillarsFor } from './proCopy';
@@ -17,7 +18,8 @@ import { REASON_TITLES, pillarsFor } from './proCopy';
 const TRAINER_BENEFITS = [
   'Trainer Hub com a tua lista de atletas, código de convite e construtor de programas',
   'Alertas de risco e check-ins pós-treino de cada atleta',
-  'Os teus atletas ganham 14 dias de PRO ao entrar com o teu código',
+  // Na app iOS o código não concede o teste PRO (App Store 3.1.1): a linha só aparece na web
+  ...(isNativeApp() ? [] : ['Os teus atletas ganham 14 dias de PRO ao entrar com o teu código']),
   'Alunos ilimitados (o plano grátis vai até 3) e tudo o que o PRO desbloqueia'
 ];
 
