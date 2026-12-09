@@ -70,10 +70,11 @@ export default function useRunPreferences(userId) {
     } catch {}
   }, [shareWithClub]);
 
-  // Plano de prova: só a configuração ({ raceId, raceDate, runsPerWeek }); as semanas são recalculadas
+  // Plano de corrida: só a configuração (prova, começar a correr ou manter a forma); as semanas são recalculadas
   const [racePlanConfig, setRacePlanConfigState] = useState(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(RACE_PLAN_PREF_KEY) || 'null');
+      if (raw && (raw.kind === 'start' || raw.kind === 'maintain')) return raw;
       return raw && raw.raceId && raw.raceDate ? raw : null;
     } catch {
       return null;

@@ -125,7 +125,22 @@
     "verPlanoCompleto": "Ver plano completo",
     "planoCompleto": "Plano completo",
     "semanaKm": "Semana {{n}} · {{date}}{{phase}} · cerca de {{km}} km",
-    "estaSemana": "esta semana"
+    "estaSemana": "esta semana",
+    "planoDeCorrida": "Plano de corrida",
+    "planoSubtitulo": "Começar do zero, manter a forma ou se preparar para uma prova.",
+    "objetivo": "Objetivo",
+    "objetivoComecar": "Começar",
+    "objetivoManter": "Manter",
+    "objetivoProva": "Prova",
+    "startExplica": "Você alterna corrida e caminhada até correr 30 minutos seguidos. Na última semana, faz seus primeiros 5 km. Se uma semana pesar muito, repita.",
+    "maintainExplica": "Sem data de prova: um treino forte por semana, um longão e corridas leves, em ciclos de 4 semanas que se repetem.",
+    "diasComDescanso": "Deixe pelo menos um dia de descanso entre as sessões.",
+    "manterCiclo": "Manter a forma · ciclo {{n}}",
+    "startConcluido": "Plano concluído. Você já corre 5 km: crie um plano de 5K ou de manter a forma.",
+    "novoPlano": "Novo plano",
+    "forcaTitulo": "Força para corredores",
+    "forcaDica": "2 × 20 min por semana, longe do treino forte e do longão.",
+    "avisoGenerico": "Plano genérico. Não substitui um treinador nem acompanhamento médico."
   },
   "header": {
     "semGps": "Sem GPS",
@@ -318,7 +333,16 @@
     "cueBlocoLimiar": "Bloco {{rep}} de {{reps}} de limiar. {{dur}} em esforço forte, mas controlado.",
     "cueAceleracao": "Aceleração {{rep}} de {{reps}}. 20 segundos rápido e solto, sem sprintar.",
     "comecaRitmoDeProva": "Começam os últimos {{mp}} quilômetros. Suba para o ritmo da prova.",
-    "faltam2RitmoDeProva": "Faltam 2 quilômetros. Mantenha o ritmo da prova."
+    "faltam2RitmoDeProva": "Faltam 2 quilômetros. Mantenha o ritmo da prova.",
+    "correrAndar": "Correr e caminhar · {{reps}} × {{run}}",
+    "correrMin": "Corrida contínua · {{m}} min",
+    "descCorrerAndar": "5 min caminhando, {{reps}} × ({{run}} correndo devagar + {{walk}} caminhando), 5 min caminhando.",
+    "descCorrerContinuo": "5 min caminhando, {{m}} min correndo devagar sem parar, 5 min caminhando.",
+    "correr": "Correr",
+    "andar": "Caminhar",
+    "cueCorre": "Corra devagar, {{rep}} de {{reps}}. {{dur}}.",
+    "cueCorreContinuo": "Corra devagar, sem parar. {{dur}}.",
+    "cueAnda": "Caminhe em passo rápido, {{dur}}."
   },
   "sessionHelpers": {
     "passadeira": "Esteira",
@@ -341,7 +365,12 @@
     "prova": "Prova {{label}}",
     "reducaoNasUltimas": "redução nas {{taper}} últimas",
     "semanasLongaoAteKm": "{{n}} semanas · longão até {{peak}} km · até {{weekly}} km por semana · {{value}}",
-    "semanaDaProvaMaisLeve": "semana da prova mais leve"
+    "semanaDaProvaMaisLeve": "semana da prova mais leve",
+    "comecarACorrer": "Começar a correr",
+    "manterAForma": "Manter a forma",
+    "primeiros5km": "Seus primeiros 5 km",
+    "descStart": "9 semanas · 3 sessões por semana · até 30 min seguidos e os primeiros 5 km",
+    "descMaintain": "Ciclos de 4 semanas · cerca de {{weekly}} km por semana · a 4ª semana é mais leve"
   },
   "recal": {
     "longao": "Longão",
@@ -377,5 +406,10 @@
     "erroDeLocalizacaoNativa": "Erro de localização nativa.",
     "localizacaoNativaIndisponivel": "Localização nativa indisponível.",
     "coordenadasInvalidas": "Coordenadas inválidas."
+  },
+  "strength": {
+    "titulo": "Força para corredores {{key}}",
+    "curto": "Força {{key}}",
+    "foco": "Pernas unilaterais, panturrilha, tibial e core"
   }
 }

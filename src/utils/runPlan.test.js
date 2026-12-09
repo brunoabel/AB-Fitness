@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { RACES, assignDays, buildRacePlan, currentWeekIndex, defaultRunDays, describePlan, nearestWeeklyChoice, runnerBaseline, runsOptionsFor, todayInPlan, weekProgress } from './runPlan.js';
+import { RACES, assignDays, buildMaintainPlan, buildPlanFromConfig, buildRacePlan, buildStartPlan, currentWeekIndex, defaultRunDays, describePlan, nearestWeeklyChoice, runnerBaseline, runsOptionsFor, todayInPlan, weekProgress } from './runPlan.js';
 
 const today = new Date(2026, 11, 7, 9); // segunda, 7 dez 2026
 
@@ -183,5 +183,87 @@ describe('runPlan — plano de prova', () => {
     assert.equal(sun.todaySession.kind, 'long_run');
     assert.equal(sun.nextInNextWeek, true);
     assert.equal(todayInPlan(plan, [], new Date(2026, 10, 1)), null);
+  });
+});
+
+describe('runPlan — começar a correr', () => {
+  const plan = buildStartPlan({ today, runDays: [0, 2, 4] });
+
+  it('9 semanas de 3 sessões nos dias escolhidos, com o tempo a correr sempre a subir', () => {
+    assert.equal(plan.ok, true);
+    assert.equal(plan.weeks.length, 9);
+    let prevRun = 0;
+    for (const w of plan.weeks) {
+      assert.equal(w.sessions.length, 3);
+      assert.deepEqual(w.sessions.map((x) => x.day), [0, 2, 4]);
+      const rw = w.sessions.find((x) => x.kind === 'run_walk').target;
+      const runSec = rw.steps.filter((st) => st.kind === 'run').reduce((t, st) => t + st.seconds, 0);
+      assert.ok(runSec >= prevRun, `semana ${w.index + 1}: ${runSec} s a correr`);
+      assert.ok(rw.steps[0].kind === 'walk' && rw.steps.at(-1).kind === 'walk');
+      prevRun = runSec;
+    }
+    assert.equal(prevRun, 30 * 60);
+  });
+
+  it('acaba nos primeiros 5 km, que contam pela distância ou pelo objetivo de 5 km', () => {
+    const last = plan.weeks.at(-1);
+    assert.equal(last.sessions.at(-1).kind, 'race');
+    const ts = last.start.getTime() + 4 * 86400000 + 9 * 3600000;
+    const prog = weekProgress(last, [{ distanceKm: 5.02, durationSeconds: 2100, timestamp: ts }], plan.race);
+    assert.equal(prog.sessions.at(-1).done, true);
+  });
+
+  it('as sessões guiadas e as corridas livres de 2 km ou mais contam para as sessões da semana', () => {
+    const w = plan.weeks[0];
+    const at = (d) => w.start.getTime() + d * 86400000 + 8 * 3600000;
+    const runs = [
+      { distanceKm: 2.6, durationSeconds: 1700, timestamp: at(0), targetId: 'guided_run_walk' },
+      { distanceKm: 2.1, durationSeconds: 1500, timestamp: at(2) }
+    ];
+    assert.equal(weekProgress(w, runs, plan.race).doneCount, 2);
+  });
+
+  it('criado ao fim de semana, começa na segunda seguinte', () => {
+    const sat = buildStartPlan({ today: new Date(2026, 11, 12, 10) });
+    assert.equal(sat.weeks[0].start.getTime(), new Date(2026, 11, 14).getTime());
+    assert.equal(currentWeekIndex(sat, new Date(2026, 11, 12, 10)), -1);
+  });
+
+  it('a configuração guardada reconstrói o mesmo plano a partir da data de criação', () => {
+    const again = buildPlanFromConfig({ kind: 'start', runDays: [0, 2, 4], createdAt: today.getTime() }, new Date(2027, 0, 20));
+    assert.equal(again.kind, 'start');
+    assert.equal(again.weeks[0].start.getTime(), plan.weeks[0].start.getTime());
+  });
+});
+
+describe('runPlan — manter a forma', () => {
+  it('ciclo de 4 semanas com a última mais leve, um treino forte e um longão por semana', () => {
+    for (const runs of [2, 3, 4, 5]) {
+      const plan = buildMaintainPlan({ createdAt: today, now: today, runsPerWeek: runs, weeklyKm: 30 });
+      assert.equal(plan.weeks.length, 4);
+      assert.equal(plan.cycle, 1);
+      assert.equal(plan.weeks[3].phase, 'recovery');
+      assert.ok(plan.weeks[3].km < plan.weeks[2].km);
+      for (const w of plan.weeks) {
+        assert.equal(w.sessions.length, runs);
+        assert.equal(w.sessions.filter((x) => x.kind === 'long_run').length, 1);
+        assert.equal(w.sessions.filter((x) => x.kind === 'tempo' || x.kind === 'intervals').length, 1);
+        assert.ok(w.sessions.find((x) => x.kind === 'long_run').target.value <= 16);
+      }
+    }
+  });
+
+  it('avança de ciclo com o tempo e varia o treino forte entre ciclos', () => {
+    const c1 = buildMaintainPlan({ createdAt: today, now: today, weeklyKm: 25 });
+    const c2 = buildMaintainPlan({ createdAt: today, now: new Date(2027, 0, 6), weeklyKm: 25 });
+    assert.equal(c2.cycle, 2);
+    assert.equal(currentWeekIndex(c2, new Date(2027, 0, 6)), 0);
+    assert.notEqual(c1.weeks[0].sessions.find((x) => x.kind === 'intervals' || x.kind === 'tempo').target.id, c2.weeks[0].sessions.find((x) => x.kind === 'intervals' || x.kind === 'tempo').target.id);
+  });
+
+  it('o volume fica perto do habitual (manter, não subir)', () => {
+    const plan = buildMaintainPlan({ createdAt: today, now: today, runsPerWeek: 4, weeklyKm: 30 });
+    for (const w of plan.weeks.slice(0, 3)) assert.ok(w.km >= 24 && w.km <= 36, `${w.km} km`);
+    assert.ok(describePlan(plan).length > 0);
   });
 });

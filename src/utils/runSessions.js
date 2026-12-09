@@ -22,8 +22,8 @@ export function getLongRunKm(weeklyGoalKm = 10) {
 }
 
 // Parâmetro de cada sessão (minutos, séries ou km): o valor por defeito mantém o id curto ("guided_tempo")
-const DEFAULT_PARAM = { z2_easy: 30, tempo: 20, intervals: 6 };
-const PARAM_RANGE = { z2_easy: [10, 120], tempo: [10, 60], intervals: [2, 12], long_run: [3, 42] };
+const DEFAULT_PARAM = { z2_easy: 30, tempo: 20, intervals: 6, run_walk: 1 };
+const PARAM_RANGE = { z2_easy: [10, 120], tempo: [10, 60], intervals: [2, 12], long_run: [3, 42], run_walk: [1, 9] };
 
 /** Acelerações no fim de uma Z2: 6 × 20 s rápido e solto, com 1 min de trote entre elas. */
 const STRIDES = 6;
@@ -34,6 +34,32 @@ function strideBlock() {
     if (i < STRIDES) steps.push({ kind: 'recover', seconds: 60, rep: i, reps: STRIDES });
   }
   return steps;
+}
+
+/**
+ * Começar a correr: 9 semanas de corrida e caminhada (segundos a correr, a andar e repetições), até 30 min seguidos.
+ * Progressão comum nos programas para quem parte do zero; as duas últimas semanas são corrida contínua.
+ */
+export const RUN_WALK_WEEKS = [
+  null,
+  { run: 60, walk: 90, reps: 8 },
+  { run: 90, walk: 90, reps: 6 },
+  { run: 120, walk: 90, reps: 6 },
+  { run: 180, walk: 90, reps: 5 },
+  { run: 300, walk: 120, reps: 4 },
+  { run: 480, walk: 120, reps: 3 },
+  { run: 720, walk: 120, reps: 2 },
+  { run: 1500, walk: 0, reps: 1 },
+  { run: 1800, walk: 0, reps: 1 }
+];
+/** Caminhada no início e no fim de cada sessão de corrida e caminhada. */
+const RUN_WALK_EDGE_SEC = 300;
+
+/** "1 min", "1:30" (ecrã). */
+function shortDur(sec) {
+  const m = Math.floor(sec / 60);
+  const r = sec % 60;
+  return r ? `${m}:${String(r).padStart(2, '0')}` : `${m} min`;
 }
 
 /** Recuperação entre tiros: igual ao tiro até 2 min, depois 2 min. */
@@ -73,6 +99,19 @@ const STRUCTURES = {
       { kind: 'cooldown', seconds: min(5) }
     ]
   }),
+  run_walk: (week) => {
+    const w = RUN_WALK_WEEKS[week];
+    const steps = [{ kind: 'walk', seconds: RUN_WALK_EDGE_SEC }];
+    for (let i = 1; i <= w.reps; i += 1) {
+      steps.push(w.reps > 1 ? { kind: 'run', seconds: w.run, rep: i, reps: w.reps } : { kind: 'run', seconds: w.run });
+      if (i < w.reps) steps.push({ kind: 'walk', seconds: w.walk, rep: i, reps: w.reps });
+    }
+    steps.push({ kind: 'walk', seconds: RUN_WALK_EDGE_SEC });
+    return {
+      label: w.reps > 1 ? tr('running:sessions.correrAndar', { reps: w.reps, run: shortDur(w.run) }) : tr('running:sessions.correrMin', { m: w.run / 60 }),
+      steps
+    };
+  },
   long_run: (km, { mp } = {}) => ({
     label: mp ? tr('running:sessions.longaoKmRitmoProva', { km, mp }) : tr('running:sessions.longaoKm', { km: km }),
     steps: mp ? [{ kind: 'long', km: km - mp }, { kind: 'race_pace', km: mp }] : [{ kind: 'long', km }]
@@ -126,7 +165,7 @@ export function buildGuidedTarget(sessionType, { weeklyGoalKm = 10, longRunKm = 
   return { id, label: s.label, type: 'time', value: total, guided: sessionType, param: value, ...opts, steps: s.steps };
 }
 
-const GUIDED_ID_RE = /^guided_(z2_easy|tempo|intervals|long_run)(?:_(\d{1,3}))?(?:_([a-z]{1,2}\d{0,2}))?$/;
+const GUIDED_ID_RE = /^guided_(z2_easy|tempo|intervals|long_run|run_walk)(?:_(\d{1,3}))?(?:_([a-z]{1,2}\d{0,2}))?$/;
 
 function matchGuidedId(id) {
   const m = String(id || '').match(GUIDED_ID_RE);
@@ -167,6 +206,12 @@ export function describeGuidedTarget(target) {
       return target.mp
         ? tr('running:sessions.descLongaoRitmoProva', { value: target.value, easy: target.value - target.mp, mp: target.mp })
         : tr('running:sessions.kmSempreEmRitmo', { value: target.value });
+    case 'run_walk': {
+      const w = RUN_WALK_WEEKS[target.param];
+      return w.reps > 1
+        ? tr('running:sessions.descCorrerAndar', { reps: w.reps, run: shortDur(w.run), walk: shortDur(w.walk) })
+        : tr('running:sessions.descCorrerContinuo', { m: w.run / 60 });
+    }
     default:
       return '';
   }
@@ -181,7 +226,9 @@ const STEP_LABELS = {
   cooldown: 'running:sessions.voltaACalma',
   long: 'running:sessions.longao',
   stride: 'running:sessions.aceleracao',
-  race_pace: 'running:sessions.ritmoDeProva'
+  race_pace: 'running:sessions.ritmoDeProva',
+  run: 'running:sessions.correr',
+  walk: 'running:sessions.andar'
 };
 
 export function stepLabel(step) {
@@ -207,7 +254,12 @@ export function resolveGuidedStep(target, elapsedSeconds = 0) {
 }
 
 function minutesText(sec) {
-  return tr('voice:minutes', { count: Math.round(sec / 60) });
+  const s = Math.round(sec);
+  if (s < 60) return tr('voice:seconds', { count: s });
+  const m = Math.floor(s / 60);
+  const rest = s % 60;
+  // 90 s diz-se "1 minuto e 30 segundos" (a caminhada entre blocos não é sempre em minutos inteiros)
+  return rest ? tr('voice:minutesAndSeconds', { min: tr('voice:minutes', { count: m }), sec: tr('voice:seconds', { count: rest }) }) : tr('voice:minutes', { count: m });
 }
 
 /** Fala ao entrar num passo (índice 0 = arranque). */
@@ -231,6 +283,10 @@ export function buildStepCue(step) {
       return tr('running:sessions.cueRecupera', { dur });
     case 'cooldown':
       return tr('running:sessions.voltaACalmaLeves', { dur: dur });
+    case 'run':
+      return step.reps ? tr('running:sessions.cueCorre', { rep: step.rep, reps: step.reps, dur }) : tr('running:sessions.cueCorreContinuo', { dur });
+    case 'walk':
+      return tr('running:sessions.cueAnda', { dur });
     default:
       return '';
   }

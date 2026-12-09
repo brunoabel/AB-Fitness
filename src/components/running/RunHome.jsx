@@ -90,7 +90,7 @@ export default function RunHome({
   useEffect(() => {
     if (raceTeaser) markTriggerShown('race_plan');
   }, [raceTeaser]);
-  const isProSession = (t) => !hasProAccess && Boolean(t?.guided) && guidedTypeFromTargetId(t.id) !== 'z2_easy';
+  const isProSession = (t) => !hasProAccess && Boolean(t?.guided) && !['z2_easy', 'run_walk'].includes(guidedTypeFromTargetId(t.id));
   const [todayDayId] = useState(() => new Date().getDay());
   const records = useMemo(() => computePersonalRecords(runsHistory), [runsHistory]);
   const guidedOptions = useMemo(

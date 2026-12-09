@@ -529,7 +529,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     const isFirst = guidedStepIndexRef.current === null;
     guidedStepIndexRef.current = guidedStep.index;
     if (!isFirst) {
-      try { triggerHaptic(guidedStep.step?.kind === 'hard' ? [30, 60, 30] : 25); } catch {}
+      try { triggerHaptic(['hard', 'run'].includes(guidedStep.step?.kind) ? [30, 60, 30] : 25); } catch {}
       try { sound.playSuccess(); } catch {}
     }
     if (voiceEnabledRef.current) {

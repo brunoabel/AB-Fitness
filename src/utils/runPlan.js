@@ -6,7 +6,7 @@
  * tiros curtos no 5K/10K, limiar em blocos na meia e na maratona e longão com final no ritmo de prova.
  */
 
-import { buildGuidedTarget, guidedTypeFromTargetId } from './runSessions.js';
+import { RUN_WALK_WEEKS, buildGuidedTarget, guidedTypeFromTargetId } from './runSessions.js';
 import { tr } from '../i18n/tr.js';
 
 /**
@@ -313,6 +313,106 @@ export function buildRacePlan({ raceId, raceDate, runsPerWeek = 3, today = new D
   return { ok: true, race, weeks, startDate: weeks[0].start, raceDate: date, meta };
 }
 
+/** Plano "Começar a correr": 9 semanas de corrida e caminhada, 3 vezes por semana, que acabam nos primeiros 5 km. */
+export const START_PLAN = { id: 'start', label: tr('running:plan.comecarACorrer'), km: 5, weeks: RUN_WALK_WEEKS.length - 1, taperWeeks: 0, targetId: '5km', minRuns: 3 };
+/** Plano "Manter a forma": ciclos de 4 semanas sem prova (3 de carga e 1 mais leve) que se repetem. */
+export const MAINTAIN_PLAN = { id: 'maintain', label: tr('running:plan.manterAForma'), km: null, weeks: 4, taperWeeks: 0, targetId: null, minRuns: 2 };
+
+/** Ritmos assumidos para estimar os km de quem começa: corrida 7:30/km, caminhada rápida 10:30/km. */
+const START_RUN_PACE = 450;
+const START_WALK_PACE = 630;
+
+export function buildStartPlan({ today = new Date(), runDays = null } = {}) {
+  const days = Array.isArray(runDays) && new Set(runDays).size === 3 ? runDays : defaultRunDays(3);
+  // Criado de sexta a domingo, a semana 1 começa na segunda seguinte (não se perde a primeira semana)
+  const weekday = (new Date(today).getDay() + 6) % 7;
+  const first = new Date(mondayOf(today).getTime() + (weekday >= 4 ? WEEK_MS : 0));
+  const weeks = [];
+  for (let i = 0; i < START_PLAN.weeks; i += 1) {
+    const target = buildGuidedTarget('run_walk', { param: i + 1 });
+    const runSec = target.steps.filter((st) => st.kind === 'run').reduce((t, st) => t + st.seconds, 0);
+    const walkSec = target.value - runSec;
+    const sessionKm = runSec / START_RUN_PACE + walkSec / START_WALK_PACE;
+    const isLast = i === START_PLAN.weeks - 1;
+    const sessions = [session('run_walk', target), session('run_walk', target)];
+    // Última semana: a terceira sessão são os primeiros 5 km (pode-se andar um pouco se for preciso)
+    sessions.push(isLast ? session('race', { id: START_PLAN.targetId, label: tr('running:plan.primeiros5km'), type: 'distance', value: 5 }) : session('run_walk', target));
+    weeks.push({
+      index: i,
+      start: new Date(first.getTime() + i * WEEK_MS),
+      phase: 'build',
+      km: Math.round(sessionKm * (isLast ? 2 : 3) + (isLast ? 5 : 0)),
+      sessions: assignDays(sessions, days)
+    });
+  }
+  return { ok: true, kind: 'start', race: START_PLAN, weeks, startDate: weeks[0].start, raceDate: null, meta: { runsPerWeek: 3, runDays: [...days].sort((a, b) => a - b) } };
+}
+
+/** Treino de qualidade de cada semana do ciclo (alterna entre ciclos pares e ímpares para variar o estímulo). */
+const MAINTAIN_QUALITY = [
+  [{ type: 'intervals', param: 6 }, { type: 'tempo', param: 20 }, { type: 'intervals', param: 5, variant: 'm3' }, { type: 'intervals', param: 4 }],
+  [{ type: 'intervals', param: 8, variant: 'm1' }, { type: 'tempo', param: 30, variant: 'b10' }, { type: 'tempo', param: 25 }, { type: 'tempo', param: 15 }]
+];
+/** Volume de cada semana do ciclo em relação ao volume habitual. [parâmetro] */
+const MAINTAIN_LOAD = [1, 1.05, 1.1, 0.8];
+/** Fração do volume no longão e o seu teto (manter não pede longões de prova). [parâmetros] */
+const MAINTAIN_LONG_SHARE = 0.35;
+const MAINTAIN_LONG_MAX = 16;
+
+export function buildMaintainPlan({ createdAt = Date.now(), now = new Date(), runsPerWeek = 3, weeklyKm = null, easyPaceSec = null, runDays = null } = {}) {
+  const runs = clamp(Math.round(Number(runsPerWeek) || 3), MAINTAIN_PLAN.minRuns, 5);
+  const days = Array.isArray(runDays) && new Set(runDays).size === runs ? runDays : defaultRunDays(runs);
+  const baseKm = Math.max(5, Number(weeklyKm) || 15);
+  const pace = clamp(Number(easyPaceSec) || DEFAULT_EASY_PACE, 240, 600);
+  const kmOfSeconds = (sec, speedFactor = 1) => sec / (pace * speedFactor);
+  const origin = mondayOf(new Date(createdAt));
+  const cycle = Math.max(0, Math.floor(Math.round((mondayOf(now) - origin) / WEEK_MS) / 4));
+  const easyCount = runs - 2;
+  const weeks = MAINTAIN_LOAD.map((load, j) => {
+    const vol = baseKm * load;
+    const q = MAINTAIN_QUALITY[cycle % 2][j];
+    const qTarget = buildGuidedTarget(q.type, { param: q.param, variant: q.variant });
+    const qKm = kmOfSeconds(qTarget.value, 0.92);
+    const longKm = clamp(Math.round(vol * MAINTAIN_LONG_SHARE), 4, MAINTAIN_LONG_MAX);
+    const perEasyKm = easyCount > 0 ? Math.max(0, vol - longKm - qKm) / easyCount : 0;
+    const easyMin = clamp(round5((perEasyKm * pace) / 60), 20, 60);
+    const sessions = [session(q.type, qTarget)];
+    for (let e = 0; e < easyCount; e += 1) {
+      sessions.push(session('z2_easy', buildGuidedTarget('z2_easy', { param: easyMin, variant: e === easyCount - 1 ? 's' : null })));
+    }
+    sessions.push(session('long_run', buildGuidedTarget('long_run', { longRunKm: longKm })));
+    return {
+      index: j,
+      start: new Date(origin.getTime() + (cycle * 4 + j) * WEEK_MS),
+      phase: j === 3 ? 'recovery' : 'build',
+      km: Math.round(longKm + qKm + kmOfSeconds(easyCount * easyMin * 60)),
+      sessions: assignDays(sessions, days)
+    };
+  });
+  return {
+    ok: true,
+    kind: 'maintain',
+    race: MAINTAIN_PLAN,
+    cycle: cycle + 1,
+    weeks,
+    startDate: weeks[0].start,
+    raceDate: null,
+    meta: { runsPerWeek: runs, startWeeklyKm: Math.round(baseKm), runDays: [...days].sort((a, b) => a - b) }
+  };
+}
+
+/**
+ * Plano a partir da configuração guardada. kind: 'race' (por omissão, planos antigos), 'start' ou 'maintain'.
+ * O plano de prova e o de começar ficam fixos à data de criação; o de manter avança de ciclo com `now`.
+ */
+export function buildPlanFromConfig(config, now = new Date()) {
+  if (!config) return null;
+  const created = config.createdAt ? new Date(config.createdAt) : null;
+  if (config.kind === 'start') return buildStartPlan({ today: created || now, runDays: config.runDays });
+  if (config.kind === 'maintain') return buildMaintainPlan({ ...config, createdAt: config.createdAt || now, now });
+  return buildRacePlan(created ? { ...config, today: created } : config);
+}
+
 /** Índice da semana atual: -1 antes do início, weeks.length depois da semana da prova. */
 export function currentWeekIndex(plan, now = new Date()) {
   if (!plan?.ok) return -1;
@@ -351,7 +451,8 @@ export function weekProgress(week, runs = [], race = null) {
     if (kind === 'free' && race && km >= race.km * 0.95 && week.sessions.some((s) => s.kind === 'race')) kind = 'race';
     if (kind === 'free') {
       if (km < 2) continue;
-      kind = 'z2_easy';
+      // Corrida livre conta como a sessão leve do plano (no plano de começar, a corrida e caminhada)
+      kind = week.sessions.some((s) => s.kind === 'z2_easy') || !week.sessions.some((s) => s.kind === 'run_walk') ? 'z2_easy' : 'run_walk';
     }
     const idx = week.sessions.findIndex((s, i) => !done[i] && s.kind === kind);
     if (idx !== -1) done[idx] = true;
@@ -385,6 +486,8 @@ export function todayInPlan(plan, runs = [], now = new Date()) {
 /** Resumo curto para a pré-visualização ("12 semanas · longão até 19 km · até 42 km por semana · redução nas 2 últimas"). */
 export function describePlan(plan) {
   if (!plan?.ok) return '';
+  if (plan.kind === 'start') return tr('running:plan.descStart');
+  if (plan.kind === 'maintain') return tr('running:plan.descMaintain', { weekly: plan.meta.startWeeklyKm });
   const peak = plan.weeks.reduce((m, w) => {
     const long = w.sessions.find((s) => s.kind === 'long_run');
     return Math.max(m, long?.target?.value || 0);

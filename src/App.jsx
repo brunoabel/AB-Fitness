@@ -736,6 +736,20 @@ function AppContent() {
     return () => window.removeEventListener('ab:navigate', onNavigate);
   }, [currentView]);
 
+  // Treinos abertos de fora do separador Treino (ex.: força para corredores na Corrida)
+  const startWorkoutRef = useRef(handleStartWorkout);
+  useEffect(() => {
+    startWorkoutRef.current = handleStartWorkout;
+  });
+  useEffect(() => {
+    const onStart = (e) => {
+      const workout = e.detail?.workout;
+      if (workout) startWorkoutRef.current(workout);
+    };
+    window.addEventListener('ab:start-workout', onStart);
+    return () => window.removeEventListener('ab:start-workout', onStart);
+  }, []);
+
   // Deslizar entre separadores (Treino, Corrida, Amigos, Perfil) como no Instagram. Parado com corrida em curso
   // no separador Corrida e fora do painel principal; mapas, carrosséis e folhas abertas ficam com o gesto.
   const tabPagerRef = useRef(null);

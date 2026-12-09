@@ -130,3 +130,31 @@ describe('runSessions — variantes dos planos', () => {
     assert.equal(guidedTypeFromTargetId('guided_intervals_6_x9'), null);
   });
 });
+
+describe('runSessions — corrida e caminhada', () => {
+  it('semana 1: 5 min a andar, 8 × 1 min a correr com 1:30 a andar, 5 min a andar', () => {
+    const t = buildGuidedTarget('run_walk', { param: 1 });
+    assert.equal(t.id, 'guided_run_walk');
+    assert.equal(t.guided, 'run_walk');
+    assert.equal(t.type, 'time');
+    assert.equal(t.steps.filter((st) => st.kind === 'run').length, 8);
+    assert.equal(t.value, 300 + 8 * 60 + 7 * 90 + 300);
+    assert.equal(guidedTypeFromTargetId(t.id), 'run_walk');
+  });
+
+  it('semana 9 é corrida contínua de 30 min e o id sobrevive a um reinício', () => {
+    const t = buildGuidedTarget('run_walk', { param: 9 });
+    assert.equal(t.id, 'guided_run_walk_9');
+    assert.deepEqual(t.steps.map((st) => st.kind), ['walk', 'run', 'walk']);
+    assert.equal(parseGuidedTargetId('guided_run_walk_9').value, t.value);
+    assert.equal(parseGuidedTargetId('guided_run_walk_9_s'), null);
+    assert.ok(describeGuidedTarget(t).length > 0);
+  });
+
+  it('as falas de correr e andar dizem os segundos quando não são minutos inteiros', () => {
+    const t = buildGuidedTarget('run_walk', { param: 2 });
+    const walk = t.steps.find((st) => st.kind === 'walk' && st.seconds === 90);
+    assert.ok(buildStepCue(walk).length > 0);
+    assert.ok(buildStepCue(t.steps.find((st) => st.kind === 'run')).length > 0);
+  });
+});

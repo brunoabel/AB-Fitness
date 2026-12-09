@@ -7,8 +7,12 @@ import { triggerHaptic } from '../../utils/audio';
 import {
   RACES,
   RACE_ORDER,
+  RUNS_PER_WEEK_OPTIONS,
   WEEKLY_KM_CHOICES,
+  buildMaintainPlan,
+  buildPlanFromConfig,
   buildRacePlan,
+  buildStartPlan,
   currentWeekIndex,
   defaultRunDays,
   describePlan,
@@ -25,7 +29,14 @@ import { useProPaywall } from '../../hooks/useProPaywall';
 import { FREE_RACE_DISTANCES } from '../../utils/proFeatures';
 import { predictRaces } from '../../utils/forecasts';
 import { formatRecordTime } from '../../utils/runRecords';
+import { runnerStrengthWorkout } from '../../utils/runnerStrength';
 import { tr } from '../../i18n/tr.js';
+
+const GOALS = [
+  { id: 'start', label: () => tr('running:racePlan.objetivoComecar') },
+  { id: 'maintain', label: () => tr('running:racePlan.objetivoManter') },
+  { id: 'race', label: () => tr('running:racePlan.objetivoProva') }
+];
 
 const dayShort = (d) => (d === null || d === undefined ? '' : WEEK_DAYS[d]?.short || '');
 
@@ -60,6 +71,7 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
   const { hasProAccess } = useAuth();
   const { openSheet } = useProPaywall();
   const prediction = useMemo(() => predictRaces(runsHistory), [runsHistory]);
+  const [goal, setGoal] = useState(() => (runnerBaseline(runsHistory).weeklyKm ? 'race' : 'start'));
   const [raceId, setRaceId] = useState('10k');
   const [raceDate, setRaceDate] = useState(() => defaultRaceDate('10k'));
   const [runsPerWeek, setRunsPerWeek] = useState(3);
@@ -67,9 +79,16 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
   // Ponto de partida: o que o atleta já corre (pré-preenchido pelas corridas das últimas 4 semanas)
   const baseline = useMemo(() => runnerBaseline(runsHistory), [runsHistory]);
   const [weeklyKm, setWeeklyKm] = useState(() => nearestWeeklyChoice(baseline.weeklyKm));
-  const runsOptions = runsOptionsFor(raceId);
-  const runs = Math.max(runsOptions[0], runsPerWeek);
+  const runsOptions = goal === 'race' ? runsOptionsFor(raceId) : RUNS_PER_WEEK_OPTIONS;
+  const runs = goal === 'start' ? 3 : Math.max(runsOptions[0], runsPerWeek);
   const [runDays, setRunDays] = useState(() => defaultRunDays(3));
+  const chooseGoal = (g) => {
+    triggerHaptic(6);
+    setGoal(g);
+    const nextRuns = g === 'start' ? 3 : Math.max(g === 'race' ? RACES[raceId].minRuns : 2, runsPerWeek);
+    setRunsPerWeek(nextRuns);
+    if (runDays.length !== nextRuns) setRunDays(defaultRunDays(nextRuns));
+  };
   const daysReady = runDays.length === runs;
   const toggleDay = (d) => {
     if (runDays.includes(d)) {
@@ -83,12 +102,16 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
     }
   };
 
-  const plan = useMemo(
-    () => buildRacePlan({ raceId, raceDate, runsPerWeek: runs, weeklyKm, longestKm: baseline.longestKm, easyPaceSec: baseline.easyPaceSec, runDays: daysReady ? runDays : null }),
-    [raceId, raceDate, runs, weeklyKm, baseline, runDays, daysReady]
-  );
+  const plan = useMemo(() => {
+    const days = daysReady ? runDays : null;
+    if (goal === 'start') return buildStartPlan({ runDays: days });
+    if (goal === 'maintain') return buildMaintainPlan({ runsPerWeek: runs, weeklyKm, easyPaceSec: baseline.easyPaceSec, runDays: days });
+    return buildRacePlan({ raceId, raceDate, runsPerWeek: runs, weeklyKm, longestKm: baseline.longestKm, easyPaceSec: baseline.easyPaceSec, runDays: days });
+  }, [goal, raceId, raceDate, runs, weeklyKm, baseline, runDays, daysReady]);
   const race = RACES[raceId];
-  const limitedNote = plan.ok && weeklyKm && plan.meta.limitedLong
+  // Manter a forma, meia e maratona são PRO (começar, 5K e 10K grátis; planos já criados continuam até ao fim)
+  const needsPro = !hasProAccess && (goal === 'maintain' || (goal === 'race' && !FREE_RACE_DISTANCES.includes(raceId)));
+  const limitedNote = goal === 'race' && plan.ok && weeklyKm && plan.meta.limitedLong
     ? plan.meta.limitedBy === 'runs'
       ? tr('running:racePlan.longaoLimitadoCorridas', { runs, long: plan.meta.peakLongKm, raceLong: race.peakLong })
       : tr('running:racePlan.baseCurta', { weekly: weeklyKm, long: plan.meta.peakLongKm, raceLong: race.peakLong })
@@ -97,16 +120,15 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
   return (
     <Sheet
       onClose={onClose}
-      title={tr('running:racePlan.prepararUmaProva')}
+      title={tr('running:racePlan.planoDeCorrida')}
       footer={
         <button
           type="button"
-          disabled={!plan.ok || !weeklyKm || !daysReady}
+          disabled={!plan.ok || (goal !== 'start' && !weeklyKm) || !daysReady}
           onClick={() => {
-            // Meia e maratona são PRO (5K e 10K grátis; planos já criados continuam até ao fim)
-            if (!hasProAccess && !FREE_RACE_DISTANCES.includes(raceId)) {
+            if (needsPro) {
               triggerHaptic(10);
-              const t = prediction ? (raceId === 'half' ? prediction.half : prediction.marathon) : null;
+              const t = goal === 'race' && prediction ? (raceId === 'half' ? prediction.half : prediction.marathon) : null;
               openSheet('race_plan', {
                 preview: t ? (
                   <p className="text-[13px] text-zinc-300 leading-relaxed">
@@ -117,15 +139,45 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
               return;
             }
             triggerHaptic([10, 30, 10]);
-            onCreate({ raceId, raceDate, runsPerWeek: runs, runDays, weeklyKm, longestKm: baseline.longestKm, easyPaceSec: baseline.easyPaceSec, createdAt: Date.now() });
+            const createdAt = Date.now();
+            if (goal === 'start') onCreate({ kind: 'start', runsPerWeek: 3, runDays, createdAt });
+            else if (goal === 'maintain') onCreate({ kind: 'maintain', runsPerWeek: runs, runDays, weeklyKm, easyPaceSec: baseline.easyPaceSec, createdAt });
+            else onCreate({ kind: 'race', raceId, raceDate, runsPerWeek: runs, runDays, weeklyKm, longestKm: baseline.longestKm, easyPaceSec: baseline.easyPaceSec, createdAt });
           }}
           className="w-full min-h-[52px] rounded-full bg-primary text-app font-semibold text-base cursor-pointer disabled:opacity-40"
         >
-          {!hasProAccess && !FREE_RACE_DISTANCES.includes(raceId) ? tr('running:racePlan.prepararComOPro') : tr('running:racePlan.criarPlano')}
+          {needsPro ? tr('running:racePlan.prepararComOPro') : tr('running:racePlan.criarPlano')}
         </button>
       }
     >
       <div className="space-y-5 pt-1">
+        <div className="space-y-2">
+          <span className="text-xs font-medium text-zinc-400 block">{tr('running:racePlan.objetivo')}</span>
+          <div className="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={tr('running:racePlan.objetivo')}>
+            {GOALS.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                role="radio"
+                aria-checked={goal === g.id}
+                onClick={() => chooseGoal(g.id)}
+                className={`min-h-[44px] rounded-full border text-xs font-semibold cursor-pointer ${
+                  goal === g.id ? 'bg-white border-white text-black' : 'border-white/[0.08] text-zinc-300'
+                }`}
+              >
+                {g.label()}
+                {!hasProAccess && g.id === 'maintain' && <span className="sr-only"> {tr('running:racePlan.pro')}</span>}
+              </button>
+            ))}
+          </div>
+          {goal !== 'race' && (
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              {goal === 'start' ? tr('running:racePlan.startExplica') : tr('running:racePlan.maintainExplica')}
+            </p>
+          )}
+        </div>
+
+        {goal === 'race' && (
         <div className="space-y-2">
           <span className="text-xs font-medium text-zinc-400 block">{tr('running:racePlan.distancia')}</span>
           <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={tr('running:racePlan.distanciaDaProva')}>
@@ -156,6 +208,9 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
           </div>
         </div>
 
+        )}
+
+        {goal === 'race' && (
         <label className="block space-y-2">
           <span className="text-xs font-medium text-zinc-400 block">{tr('running:racePlan.dataDaProva')}</span>
           <input
@@ -166,7 +221,9 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
             className="w-full min-h-[48px] px-4 rounded-2xl bg-surface-2 border border-white/[0.08] text-white text-base sm:text-sm [color-scheme:dark]"
           />
         </label>
+        )}
 
+        {goal !== 'start' && (
         <div className="space-y-2">
           <span className="text-xs font-medium text-zinc-400 block">{tr('running:racePlan.kmPorSemanaAgora')}</span>
           <div className="grid grid-cols-6 gap-1.5" role="radiogroup" aria-label={tr('running:racePlan.kmPorSemanaAgora')}>
@@ -192,7 +249,9 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
             {baseline.weeklyKm ? tr('running:racePlan.kmPorSemanaHistorico', { km: Math.round(baseline.weeklyKm) }) : tr('running:racePlan.escolheOVolume')}
           </p>
         </div>
+        )}
 
+        {goal !== 'start' && (
         <div className="space-y-2">
           <span className="text-xs font-medium text-zinc-400 block">{tr('running:racePlan.corridasPorSemana')}</span>
           <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={tr('running:racePlan.corridasPorSemana')}>
@@ -216,9 +275,10 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
             ))}
           </div>
           <p className="text-xs text-zinc-400">
-            {race.minRuns > 2 ? tr('running:racePlan.minimoCorridas', { label: race.label, n: race.minRuns }) : tr('running:racePlan.comGinasioDica')}
+            {goal === 'race' && race.minRuns > 2 ? tr('running:racePlan.minimoCorridas', { label: race.label, n: race.minRuns }) : tr('running:racePlan.comGinasioDica')}
           </p>
         </div>
+        )}
 
         <div className="space-y-2">
           <span className="text-xs font-medium text-zinc-400 block">{tr('running:racePlan.diasDeCorrida')}</span>
@@ -242,7 +302,7 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
             })}
           </div>
           <p className={`text-xs ${daysReady ? 'text-zinc-400' : 'text-zinc-200 font-medium'}`}>
-            {daysReady ? tr('running:racePlan.longaoNoFimDeSemana') : tr('running:racePlan.escolheDias', { n: runs, count: runDays.length })}
+            {!daysReady ? tr('running:racePlan.escolheDias', { n: runs, count: runDays.length }) : goal === 'start' ? tr('running:racePlan.diasComDescanso') : tr('running:racePlan.longaoNoFimDeSemana')}
           </p>
         </div>
 
@@ -260,7 +320,7 @@ function CreatePlanSheet({ onClose, onCreate, runsHistory }) {
             <p className="text-xs font-medium text-zinc-200 leading-relaxed">{limitedNote}</p>
           )}
           <p className="text-xs text-zinc-400 leading-relaxed">
-            {tr('running:racePlan.planoGenericoComBase')}
+            {goal === 'race' ? tr('running:racePlan.planoGenericoComBase') : tr('running:racePlan.avisoGenerico')}
           </p>
         </div>
       </div>
@@ -317,11 +377,9 @@ export default function RacePlanSection({ config, setConfig, runsHistory, select
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const plan = useMemo(
-    // O plano fica fixo à data de criação: o número de semanas não encolhe com o passar do tempo
-    () => (config ? buildRacePlan(config.createdAt ? { ...config, today: new Date(config.createdAt) } : config) : null),
-    [config]
-  );
+  // O plano de prova fica fixo à data de criação (as semanas não encolhem); o de manter avança de ciclo com o dia
+  const [dayKey] = useState(() => new Date().toDateString());
+  const plan = useMemo(() => (config ? buildPlanFromConfig(config, new Date(dayKey)) : null), [config, dayKey]);
 
   if (!config || !plan?.ok) {
     return (
@@ -337,8 +395,8 @@ export default function RacePlanSection({ config, setConfig, runsHistory, select
           <span className="flex items-center gap-2.5">
             <Flag className="w-4 h-4 text-zinc-400" strokeWidth={1.75} aria-hidden="true" />
             <span>
-              <span className="text-sm font-semibold text-white block">{tr('running:racePlan.prepararUmaProva')}</span>
-              <span className="text-xs text-zinc-400 block">{tr('running:racePlan.t5kAMaratonaCom')}</span>
+              <span className="text-sm font-semibold text-white block">{tr('running:racePlan.planoDeCorrida')}</span>
+              <span className="text-xs text-zinc-400 block">{tr('running:racePlan.planoSubtitulo')}</span>
             </span>
           </span>
         </button>
@@ -360,7 +418,11 @@ export default function RacePlanSection({ config, setConfig, runsHistory, select
 
   const idx = currentWeekIndex(plan);
   const total = plan.weeks.length;
-  const header = `${plan.race.label} · ${fmtDate(plan.raceDate)}`;
+  const header = plan.kind === 'start'
+    ? plan.race.label
+    : plan.kind === 'maintain'
+      ? tr('running:racePlan.manterCiclo', { n: plan.cycle })
+      : `${plan.race.label} · ${fmtDate(plan.raceDate)}`;
 
   let body;
   if (idx < 0) {
@@ -368,6 +430,23 @@ export default function RacePlanSection({ config, setConfig, runsHistory, select
       <p className="text-xs text-zinc-400">
         {tr('running:racePlan.oPlanoComecaA', { date: fmtDate(plan.startDate) })}
       </p>
+    );
+  } else if (idx >= total && plan.kind === 'start') {
+    body = (
+      <div className="space-y-2">
+        <p className="text-sm text-zinc-200 leading-relaxed">{tr('running:racePlan.startConcluido')}</p>
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic(8);
+            setConfig(null);
+            setSheetOpen(true);
+          }}
+          className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer"
+        >
+          {tr('running:racePlan.novoPlano')}
+        </button>
+      </div>
     );
   } else if (idx >= total) {
     body = <p className="text-xs text-zinc-400">{tr('running:racePlan.provaFeitaApagaO')}</p>;
@@ -437,6 +516,28 @@ export default function RacePlanSection({ config, setConfig, runsHistory, select
         >
           {tr('running:racePlan.verPlanoCompleto')}
         </button>
+        <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] pt-3">
+          <div className="min-w-0">
+            <span className="text-sm font-semibold text-white block">{tr('running:racePlan.forcaTitulo')}</span>
+            <span className="text-xs text-zinc-400 block">{tr('running:racePlan.forcaDica')}</span>
+          </div>
+          <div className="flex gap-1.5 shrink-0">
+            {['a', 'b'].map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  triggerHaptic(10);
+                  const workout = runnerStrengthWorkout(key);
+                  if (workout) window.dispatchEvent(new CustomEvent('ab:start-workout', { detail: { workout } }));
+                }}
+                className="min-h-[44px] px-3.5 rounded-full glass-btn text-xs font-semibold text-zinc-100 cursor-pointer"
+              >
+                {tr('running:strength.curto', { key: key.toUpperCase() })}
+              </button>
+            ))}
+          </div>
+        </div>
       </>
     );
   }

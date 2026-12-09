@@ -125,7 +125,22 @@
     "verPlanoCompleto": "See full plan",
     "planoCompleto": "Full plan",
     "semanaKm": "Week {{n}} · {{date}}{{phase}} · about {{km}} km",
-    "estaSemana": "this week"
+    "estaSemana": "this week",
+    "planoDeCorrida": "Running plan",
+    "planoSubtitulo": "Start from zero, stay in shape or train for a race.",
+    "objetivo": "Goal",
+    "objetivoComecar": "Start",
+    "objetivoManter": "Maintain",
+    "objetivoProva": "Race",
+    "startExplica": "You alternate running and walking until you can run 30 minutes non-stop. In the last week you run your first 5 km. If a week feels too hard, repeat it.",
+    "maintainExplica": "No race date: one hard session a week, a long run and easy runs, in 4-week cycles that repeat.",
+    "diasComDescanso": "Leave at least one rest day between sessions.",
+    "manterCiclo": "Stay in shape · cycle {{n}}",
+    "startConcluido": "Plan complete. You can run 5 km now: create a 5K plan or a stay-in-shape plan.",
+    "novoPlano": "New plan",
+    "forcaTitulo": "Strength for runners",
+    "forcaDica": "2 × 20 min a week, away from the hard session and the long run.",
+    "avisoGenerico": "Generic plan. It does not replace a coach or medical advice."
   },
   "header": {
     "semGps": "No GPS",
@@ -318,7 +333,16 @@
     "cueBlocoLimiar": "Threshold block {{rep}} of {{reps}}. {{dur}} of hard but controlled effort.",
     "cueAceleracao": "Stride {{rep}} of {{reps}}. 20 seconds fast and relaxed, not a sprint.",
     "comecaRitmoDeProva": "The last {{mp}} kilometres start now. Pick it up to race pace.",
-    "faltam2RitmoDeProva": "2 kilometres to go. Hold race pace."
+    "faltam2RitmoDeProva": "2 kilometres to go. Hold race pace.",
+    "correrAndar": "Run-walk · {{reps}} × {{run}}",
+    "correrMin": "Continuous run · {{m}} min",
+    "descCorrerAndar": "5 min walking, {{reps}} × ({{run}} easy running + {{walk}} walking), 5 min walking.",
+    "descCorrerContinuo": "5 min walking, {{m}} min of easy running without stopping, 5 min walking.",
+    "correr": "Run",
+    "andar": "Walk",
+    "cueCorre": "Run easy, {{rep}} of {{reps}}. {{dur}}.",
+    "cueCorreContinuo": "Run easy, without stopping. {{dur}}.",
+    "cueAnda": "Walk briskly, {{dur}}."
   },
   "sessionHelpers": {
     "passadeira": "Treadmill",
@@ -341,7 +365,12 @@
     "prova": "{{label}} race",
     "reducaoNasUltimas": "taper in the last {{taper}}",
     "semanasLongaoAteKm": "{{n}} weeks · long run up to {{peak}} km · up to {{weekly}} km a week · {{value}}",
-    "semanaDaProvaMaisLeve": "lighter race week"
+    "semanaDaProvaMaisLeve": "lighter race week",
+    "comecarACorrer": "Start running",
+    "manterAForma": "Stay in shape",
+    "primeiros5km": "Your first 5 km",
+    "descStart": "9 weeks · 3 sessions a week · up to 30 min non-stop and your first 5 km",
+    "descMaintain": "4-week cycles · about {{weekly}} km a week · the 4th week is lighter"
   },
   "recal": {
     "longao": "Long run",
@@ -377,5 +406,10 @@
     "erroDeLocalizacaoNativa": "Native location error.",
     "localizacaoNativaIndisponivel": "Native location unavailable.",
     "coordenadasInvalidas": "Invalid coordinates."
+  },
+  "strength": {
+    "titulo": "Strength for runners {{key}}",
+    "curto": "Strength {{key}}",
+    "foco": "Single-leg work, calves, shins and core"
   }
 }
