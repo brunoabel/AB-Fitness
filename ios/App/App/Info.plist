@@ -5,7 +5,7 @@
 	<key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>pt-PT</string>
+	<string>en</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>pt-PT</string>
@@ -82,22 +82,22 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>A AB Fitness precisa da câmara para tirares fotos de treino e atualizares a tua foto de perfil.</string>
+	<string>AB Fitness uses the camera so you can take workout photos and update your profile picture.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>A AB Fitness lê o teu sono, variabilidade cardíaca (HRV), frequência cardíaca em repouso, peso e passos no Apple Health para calcular a tua prontidão diária.</string>
+	<string>AB Fitness reads your sleep, heart rate variability (HRV), resting heart rate, weight and steps from Apple Health to calculate your daily readiness.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>A AB Fitness guarda os teus treinos de força e corridas concluídas no Apple Health para manter o teu histórico sincronizado.</string>
+	<string>AB Fitness saves your completed strength workouts and runs to Apple Health to keep your history in sync.</string>
 	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
 	<dict>
 		<key>RunTracking</key>
-		<string>A AB Fitness precisa da localização precisa durante a corrida para medir distância, ritmo e percurso no mapa com exatidão.</string>
+		<string>AB Fitness needs your precise location during a run to measure distance, pace and your route on the map accurately.</string>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>A AB Fitness usa a tua localização durante a corrida para medir distância, ritmo e percurso no mapa.</string>
+	<string>AB Fitness uses your location during a run to measure distance, pace and your route on the map.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>A AB Fitness guarda nas tuas fotos os cartões de treino e corrida que escolhes guardar.</string>
+	<string>AB Fitness saves the workout and run cards you choose to save to your photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>A AB Fitness precisa de aceder às tuas fotos para partilhares treinos no clube e escolheres a foto de perfil.</string>
+	<string>AB Fitness needs access to your photos so you can share workouts in the club and choose your profile picture.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIBackgroundModes</key>

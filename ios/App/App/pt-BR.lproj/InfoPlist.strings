@@ -1,0 +1,8 @@
+/* Pedidos de permissão em português do Brasil. */
+"NSCameraUsageDescription" = "O AB Fitness usa a câmera para você tirar fotos de treino e atualizar sua foto de perfil.";
+"NSHealthShareUsageDescription" = "O AB Fitness lê seu sono, variabilidade da frequência cardíaca (VFC), frequência cardíaca em repouso, peso e passos no app Saúde para calcular sua prontidão do dia.";
+"NSHealthUpdateUsageDescription" = "O AB Fitness salva seus treinos de força e corridas concluídas no app Saúde para manter seu histórico sincronizado.";
+"NSLocationWhenInUseUsageDescription" = "O AB Fitness usa sua localização durante a corrida para medir distância, ritmo e percurso no mapa.";
+"RunTracking" = "O AB Fitness precisa da sua localização precisa durante a corrida para medir distância, ritmo e percurso no mapa com exatidão.";
+"NSPhotoLibraryAddUsageDescription" = "O AB Fitness salva nas suas fotos os cards de treino e corrida que você escolher salvar.";
+"NSPhotoLibraryUsageDescription" = "O AB Fitness precisa acessar suas fotos para você compartilhar treinos no clube e escolher sua foto de perfil.";

@@ -1,0 +1,8 @@
+/* Permission prompts in English (also shown for any language other than Portuguese). */
+"NSCameraUsageDescription" = "AB Fitness uses the camera so you can take workout photos and update your profile picture.";
+"NSHealthShareUsageDescription" = "AB Fitness reads your sleep, heart rate variability (HRV), resting heart rate, weight and steps from Apple Health to calculate your daily readiness.";
+"NSHealthUpdateUsageDescription" = "AB Fitness saves your completed strength workouts and runs to Apple Health to keep your history in sync.";
+"NSLocationWhenInUseUsageDescription" = "AB Fitness uses your location during a run to measure distance, pace and your route on the map.";
+"RunTracking" = "AB Fitness needs your precise location during a run to measure distance, pace and your route on the map accurately.";
+"NSPhotoLibraryAddUsageDescription" = "AB Fitness saves the workout and run cards you choose to save to your photos.";
+"NSPhotoLibraryUsageDescription" = "AB Fitness needs access to your photos so you can share workouts in the club and choose your profile picture.";

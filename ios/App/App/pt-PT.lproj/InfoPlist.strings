@@ -1,0 +1,8 @@
+/* Pedidos de permissão em português de Portugal. */
+"NSCameraUsageDescription" = "A AB Fitness precisa da câmara para tirares fotos de treino e atualizares a tua foto de perfil.";
+"NSHealthShareUsageDescription" = "A AB Fitness lê o teu sono, variabilidade cardíaca (HRV), frequência cardíaca em repouso, peso e passos no Apple Health para calcular a tua prontidão diária.";
+"NSHealthUpdateUsageDescription" = "A AB Fitness guarda os teus treinos de força e corridas concluídas no Apple Health para manter o teu histórico sincronizado.";
+"NSLocationWhenInUseUsageDescription" = "A AB Fitness usa a tua localização durante a corrida para medir distância, ritmo e percurso no mapa.";
+"RunTracking" = "A AB Fitness precisa da localização precisa durante a corrida para medir distância, ritmo e percurso no mapa com exatidão.";
+"NSPhotoLibraryAddUsageDescription" = "A AB Fitness guarda nas tuas fotos os cartões de treino e corrida que escolhes guardar.";
+"NSPhotoLibraryUsageDescription" = "A AB Fitness precisa de aceder às tuas fotos para partilhares treinos no clube e escolheres a foto de perfil.";
