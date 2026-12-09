@@ -223,7 +223,7 @@ async function unsubscribe(url: URL) {
   );
 }
 
-async function sendOne(profile: { id: string; full_name?: string | null }, dryRun = false) {
+async function sendOne(profile: { id: string; full_name?: string | null }, dryRun = false, testTo = "") {
   const payloadRes = await rest("/rest/v1/rpc/weekly_recap_payload", { method: "POST", body: JSON.stringify({ p_user: profile.id }) });
   if (!payloadRes.ok) return { id: profile.id, status: "payload_error" };
   const p = (await payloadRes.json()) as Payload;
@@ -234,6 +234,8 @@ async function sendOne(profile: { id: string; full_name?: string | null }, dryRu
   const user = userRes.ok ? await userRes.json() : null;
   const email = user?.email;
   if (!email) return { id: profile.id, status: "no_email" };
+  // Envio de teste: só segue se o e-mail da conta for exatamente o indicado
+  if (testTo && String(email).toLowerCase() !== testTo.toLowerCase()) return { id: profile.id, status: "email_mismatch" };
 
   const firstName = String(profile.full_name ?? "").trim().split(/\s+/)[0] ?? "";
   const locale = normalizeLocale(user?.user_metadata?.locale);
@@ -259,6 +261,8 @@ async function sendOne(profile: { id: string; full_name?: string | null }, dryRu
     })
   });
   if (!sendRes.ok) return { id: profile.id, status: `resend_${sendRes.status}` };
+  // O teste não conta como envio da semana: o resumo normal de segunda-feira continua a sair
+  if (testTo) return { id: profile.id, status: "test_sent" };
 
   await rest(`/rest/v1/profiles?id=eq.${profile.id}`, {
     method: "PATCH",
@@ -277,6 +281,13 @@ Deno.serve(async (req: Request) => {
   }
 
   const body = await req.json().catch(() => ({}));
+  if (typeof body?.testSendTo === "string" && typeof body.userId === "string" && UUID_RE.test(body.userId.trim())) {
+    if (!RESEND_API_KEY) return new Response(JSON.stringify({ error: "RESEND_API_KEY em falta" }), { status: 503 });
+    const profRes = await rest(`/rest/v1/profiles?id=eq.${encodeURIComponent(body.userId.trim())}&select=id,full_name`);
+    const [profile] = profRes.ok ? await profRes.json() : [];
+    if (!profile) return new Response(JSON.stringify({ error: "not_found" }), { status: 404 });
+    return new Response(JSON.stringify(await sendOne(profile, false, body.testSendTo.trim())), { headers: { "Content-Type": "application/json" } });
+  }
   if (body?.dryRun && typeof body.userId === "string") {
     const targetUserId = body.userId.trim();
     if (!UUID_RE.test(targetUserId)) {
