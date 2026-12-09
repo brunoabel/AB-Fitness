@@ -1,0 +1,20 @@
+{
+  "title": "Daily reminders",
+  "example": "Take creatine",
+  "lockedHint": "Write your own reminder, get it at the right time and tick it off from the widget.",
+  "unlock": "Unlock with PRO",
+  "everyDay": "Every day",
+  "doneOfToday": "{{done}} of {{total}} done today",
+  "emptyHint": "Creatine, vitamins, stretching: anything you like.",
+  "add": "New reminder",
+  "placeholder": "e.g. Take creatine",
+  "textLabel": "Reminder text",
+  "timeLabel": "Time",
+  "daysLabel": "Days of the week",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "editA11y": "Edit {{text}}",
+  "notificationsOff": "Notifications are off. Turn them on in iPhone Settings to get the reminder.",
+  "notificationBody": "Daily reminder. Tick it off in the app or the widget."
+}

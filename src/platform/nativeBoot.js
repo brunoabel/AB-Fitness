@@ -9,6 +9,7 @@
 import { isNativeApp, PUBLIC_ORIGIN } from './native.js';
 import { getActiveDraft } from '../utils/storage.js';
 import { endRestLiveActivity } from './nativeLiveActivity.js';
+import { widgetTargetForLink, openWidgetTarget } from './widgetLinks.js';
 
 const PUBLIC_HOSTS = new Set(['www.abfitness.app', 'abfitness.app']);
 
@@ -149,7 +150,9 @@ export async function initNativeApp() {
 
   App.addListener('appUrlOpen', ({ url }) => {
     rememberHandledLink(url);
-    openInternal(internalPathForLink(url));
+    const widgetTarget = widgetTargetForLink(url);
+    if (widgetTarget) openWidgetTarget(widgetTarget);
+    else openInternal(internalPathForLink(url));
   });
   try {
     // getLaunchUrl devolve sempre o último link (o Capacitor nunca o limpa). Depois do replace() que o trata,
@@ -157,7 +160,9 @@ export async function initNativeApp() {
     const launch = await App.getLaunchUrl();
     if (launch?.url && !wasLinkHandled(launch.url)) {
       rememberHandledLink(launch.url);
-      openInternal(internalPathForLink(launch.url));
+      const widgetTarget = widgetTargetForLink(launch.url);
+      if (widgetTarget) openWidgetTarget(widgetTarget);
+      else openInternal(internalPathForLink(launch.url));
     }
   } catch {}
 }

@@ -1,0 +1,21 @@
+{
+  "workoutToday": "Today's workout",
+  "rest": "Rest day",
+  "tomorrow": "Tomorrow",
+  "done": "Done",
+  "pending": "To do",
+  "exercises": "exercises",
+  "weekRun": "Weekly run",
+  "kmLeft": "{{km}} km to go",
+  "goalReached": "Goal reached",
+  "water": "Water",
+  "streak": "Streak",
+  "day": "day",
+  "days": "days",
+  "goals": "Today's goals",
+  "workout": "Workout",
+  "reminders": "Reminders",
+  "remindersEmpty": "No reminders today",
+  "remindersLocked": "Daily reminders",
+  "remindersLockedHint": "Write your own, get it every day. PRO."
+}

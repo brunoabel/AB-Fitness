@@ -7,5 +7,9 @@ struct RestTimerWidgetBundle: WidgetBundle {
     var body: some Widget {
         RestTimerLiveActivity()
         StreakLiveActivity()
+        TodayWorkoutWidget()
+        WeeklyRunWidget()
+        DailyGoalsWidget()
+        RemindersWidget()
     }
 }

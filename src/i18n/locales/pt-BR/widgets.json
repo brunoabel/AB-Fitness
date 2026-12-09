@@ -1,0 +1,21 @@
+{
+  "workoutToday": "Treino de hoje",
+  "rest": "Descanso",
+  "tomorrow": "Amanhã",
+  "done": "Feito",
+  "pending": "A fazer",
+  "exercises": "exercícios",
+  "weekRun": "Corrida da semana",
+  "kmLeft": "Faltam {{km}} km",
+  "goalReached": "Meta batida",
+  "water": "Água",
+  "streak": "Sequência",
+  "day": "dia",
+  "days": "dias",
+  "goals": "Metas de hoje",
+  "workout": "Treino",
+  "reminders": "Lembretes",
+  "remindersEmpty": "Sem lembretes hoje",
+  "remindersLocked": "Lembretes diários",
+  "remindersLockedHint": "Escreva o seu e receba todo dia. PRO."
+}

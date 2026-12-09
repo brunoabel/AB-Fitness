@@ -34,6 +34,10 @@
 		AB3000010000000000000002 /* AppleHealthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3000010000000000000001 /* AppleHealthPlugin.swift */; };
 		AB3000010000000000000004 /* BackgroundLocationPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3000010000000000000003 /* BackgroundLocationPlugin.swift */; };
 		AB5000010000000000000004 /* SocialAuthPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5000010000000000000003 /* SocialAuthPlugin.swift */; };
+		AB6000010000000000000002 /* HomeWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6000010000000000000001 /* HomeWidgetSnapshot.swift */; };
+		AB6000010000000000000003 /* HomeWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6000010000000000000001 /* HomeWidgetSnapshot.swift */; };
+		AB6000010000000000000005 /* HomeWidgetsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6000010000000000000004 /* HomeWidgetsPlugin.swift */; };
+		AB6000010000000000000007 /* HomeWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6000010000000000000006 /* HomeWidgets.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -89,6 +93,10 @@
 		AB3000010000000000000003 /* BackgroundLocationPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundLocationPlugin.swift; sourceTree = "<group>"; };
 		AB5000010000000000000003 /* SocialAuthPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialAuthPlugin.swift; sourceTree = "<group>"; };
 		AB4000010000000000000001 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		AB6000010000000000000001 /* HomeWidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeWidgetSnapshot.swift; sourceTree = "<group>"; };
+		AB6000010000000000000004 /* HomeWidgetsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeWidgetsPlugin.swift; sourceTree = "<group>"; };
+		AB6000010000000000000006 /* HomeWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeWidgets.swift; sourceTree = "<group>"; };
+		AB6000010000000000000008 /* RestTimerWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = RestTimerWidget.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -141,6 +149,7 @@
 				AB3000010000000000000001 /* AppleHealthPlugin.swift */,
 				AB3000010000000000000003 /* BackgroundLocationPlugin.swift */,
 				AB5000010000000000000003 /* SocialAuthPlugin.swift */,
+				AB6000010000000000000004 /* HomeWidgetsPlugin.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -160,6 +169,7 @@
 				AB2000010000000000000001 /* RestTimerAttributes.swift */,
 				AB2000010000000000000028 /* RestTimerIntents.swift */,
 				AB2000010000000000000031 /* StreakAttributes.swift */,
+				AB6000010000000000000001 /* HomeWidgetSnapshot.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -170,8 +180,10 @@
 				AB2000010000000000000003 /* RestTimerWidgetBundle.swift */,
 				AB2000010000000000000004 /* RestTimerLiveActivity.swift */,
 				AB2000010000000000000034 /* StreakLiveActivity.swift */,
+				AB6000010000000000000006 /* HomeWidgets.swift */,
 				AB2000010000000000000026 /* Assets.xcassets */,
 				AB2000010000000000000005 /* Info.plist */,
+				AB6000010000000000000008 /* RestTimerWidget.entitlements */,
 			);
 			path = RestTimerWidget;
 			sourceTree = "<group>";
@@ -302,6 +314,8 @@
 				AB3000010000000000000002 /* AppleHealthPlugin.swift in Sources */,
 				AB3000010000000000000004 /* BackgroundLocationPlugin.swift in Sources */,
 				AB5000010000000000000004 /* SocialAuthPlugin.swift in Sources */,
+				AB6000010000000000000002 /* HomeWidgetSnapshot.swift in Sources */,
+				AB6000010000000000000005 /* HomeWidgetsPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -315,6 +329,8 @@
 				AB2000010000000000000029 /* RestTimerIntents.swift in Sources */,
 				AB2000010000000000000032 /* StreakAttributes.swift in Sources */,
 				AB2000010000000000000033 /* StreakLiveActivity.swift in Sources */,
+				AB6000010000000000000003 /* HomeWidgetSnapshot.swift in Sources */,
+				AB6000010000000000000007 /* HomeWidgets.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -507,6 +523,7 @@
 		AB2000010000000000000023 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RestTimerWidget/RestTimerWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = SL743YKBUB;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -530,6 +547,7 @@
 		AB2000010000000000000024 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = RestTimerWidget/RestTimerWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = SL743YKBUB;
 				GENERATE_INFOPLIST_FILE = NO;

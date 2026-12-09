@@ -1,0 +1,20 @@
+{
+  "title": "Lembretes diários",
+  "example": "Tomar creatina",
+  "lockedHint": "Escreva seu lembrete, receba na hora certa e marque como feito no widget.",
+  "unlock": "Desbloquear com PRO",
+  "everyDay": "Todos os dias",
+  "doneOfToday": "{{done}} de {{total}} feitos hoje",
+  "emptyHint": "Creatina, vitaminas, alongar: o que você quiser.",
+  "add": "Novo lembrete",
+  "placeholder": "Ex.: Tomar creatina",
+  "textLabel": "Texto do lembrete",
+  "timeLabel": "Hora",
+  "daysLabel": "Dias da semana",
+  "save": "Salvar",
+  "cancel": "Cancelar",
+  "delete": "Apagar",
+  "editA11y": "Editar {{text}}",
+  "notificationsOff": "Notificações desativadas. Ative nos Ajustes do iPhone para receber o lembrete.",
+  "notificationBody": "Lembrete diário. Marque como feito no app ou no widget."
+}

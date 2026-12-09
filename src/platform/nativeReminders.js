@@ -11,7 +11,9 @@ import {
   shouldShowStreakLiveActivity,
   getNextMidnightMs
 } from '../utils/streakNotifications.js';
-import { syncNativeStreakReminders, cancelStreakReminders } from './nativeNotifications.js';
+import { syncNativeStreakReminders, cancelStreakReminders, syncNativeDailyReminders } from './nativeNotifications.js';
+import { getReminders } from '../utils/dailyReminders.js';
+import { tr } from '../i18n/tr.js';
 import { syncStreakLiveActivity, endStreakLiveActivity } from './nativeLiveActivity.js';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService.js';
 import { getCompletedDays, getRunsHistory } from '../utils/storage.js';
@@ -88,4 +90,14 @@ export async function syncAppStreakState({ isPro = false, now = new Date() } = {
   }
 
   return { scheduled, liveActivity };
+}
+
+/** Lembretes diários com texto livre (PRO): reagenda as notificações recorrentes. */
+export async function syncAppDailyReminders({ hasPro = false } = {}) {
+  if (!isNativeApp()) return 0;
+  return syncNativeDailyReminders({
+    reminders: getReminders(),
+    hasPro,
+    body: tr('reminders:notificationBody')
+  });
 }

@@ -59,6 +59,7 @@ const MESO_REPORT_SEEN_KEY = 'ab_meso_report_seen_v1';
 const MuscleRecoveryMap = lazy(() => import('./MuscleRecoveryMap'));
 const DailyBriefing = lazy(() => import('./DailyBriefing'));
 const HydrationStrip = lazy(() => import('./HydrationStrip'));
+const DailyReminders = lazy(() => import('./DailyReminders'));
 
 export default function WeeklyDashboard({ 
   completedDays = [], 
@@ -994,6 +995,11 @@ export default function WeeklyDashboard({
       {/* 5. HIDRATAÇÃO DIÁRIA & LEMBRETES */}
       <Suspense fallback={null}>
         <HydrationStrip />
+      </Suspense>
+
+      {/* 5b. LEMBRETES DIÁRIOS COM TEXTO LIVRE (PRO; no grátis, o convite) */}
+      <Suspense fallback={null}>
+        <DailyReminders />
       </Suspense>
 
       {/* 6. BLOCOS DE TREINO (4–8 SEMANAS) COM RELATÓRIO PARTILHÁVEL */}

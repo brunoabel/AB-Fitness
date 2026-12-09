@@ -79,6 +79,7 @@ import { exchangeGarminCodeForToken } from './services/wearables/garminService';
 
 import { isNativeApp, publicOrigin } from './platform/native.js';
 import { endRestLiveActivity } from './platform/nativeLiveActivity.js';
+import { consumePendingWidgetTarget } from './platform/widgetLinks.js';
 import { cancelRestEndNotification } from './platform/nativeNotifications.js';
 import { ProPaywallProvider } from './context/ProPaywallProvider';
 import ConfirmSheet from './components/ui/ConfirmSheet';
@@ -160,7 +161,7 @@ function TabFallback() {
 
 
 function AppContent() {
-  const { user, isGuest, loading, isTrainer, isAdmin, isCeo, isPro, hasActiveTrainer, refreshProfile } = useAuth();
+  const { user, isGuest, loading, isTrainer, isAdmin, isCeo, isPro, hasProAccess, hasActiveTrainer, refreshProfile } = useAuth();
   const { celebrate } = useProPaywall();
   const celebratedRef = useRef(false);
   const checkoutPollRef = useRef(null);
@@ -415,18 +416,36 @@ function AppContent() {
       const syncNativeReminders = async () => {
         if (cancelled) return;
         try {
-          const { syncAppHydrationReminders, syncAppStreakState } = await import('./platform/nativeReminders.js');
+          const [{ syncAppHydrationReminders, syncAppStreakState, syncAppDailyReminders }, widgets] = await Promise.all([
+            import('./platform/nativeReminders.js'),
+            import('./platform/nativeWidgets.js')
+          ]);
+          // Copos de água e lembretes tocados no widget entram antes dos lembretes, que dependem do total de hoje
+          await widgets.applyWidgetPending();
           await Promise.all([
             syncAppHydrationReminders({ fullName }),
-            syncAppStreakState({ isPro })
+            syncAppStreakState({ isPro }),
+            syncAppDailyReminders({ hasPro: hasProAccess }),
+            widgets.syncHomeWidgets({ hasPro: hasProAccess })
           ]);
         } catch {}
+      };
+
+      // Ao sair da app os widgets recebem o estado final da sessão (treino, corrida ou água registados)
+      const syncWidgetsOnly = () => {
+        import('./platform/nativeWidgets.js')
+          .then(async (m) => {
+            await m.applyWidgetPending();
+            await m.syncHomeWidgets({ hasPro: hasProAccess });
+          })
+          .catch(() => {});
       };
 
       syncNativeReminders();
 
       const onVis = () => {
         if (document.visibilityState === 'visible') syncNativeReminders();
+        else syncWidgetsOnly();
       };
       document.addEventListener('visibilitychange', onVis);
 
@@ -435,6 +454,7 @@ function AppContent() {
           if (cancelled) return;
           const handle = await App.addListener('appStateChange', ({ isActive }) => {
             if (isActive) syncNativeReminders();
+            else syncWidgetsOnly();
           });
           if (cancelled) {
             handle?.remove?.().catch?.(() => {});
@@ -483,7 +503,7 @@ function AppContent() {
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [isPro, user?.user_metadata?.full_name]);
+  }, [isPro, hasProAccess, user?.user_metadata?.full_name]);
 
   const wearableCallbackHandledRef = useRef(false);
 
@@ -693,10 +713,25 @@ function AppContent() {
       if (currentView !== 'dashboard' && currentView !== 'admin') return;
       const { tab = 'dashboard', anchor } = e.detail || {};
       if (currentView === 'admin') setCurrentView('dashboard');
+      consumePendingWidgetTarget();
       setActiveTab(tab);
-      if (anchor) setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450);
+      if (anchor) {
+        // Secções carregadas à parte (ex.: lembretes vindos de um widget) podem ainda não estar no DOM
+        let tries = 0;
+        const scrollToAnchor = () => {
+          const el = document.getElementById(anchor);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else if (++tries < 8) setTimeout(scrollToAnchor, 300);
+        };
+        setTimeout(scrollToAnchor, 450);
+      }
     };
     window.addEventListener('ab:navigate', onNavigate);
+    // Toque num widget com a app fechada: o pedido chegou antes de a árvore montar
+    if (currentView === 'dashboard') {
+      const pending = consumePendingWidgetTarget();
+      if (pending) queueMicrotask(() => onNavigate({ detail: pending }));
+    }
     return () => window.removeEventListener('ab:navigate', onNavigate);
   }, [currentView]);
 
