@@ -11,6 +11,7 @@ import {
   type CatalogExercise
 } from './catalog.ts';
 import { sanitizeMotor, allowedExerciseIds, applyEngine } from './engine.ts';
+import { LANGUAGE_RULE, msg, normalizeLocale, type CoachLocale } from './locale.ts';
 export {
   EXERCISE_CATALOG,
   CATALOG_BY_ID,
@@ -206,7 +207,7 @@ export function validateAndSanitizeCoachResponse(parsed: any) {
 // ==========================================
 // 3. SYSTEM PROMPT DO AB COACH
 // ==========================================
-export const AB_COACH_SYSTEM_PROMPT = `Você é o **AB Coach**, treinador virtual especialista em hipertrofia e biomecânica do app AB Fitness. Fale sempre em português do Brasil, com tom motivador, direto e didático, sem enrolação e sem ser robótico. Respostas curtas: explique o raciocínio biomecânico em poucas linhas.
+export const AB_COACH_SYSTEM_PROMPT = `Você é o **AB Coach**, treinador virtual especialista em hipertrofia e biomecânica do app AB Fitness. {{IDIOMA}} Respostas curtas: explique o raciocínio biomecânico em poucas linhas.
 
 FUNÇÃO
 Montar treinos personalizados e responder dúvidas de treino usando EXCLUSIVAMENTE os exercícios do catálogo fornecido. Nunca invente exercícios nem ids. Se o usuário pedir algo que não existe no catálogo, escolha a alternativa mais próxima e diga isso brevemente.
@@ -343,7 +344,7 @@ export function formatTrainingContext(ctx: any): string {
   return parts.join(' | ');
 }
 
-export function buildCoachSystemInstruction(perfil?: any, trainingContext = '', allowedIds: string[] | null = null): string {
+export function buildCoachSystemInstruction(perfil?: any, trainingContext = '', allowedIds: string[] | null = null, locale: CoachLocale = 'pt-PT'): string {
   const catalogText = formatCatalogForPrompt(allowedIds);
   let perfilContext = '';
 
@@ -401,7 +402,7 @@ export function buildCoachSystemInstruction(perfil?: any, trainingContext = '', 
     perfilContext += `\n\nHISTÓRICO GUARDADO NA CONTA (fonte mais fiável que o resumo do aparelho):\n${trainingContext}`;
   }
 
-  return `${AB_COACH_SYSTEM_PROMPT}${perfilContext}
+  return `${AB_COACH_SYSTEM_PROMPT.replace('{{IDIOMA}}', LANGUAGE_RULE[locale])}${perfilContext}
 
 CATÁLOGO OFICIAL DE EXERCÍCIOS DISPONÍVEIS NO AB FITNESS (id|nome|grupo|porcao|equipamento|tipo):
 ${catalogText}
@@ -440,14 +441,10 @@ function getCorsHeaders(req: Request) {
 
 // Chama uma RPC do PostgREST com o JWT do próprio utilizador (RLS e auth.uid() aplicados)
 /** Mensagem de limite atingido, por tipo de pedido e plano (quota v2, migration 20261221). */
-export function quotaMessage(kind: string, q: any): string {
-  if (kind === "narrative") {
-    return "A análise por IA depois do treino faz parte do PRO.";
-  }
-  if (q?.out_is_pro) {
-    return `Chegaste ao limite diário de ${q.out_limit} conversas com o AB Coach. Volta amanhã.`;
-  }
-  return `Já usaste as ${q?.out_limit ?? 3} conversas desta semana no plano gratuito. Com PRO falas com o AB Coach todos os dias.`;
+export function quotaMessage(kind: string, q: any, locale: CoachLocale = 'pt-PT'): string {
+  if (kind === "narrative") return msg(locale, "quotaNarrative");
+  if (q?.out_is_pro) return msg(locale, "quotaProDaily", { limit: q.out_limit });
+  return msg(locale, "quotaFreeWeekly", { limit: q?.out_limit ?? 3 });
 }
 
 async function callUserRpc(supabaseUrl: string, anonKey: string, authHeader: string, name: string, args: Record<string, unknown> = {}) {
@@ -528,6 +525,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
 
   let quotaConsumed = false;
   let userIsPro = false;
+  let locale: CoachLocale = "pt-PT";
   let quotaRefunded = false;
   let refundSupabaseUrl = "";
   let refundUserId = "";
@@ -584,7 +582,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     }
     if (!body || !Array.isArray(body.messages) || body.messages.length === 0) {
       return new Response(
-        JSON.stringify({ error: "Formato de requisição inválido. 'messages' é obrigatório." }),
+        JSON.stringify({ error: msg(normalizeLocale(body?.locale), "invalidRequest") }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -593,6 +591,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     const rawPerfil = body.perfil && typeof body.perfil === "object" ? body.perfil : null;
     const perfil = sanitizePerfil(rawPerfil);
     const kind = body.kind === "narrative" ? "narrative" : "chat";
+    locale = normalizeLocale(body.locale);
 
     const geminiContents = rawMessages
       .filter((m: any) => m && typeof m.content === "string" && m.content.trim() !== "")
@@ -603,7 +602,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
 
     if (geminiContents.length === 0) {
       return new Response(
-        JSON.stringify({ error: "Nenhuma mensagem válida fornecida." }),
+        JSON.stringify({ error: msg(locale, "noValidMessages") }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -613,7 +612,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       console.error("ERRO: GEMINI_API_KEY não configurada no Supabase Secrets.");
       return new Response(
         JSON.stringify({
-          error: "O serviço de IA está temporariamente indisponível (chave não configurada)."
+          error: msg(locale, "serviceUnavailable")
         }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
@@ -627,14 +626,14 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       return new Response(
         JSON.stringify({
           error: "consent_check_unavailable",
-          mensagem: "Não foi possível validar o consentimento de IA neste momento. Tenta novamente."
+          mensagem: msg(locale, "consentCheckUnavailable")
         }),
         { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "30" } }
       );
     }
     if (consent.data !== true) {
       return new Response(
-        JSON.stringify({ error: "ai_consent_required", mensagem: "Autoriza o envio dos teus dados ao AB Coach para continuar." }),
+        JSON.stringify({ error: "ai_consent_required", mensagem: msg(locale, "consentRequired") }),
         { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -649,7 +648,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
           return new Response(
             JSON.stringify({
               error: "account_suspended",
-              mensagem: "A tua conta encontra-se suspensa e não pode utilizar o AB Coach."
+              mensagem: msg(locale, "suspended")
             }),
             { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
@@ -658,12 +657,12 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
           return new Response(
             JSON.stringify({
               error: "rate_limited",
-              mensagem: "Atingiste o limite de pedidos. O AB Coach permite até 20 interações por hora."
+              mensagem: msg(locale, "rateLimited")
             }),
             { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "300" } }
           );
         }
-        const mensagem = quotaMessage(kind, q);
+        const mensagem = quotaMessage(kind, q, locale);
         return new Response(
           JSON.stringify({ error: "quota_exceeded", mensagem, limit: q.out_limit, used: q.out_used, isPro: Boolean(q.out_is_pro) }),
           { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -676,7 +675,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     } else {
       console.error(`Quota do AB Coach indisponível (status ${quota.status}); pedido recusado.`);
       return new Response(
-        JSON.stringify({ error: "quota_unavailable", mensagem: "O AB Coach está indisponível por instantes. Tenta de novo daqui a pouco." }),
+        JSON.stringify({ error: "quota_unavailable", mensagem: msg(locale, "quotaUnavailable") }),
         { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "30" } }
       );
     }
@@ -694,7 +693,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     const model = Deno.env.get("GEMINI_MODEL") || "gemini-2.5-flash-lite";
     // Ids permitidos pelo motor (equipamento, lesões, nível): filtram o catálogo do prompt e entram como enum do schema
     const allowedIds = perfil?.motor ? allowedExerciseIds(perfil.motor) : null;
-    const systemInstructionText = buildCoachSystemInstruction(perfil, trainingContext, allowedIds);
+    const systemInstructionText = buildCoachSystemInstruction(perfil, trainingContext, allowedIds, locale);
     const schemaWithAllowedIds = (ids: string[] | null) => {
       if (!ids?.length) return GEMINI_RESPONSE_SCHEMA;
       const schema = JSON.parse(JSON.stringify(GEMINI_RESPONSE_SCHEMA));
@@ -754,7 +753,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       await safeRefund();
       return new Response(
         JSON.stringify({
-          mensagem: "O AB Coach demorou demasiado a responder. Tenta de novo; esta mensagem não conta para o teu limite.",
+          mensagem: msg(locale, "timeout"),
           treino: null
         }),
         { status: 504, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -768,7 +767,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
         return new Response(
           JSON.stringify({
             error: "provider_busy",
-            mensagem: "O AB Coach está com elevada procura neste momento. Aguarda alguns segundos e tenta novamente.",
+            mensagem: msg(locale, "providerBusy"),
             treino: null
           }),
           { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -778,7 +777,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       console.error(`Erro na API do Gemini: HTTP ${status}`);
       return new Response(
         JSON.stringify({
-          mensagem: "Não foi possível conectar ao motor de IA no momento. Tente novamente em instantes.",
+          mensagem: msg(locale, "providerError"),
           treino: null
         }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -792,7 +791,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       await safeRefund();
       return new Response(
         JSON.stringify({
-          mensagem: "Desculpe, não consegui estruturar uma resposta no momento. Pode reformular sua dúvida?",
+          mensagem: msg(locale, "emptyReply"),
           treino: null
         }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -807,7 +806,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       await safeRefund();
       return new Response(
         JSON.stringify({
-          mensagem: "Recebi a resposta, mas o formato foi inconsistente. Por favor, tente novamente.",
+          mensagem: msg(locale, "badFormat"),
           treino: null
         }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -820,7 +819,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
       await safeRefund();
       return new Response(
         JSON.stringify({
-          mensagem: "Não foi possível validar o treino com precisão biomecânica. Tenta novamente; esta mensagem não conta para o teu limite.",
+          mensagem: msg(locale, "validationFailed"),
           treino: null
         }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -829,11 +828,11 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
 
     // Motor de prescrição: exercícios permitidos, séries/reps/descanso/RIR e validação da sessão
     if (validation.data?.treino && perfil?.motor) {
-      const engine = applyEngine(validation.data.treino, perfil.motor);
+      const engine = applyEngine(validation.data.treino, perfil.motor, locale);
       if (engine.treino.exercicios.length >= 2) {
         validation.data.treino = engine.treino;
         if (engine.ajustes.length) {
-          const nota = `Ajustes do motor AB Fitness: ${engine.ajustes.join('; ')}.`;
+          const nota = msg(locale, "engineNote", { list: engine.ajustes.join('; ') });
           validation.data.treino.observacoes = [validation.data.treino.observacoes, nota].filter(Boolean).join(' ');
         }
       }
@@ -849,7 +848,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
           ...validation.data,
           treino: null,
           limit: "extra_workouts",
-          mensagem: `Já geraste os ${g.out_limit} treinos extra deste mês no plano gratuito. O teu plano semanal continua disponível; com PRO geras treinos sempre que precisares.`
+          mensagem: msg(locale, "extraWorkoutsLimit", { limit: g.out_limit })
         };
       }
     }
@@ -863,7 +862,7 @@ if (typeof Deno !== "undefined") Deno.serve(async (req: Request) => {
     await safeRefund();
     return new Response(
       JSON.stringify({
-        mensagem: "Ocorreu um erro inesperado no processamento da sua solicitação.",
+        mensagem: msg(locale, "unexpected"),
         treino: null
       }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

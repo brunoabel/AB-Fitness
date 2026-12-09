@@ -9,6 +9,7 @@
 
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { ensureServerAiConsent, hasAiConsent } from '../../utils/aiConsent.js';
+import { tr, currentLocale } from '../../i18n/tr.js';
 
 /**
  * Analisa a sessão concluída face ao histórico anterior para produzir factos matemáticos exatos
@@ -38,7 +39,7 @@ export function buildWorkoutInsights(currentSession, history = []) {
       if (diffPct !== 0) {
         facts.highlights.push({
           type: diffPct > 0 ? 'volume_increase' : 'volume_decrease',
-          text: `Volume de Carga: ${diffPct > 0 ? `+${diffPct}%` : `${diffPct}%`} face à média anterior`
+          text: tr('coach:coachInsightsService.volumeDeCargaFace', { value: diffPct > 0 ? `+${diffPct}%` : `${diffPct}%` })
         });
       }
     }
@@ -63,7 +64,7 @@ export function buildWorkoutInsights(currentSession, history = []) {
       });
       facts.highlights.push({
         type: 'double_progression',
-        text: `Sobrecarga pronta: atingiste ${maxRepsSet.reps} reps com ${maxRepsSet.weight}kg. Sobe a carga no próximo treino!`
+        text: tr('coach:coachInsightsService.sobrecargaProntaAtingisteReps', { reps: maxRepsSet.reps, weight: maxRepsSet.weight })
       });
     }
   }
@@ -104,7 +105,8 @@ export async function fetchCoachNarrative(facts, workoutTitle = 'Treino', { ai =
         }],
         perfil: null,
         // Conta na quota de análises pós-treino, não na das conversas
-        kind: 'narrative'
+        kind: 'narrative',
+        locale: currentLocale()
       },
       signal: controller.signal
     });
@@ -126,10 +128,10 @@ export async function fetchCoachNarrative(facts, workoutTitle = 'Treino', { ai =
  */
 function getFallbackNarrative(facts) {
   if (facts.volumeDiffPct && facts.volumeDiffPct > 5) {
-    return `Excelente sessão. Volume de treino aumentou ${facts.volumeDiffPct}% face à tua média anterior. Mantém a hidratação e recuperação muscular.`;
+    return tr('coach:coachInsightsService.excelenteSessaoVolumeDe', { volumeDiffPct: facts.volumeDiffPct });
   }
   if (facts.doubleProgressionReady && facts.doubleProgressionReady.length > 0) {
-    return `Sessão produtiva. Estás pronto para sobrecarga progressiva com subida de carga na tua próxima oportunidade.`;
+    return tr('coach:coachInsightsService.sessaoProdutivaEstasPronto');
   }
-  return `Treino executado com consistência técnica. Dados registados com precisão no teu histórico de atleta.`;
+  return tr('coach:coachInsightsService.treinoExecutadoComConsistencia');
 }

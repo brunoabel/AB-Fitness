@@ -1,0 +1,166 @@
+{
+  "modal": {
+    "conversaReiniciada": "Chat restarted.",
+    "aquiEstaATua": "Here's your biomechanical prescription:",
+    "atingisteOLimiteDe": "You've hit the AB Coach message limit.",
+    "naoFoiPossivelLigar": "Couldn't reach AB Coach. Try again.",
+    "oAbCoachCom": "AB Coach's AI needs you to be signed in to your AB Fitness account to create personal workouts.",
+    "treinoGuardadoComSucesso": "Workout saved to \"Create Workout\"!",
+    "treinoAssociadoANo": "Workout added to {{dayLabel}} in your schedule!",
+    "exercicioSubstituidoPor": "Exercise swapped for {{nome}}!",
+    "prescricaoBiomecanicaOficialAb": "Official AB Fitness biomechanical prescription",
+    "cartaoDeTreinoGerado": "Workout card created!",
+    "naoFoiPossivelPartilhar": "Couldn't share the card right now.",
+    "abCoachIa": "AB Coach AI",
+    "abCoachC0Ia": "AB Coach <c0> AI </c0>",
+    "consultoriaBiomecanicaPrescricao": "Biomechanics & Prescription",
+    "limparConversa": "Clear chat",
+    "confirmarLimparConversa": "Confirm clear chat",
+    "confirmarLimpar": "Clear chat?",
+    "fechar": "Close",
+    "aLerOTeu": "Reading your history...",
+    "aMontarOTreino": "Building your workout...",
+    "quasePronto": "Almost ready...",
+    "autorizarAbCoach": "Allow AB Coach",
+    "oAbCoachResponde": "AB Coach replies with help from a third-party AI service: <c0>{{aI_CONSENT_PROVIDER}}</c0>. To do that we send your message and a summary of your training (goals, loads, recent workouts, injuries and pain you reported, fatigue, check-ins and readiness from devices you connected, such as sleep and heart rate). We don't send your name or email. You can withdraw this permission in Menu > Account and security.",
+    "autorizarEEnviar": "Allow and send",
+    "agoraNao": "Not now",
+    "iniciaSessaoParaConsultares": "Sign in to use AB Coach with AI.",
+    "entrar": "Sign in",
+    "restamDeConversasEsta": "{{value}} of {{chat_limit}} chats left this week on the free plan.",
+    "usasteAsConversasDesta": "You've used this week's chats. They're back on Monday, or talk every day with PRO.",
+    "pedeUmTreinoEspecifico": "Ask for a specific workout (e.g. lower chest, 35 min, shoulder pain)...",
+    "enviarMensagem": "Send message"
+  },
+  "coachChatMessage": {
+    "iniciarSessaoNoAb": "Sign in to AB Fitness",
+    "verOAbFitness": "See AB Fitness PRO",
+    "tentarDeNovo": "Try again"
+  },
+  "coachIntro": {
+    "abCoach": "AB Coach",
+    "comoPossoEstruturarO": "How can I structure your workout today?",
+    "prescrevoSessoesComFoco": "I prescribe sessions with a specific anatomical focus (vastus medialis, lower chest, rear delts), adapted to discomfort and short on time.",
+    "exemplosDePedidos": "Example requests:"
+  },
+  "prescribedWorkoutCard": {
+    "seg": "Mon",
+    "ter": "Tue",
+    "qua": "Wed",
+    "qui": "Thu",
+    "sex": "Fri",
+    "sab": "Sat",
+    "dom": "Sun",
+    "prescricaoDoTreinador": "Coach's Prescription",
+    "foco": "Focus: {{foco}}",
+    "min": "{{duracao_min}} min",
+    "exercicios": "{{length}} Exercises",
+    "menos": "Less",
+    "verDetalhes": "See Details",
+    "substituirPorExercicioBiomecanicamente": "Swap for a biomechanically equivalent exercise",
+    "seriesReps": "{{series}} sets × {{reps}} reps",
+    "sDescanso": "{{descanso_seg}}s rest",
+    "substitutosEquivalentes": "Equivalent Swaps:",
+    "fechar": "Close",
+    "naoExistemAlternativasBiomecanicas": "There are no biomechanical alternatives in the catalog for this movement pattern.",
+    "isolado": "Isolation",
+    "substituir": "Swap",
+    "iniciarTreinoAgora": "Start Workout Now",
+    "guardadoComSucesso": "Saved",
+    "guardarNosMeusTreinos": "Save to My Workouts",
+    "aGerar": "Creating...",
+    "partilhar": "Share",
+    "associadoAAlterar": "Added to {{scheduledDayLabel}} (change)",
+    "fecharSeletorDeDia": "Close Day Picker",
+    "aplicarNoCronogramaSemanal": "Add to Weekly Schedule",
+    "aplicarEmQueDia": "Which day of the week?"
+  },
+  "sessionCheckin": {
+    "muitoLeve": "Very easy",
+    "leve": "Easy",
+    "noPonto": "Just right",
+    "pesado": "Hard",
+    "demais": "Too much",
+    "maisCarga": "More load",
+    "menosVolume": "Less volume",
+    "treinoMaisCurto": "Shorter workout",
+    "trocarExercicios": "Swap exercises",
+    "maisFocoNumMusculo": "More focus on one muscle",
+    "maisDescanso": "More rest",
+    "anoteiODesconfortoEm": "Noted the discomfort in {{value}}. Open AB Coach and ask for alternatives: it already knows and avoids exercises that load that area.",
+    "estasAFicarMais": "You're getting stronger. Next session add 2.5 to 5% on your main lifts and keep your technique.",
+    "puxasteDemaisNaProxima": "You pushed too hard. Next session drop one set on the heaviest lifts and make sure you rest between workouts.",
+    "treinoExigenteBomSinal": "A demanding workout, a good sign. Keep the same loads next session and focus on hitting every rep with clean technique.",
+    "registadoQuandoPediresUm": "Logged. When you ask AB Coach for a workout, it'll take this into account.",
+    "treinoNoPontoE": "Spot-on workout. This is exactly where progress happens: keep it up.",
+    "comoFoiOTreino": "How the workout went",
+    "abCoachRegistado": "AB Coach · Logged",
+    "obrigadoAnoteiTudo": "Thanks, I've noted everything.",
+    "abCoachCheckIn": "AB Coach · Quick check-in",
+    "comoFoiOTreino2": "How was the workout?",
+    "aCada3Sessoes": "Every 3 sessions I do this quick check-in to fine-tune your plan.",
+    "comoSentisteACarga": "How did the load feel?",
+    "cargaPercebida": "Perceived load",
+    "sentisteAlgumDesconforto": "Did you feel any discomfort?",
+    "nenhum": "None",
+    "oQueMudariasNo": "What would you change in the workout?",
+    "queresDizerMaisAlguma": "Anything else you'd like to say?",
+    "opcional": "Optional",
+    "voltarAoPainel": "Back to dashboard",
+    "agoraNao": "Not now",
+    "enviarAoCoach": "Send to coach",
+    "escolheACarga": "Choose the load",
+    "pain": {
+      "ombro": "Shoulder",
+      "lombar": "Lower back",
+      "joelho": "Knee",
+      "punhoCotovelo": "Wrist / elbow",
+      "anca": "Hip"
+    }
+  },
+  "coachService": {
+    "servidorNaoConfiguradoPor": "Server not configured. Please check the Supabase connection.",
+    "tensDeIniciarSessao": "You need to sign in to your account to talk to AB Coach.",
+    "oMotorDeIa": "The AI engine is briefly unavailable. Please try again in a moment.",
+    "oAbCoachDemorou": "AB Coach took too long to reply (weak connection?). Try again; your workout wasn't affected.",
+    "chegasteAoLimiteDiario": "You've reached AB Coach's daily limit.",
+    "aTuaSessaoExpirou": "Your session expired or isn't signed in. Please sign in again.",
+    "oAbCoachEsta": "AB Coach is very busy right now. Wait a few seconds and try again.",
+    "atingisteOLimiteTemporario": "You've hit the temporary hourly request limit (20/hour). Wait a moment.",
+    "oMotorDeIa2": "Google's AI engine is temporarily very busy. Wait a few seconds and try again.",
+    "aRespostaRecebidaTeve": "The reply came back with a formatting problem. Try rephrasing your question."
+  },
+  "coachInsightsService": {
+    "volumeDeCargaFace": "Load Volume: {{value}} vs your previous average",
+    "sobrecargaProntaAtingisteReps": "Ready to progress: you hit {{reps}} reps with {{weight}}kg. Add load next workout!",
+    "excelenteSessaoVolumeDe": "Great session. Training volume rose {{volumeDiffPct}}% vs your previous average. Keep up your hydration and muscle recovery.",
+    "sessaoProdutivaEstasPronto": "Productive session. You're ready for progressive overload with more load next time.",
+    "treinoExecutadoComConsistencia": "Workout done with consistent technique. Data logged accurately in your athlete history."
+  },
+  "chips": {
+    "quads": {
+      "label": "Quad focus",
+      "prompt": "Build a workout with full emphasis on quads and vastus medialis, prioritizing squats and leg press with a controlled tempo."
+    },
+    "chest_low": {
+      "label": "Lower chest and triceps",
+      "prompt": "I want a workout focused on the lower chest and triceps. Highlight decline variations and dips."
+    },
+    "shoulder_pain": {
+      "label": "Sensitive shoulder: no barbell",
+      "prompt": "My shoulder feels uncomfortable on the barbell bench press. Build a safe chest and shoulder workout with dumbbells and cables."
+    },
+    "quick": {
+      "label": "Quick 35-min session",
+      "prompt": "I only have 35 minutes today. Build a highly efficient workout focused on the big compound lifts."
+    },
+    "vtaper": {
+      "label": "V-taper back and rear delts",
+      "prompt": "Build a back workout focused on lat width (V-taper) and rear delts."
+    },
+    "glutes_hams": {
+      "label": "Glutes and hamstrings",
+      "prompt": "Build a posterior chain and glute workout, with emphasis on hip thrusts and Romanian Deadlift variations."
+    }
+  }
+}

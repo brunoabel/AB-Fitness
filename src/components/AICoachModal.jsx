@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { Trans } from 'react-i18next';
 import { AnimatePresence } from 'motion/react';
 import { RotateCcw, Send, X } from 'lucide-react';
 import CoachAvatar from './coach/CoachAvatar';
@@ -16,6 +17,7 @@ import { hasAiConsent, setAiConsent, AI_CONSENT_PROVIDER } from '../utils/aiCons
 
 const STORAGE_CHAT_KEY = 'ab_fitness_coach_chat_v1';
 import { trackFunnel } from '../services/funnelEvents';
+import { tr } from '../i18n/tr.js';
 const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
 
 export default function AICoachModal({
@@ -124,7 +126,7 @@ export default function AICoachModal({
     setConfirmClearChat(false);
     setMessages([]);
     localStorage.removeItem(STORAGE_CHAT_KEY);
-    showToast('Conversa reiniciada.');
+    showToast(tr('coach:modal.conversaReiniciada'));
   };
 
   const handleSend = async (textToSend, baseMessages = messages, { consented = aiConsent } = {}) => {
@@ -152,7 +154,7 @@ export default function AICoachModal({
         ...prev,
         {
           role: 'assistant',
-          content: response.mensagem || 'Aqui está a tua prescrição biomecânica:',
+          content: response.mensagem || tr('coach:modal.aquiEstaATua'),
           treino: response.treino || null,
           ...(response.limit === 'extra_workouts' ? { isQuotaError: true, quotaIsPro: false, quotaReason: 'extra_workouts' } : {}),
           timestamp: new Date().toISOString()
@@ -167,15 +169,15 @@ export default function AICoachModal({
       if (isQuotaError && !err.isPro) trackFunnel('limit_hit', { reason: 'coach_limit' });
       const isAuthError = !isQuotaError && (rawError.includes('conectado') || rawError.includes('login') || rawError.includes('sessão'));
       const errorText = isQuotaError
-        ? rawError || 'Atingiste o limite de mensagens do AB Coach.'
-        : friendlyError(err, 'Não foi possível ligar ao AB Coach. Tenta de novo.');
+        ? rawError || tr('coach:modal.atingisteOLimiteDe')
+        : friendlyError(err, tr('coach:modal.naoFoiPossivelLigar'));
 
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
           content: isAuthError
-            ? 'O AB Coach com Inteligência Artificial requer que tenhas sessão iniciada na tua conta AB Fitness para gerar treinos exclusivos.'
+            ? tr('coach:modal.oAbCoachCom')
             : errorText,
           isError: true,
           isAuthError,
@@ -218,7 +220,7 @@ export default function AICoachModal({
     if (appWorkout) {
       saveCustomWorkout(appWorkout);
       setSavedWorkouts((prev) => ({ ...prev, [msgIndex]: true }));
-      showToast('Treino guardado com sucesso na secção "Criar Treino"!');
+      showToast(tr('coach:modal.treinoGuardadoComSucesso'));
     }
   };
 
@@ -229,7 +231,7 @@ export default function AICoachModal({
     onSaveToSchedule(dayNumber, appWorkout);
     setScheduledWorkouts((prev) => ({ ...prev, [msgIndex]: dayLabel }));
     setShowDayPickerIndex(null);
-    showToast(`Treino associado a ${dayLabel} no cronograma!`);
+    showToast(tr('coach:modal.treinoAssociadoANo', { dayLabel: dayLabel }));
   };
 
   const toggleCardExpansion = (msgIndex) => {
@@ -268,7 +270,7 @@ export default function AICoachModal({
     });
 
     setActiveSwap(null);
-    showToast(`Exercício substituído por ${newEx.nome}!`);
+    showToast(tr('coach:modal.exercicioSubstituidoPor', { nome: newEx.nome }));
   };
 
   const handleShareCard = async (treinoIA) => {
@@ -283,12 +285,12 @@ export default function AICoachModal({
         workout: treinoIA,
         athleteName,
         dateStr: new Date().toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' }),
-        coachNote: treinoIA.observacoes || 'Prescrição biomecânica oficial AB Fitness'
+        coachNote: treinoIA.observacoes || tr('coach:modal.prescricaoBiomecanicaOficialAb')
       });
-      showToast('Cartão de treino gerado com sucesso!');
+      showToast(tr('coach:modal.cartaoDeTreinoGerado'));
     } catch (err) {
       console.warn('Erro ao partilhar:', err);
-      showToast('Não foi possível partilhar o cartão no momento.');
+      showToast(tr('coach:modal.naoFoiPossivelPartilhar'));
     } finally {
       setIsSharing(false);
     }
@@ -300,7 +302,7 @@ export default function AICoachModal({
         <ModalBackdrop key="modal" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4">
           <ModalPanel
             onClose={onClose}
-            ariaLabel="AB Coach IA"
+            ariaLabel={tr('coach:modal.abCoachIa')}
             className="w-full sm:max-w-2xl bg-app rounded-t-3xl sm:rounded-2xl overflow-hidden border border-white/[0.08] flex flex-col h-[min(94dvh,calc(100dvh-env(safe-area-inset-top,0px)-12px))] sm:h-[86dvh]"
             onClick={(e) => e.stopPropagation()}
           >
@@ -309,13 +311,10 @@ export default function AICoachModal({
                 <CoachAvatar size={40} alt="" />
                 <div>
                   <h2 className="text-sm font-bold tracking-tight text-zinc-50 flex items-center gap-1.5">
-                    AB Coach
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover">
-                      IA
-                    </span>
+                    <Trans i18nKey="coach:modal.abCoachC0Ia" components={{ c0: <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-accent/60 text-white border border-accent-hover" /> }} />
                   </h2>
                   <p className="text-[11px] text-zinc-400 font-normal">
-                    Consultoria Biomecânica & Prescrição
+                    {tr('coach:modal.consultoriaBiomecanicaPrescricao')}
                   </p>
                 </div>
               </div>
@@ -325,15 +324,15 @@ export default function AICoachModal({
                   <button
                     type="button"
                     onClick={handleClearHistory}
-                    title="Limpar conversa"
-                    aria-label={confirmClearChat ? 'Confirmar limpar conversa' : 'Limpar conversa'}
+                    title={tr('coach:modal.limparConversa')}
+                    aria-label={confirmClearChat ? tr('coach:modal.confirmarLimparConversa') : tr('coach:modal.limparConversa')}
                     className={`tap-44 p-2 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                       confirmClearChat
                         ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300'
                         : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06]'
                     }`}
                   >
-                    {confirmClearChat ? 'Confirmar limpar?' : <RotateCcw className="w-4 h-4 stroke-[1.8]" aria-hidden="true" />}
+                    {confirmClearChat ? tr('coach:modal.confirmarLimpar') : <RotateCcw className="w-4 h-4 stroke-[1.8]" aria-hidden="true" />}
                   </button>
                 )}
 
@@ -343,8 +342,8 @@ export default function AICoachModal({
                     triggerHaptic(10);
                     onClose();
                   }}
-                  title="Fechar"
-                  aria-label="Fechar"
+                  title={tr('coach:modal.fechar')}
+                  aria-label={tr('coach:modal.fechar')}
                   className="tap-44 p-2 rounded-full text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5 stroke-[1.8]" aria-hidden="true" />
@@ -399,9 +398,9 @@ export default function AICoachModal({
                       <span className="w-1.5 h-1.5 rounded-full bg-white" />
                     </div>
                     <span className="text-zinc-200 font-medium tracking-tight">
-                      {loadingStep === 0 && 'A ler o teu histórico...'}
-                      {loadingStep === 1 && 'A montar o treino...'}
-                      {loadingStep === 2 && 'Quase pronto...'}
+                      {loadingStep === 0 && tr('coach:modal.aLerOTeu')}
+                      {loadingStep === 1 && tr('coach:modal.aMontarOTreino')}
+                      {loadingStep === 2 && tr('coach:modal.quasePronto')}
                     </span>
                   </div>
                 </div>
@@ -412,11 +411,9 @@ export default function AICoachModal({
 
             <div className="p-3 pb-[calc(env(safe-area-inset-bottom,0px)+12px)] sm:pb-3 bg-app border-t border-white/[0.06]">
               {pendingConsentText !== null && (
-                <div role="dialog" aria-label="Autorizar AB Coach" className="mb-2.5 p-3.5 rounded-2xl bg-surface border border-white/[0.08] space-y-2.5 text-xs">
+                <div role="dialog" aria-label={tr('coach:modal.autorizarAbCoach')} className="mb-2.5 p-3.5 rounded-2xl bg-surface border border-white/[0.08] space-y-2.5 text-xs">
                   <p className="text-zinc-200 leading-relaxed">
-                    O AB Coach responde com a ajuda de um serviço de IA de terceiros: <strong className="text-white">{AI_CONSENT_PROVIDER}</strong>.
-                    Para isso enviamos a tua mensagem e um resumo do teu treino (objetivos, cargas, treinos recentes, lesões e dores que indicaste, fadiga, check-ins e a prontidão dos dispositivos que ligaste, como sono e frequência cardíaca).
-                    Não enviamos o teu nome nem o teu e-mail. Podes retirar esta autorização em Menu &gt; Conta e segurança.
+                    <Trans i18nKey="coach:modal.oAbCoachResponde" values={{ aI_CONSENT_PROVIDER: AI_CONSENT_PROVIDER }} components={{ c0: <strong className="text-white" /> }} />
                   </p>
                   <div className="flex gap-2">
                     <button
@@ -430,14 +427,14 @@ export default function AICoachModal({
                       }}
                       className="flex-1 min-h-[44px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[12px] cursor-pointer"
                     >
-                      Autorizar e enviar
+                      {tr('coach:modal.autorizarEEnviar')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setPendingConsentText(null)}
                       className="min-h-[44px] px-4 rounded-full text-zinc-400 hover:text-white text-[12px] cursor-pointer"
                     >
-                      Agora não
+                      {tr('coach:modal.agoraNao')}
                     </button>
                   </div>
                 </div>
@@ -445,7 +442,7 @@ export default function AICoachModal({
               {(!user || isGuest) && (
                 <div className="mb-2.5 p-2.5 px-3.5 rounded-2xl bg-surface border border-white/[0.08] flex items-center justify-between gap-2 text-xs">
                   <span className="text-zinc-300">
-                    Inicia sessão para consultares o AB Coach com IA.
+                    {tr('coach:modal.iniciaSessaoParaConsultares')}
                   </span>
                   <button
                     type="button"
@@ -455,15 +452,15 @@ export default function AICoachModal({
                     }}
                     className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-xs shrink-0 transition-colors cursor-pointer"
                   >
-                    Entrar
+                    {tr('coach:modal.entrar')}
                   </button>
                 </div>
               )}
               {usage && Number(usage.chat_limit) > 0 && (
                 <p className="mb-2 text-[11px] text-zinc-400 text-center tabular-nums">
                   {Math.max(0, usage.chat_limit - usage.chat_used) > 0
-                    ? `Restam ${Math.max(0, usage.chat_limit - usage.chat_used)} de ${usage.chat_limit} conversas esta semana no plano gratuito.`
-                    : 'Usaste as conversas desta semana. Voltam na segunda-feira, ou fala todos os dias com o PRO.'}
+                    ? tr('coach:modal.restamDeConversasEsta', { value: Math.max(0, usage.chat_limit - usage.chat_used), chat_limit: usage.chat_limit })
+                    : tr('coach:modal.usasteAsConversasDesta')}
                 </p>
               )}
               <form
@@ -478,7 +475,7 @@ export default function AICoachModal({
                   type="text"
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
-                  placeholder="Pede um treino específico (ex.: peitoral inferior, 35 min, dor no ombro)..."
+                  placeholder={tr('coach:modal.pedeUmTreinoEspecifico')}
                   disabled={isLoading}
                   className="flex-1 bg-surface border border-white/[0.08] focus:border-accent-hover rounded-full px-4 py-2.5 text-base sm:text-sm text-zinc-100 placeholder-zinc-400 outline-none transition-colors min-h-[44px]"
                 />
@@ -486,7 +483,7 @@ export default function AICoachModal({
                 <button
                   type="submit"
                   disabled={!inputText.trim() || isLoading}
-                  aria-label="Enviar mensagem"
+                  aria-label={tr('coach:modal.enviarMensagem')}
                   className={`p-2.5 rounded-full font-semibold flex items-center justify-center transition-colors border min-h-[44px] min-w-[44px] ${
                     inputText.trim() && !isLoading
                       ? 'bg-accent border-accent-hover text-white hover:bg-accent-hover active:scale-95 cursor-pointer'

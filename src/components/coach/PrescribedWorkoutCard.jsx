@@ -13,15 +13,16 @@ import {
 } from 'lucide-react';
 import { getBiomechanicalSubstitutes } from '../../services/abCoach/catalog';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 const WEEKDAYS = [
-  { day: 1, label: 'Seg' },
-  { day: 2, label: 'Ter' },
-  { day: 3, label: 'Qua' },
-  { day: 4, label: 'Qui' },
-  { day: 5, label: 'Sex' },
-  { day: 6, label: 'Sáb' },
-  { day: 0, label: 'Dom' }
+  { day: 1, label: tr('coach:prescribedWorkoutCard.seg') },
+  { day: 2, label: tr('coach:prescribedWorkoutCard.ter') },
+  { day: 3, label: tr('coach:prescribedWorkoutCard.qua') },
+  { day: 4, label: tr('coach:prescribedWorkoutCard.qui') },
+  { day: 5, label: tr('coach:prescribedWorkoutCard.sex') },
+  { day: 6, label: tr('coach:prescribedWorkoutCard.sab') },
+  { day: 0, label: tr('coach:prescribedWorkoutCard.dom') }
 ];
 
 /** Cartão de treino prescrito pelo AB Coach com substituição biomecânica inline e ações rápidas. */
@@ -54,19 +55,19 @@ export default function PrescribedWorkoutCard({
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 mb-1">
-            Prescrição do Treinador
+            {tr('coach:prescribedWorkoutCard.prescricaoDoTreinador')}
           </p>
           <h4 className="text-sm font-bold text-zinc-50 leading-tight">
             {workout.nome}
           </h4>
           <p className="text-xs text-zinc-400 font-medium mt-0.5">
-            Foco: {workout.foco}
+            {tr('coach:prescribedWorkoutCard.foco', { foco: workout.foco })}
           </p>
         </div>
 
         <div className="flex items-center gap-1 text-[11px] font-semibold text-zinc-300 shrink-0 tabular-nums">
           <Clock className="w-3.5 h-3.5 text-zinc-500" />
-          <span>{workout.duracao_min} min</span>
+          <span>{tr('coach:prescribedWorkoutCard.min', { duracao_min: workout.duracao_min })}</span>
         </div>
       </div>
 
@@ -79,16 +80,16 @@ export default function PrescribedWorkoutCard({
 
       <div className="space-y-1.5 pt-1">
         <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-400 px-1 uppercase tracking-wider">
-          <span>{exercises.length} Exercícios</span>
+          <span>{tr('coach:prescribedWorkoutCard.exercicios', { length: exercises.length })}</span>
           <button
             type="button"
             onClick={() => onToggleExpand(msgIndex)}
             className="text-zinc-300 hover:underline flex items-center gap-0.5 text-[11px] cursor-pointer"
           >
             {isExpanded ? (
-              <>Menos <ChevronUp className="w-3 h-3 stroke-[2]" /></>
+              <>{tr('coach:prescribedWorkoutCard.menos')} <ChevronUp className="w-3 h-3 stroke-[2]" /></>
             ) : (
-              <>Ver Detalhes <ChevronDown className="w-3 h-3 stroke-[2]" /></>
+              <>{tr('coach:prescribedWorkoutCard.verDetalhes')} <ChevronDown className="w-3 h-3 stroke-[2]" /></>
             )}
           </button>
         </div>
@@ -132,7 +133,7 @@ export default function PrescribedWorkoutCard({
                         triggerHaptic(10);
                         onToggleSwap(isThisSwapping ? null : { msgIndex, exIndex: exIdx, exercise: ex });
                       }}
-                      title="Substituir por exercício biomecanicamente equivalente"
+                      title={tr('coach:prescribedWorkoutCard.substituirPorExercicioBiomecanicamente')}
                       className={`tap-44 p-1.5 rounded-lg border transition-all cursor-pointer ${
                         isThisSwapping
                           ? 'bg-accent/70 text-white border-accent-hover'
@@ -146,10 +147,10 @@ export default function PrescribedWorkoutCard({
 
                 <div className="flex items-center gap-3 mt-1 text-[11px] text-zinc-400 pl-6 tabular-nums">
                   <span className="font-semibold text-zinc-200">
-                    {ex.series} séries × {ex.reps} reps
+                    {tr('coach:prescribedWorkoutCard.seriesReps', { series: ex.series, reps: ex.reps })}
                   </span>
                   <span>·</span>
-                  <span>{ex.descanso_seg}s descanso</span>
+                  <span>{tr('coach:prescribedWorkoutCard.sDescanso', { descanso_seg: ex.descanso_seg })}</span>
                 </div>
 
                 {isThisSwapping && (
@@ -160,20 +161,20 @@ export default function PrescribedWorkoutCard({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-200">
                         <RefreshCw className="w-3 h-3 stroke-[2]" />
-                        <span>Substitutos Equivalentes:</span>
+                        <span>{tr('coach:prescribedWorkoutCard.substitutosEquivalentes')}</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => onToggleSwap(null)}
                         className="text-[11px] text-zinc-400 hover:text-zinc-200 px-1 py-0.5 rounded cursor-pointer"
                       >
-                        Fechar
+                        {tr('coach:prescribedWorkoutCard.fechar')}
                       </button>
                     </div>
 
                     {substitutes.length === 0 ? (
                       <p className="text-[11px] text-zinc-400 italic py-1">
-                        Não existem alternativas biomecânicas no catálogo para este perfil de movimento.
+                        {tr('coach:prescribedWorkoutCard.naoExistemAlternativasBiomecanicas')}
                       </p>
                     ) : (
                       <div className="divide-y divide-white/[0.06]">
@@ -184,7 +185,7 @@ export default function PrescribedWorkoutCard({
                                 {sub.nome}
                               </h5>
                               <p className="text-[11px] text-zinc-400">
-                                {sub.porcao || sub.grupo} · {sub.mecanica || 'Isolado'}
+                                {sub.porcao || sub.grupo} · {sub.mecanica || tr('coach:prescribedWorkoutCard.isolado')}
                               </p>
                             </div>
 
@@ -193,7 +194,7 @@ export default function PrescribedWorkoutCard({
                               onClick={() => onSwapExercise(msgIndex, exIdx, sub)}
                               className="px-2.5 py-1 rounded-lg bg-primary text-app text-[11px] font-semibold hover:opacity-90 active:scale-95 transition-all cursor-pointer"
                             >
-                              Substituir
+                              {tr('coach:prescribedWorkoutCard.substituir')}
                             </button>
                           </div>
                         ))}
@@ -216,7 +217,7 @@ export default function PrescribedWorkoutCard({
             className="w-full py-2.5 px-3 rounded-lg bg-primary text-app hover:bg-primary-hover font-semibold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer min-h-[40px]"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
-            <span>Iniciar Treino Agora</span>
+            <span>{tr('coach:prescribedWorkoutCard.iniciarTreinoAgora')}</span>
           </button>
 
           <button
@@ -232,12 +233,12 @@ export default function PrescribedWorkoutCard({
             {isSaved ? (
               <>
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Guardado com Sucesso</span>
+                <span>{tr('coach:prescribedWorkoutCard.guardadoComSucesso')}</span>
               </>
             ) : (
               <>
                 <Bookmark className="w-3.5 h-3.5 stroke-[1.8]" />
-                <span>Guardar nos Meus Treinos</span>
+                <span>{tr('coach:prescribedWorkoutCard.guardarNosMeusTreinos')}</span>
               </>
             )}
           </button>
@@ -250,7 +251,7 @@ export default function PrescribedWorkoutCard({
           className="w-full py-2 px-3 rounded-lg text-zinc-300 hover:text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px]"
         >
           <Share2 className="w-3.5 h-3.5 stroke-[1.8]" />
-          <span>{isSharing ? 'A gerar...' : 'Partilhar'}</span>
+          <span>{isSharing ? tr('coach:prescribedWorkoutCard.aGerar') : tr('coach:prescribedWorkoutCard.partilhar')}</span>
         </button>
 
         {canSchedule && (
@@ -266,15 +267,15 @@ export default function PrescribedWorkoutCard({
               <Calendar className="w-3.5 h-3.5 stroke-[1.8]" />
               <span>
                 {scheduledDayLabel
-                  ? `Associado a ${scheduledDayLabel} (alterar)`
-                  : (showDayPicker ? 'Fechar Seletor de Dia' : 'Aplicar no Cronograma Semanal')}
+                  ? tr('coach:prescribedWorkoutCard.associadoAAlterar', { scheduledDayLabel: scheduledDayLabel })
+                  : (showDayPicker ? tr('coach:prescribedWorkoutCard.fecharSeletorDeDia') : tr('coach:prescribedWorkoutCard.aplicarNoCronogramaSemanal'))}
               </span>
             </button>
 
             {showDayPicker && (
               <div className="mt-2 p-2.5 rounded-lg bg-surface border border-white/10 space-y-2 animate-fadeIn">
                 <p className="text-[11px] font-medium text-zinc-500 text-center">
-                  Aplicar em que dia da semana?
+                  {tr('coach:prescribedWorkoutCard.aplicarEmQueDia')}
                 </p>
                 <div className="grid grid-cols-7 gap-1">
                   {WEEKDAYS.map((d) => (

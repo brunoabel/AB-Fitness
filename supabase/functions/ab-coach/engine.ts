@@ -111,8 +111,34 @@ const minutesOf = (list: any[]) =>
  * Aplica o motor a um treino já saneado (validateAndSanitizeCoachResponse).
  * @returns treino ajustado e a lista de ajustes feitos (para as observações)
  */
-export function applyEngine(treino: any, ctx: MotorCtx): { treino: any; ajustes: string[] } {
+// Notas dos ajustes na língua da pessoa (os nomes dos exercícios vêm do catálogo, em PT)
+const ADJUST_TEXT = {
+  "pt-PT": {
+    noMeta: (n: string) => `tirei ${n} (sem metadados no motor de prescrição)`,
+    notAllowed: (n: string) => `tirei ${n} (não serve ao teu equipamento, lesões ou nível)`,
+    swapped: (a: string, b: string) => `troquei ${a} por ${b}`,
+    capped: (cap: number) => `limitei a ${cap} séries diretas por músculo`,
+    time: (n: string, min: number) => `tirei ${n} para caber em ${min} min`
+  },
+  "pt-BR": {
+    noMeta: (n: string) => `tirei ${n} (sem metadados no motor de prescrição)`,
+    notAllowed: (n: string) => `tirei ${n} (não serve para seu equipamento, lesões ou nível)`,
+    swapped: (a: string, b: string) => `troquei ${a} por ${b}`,
+    capped: (cap: number) => `limitei a ${cap} séries diretas por músculo`,
+    time: (n: string, min: number) => `tirei ${n} para caber em ${min} min`
+  },
+  en: {
+    noMeta: (n: string) => `removed ${n} (no metadata in the prescription engine)`,
+    notAllowed: (n: string) => `removed ${n} (doesn't fit your equipment, injuries or level)`,
+    swapped: (a: string, b: string) => `swapped ${a} for ${b}`,
+    capped: (cap: number) => `capped direct sets at ${cap} per muscle`,
+    time: (n: string, min: number) => `removed ${n} to fit in ${min} min`
+  }
+} as const;
+
+export function applyEngine(treino: any, ctx: MotorCtx, locale: keyof typeof ADJUST_TEXT = "pt-PT"): { treino: any; ajustes: string[] } {
   const ajustes: string[] = [];
+  const T = ADJUST_TEXT[locale] ?? ADJUST_TEXT["pt-PT"];
   const inv = inventory(ctx);
   const used = new Set<string>();
   let axialSum = 0;
@@ -125,16 +151,16 @@ export function applyEngine(treino: any, ctx: MotorCtx): { treino: any; ajustes:
     let m = meta(id);
     const budget = heavyAxial ? 4 : Math.min(5, AXIAL_SUM_CAP - axialSum);
     if (!m) {
-      ajustes.push(`tirei ${ex.nome} (sem metadados no motor de prescrição)`);
+      ajustes.push(T.noMeta(ex.nome));
       continue;
     }
     if (!isAllowed(m, ctx, inv) || m.axial > budget || ctx.avoid.includes(id)) {
       const sub = substitute(id, ctx, inv, used, budget);
       if (!sub) {
-        ajustes.push(`tirei ${ex.nome} (não serve ao teu equipamento, lesões ou nível)`);
+        ajustes.push(T.notAllowed(ex.nome));
         continue;
       }
-      ajustes.push(`troquei ${ex.nome} por ${CATALOG_BY_ID.get(sub)?.nome || sub}`);
+      ajustes.push(T.swapped(ex.nome, CATALOG_BY_ID.get(sub)?.nome || sub));
       id = sub;
       m = meta(id);
     }
@@ -174,7 +200,7 @@ export function applyEngine(treino: any, ctx: MotorCtx): { treino: any; ajustes:
     const cand = out.filter((ex) => meta(ex.id)?.muscles?.[over[0]] === 1 && ex.series > 2).sort(isoFirst)[0];
     if (!cand) break;
     cand.series -= 1;
-    if (!ajustes.includes(`limitei a ${SESSION_CAP} séries diretas por músculo`)) ajustes.push(`limitei a ${SESSION_CAP} séries diretas por músculo`);
+    if (!ajustes.includes(T.capped(SESSION_CAP))) ajustes.push(T.capped(SESSION_CAP));
   }
 
   // 3. Duração: corta séries (isoladores primeiro) até caber no tempo do treino
@@ -184,7 +210,7 @@ export function applyEngine(treino: any, ctx: MotorCtx): { treino: any; ajustes:
     if (!cand) {
       if (out.length <= 2) break;
       const removed = out.pop();
-      ajustes.push(`tirei ${removed.nome} para caber em ${limit} min`);
+      ajustes.push(T.time(removed.nome, limit));
       continue;
     }
     cand.series -= 1;

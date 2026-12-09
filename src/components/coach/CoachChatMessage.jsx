@@ -2,6 +2,7 @@ import React from 'react';
 import { LogIn, RotateCcw } from 'lucide-react';
 import CoachAvatar from './CoachAvatar';
 import PrescribedWorkoutCard from './PrescribedWorkoutCard';
+import { tr } from '../../i18n/tr.js';
 
 /** Item individual de mensagem (utilizador ou AB Coach) no chat. */
 export default function CoachChatMessage({
@@ -60,7 +61,7 @@ export default function CoachChatMessage({
                 className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-colors cursor-pointer"
               >
                 <LogIn className="w-4 h-4 stroke-[2]" aria-hidden="true" />
-                <span>Iniciar Sessão no AB Fitness</span>
+                <span>{tr('coach:coachChatMessage.iniciarSessaoNoAb')}</span>
               </button>
             </div>
           )}
@@ -72,7 +73,7 @@ export default function CoachChatMessage({
                 onClick={onUpgrade}
                 className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-colors cursor-pointer"
               >
-                Ver o AB Fitness PRO
+                {tr('coach:coachChatMessage.verOAbFitness')}
               </button>
             </div>
           )}
@@ -86,7 +87,7 @@ export default function CoachChatMessage({
                 className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <RotateCcw className="w-3.5 h-3.5 stroke-[2]" aria-hidden="true" />
-                <span>Tentar de novo</span>
+                <span>{tr('coach:coachChatMessage.tentarDeNovo')}</span>
               </button>
             </div>
           )}

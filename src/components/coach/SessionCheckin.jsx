@@ -3,19 +3,25 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { saveCheckin } from '../../utils/sessionCheckin';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 const SPRING_TAP = { type: 'spring', duration: 0.28, bounce: 0 };
 
 const EFFORT = [
-  { id: 1, label: 'Muito leve' },
-  { id: 2, label: 'Leve' },
-  { id: 3, label: 'No ponto' },
-  { id: 4, label: 'Pesado' },
-  { id: 5, label: 'Demais' }
+  { id: 1, label: tr('coach:sessionCheckin.muitoLeve') },
+  { id: 2, label: tr('coach:sessionCheckin.leve') },
+  { id: 3, label: tr('coach:sessionCheckin.noPonto') },
+  { id: 4, label: tr('coach:sessionCheckin.pesado') },
+  { id: 5, label: tr('coach:sessionCheckin.demais') }
 ];
+// Os ids (PT) são guardados no check-in e enviados ao AB Coach; só a etiqueta mostrada segue o idioma
 const PAIN = ['Ombro', 'Lombar', 'Joelho', 'Punho / cotovelo', 'Quadril'];
+const PAIN_KEY = { Ombro: 'ombro', Lombar: 'lombar', Joelho: 'joelho', 'Punho / cotovelo': 'punhoCotovelo', Quadril: 'anca' };
 const CHANGES = ['Mais carga', 'Menos volume', 'Treino mais curto', 'Trocar exercícios', 'Mais foco num músculo', 'Mais descanso'];
+const CHANGE_KEY = { 'Mais carga': 'maisCarga', 'Menos volume': 'menosVolume', 'Treino mais curto': 'treinoMaisCurto', 'Trocar exercícios': 'trocarExercicios', 'Mais foco num músculo': 'maisFocoNumMusculo', 'Mais descanso': 'maisDescanso' };
+const painLabel = (p) => tr(`coach:sessionCheckin.pain.${PAIN_KEY[p]}`);
+const changeLabel = (c) => tr(`coach:sessionCheckin.${CHANGE_KEY[c]}`);
 
 function Chip({ selected, onClick, reducedMotion, children }) {
   return (
@@ -42,12 +48,12 @@ function Chip({ selected, onClick, reducedMotion, children }) {
 
 /** Resposta do coach a partir das respostas (honesta: regista e orienta, não altera o plano sozinha). */
 function coachReply({ effort, pain, changes }) {
-  if (pain.length) return `Anotei o desconforto em ${pain.join(', ').toLowerCase()}. Abre o AB Coach e pede alternativas: ele já sabe disto e evita exercícios que carreguem essa zona.`;
-  if (effort <= 2 || changes.includes('Mais carga')) return 'Estás a ficar mais forte. Na próxima sessão sobe 2,5 a 5% nos exercícios principais e mantém a técnica.';
-  if (effort >= 5) return 'Puxaste demais. Na próxima sessão tira uma série nos exercícios mais pesados e garante o descanso entre treinos.';
-  if (effort === 4) return 'Treino exigente, bom sinal. Mantém as cargas na próxima sessão e foca em fechar todas as reps com técnica limpa.';
-  if (changes.length) return 'Registado. Quando pedires um treino ao AB Coach, ele vai ter isto em conta.';
-  return 'Treino no ponto. É exatamente aqui que se evolui: continua assim.';
+  if (pain.length) return tr('coach:sessionCheckin.anoteiODesconfortoEm', { value: pain.map(painLabel).join(', ').toLowerCase() });
+  if (effort <= 2 || changes.includes('Mais carga')) return tr('coach:sessionCheckin.estasAFicarMais');
+  if (effort >= 5) return tr('coach:sessionCheckin.puxasteDemaisNaProxima');
+  if (effort === 4) return tr('coach:sessionCheckin.treinoExigenteBomSinal');
+  if (changes.length) return tr('coach:sessionCheckin.registadoQuandoPediresUm');
+  return tr('coach:sessionCheckin.treinoNoPontoE');
 }
 
 const Q = ({ children }) => <h2 className="font-heading text-section font-semibold text-white mb-3">{children}</h2>;
@@ -95,7 +101,7 @@ export default function SessionCheckin({ workout, onDone }) {
       className="fixed inset-0 z-[60] bg-app flex flex-col"
       role="dialog"
       aria-modal="true"
-      aria-label="Como foi o treino"
+      aria-label={tr('coach:sessionCheckin.comoFoiOTreino')}
       initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
@@ -130,10 +136,10 @@ export default function SessionCheckin({ workout, onDone }) {
 
                 <div>
                   <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400 block">
-                    AB Coach · Registado
+                    {tr('coach:sessionCheckin.abCoachRegistado')}
                   </span>
                   <h1 className="font-heading text-[28px] font-bold tracking-[-0.03em] text-white mt-1.5">
-                    Obrigado, anotei tudo.
+                    {tr('coach:sessionCheckin.obrigadoAnoteiTudo')}
                   </h1>
                   <p className="mt-3 text-[15px] text-zinc-300 leading-relaxed">{reply}</p>
                 </div>
@@ -142,19 +148,19 @@ export default function SessionCheckin({ workout, onDone }) {
               <motion.div key="form" exit={reducedMotion ? undefined : { opacity: 0, y: -6 }} transition={{ duration: 0.18, ease: EASE_OUT }} className="space-y-7">
                 <motion.div {...stagger(0)}>
                   <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400 block">
-                    AB Coach · Check-in rápido
+                    {tr('coach:sessionCheckin.abCoachCheckIn')}
                   </span>
                   <h1 className="font-heading text-[28px] font-bold tracking-[-0.03em] text-white mt-1.5">
-                    Como foi o treino?
+                    {tr('coach:sessionCheckin.comoFoiOTreino2')}
                   </h1>
                   <p className="mt-1.5 text-[14px] text-zinc-400 leading-relaxed">
-                    A cada 3 sessões faço este check-in rápido para afinar o teu plano.
+                    {tr('coach:sessionCheckin.aCada3Sessoes')}
                   </p>
                 </motion.div>
 
                 <motion.section {...stagger(1)}>
-                  <Q>Como sentiste a carga?</Q>
-                  <div role="radiogroup" aria-label="Carga percebida" className="grid grid-cols-5 gap-1.5">
+                  <Q>{tr('coach:sessionCheckin.comoSentisteACarga')}</Q>
+                  <div role="radiogroup" aria-label={tr('coach:sessionCheckin.cargaPercebida')} className="grid grid-cols-5 gap-1.5">
                     {EFFORT.map((e) => (
                       <motion.button
                         key={e.id}
@@ -181,32 +187,32 @@ export default function SessionCheckin({ workout, onDone }) {
                 </motion.section>
 
                 <motion.section {...stagger(2)}>
-                  <Q>Sentiste algum desconforto?</Q>
+                  <Q>{tr('coach:sessionCheckin.sentisteAlgumDesconforto')}</Q>
                   <div className="flex flex-wrap gap-2">
-                    <Chip selected={pain.length === 0} onClick={() => setPain([])} reducedMotion={reducedMotion}>Nenhum</Chip>
+                    <Chip selected={pain.length === 0} onClick={() => setPain([])} reducedMotion={reducedMotion}>{tr('coach:sessionCheckin.nenhum')}</Chip>
                     {PAIN.map((p) => (
-                      <Chip key={p} selected={pain.includes(p)} onClick={() => toggle(pain, setPain, p)} reducedMotion={reducedMotion}>{p}</Chip>
+                      <Chip key={p} selected={pain.includes(p)} onClick={() => toggle(pain, setPain, p)} reducedMotion={reducedMotion}>{painLabel(p)}</Chip>
                     ))}
                   </div>
                 </motion.section>
 
                 <motion.section {...stagger(3)}>
-                  <Q>O que mudarias no treino?</Q>
+                  <Q>{tr('coach:sessionCheckin.oQueMudariasNo')}</Q>
                   <div className="flex flex-wrap gap-2">
                     {CHANGES.map((c) => (
-                      <Chip key={c} selected={changes.includes(c)} onClick={() => toggle(changes, setChanges, c)} reducedMotion={reducedMotion}>{c}</Chip>
+                      <Chip key={c} selected={changes.includes(c)} onClick={() => toggle(changes, setChanges, c)} reducedMotion={reducedMotion}>{changeLabel(c)}</Chip>
                     ))}
                   </div>
                 </motion.section>
 
                 <motion.section {...stagger(4)}>
-                  <label htmlFor="checkin-note" className="block font-heading text-section font-semibold text-white mb-3">Queres dizer mais alguma coisa?</label>
+                  <label htmlFor="checkin-note" className="block font-heading text-section font-semibold text-white mb-3">{tr('coach:sessionCheckin.queresDizerMaisAlguma')}</label>
                   <textarea
                     id="checkin-note"
                     value={note}
                     onChange={(e) => setNote(e.target.value.slice(0, 280))}
                     rows={3}
-                    placeholder="Opcional"
+                    placeholder={tr('coach:sessionCheckin.opcional')}
                     className="w-full px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-base text-white placeholder:text-zinc-400 resize-none focus:outline-none focus:border-white/35 transition-colors"
                   />
                 </motion.section>
@@ -226,7 +232,7 @@ export default function SessionCheckin({ workout, onDone }) {
             autoFocus
             className="flex-1 min-h-[52px] rounded-full bg-primary hover:bg-primary-hover text-app font-semibold text-[15px] cursor-pointer transition-colors"
           >
-            Voltar ao painel
+            {tr('coach:sessionCheckin.voltarAoPainel')}
           </motion.button>
         ) : (
           <>
@@ -235,7 +241,7 @@ export default function SessionCheckin({ workout, onDone }) {
               onClick={onDone}
               className="min-h-[52px] px-4 rounded-full text-[14px] font-medium text-zinc-400 hover:text-white cursor-pointer transition-colors"
             >
-              Agora não
+              {tr('coach:sessionCheckin.agoraNao')}
             </button>
             <motion.button
               type="button"
@@ -245,7 +251,7 @@ export default function SessionCheckin({ workout, onDone }) {
               disabled={!effort}
               className="flex-1 min-h-[52px] rounded-full bg-primary hover:bg-primary-hover text-app font-semibold text-[15px] cursor-pointer disabled:bg-white/[0.06] disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
             >
-              {effort ? 'Enviar ao coach' : 'Escolhe a carga'}
+              {effort ? tr('coach:sessionCheckin.enviarAoCoach') : tr('coach:sessionCheckin.escolheACarga')}
             </motion.button>
           </>
         )}

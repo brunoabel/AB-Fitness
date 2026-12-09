@@ -13,6 +13,7 @@ import { getExercisePreferences } from '../../utils/exercisePreferences';
 import { getLocalBiometrics, getLocalConnections, buildWearableContextForCoach } from '../wearables/wearableManager.js';
 import { hasAppleHealthCoachConsent } from '../wearables/appleHealthService.js';
 import { ensureServerAiConsent } from '../../utils/aiConsent.js';
+import { tr, currentLocale } from '../../i18n/tr.js';
 
 export { buildWearableContextForCoach };
 
@@ -104,13 +105,13 @@ function isTimeoutError(err) {
 
 export async function sendMessageToCoach(messages, perfil = null) {
   if (!isSupabaseConfigured() || !supabase) {
-    throw new Error('Servidor não configurado. Por favor, verifique a conexão com o Supabase.');
+    throw new Error(tr('coach:coachService.servidorNaoConfiguradoPor'));
   }
 
   // 1. Obter sessão ativa para garantir que há um token válido
   const { data: { session }, error: sessionError } = await supabase.auth.getSession();
   if (sessionError || !session || !session.access_token) {
-    throw new Error('Tens de iniciar sessão na tua conta para falar com o AB Coach.');
+    throw new Error(tr('coach:coachService.tensDeIniciarSessao'));
   }
 
   const enrichedPerfil = await getAthleteContextSummary(perfil);
@@ -125,7 +126,8 @@ export async function sendMessageToCoach(messages, perfil = null) {
       const { data, error } = await supabase.functions.invoke('ab-coach', {
         body: {
           messages,
-          perfil: enrichedPerfil
+          perfil: enrichedPerfil,
+          locale: currentLocale()
         },
         timeout: CHAT_TIMEOUT_MS
       });
@@ -158,7 +160,7 @@ export async function sendMessageToCoach(messages, perfil = null) {
   }
 
   if (lastError) {
-    let friendlyMessage = 'O motor de IA está momentaneamente indisponível. Por favor, tenta novamente dentro de instantes.';
+    let friendlyMessage = tr('coach:coachService.oMotorDeIa');
     let payload = null;
     
     // O SDK da Supabase armazena o objeto Response original em error.context
@@ -176,28 +178,28 @@ export async function sendMessageToCoach(messages, perfil = null) {
     }
 
     if (isTimeoutError(lastError)) {
-      throw new Error('O AB Coach demorou demais a responder (rede fraca?). Tenta de novo; o teu treino não foi afetado.');
+      throw new Error(tr('coach:coachService.oAbCoachDemorou'));
     }
 
     const status = lastError.status || lastError.context?.status;
     // Quota diária do AB Coach (edge function devolve 402 com error: 'quota_exceeded')
     if (status === 402 || payload?.error === 'quota_exceeded') {
-      const quotaError = new Error(payload?.mensagem || 'Chegaste ao limite diário do AB Coach.');
+      const quotaError = new Error(payload?.mensagem || tr('coach:coachService.chegasteAoLimiteDiario'));
       quotaError.code = 'COACH_QUOTA';
       quotaError.isPro = Boolean(payload?.isPro);
       throw quotaError;
     }
     if (status === 401) {
-      throw new Error('A tua sessão expirou ou não está autenticada. Por favor, inicia sessão novamente.');
+      throw new Error(tr('coach:coachService.aTuaSessaoExpirou'));
     }
     if (status === 429) {
       if (payload?.error === 'provider_busy' || (payload?.error !== 'rate_limited' && payload?.mensagem)) {
-        throw new Error(payload?.mensagem || 'O AB Coach está com elevada procura neste momento. Aguarda alguns segundos e tenta novamente.');
+        throw new Error(payload?.mensagem || tr('coach:coachService.oAbCoachEsta'));
       }
-      throw new Error(payload?.mensagem || 'Atingiste o limite temporário de pedidos por hora (20/hora). Aguarda alguns instantes.');
+      throw new Error(payload?.mensagem || tr('coach:coachService.atingisteOLimiteTemporario'));
     }
     if (status >= 500 || friendlyMessage.includes('non-2xx')) {
-      throw new Error('O motor de IA da Google está temporariamente com elevada procura. Por favor, aguarda alguns segundos e tenta novamente.');
+      throw new Error(tr('coach:coachService.oMotorDeIa2'));
     }
     throw new Error(friendlyMessage);
   }
@@ -208,7 +210,7 @@ export async function sendMessageToCoach(messages, perfil = null) {
     if (result && typeof result.mensagem === 'string') {
       return { mensagem: result.mensagem, treino: null, limit: result.limit || null };
     }
-    throw new Error('A resposta recebida teve uma inconsistência de formatação. Por favor, tenta reformular a pergunta.');
+    throw new Error(tr('coach:coachService.aRespostaRecebidaTeve'));
   }
 
   // `limit` (ex.: 'extra_workouts') chega quando o plano gratuito esgotou os treinos gerados do mês

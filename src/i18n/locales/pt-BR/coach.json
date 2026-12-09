@@ -1,0 +1,166 @@
+{
+  "modal": {
+    "conversaReiniciada": "Conversa reiniciada.",
+    "aquiEstaATua": "Aqui está sua prescrição biomecânica:",
+    "atingisteOLimiteDe": "Você atingiu o limite de mensagens do AB Coach.",
+    "naoFoiPossivelLigar": "Não foi possível conectar ao AB Coach. Tente de novo.",
+    "oAbCoachCom": "O AB Coach com Inteligência Artificial exige que você esteja conectado à sua conta AB Fitness para gerar treinos exclusivos.",
+    "treinoGuardadoComSucesso": "Treino salvo com sucesso na seção \"Criar Treino\"!",
+    "treinoAssociadoANo": "Treino associado a {{dayLabel}} no cronograma!",
+    "exercicioSubstituidoPor": "Exercício substituído por {{nome}}!",
+    "prescricaoBiomecanicaOficialAb": "Prescrição biomecânica oficial AB Fitness",
+    "cartaoDeTreinoGerado": "Cartão de treino gerado com sucesso!",
+    "naoFoiPossivelPartilhar": "Não foi possível compartilhar o cartão agora.",
+    "abCoachIa": "AB Coach IA",
+    "abCoachC0Ia": "AB Coach <c0> IA </c0>",
+    "consultoriaBiomecanicaPrescricao": "Consultoria Biomecânica & Prescrição",
+    "limparConversa": "Limpar conversa",
+    "confirmarLimparConversa": "Confirmar limpar conversa",
+    "confirmarLimpar": "Confirmar limpar?",
+    "fechar": "Fechar",
+    "aLerOTeu": "Lendo seu histórico...",
+    "aMontarOTreino": "Montando o treino...",
+    "quasePronto": "Quase pronto...",
+    "autorizarAbCoach": "Autorizar AB Coach",
+    "oAbCoachResponde": "O AB Coach responde com a ajuda de um serviço de IA de terceiros: <c0>{{aI_CONSENT_PROVIDER}}</c0>. Para isso enviamos sua mensagem e um resumo do seu treino (objetivos, cargas, treinos recentes, lesões e dores que você indicou, fadiga, check-ins e a prontidão dos dispositivos que você conectou, como sono e frequência cardíaca). Não enviamos seu nome nem seu e-mail. Você pode retirar esta autorização em Menu > Conta e segurança.",
+    "autorizarEEnviar": "Autorizar e enviar",
+    "agoraNao": "Agora não",
+    "iniciaSessaoParaConsultares": "Entre na sua conta para consultar o AB Coach com IA.",
+    "entrar": "Entrar",
+    "restamDeConversasEsta": "Restam {{value}} de {{chat_limit}} conversas esta semana no plano gratuito.",
+    "usasteAsConversasDesta": "Você usou as conversas desta semana. Elas voltam na segunda-feira, ou fale todos os dias com o PRO.",
+    "pedeUmTreinoEspecifico": "Peça um treino específico (ex.: peitoral inferior, 35 min, dor no ombro)...",
+    "enviarMensagem": "Enviar mensagem"
+  },
+  "coachChatMessage": {
+    "iniciarSessaoNoAb": "Entrar no AB Fitness",
+    "verOAbFitness": "Ver o AB Fitness PRO",
+    "tentarDeNovo": "Tentar de novo"
+  },
+  "coachIntro": {
+    "abCoach": "AB Coach",
+    "comoPossoEstruturarO": "Como posso estruturar seu treino hoje?",
+    "prescrevoSessoesComFoco": "Prescrevo sessões com foco anatômico específico (vasto medial, porção costal, deltoide posterior), adaptação a desconfortos e tempos reduzidos.",
+    "exemplosDePedidos": "Exemplos de Pedidos:"
+  },
+  "prescribedWorkoutCard": {
+    "seg": "Seg",
+    "ter": "Ter",
+    "qua": "Qua",
+    "qui": "Qui",
+    "sex": "Sex",
+    "sab": "Sáb",
+    "dom": "Dom",
+    "prescricaoDoTreinador": "Prescrição do Treinador",
+    "foco": "Foco: {{foco}}",
+    "min": "{{duracao_min}} min",
+    "exercicios": "{{length}} Exercícios",
+    "menos": "Menos",
+    "verDetalhes": "Ver Detalhes",
+    "substituirPorExercicioBiomecanicamente": "Substituir por exercício biomecanicamente equivalente",
+    "seriesReps": "{{series}} séries × {{reps}} reps",
+    "sDescanso": "{{descanso_seg}}s descanso",
+    "substitutosEquivalentes": "Substitutos Equivalentes:",
+    "fechar": "Fechar",
+    "naoExistemAlternativasBiomecanicas": "Não existem alternativas biomecânicas no catálogo para este perfil de movimento.",
+    "isolado": "Isolado",
+    "substituir": "Substituir",
+    "iniciarTreinoAgora": "Iniciar Treino Agora",
+    "guardadoComSucesso": "Salvo com Sucesso",
+    "guardarNosMeusTreinos": "Salvar nos Meus Treinos",
+    "aGerar": "Gerando...",
+    "partilhar": "Compartilhar",
+    "associadoAAlterar": "Associado a {{scheduledDayLabel}} (alterar)",
+    "fecharSeletorDeDia": "Fechar Seletor de Dia",
+    "aplicarNoCronogramaSemanal": "Aplicar no Cronograma Semanal",
+    "aplicarEmQueDia": "Aplicar em que dia da semana?"
+  },
+  "sessionCheckin": {
+    "muitoLeve": "Muito leve",
+    "leve": "Leve",
+    "noPonto": "No ponto",
+    "pesado": "Pesado",
+    "demais": "Demais",
+    "maisCarga": "Mais carga",
+    "menosVolume": "Menos volume",
+    "treinoMaisCurto": "Treino mais curto",
+    "trocarExercicios": "Trocar exercícios",
+    "maisFocoNumMusculo": "Mais foco em um músculo",
+    "maisDescanso": "Mais descanso",
+    "anoteiODesconfortoEm": "Anotei o desconforto em {{value}}. Abra o AB Coach e peça alternativas: ele já sabe disso e evita exercícios que carreguem essa região.",
+    "estasAFicarMais": "Você está ficando mais forte. Na próxima sessão suba 2,5 a 5% nos exercícios principais e mantenha a técnica.",
+    "puxasteDemaisNaProxima": "Você puxou demais. Na próxima sessão tire uma série nos exercícios mais pesados e garanta o descanso entre treinos.",
+    "treinoExigenteBomSinal": "Treino exigente, bom sinal. Mantenha as cargas na próxima sessão e foque em fechar todas as reps com técnica limpa.",
+    "registadoQuandoPediresUm": "Registrado. Quando você pedir um treino ao AB Coach, ele vai levar isso em conta.",
+    "treinoNoPontoE": "Treino no ponto. É exatamente aqui que se evolui: continue assim.",
+    "comoFoiOTreino": "Como foi o treino",
+    "abCoachRegistado": "AB Coach · Registrado",
+    "obrigadoAnoteiTudo": "Obrigado, anotei tudo.",
+    "abCoachCheckIn": "AB Coach · Check-in rápido",
+    "comoFoiOTreino2": "Como foi o treino?",
+    "aCada3Sessoes": "A cada 3 sessões faço este check-in rápido para ajustar seu plano.",
+    "comoSentisteACarga": "Como você sentiu a carga?",
+    "cargaPercebida": "Carga percebida",
+    "sentisteAlgumDesconforto": "Você sentiu algum desconforto?",
+    "nenhum": "Nenhum",
+    "oQueMudariasNo": "O que você mudaria no treino?",
+    "queresDizerMaisAlguma": "Quer dizer mais alguma coisa?",
+    "opcional": "Opcional",
+    "voltarAoPainel": "Voltar ao painel",
+    "agoraNao": "Agora não",
+    "enviarAoCoach": "Enviar ao coach",
+    "escolheACarga": "Escolha a carga",
+    "pain": {
+      "ombro": "Ombro",
+      "lombar": "Lombar",
+      "joelho": "Joelho",
+      "punhoCotovelo": "Punho / cotovelo",
+      "anca": "Quadril"
+    }
+  },
+  "coachService": {
+    "servidorNaoConfiguradoPor": "Servidor não configurado. Por favor, verifique a conexão com o Supabase.",
+    "tensDeIniciarSessao": "Você precisa entrar na sua conta para falar com o AB Coach.",
+    "oMotorDeIa": "O motor de IA está momentaneamente indisponível. Tente novamente em instantes.",
+    "oAbCoachDemorou": "O AB Coach demorou demais para responder (rede fraca?). Tente de novo; seu treino não foi afetado.",
+    "chegasteAoLimiteDiario": "Você chegou ao limite diário do AB Coach.",
+    "aTuaSessaoExpirou": "Sua sessão expirou ou não está autenticada. Entre novamente.",
+    "oAbCoachEsta": "O AB Coach está com muita procura agora. Aguarde alguns segundos e tente novamente.",
+    "atingisteOLimiteTemporario": "Você atingiu o limite temporário de pedidos por hora (20/hora). Aguarde alguns instantes.",
+    "oMotorDeIa2": "O motor de IA do Google está temporariamente com muita procura. Aguarde alguns segundos e tente novamente.",
+    "aRespostaRecebidaTeve": "A resposta recebida veio com um problema de formatação. Tente reformular a pergunta."
+  },
+  "coachInsightsService": {
+    "volumeDeCargaFace": "Volume de Carga: {{value}} em relação à média anterior",
+    "sobrecargaProntaAtingisteReps": "Sobrecarga pronta: você fez {{reps}} reps com {{weight}}kg. Suba a carga no próximo treino!",
+    "excelenteSessaoVolumeDe": "Excelente sessão. O volume de treino aumentou {{volumeDiffPct}}% em relação à sua média anterior. Mantenha a hidratação e a recuperação muscular.",
+    "sessaoProdutivaEstasPronto": "Sessão produtiva. Você está pronto para sobrecarga progressiva com aumento de carga na próxima oportunidade.",
+    "treinoExecutadoComConsistencia": "Treino executado com consistência técnica. Dados registrados com precisão no seu histórico de atleta."
+  },
+  "chips": {
+    "quads": {
+      "label": "Ênfase em quadríceps",
+      "prompt": "Monte um treino com ênfase total em quadríceps e vasto medial, priorizando agachamento e leg press com cadência controlada."
+    },
+    "chest_low": {
+      "label": "Peito inferior e tríceps",
+      "prompt": "Quero um treino focado em peitoral inferior (porção costal) e tríceps. Destaque variações declinadas e paralelas."
+    },
+    "shoulder_pain": {
+      "label": "Ombro sensível: sem barra",
+      "prompt": "Tenho desconforto no ombro ao fazer supino com barra. Monte um treino de peito e ombros seguro com halteres e polias."
+    },
+    "quick": {
+      "label": "Sessão rápida de 35 min",
+      "prompt": "Tenho apenas 35 minutos disponíveis hoje. Monte um treino altamente eficiente focado nos grandes exercícios compostos."
+    },
+    "vtaper": {
+      "label": "Costas em V e posterior",
+      "prompt": "Monte um treino de costas focado na largura do grande dorsal (formato em V) e deltoide posterior."
+    },
+    "glutes_hams": {
+      "label": "Glúteos e isquiotibiais",
+      "prompt": "Monte um treino focado na cadeia posterior e glúteos, com ênfase em elevação pélvica e variações de Romanian Deadlift."
+    }
+  }
+}
