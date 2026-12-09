@@ -3,6 +3,7 @@ import { AnimatePresence } from 'motion/react';
 import { ArrowDownUp, X } from 'lucide-react';
 import { getWorkoutHistory } from '../utils/storage';
 import { triggerHaptic } from '../utils/audio';
+import { tr } from '../i18n/tr.js';
 
 const Sheet = lazy(() => import('./social/ui').then((m) => ({ default: m.Sheet })));
 const DataPortabilityCard = lazy(() => import('./profile/DataPortabilityCard'));
@@ -38,7 +39,7 @@ export default function ImportHistoryPrompt() {
   return (
     <>
       {!hidden && (
-        <section aria-label="Importar histórico" className="flex items-center gap-3 rounded-2xl bg-surface-2/70 border border-white/[0.08] pl-3.5 pr-1.5 py-2">
+        <section aria-label={tr('common:importHistory.importarHistorico')} className="flex items-center gap-3 rounded-2xl bg-surface-2/70 border border-white/[0.08] pl-3.5 pr-1.5 py-2">
           <ArrowDownUp className="w-4 h-4 text-zinc-300 shrink-0" strokeWidth={1.75} />
           <button
             type="button"
@@ -48,13 +49,13 @@ export default function ImportHistoryPrompt() {
             }}
             className="flex-1 min-h-[44px] text-left cursor-pointer"
           >
-            <span className="block text-[13px] font-semibold text-white">Já treinas com a Hevy ou a Strong?</span>
-            <span className="block text-[12px] text-zinc-400">Importa o teu histórico em segundos.</span>
+            <span className="block text-[13px] font-semibold text-white">{tr('common:importHistory.jaTreinasComA')}</span>
+            <span className="block text-[12px] text-zinc-400">{tr('common:importHistory.importaOTeuHistorico')}</span>
           </button>
           <button
             type="button"
             onClick={dismiss}
-            aria-label="Fechar convite de importação"
+            aria-label={tr('common:importHistory.fecharConviteDeImportacao')}
             className="w-11 h-11 rounded-full flex items-center justify-center text-zinc-500 hover:text-white cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" strokeWidth={1.75} />
@@ -65,7 +66,7 @@ export default function ImportHistoryPrompt() {
       <AnimatePresence>
         {open && (
           <Suspense key="import" fallback={null}>
-            <Sheet title="Importar histórico" onClose={() => setOpen(false)}>
+            <Sheet title={tr('common:importHistory.importarHistorico')} onClose={() => setOpen(false)}>
               <DataPortabilityCard
                 onImported={() => {
                   try {

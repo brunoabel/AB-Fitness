@@ -6,6 +6,7 @@ import { buildPlanFromProfile } from '../../../data/planFromProfile';
 import { triggerHaptic } from '../../../utils/audio';
 import AnimatedCount from './AnimatedCount';
 import { tr } from '../../../i18n/tr.js';
+import { planText } from '../../../i18n/exerciseNames.js';
 
 const SPRING = { type: 'spring', stiffness: 320, damping: 32 };
 const MIN = Math.min(...DAYS);
@@ -74,7 +75,7 @@ export default function WeekPainter({ profile, set, summary }) {
         {}
       );
       return plan
-        .map((d, i) => ({ idx: i, short: WEEK_DAYS[i]?.short, focus: !d.isRestDay && d.exercises?.length ? d.focus || d.title : null }))
+        .map((d, i) => ({ idx: i, short: WEEK_DAYS[i]?.short, focus: !d.isRestDay && d.exercises?.length ? planText(d.focus || d.title) : null }))
         .filter((d) => d.focus);
     } catch {
       return [];

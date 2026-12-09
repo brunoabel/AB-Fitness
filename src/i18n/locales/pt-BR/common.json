@@ -71,5 +71,41 @@
     "9": "out",
     "10": "nov",
     "11": "dez"
+  },
+  "footer": {
+    "abFitness": "AB FITNESS",
+    "biomecanicaAplicadaSobrecargaProgressiva": "Biomecânica aplicada, sobrecarga progressiva e monitoramento de desempenho atlético.",
+    "consultarManuaisTecnicosDo": "Consultar Manuais Técnicos do Atleta",
+    "documentosLegaisEApoio": "Documentos legais e suporte ao consumidor",
+    "termos": "Termos",
+    "privacidade": "Privacidade",
+    "avisoMedico": "Aviso médico",
+    "livroDeReclamacoes": "Livro de Reclamações",
+    "litigiosCicap": "Litígios (CICAP)",
+    "desenvolvidoPor": "Desenvolvido por",
+    "brunoAbelStudio": "Bruno Abel Studio",
+    "dadosEMetricasProtegidos": "Dados e métricas protegidos localmente com segurança"
+  },
+  "install": {
+    "instalarAAplicacaoNo": "Instalar o App no Celular",
+    "abraEmEcraInteiro": "Abra em tela cheia como app nativo e use offline no treino",
+    "toqueEmC0E": "Toque em <c0/> e depois em <c1/> <c2>\"Tela de Início\"</c2>",
+    "instalar": "Instalar",
+    "fechar": "Fechar",
+    "dispensarAviso": "Dispensar aviso"
+  },
+  "importHistory": {
+    "importarHistorico": "Importar histórico",
+    "jaTreinasComA": "Já treina com o Hevy ou o Strong?",
+    "importaOTeuHistorico": "Importe seu histórico em segundos.",
+    "fecharConviteDeImportacao": "Fechar convite de importação"
+  },
+  "errorBoundary": {
+    "erroInesperado": "Erro inesperado",
+    "naoFoiPossivelCarregar": "Não foi possível carregar esta seção",
+    "algoCorreuMalNeste": "Algo deu errado nesta tela",
+    "ocorreuUmaFalhaTemporaria": "Ocorreu uma falha temporária neste painel. Seus treinos e registros locais continuam protegidos.",
+    "tentarDeNovo": "Tentar de novo",
+    "recarregarPagina": "Recarregar página"
   }
 }

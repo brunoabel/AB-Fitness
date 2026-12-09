@@ -1,6 +1,8 @@
 import React from 'react';
+import { Trans } from 'react-i18next';
 import { QUICK_FOCUS_OPTIONS, DURATION_OPTIONS } from './options';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 /** Secção extraída de CustomWorkoutModal.jsx (estado e handlers recebidos por props). */
 export default function WorkoutDetailsForm({ description, duration, focus, level, setDescription, setDuration, setFocus, setLevel, setTitle, setTrainerNotes, title, trainerNotes }) {
@@ -11,13 +13,13 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
         {/* Nome do Treino */}
         <div>
           <label className="block text-xs font-bold text-zinc-300 mb-1.5">
-            Nome do Treino <span className="text-rose-500">*</span>
+            <Trans i18nKey="workout:customForm.nomeDoTreinoC0" components={{ c0: <span className="text-rose-500" /> }} />
           </label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="Ex: Treino A - Peitoral e Tríceps"
+            placeholder={tr('workout:customForm.exTreinoAPeitoral')}
             className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 text-base sm:text-sm font-semibold text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all"
           />
         </div>
@@ -26,18 +28,18 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <label className="text-xs font-bold text-zinc-300">
-              Nível de Experiência
+              {tr('workout:customForm.nivelDeExperiencia')}
             </label>
             <span className="text-[11px] text-zinc-400 uppercase font-semibold tracking-wider">
-              Disponível para todos
+              {tr('workout:customForm.disponivelParaTodos')}
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             {[
-              { id: 'Iniciante', label: 'Iniciante', desc: 'Adaptação' },
-              { id: 'Intermédio', label: 'Intermédio', desc: 'Volume & Carga' },
-              { id: 'Avançado', label: 'Avançado', desc: 'Alta Intensidade' }
+              { id: 'Iniciante', label: tr('workout:customForm.iniciante'), desc: 'Adaptação' },
+              { id: 'Intermédio', label: tr('workout:customForm.intermedio'), desc: 'Volume & Carga' },
+              { id: 'Avançado', label: tr('workout:customForm.avancado'), desc: 'Alta Intensidade' }
             ].map((item) => {
               const isSelected = level === item.id;
               return (
@@ -66,13 +68,13 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
         {/* Foco Muscular */}
         <div>
           <label className="block text-xs font-bold text-zinc-300 mb-1.5">
-            Foco Muscular / Grupamento
+            {tr('workout:customForm.focoMuscularGrupamento')}
           </label>
           <input
             type="text"
             value={focus}
             onChange={(e) => setFocus(e.target.value)}
-            placeholder="Ex: Peito, Ombros e Tríceps"
+            placeholder={tr('workout:customForm.exPeitoOmbrosE')}
             className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 text-base sm:text-sm font-semibold text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all mb-2"
           />
 
@@ -102,7 +104,7 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
         {/* Duração Estimada */}
         <div>
           <label className="block text-xs font-bold text-zinc-300 mb-1.5">
-            Duração Estimada
+            {tr('workout:customForm.duracaoEstimada')}
           </label>
           <div className="flex flex-wrap gap-1.5">
             {DURATION_OPTIONS.map((dur) => (
@@ -129,13 +131,13 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
         {/* Descrição / Objetivo do Treino */}
         <div>
           <label className="block text-xs font-bold text-zinc-300 mb-1.5">
-            Descrição / Objetivo do Treino <span className="text-zinc-400 font-normal">(Opcional)</span>
+            <Trans i18nKey="workout:customForm.descricaoObjetivoDoTreino" components={{ c0: <span className="text-zinc-400 font-normal" /> }} />
           </label>
           <input
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Ex: Treino focado em força bruta e sobrecarga progressiva"
+            placeholder={tr('workout:customForm.exTreinoFocadoEm')}
             className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 text-base sm:text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all"
           />
         </div>
@@ -143,12 +145,12 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
         {/* Observações do Treinador */}
         <div>
           <label className="block text-xs font-bold text-zinc-300 mb-1.5">
-            Observações / Prescrição do Treinador <span className="text-zinc-400 font-normal">(Opcional)</span>
+            <Trans i18nKey="workout:customForm.observacoesPrescricaoDoTreinador" components={{ c0: <span className="text-zinc-400 font-normal" /> }} />
           </label>
           <textarea
             value={trainerNotes}
             onChange={(e) => setTrainerNotes(e.target.value)}
-            placeholder="Ex: Descanso de 60s entre séries. Cadência 3s excêntrica. Focar em não usar impulsão."
+            placeholder={tr('workout:customForm.exDescansoDe60s')}
             rows={2}
             className="w-full px-3.5 py-2 rounded-xl bg-surface border border-white/10 text-base sm:text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:border-zinc-400 transition-all resize-none"
           />

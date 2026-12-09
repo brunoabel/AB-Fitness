@@ -28,6 +28,9 @@ function lookup(group, value) {
 /** Nome do exercício no idioma atual. */
 export const exerciseName = (name) => lookup('names', name);
 
+/** Títulos, focos, selos e descrições dos dias do plano e dos blocos (texto PT guardado no plano). */
+export const planText = (value) => lookup('plan', value);
+
 /** Equipamento no idioma atual (texto do catálogo ou id técnico como `dumbbell`). */
 export const equipmentName = (value) => lookup('equipment', value);
 

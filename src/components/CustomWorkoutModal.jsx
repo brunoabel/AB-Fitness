@@ -6,6 +6,7 @@ import WorkoutDetailsForm from './custom-workout/WorkoutDetailsForm';
 import CustomExerciseRow from './custom-workout/CustomExerciseRow';
 import ExercisePickerOverlay from './custom-workout/ExercisePickerOverlay';
 import { sound, triggerHaptic } from '../utils/audio';
+import { tr } from '../i18n/tr.js';
 
 const createTempExerciseId = () => `ex_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
@@ -15,7 +16,7 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
     if (workoutToEdit?.level === 'Intermediário') return 'Intermédio';
     return workoutToEdit?.level || 'Intermédio';
   });
-  const [focus, setFocus] = useState(() => workoutToEdit?.focus || 'Peito & Tríceps');
+  const [focus, setFocus] = useState(() => workoutToEdit?.focus || tr('workout:custom.peitoTriceps'));
   const [duration, setDuration] = useState(() => workoutToEdit?.duration || '45 min');
   const [description, setDescription] = useState(() => workoutToEdit?.description || '');
   const [trainerNotes, setTrainerNotes] = useState(() => workoutToEdit?.trainerNotes || '');
@@ -65,13 +66,13 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
 
   const handleSaveWorkout = () => {
     if (!title.trim()) {
-      setValidationError('Por favor, indique o nome do treino (Ex: Treino A - Peito).');
+      setValidationError(tr('workout:custom.porFavorIndiqueO'));
       triggerHaptic([40, 40]);
       return;
     }
 
     if (exercises.length === 0) {
-      setValidationError('Adicione pelo menos 1 exercício ao treino.');
+      setValidationError(tr('workout:custom.adicionePeloMenos1'));
       triggerHaptic([40, 40]);
       return;
     }
@@ -86,9 +87,9 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
       ...workoutToEdit,
       title: title.trim(),
       level,
-      focus: focus.trim() || 'Treino Personalizado',
+      focus: focus.trim() || tr('workout:custom.treinoPersonalizado'),
       duration,
-      description: description.trim() || `Treino personalizado de nível ${level} com foco em ${focus}.`,
+      description: description.trim() || tr('workout:custom.treinoPersonalizadoDeNivel', { level: level, focus: focus }),
       trainerNotes: trainerNotes.trim(),
       exercises: exercises.map((ex) => ({
         id: ex.id || createTempExerciseId(),
@@ -100,7 +101,7 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
         suggestedReps: ex.suggestedReps || '10-12',
         defaultSets: Number(ex.defaultSets) || 3,
         restTime: Number(ex.restTime) || 60,
-        badge: ex.badge || 'Personal',
+        badge: ex.badge || tr('workout:custom.personal'),
         notes: ex.notes || ''
       }))
     };
@@ -114,7 +115,7 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
         <ModalBackdrop key="modal" className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
           <ModalPanel
             onClose={onClose}
-            ariaLabel={workoutToEdit ? 'Editar Treino Personalizado' : 'Criar Treino Personalizado'}
+            ariaLabel={workoutToEdit ? tr('workout:custom.editarTreinoPersonalizado') : tr('workout:custom.criarTreinoPersonalizado')}
             className="w-full max-w-xl bg-app rounded-t-3xl sm:rounded-2xl border border-white/[0.08] flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] sm:max-h-[88dvh] overflow-hidden"
           >
             <div className="p-4 sm:p-5 border-b border-white/[0.06] flex items-center justify-between shrink-0 bg-app">
@@ -124,10 +125,10 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-white leading-tight">
-                    {workoutToEdit ? 'Editar Treino Personalizado' : 'Criar Treino Personalizado'}
+                    {workoutToEdit ? tr('workout:custom.editarTreinoPersonalizado') : tr('workout:custom.criarTreinoPersonalizado')}
                   </h2>
                   <p className="text-[11px] text-zinc-400 font-normal">
-                    Monte a sua rotina ou adicione a prescrição do seu treinador
+                    {tr('workout:custom.monteASuaRotina')}
                   </p>
                 </div>
               </div>
@@ -136,7 +137,7 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
                 type="button"
                 onClick={onClose}
                 className="tap-44 w-11 h-11 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Fechar"
+                aria-label={tr('workout:custom.fechar')}
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -157,10 +158,10 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
                   <div>
                     <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
                       <Layers className="w-3.5 h-3.5 text-zinc-300" />
-                      <span>Exercícios ({exercises.length})</span>
+                      <span>{tr('workout:custom.exercicios', { length: exercises.length })}</span>
                     </h3>
                     <p className="text-[11px] text-zinc-400">
-                      Configure séries, repetições, carga inicial e descanso
+                      {tr('workout:custom.configureSeriesRepeticoesCarga')}
                     </p>
                   </div>
 
@@ -173,7 +174,7 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
                     className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-bold bg-primary text-app hover:bg-primary-hover px-4 py-2 rounded-full active:scale-95 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Adicionar</span>
+                    <span>{tr('workout:custom.adicionar')}</span>
                   </button>
                 </div>
 
@@ -190,10 +191,10 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
                       <Plus className="w-5 h-5 text-white" />
                     </div>
                     <p className="text-xs font-bold text-white">
-                      Nenhum exercício adicionado ainda
+                      {tr('workout:custom.nenhumExercicioAdicionadoAinda')}
                     </p>
                     <p className="text-[11px] text-zinc-400 mt-0.5">
-                      Toque aqui para escolher da biblioteca oficial de exercícios ou prescrever um exercício personalizado.
+                      {tr('workout:custom.toqueAquiParaEscolher')}
                     </p>
                   </button>
                 ) : (
@@ -219,7 +220,7 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
                       className="min-h-[44px] w-full py-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.2] text-xs font-bold text-zinc-300 flex items-center justify-center gap-1.5 hover:bg-white/[0.06] transition-colors cursor-pointer"
                     >
                       <Plus className="w-4 h-4 text-zinc-300" />
-                      <span>Adicionar Mais Exercícios</span>
+                      <span>{tr('workout:custom.adicionarMaisExercicios')}</span>
                     </button>
                   </div>
                 )}
@@ -232,7 +233,7 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
                 onClick={onClose}
                 className="flex-1 min-h-[48px] py-3 rounded-full bg-surface hover:bg-surface-2 text-zinc-200 font-bold text-xs border border-white/[0.08] transition-colors cursor-pointer active:scale-95"
               >
-                Cancelar
+                {tr('workout:custom.cancelar')}
               </button>
 
               <button
@@ -241,7 +242,7 @@ export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onS
                 className="flex-2 min-h-[48px] py-3 rounded-full bg-primary text-app hover:bg-primary-hover font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-95"
               >
                 <Check className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
-                <span>Guardar Treino</span>
+                <span>{tr('workout:custom.guardarTreino')}</span>
               </button>
             </div>
 

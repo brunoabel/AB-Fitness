@@ -71,5 +71,41 @@
     "9": "Oct",
     "10": "Nov",
     "11": "Dec"
+  },
+  "footer": {
+    "abFitness": "AB FITNESS",
+    "biomecanicaAplicadaSobrecargaProgressiva": "Applied biomechanics, progressive overload and athletic performance tracking.",
+    "consultarManuaisTecnicosDo": "Read the Athlete Technical Manuals",
+    "documentosLegaisEApoio": "Legal documents and customer support",
+    "termos": "Terms",
+    "privacidade": "Privacy",
+    "avisoMedico": "Medical notice",
+    "livroDeReclamacoes": "Complaints Book",
+    "litigiosCicap": "Disputes (CICAP)",
+    "desenvolvidoPor": "Built by",
+    "brunoAbelStudio": "Bruno Abel Studio",
+    "dadosEMetricasProtegidos": "Data and metrics stored securely on your device"
+  },
+  "install": {
+    "instalarAAplicacaoNo": "Install the App on Your Phone",
+    "abraEmEcraInteiro": "Open full-screen like a native app and use it offline while training",
+    "toqueEmC0E": "Tap <c0/> and then <c1/> <c2>\"Add to Home Screen\"</c2>",
+    "instalar": "Install",
+    "fechar": "Close",
+    "dispensarAviso": "Dismiss"
+  },
+  "importHistory": {
+    "importarHistorico": "Import history",
+    "jaTreinasComA": "Already training with Hevy or Strong?",
+    "importaOTeuHistorico": "Import your history in seconds.",
+    "fecharConviteDeImportacao": "Close import prompt"
+  },
+  "errorBoundary": {
+    "erroInesperado": "Unexpected error",
+    "naoFoiPossivelCarregar": "Couldn't load this section",
+    "algoCorreuMalNeste": "Something went wrong on this screen",
+    "ocorreuUmaFalhaTemporaria": "A temporary error hit this panel. Your workouts and local logs are still safe.",
+    "tentarDeNovo": "Try again",
+    "recarregarPagina": "Reload page"
   }
 }

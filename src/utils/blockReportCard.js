@@ -5,6 +5,9 @@
  * Variantes: 'card' (opaco 1080x1920), 'sticker-white' e 'sticker-dark' (transparentes).
  */
 
+import { tr } from '../i18n/tr.js';
+import { exerciseName, planText } from '../i18n/exerciseNames.js';
+
 import {
   CARD_W,
   CARD_H,
@@ -24,6 +27,8 @@ import {
   shareImageBlob,
   shortDatePt
 } from './shareCardKit.js';
+
+const dec = (v) => Number(v ?? 0).toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 1 });
 
 const VARIANTS = {
   card: { transparent: false },
@@ -45,7 +50,7 @@ const VARIANTS = {
 
 function formatTonnage(kg) {
   const n = Math.round(Number(kg) || 0);
-  if (n >= 1000) return `${(n / 1000).toFixed(1).replace('.', ',')} t`;
+  if (n >= 1000) return `${dec(Math.round(n / 100) / 10)} t`;
   return `${n} kg`;
 }
 
@@ -53,26 +58,29 @@ export function buildBlockReportCardContent(report) {
   if (!report || !report.block) return null;
   const { block, workoutsCompleted, totalVolumeKg, totalRunKm, consistencyPct, currentWeek, totalWeeks, isFinished, topProgressions } = report;
 
-  const eyebrow = 'AB FITNESS · RELATÓRIO DE BLOCO';
-  const headline = block.title;
+  const eyebrow = tr('workout:blockCard.eyebrow');
+  const headline = planText(block.title);
   const subline = isFinished
-    ? `${totalWeeks} semanas concluídas · ${block.badge || 'Protocolo'}`
-    : `Semana ${currentWeek} de ${totalWeeks} · ${block.badge || 'Em curso'}`;
+    ? tr('workout:blockCard.finished', { n: totalWeeks, badge: block.badge ? planText(block.badge) : tr('workout:blockCard.protocol') })
+    : tr('workout:blockCard.ongoing', { week: currentWeek, total: totalWeeks, badge: block.badge ? planText(block.badge) : tr('workout:blockCard.inProgress') });
 
   const stats = [
-    { label: 'TREINOS', value: String(workoutsCompleted) },
-    { label: 'CONSISTÊNCIA', value: `${consistencyPct}%` },
-    { label: 'TONELAGEM', value: formatTonnage(totalVolumeKg) }
+    { label: tr('workout:blockCard.workouts'), value: String(workoutsCompleted) },
+    { label: tr('workout:blockCard.consistencyCaps'), value: `${consistencyPct}%` },
+    { label: tr('workout:blockCard.tonnage'), value: formatTonnage(totalVolumeKg) }
   ];
   if (totalRunKm > 0) {
-    stats[2] = { label: 'CORRIDA', value: `${String(totalRunKm).replace('.', ',')} km` };
+    stats[2] = { label: tr('workout:blockCard.run'), value: `${dec(totalRunKm)} km` };
   }
 
-  const progressions = (topProgressions || []).slice(0, 3).map((p) => ({
-    name: p.exerciseName.length > 26 ? `${p.exerciseName.slice(0, 24)}…` : p.exerciseName,
-    delta: `+${String(p.deltaKg).replace('.', ',')} kg (+${p.deltaPct}%)`,
-    peak: `${String(p.best1RM).replace('.', ',')} kg`
-  }));
+  const progressions = (topProgressions || []).slice(0, 3).map((p) => {
+    const name = exerciseName(p.exerciseName);
+    return {
+      name: name.length > 26 ? `${name.slice(0, 24)}…` : name,
+      delta: `+${dec(p.deltaKg)} kg (+${p.deltaPct}%)`,
+      peak: `${dec(p.best1RM)} kg`
+    };
+  });
 
   return { eyebrow, headline, subline, stats, progressions, totalVolumeText: formatTonnage(totalVolumeKg), totalRunKm };
 }
@@ -82,23 +90,23 @@ export function buildBlockReportHero(report) {
   const progs = Array.isArray(report?.topProgressions) ? report.topProgressions : [];
   if (progs.length > 0) {
     const p = progs[0];
-    const peakStr = String(p.best1RM ?? 0).replace('.', ',');
-    const deltaKgStr = String(p.deltaKg ?? 0).replace('.', ',');
+    const peakStr = dec(p.best1RM);
+    const deltaKgStr = dec(p.deltaKg);
     if (Number(p.deltaPct) > 0) {
       return {
         kind: 'progression',
         value: `+${Math.round(Number(p.deltaPct))}`,
         unit: '%',
-        label: p.exerciseName || 'Evolução de força',
-        detail: `+${deltaKgStr} kg · pico ${peakStr} kg`
+        label: p.exerciseName ? exerciseName(p.exerciseName) : tr('workout:blockCard.strength'),
+        detail: tr('workout:blockCard.peakDelta', { delta: deltaKgStr, peak: peakStr })
       };
     }
     return {
       kind: 'progression',
       value: `+${deltaKgStr}`,
       unit: 'kg',
-      label: p.exerciseName || 'Evolução de força',
-      detail: `Pico ${peakStr} kg (1RM est.)`
+      label: p.exerciseName ? exerciseName(p.exerciseName) : tr('workout:blockCard.strength'),
+      detail: tr('workout:blockCard.peak', { peak: peakStr })
     };
   }
 
@@ -107,10 +115,10 @@ export function buildBlockReportHero(report) {
     const runs = Number(report?.runsCompleted) || 0;
     return {
       kind: 'run',
-      value: String(runKm).replace('.', ','),
+      value: dec(runKm),
       unit: 'km',
-      label: 'Distância no bloco',
-      detail: runs > 0 ? `${runs} ${runs === 1 ? 'corrida' : 'corridas'}` : ''
+      label: tr('workout:blockCard.distance'),
+      detail: runs > 0 ? tr('workout:blockCard.runs', { count: runs }) : ''
     };
   }
 
@@ -121,7 +129,7 @@ export function buildBlockReportHero(report) {
       kind: 'volume',
       value: vol.value,
       unit: vol.unit,
-      label: 'Volume no bloco',
+      label: tr('workout:blockCard.volume'),
       detail: ''
     };
   }
@@ -131,7 +139,7 @@ export function buildBlockReportHero(report) {
     kind: 'consistency',
     value: String(consistency),
     unit: '%',
-    label: 'Consistência no bloco',
+    label: tr('workout:blockCard.consistency'),
     detail: ''
   };
 }
@@ -141,17 +149,17 @@ export function buildBlockReportStatCols(report, hero) {
   const totalWeeks = Math.max(1, Number(report?.totalWeeks ?? report?.block?.weeks) || 1);
   const currentWeek = Math.max(1, Math.min(totalWeeks, Number(report?.currentWeek) || 1));
   const cols = [
-    ['Semanas', report?.isFinished ? String(totalWeeks) : `${currentWeek}/${totalWeeks}`],
-    ['Sessões', String(Math.max(0, Math.round(Number(report?.workoutsCompleted) || 0)))]
+    [tr('workout:blockCard.weeks'), report?.isFinished ? String(totalWeeks) : `${currentWeek}/${totalWeeks}`],
+    [tr('workout:blockCard.sessions'), String(Math.max(0, Math.round(Number(report?.workoutsCompleted) || 0)))]
   ];
 
   const volKg = Number(report?.totalVolumeKg) || 0;
   if (hero?.kind !== 'volume' && volKg > 0) {
     const vol = formatVolume(volKg);
-    cols.push(['Volume', `${vol.value} ${vol.unit}`]);
+    cols.push([tr('workout:blockCard.volumeShort'), `${vol.value} ${vol.unit}`]);
   } else if (hero?.kind !== 'consistency') {
     const consistency = Math.max(0, Math.round(Number(report?.consistencyPct) || 0));
-    cols.push(['Consistência', `${consistency}%`]);
+    cols.push([tr('workout:blockCard.consistencyShort'), `${consistency}%`]);
   }
   return cols;
 }

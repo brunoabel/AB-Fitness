@@ -36,10 +36,11 @@ import { WhoopMark, StravaMark, GarminMark, AppleHealthMark } from './WearableLo
 
 import { publicOrigin, isNativeApp } from '../../platform/native.js';
 import { friendlyError } from '../ui/friendlyError';
+import { tr } from '../../i18n/tr.js';
 const SPRING = { type: 'spring', stiffness: 400, damping: 36 };
 
 function formatProviderName(providerUsed) {
-  if (providerUsed === 'composite') return 'Fusão Multi-Sensor';
+  if (providerUsed === 'composite') return tr('profile:wearables.fusaoMultiSensor');
   if (providerUsed === 'apple_health') return 'Apple Health';
   if (providerUsed === 'whoop') return 'WHOOP';
   if (providerUsed === 'strava') return 'Strava';
@@ -134,7 +135,7 @@ export default function WearablesModal({ isOpen, onClose }) {
     if (isNativeApp()) {
       const names = { whoop: 'WHOOP', strava: 'Strava', garmin: 'Garmin' };
       setNativeOauthNotice(
-        `Para ligar ${names[provider] || 'este dispositivo'}, entra em www.abfitness.app com esta conta e liga-o em Wearables. A ligação aparece aqui automaticamente.`
+        tr('profile:wearables.paraLigarEntraEm', { value: names[provider] || 'este dispositivo' })
       );
       return;
     }
@@ -157,7 +158,7 @@ export default function WearablesModal({ isOpen, onClose }) {
       await disconnectWearable(userId, provider);
       await loadData();
     } catch (err) {
-      setSyncError(friendlyError(err, 'Não foi possível desconectar este dispositivo. Tenta de novo.'));
+      setSyncError(friendlyError(err, tr('profile:wearables.naoFoiPossivelDesconectar')));
     } finally {
       setSyncingProvider(null);
     }
@@ -171,7 +172,7 @@ export default function WearablesModal({ isOpen, onClose }) {
       await syncWearableData(userId, provider);
       await loadData();
     } catch (err) {
-      setSyncError(friendlyError(err, 'Não foi possível sincronizar este dispositivo. Tenta de novo.'));
+      setSyncError(friendlyError(err, tr('profile:wearables.naoFoiPossivelSincronizar')));
     } finally {
       setSyncingProvider(null);
     }
@@ -183,7 +184,7 @@ export default function WearablesModal({ isOpen, onClose }) {
     setSyncingProvider('apple_health');
     const auth = await requestAppleHealthAuthorization();
     if (!auth.authorized) {
-      setAppleHealthError(auth.error || 'Autorização do Apple Health recusada. Ativa em Definições > Saúde.');
+      setAppleHealthError(auth.error || tr('profile:wearables.autorizacaoDoAppleHealth'));
       setSyncingProvider(null);
       return;
     }
@@ -191,7 +192,7 @@ export default function WearablesModal({ isOpen, onClose }) {
     const bios = await loadData();
     if (!hasAnyAppleHealthReading(bios?.apple_health)) {
       setAppleHealthError(
-        'Não foi possível ler dados do Apple Health. Se recusaste alguma categoria, abre a app Saúde, toca em Perfil, depois em Aplicações, escolhe AB Fitness e ativa a leitura das métricas.'
+        tr('profile:wearables.naoFoiPossivelLer')
       );
     }
     setSyncingProvider(null);
@@ -226,7 +227,7 @@ export default function WearablesModal({ isOpen, onClose }) {
           className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Dispositivos & Wearables"
+          aria-label={tr('profile:wearables.dispositivosWearables')}
         >
           {/* Overlay Escuro com Blur */}
           <motion.div
@@ -260,10 +261,10 @@ export default function WearablesModal({ isOpen, onClose }) {
                 </div>
                 <div>
                   <h2 className="font-heading text-section font-semibold text-white tracking-tight">
-                    Dispositivos &amp; Wearables
+                    {tr('profile:wearables.dispositivosWearables')}
                   </h2>
                   <p className="text-[12px] text-zinc-400">
-                    Sincronização biométrica via APIs oficiais
+                    {tr('profile:wearables.sincronizacaoBiometricaViaApis')}
                   </p>
                 </div>
               </div>
@@ -274,7 +275,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                   triggerHaptic(8);
                   onClose();
                 }}
-                aria-label="Fechar modal"
+                aria-label={tr('profile:wearables.fecharModal')}
                 className="min-w-[44px] min-h-[44px] -mr-2 -mt-1 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer hover:bg-white/[0.06] transition-colors"
               >
                 <X className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
@@ -307,8 +308,8 @@ export default function WearablesModal({ isOpen, onClose }) {
                       </div>
                       <p className="text-[11px] text-zinc-400 mt-0.5">
                         {readiness.isStale
-                          ? `Leitura indisponível (${formatProviderName(readiness.providerUsed)})`
-                          : `Índice Biomecânico do Dia (${formatProviderName(readiness.providerUsed)})`}
+                          ? tr('profile:wearables.leituraIndisponivel', { providerName: formatProviderName(readiness.providerUsed) })
+                          : tr('profile:wearables.indiceBiomecanicoDoDia', { providerName: formatProviderName(readiness.providerUsed) })}
                       </p>
                     </div>
                   </div>
@@ -321,7 +322,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                     aria-hidden="true"
                   />
                   <p className="text-[12px] text-zinc-300 leading-relaxed">
-                    <span className="font-semibold text-white">Parecer AB Coach:</span> {readiness.advice}
+                    <span className="font-semibold text-white">{tr('profile:wearables.parecerAbCoach')}</span> {readiness.advice}
                   </p>
                 </div>
               </div>
@@ -336,18 +337,18 @@ export default function WearablesModal({ isOpen, onClose }) {
                       <AppleHealthMark size={40} />
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-heading text-[15px] font-semibold text-white tracking-tight">Apple Health</h3>
+                          <h3 className="font-heading text-[15px] font-semibold text-white tracking-tight">{tr('profile:wearables.appleHealth')}</h3>
                           {appleConn ? (
                             <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1">
                               <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                              Conectado
+                              {tr('profile:wearables.conectado')}
                             </span>
                           ) : (
-                            <span className="text-[11px] text-zinc-400 font-medium">Desconectado</span>
+                            <span className="text-[11px] text-zinc-400 font-medium">{tr('profile:wearables.desconectado')}</span>
                           )}
                         </div>
                         <p className="text-[12px] text-zinc-400">
-                          Sono, HRV, FC em repouso, peso, passos e registo de treinos
+                          {tr('profile:wearables.sonoHrvFcEm')}
                         </p>
                       </div>
                     </div>
@@ -357,9 +358,9 @@ export default function WearablesModal({ isOpen, onClose }) {
                         type="button"
                         onClick={() => handleSync('apple_health')}
                         disabled={syncingProvider === 'apple_health'}
-                        aria-label="Sincronizar Apple Health"
+                        aria-label={tr('profile:wearables.sincronizarAppleHealth')}
                         className="min-w-[44px] min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
-                        title="Sincronizar agora"
+                        title={tr('profile:wearables.sincronizarAgora')}
                       >
                         <RefreshCw
                           className={`w-4 h-4 ${syncingProvider === 'apple_health' ? 'animate-spin text-white' : ''}`}
@@ -372,30 +373,30 @@ export default function WearablesModal({ isOpen, onClose }) {
                   {appleConn && appleBio && (
                     appleBio.is_stale && appleBio.steps == null ? (
                       <p className="mt-4 pt-3.5 border-t border-white/[0.06] text-[12px] text-zinc-400">
-                        Sem leituras recentes no Apple Health. Toca em sincronizar ou verifica as permissões na app Saúde (Perfil, Aplicações, AB Fitness).
+                        {tr('profile:wearables.semLeiturasRecentesNo')}
                       </p>
                     ) : (
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 mt-4 pt-3.5 border-t border-white/[0.06]">
                         <MetricBadge
                           icon={Activity}
-                          label="Recuperação"
+                          label={tr('profile:wearables.recuperacao')}
                           value={appleBio.recovery_score != null ? `${appleBio.recovery_score}%` : '--'}
                         />
                         <MetricBadge
                           icon={HeartPulse}
-                          label="HRV"
+                          label={tr('profile:wearables.hrv')}
                           value={appleBio.hrv_ms ?? '--'}
                           sub={appleBio.hrv_ms != null ? 'ms' : undefined}
                         />
                         <MetricBadge
                           icon={Flame}
-                          label="FC Repouso"
+                          label={tr('profile:wearables.fcRepouso')}
                           value={appleBio.resting_hr_bpm ?? '--'}
                           sub={appleBio.resting_hr_bpm != null ? 'bpm' : undefined}
                         />
                         <MetricBadge
                           icon={Moon}
-                          label={appleBio.sleep_duration_seconds != null ? 'Sono' : 'Passos'}
+                          label={appleBio.sleep_duration_seconds != null ? tr('profile:wearables.sono') : tr('profile:wearables.passos')}
                           value={
                             appleBio.sleep_duration_seconds != null
                               ? `${Math.floor(appleBio.sleep_duration_seconds / 3600)}h ${Math.floor((appleBio.sleep_duration_seconds % 3600) / 60)}m`
@@ -409,16 +410,16 @@ export default function WearablesModal({ isOpen, onClose }) {
                   {appleConn && (
                     <div className="mt-4 pt-3.5 border-t border-white/[0.06] flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[12px] font-semibold text-white">Partilhar com o AB Coach (IA)</p>
+                        <p className="text-[12px] font-semibold text-white">{tr('profile:wearables.partilharComOAb')}</p>
                         <p className="text-[11px] text-zinc-400 leading-relaxed mt-0.5">
-                          Opcional: autoriza incluir prontidão, sono e HRV do Apple Health nos pedidos ao AB Coach (Google Gemini). Nunca usado para publicidade.
+                          {tr('profile:wearables.opcionalAutorizaIncluirProntidao')}
                         </p>
                       </div>
                       <button
                         type="button"
                         role="switch"
                         aria-checked={appleHealthAiConsent}
-                        aria-label="Autorizar partilha do Apple Health com o AB Coach"
+                        aria-label={tr('profile:wearables.autorizarPartilhaDoApple')}
                         onClick={handleToggleAppleHealthConsent}
                         className={`tap-44 relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 mt-0.5 ${
                           appleHealthAiConsent ? 'bg-accent' : 'bg-white/[0.12]'
@@ -446,7 +447,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                         className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                       >
                         <Link2 className="w-4 h-4" aria-hidden="true" />
-                        {syncingProvider === 'apple_health' ? 'A ligar Apple Health...' : 'Conectar Apple Health'}
+                        {syncingProvider === 'apple_health' ? tr('profile:wearables.aLigarAppleHealth') : tr('profile:wearables.conectarAppleHealth')}
                       </button>
                     ) : (
                       <button
@@ -454,7 +455,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                         onClick={() => handleDisconnect('apple_health')}
                         className="w-full min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
                       >
-                        Desconectar Apple Health
+                        {tr('profile:wearables.desconectarAppleHealth')}
                       </button>
                     )}
                   </div>
@@ -481,18 +482,18 @@ export default function WearablesModal({ isOpen, onClose }) {
                     <WhoopMark size={40} />
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="font-heading text-[15px] font-semibold text-white tracking-tight">WHOOP 4.0</h3>
+                        <h3 className="font-heading text-[15px] font-semibold text-white tracking-tight">{tr('profile:wearables.whoop40')}</h3>
                         {whoopConn ? (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                            {whoopConn.status === 'simulated' ? 'Simulado' : 'Conectado'}
+                            {whoopConn.status === 'simulated' ? tr('profile:wearables.simulado') : tr('profile:wearables.conectado')}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-zinc-400 font-medium">Desconectado</span>
+                          <span className="text-[11px] text-zinc-400 font-medium">{tr('profile:wearables.desconectado')}</span>
                         )}
                       </div>
                       <p className="text-[12px] text-zinc-400">
-                        Recuperação fisiológica, HRV e Strain diário
+                        {tr('profile:wearables.recuperacaoFisiologicaHrvE')}
                       </p>
                     </div>
                   </div>
@@ -502,9 +503,9 @@ export default function WearablesModal({ isOpen, onClose }) {
                       type="button"
                       onClick={() => handleSync('whoop')}
                       disabled={syncingProvider === 'whoop'}
-                      aria-label="Sincronizar WHOOP"
+                      aria-label={tr('profile:wearables.sincronizarWhoop')}
                       className="min-w-[44px] min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
-                      title="Sincronizar agora"
+                      title={tr('profile:wearables.sincronizarAgora')}
                     >
                       <RefreshCw
                         className={`w-4 h-4 ${syncingProvider === 'whoop' ? 'animate-spin text-white' : ''}`}
@@ -518,29 +519,29 @@ export default function WearablesModal({ isOpen, onClose }) {
                 {whoopConn && whoopBio && (
                   whoopBio.is_stale || whoopBio.recovery_score == null ? (
                     <p className="mt-4 pt-3.5 border-t border-white/[0.06] text-[12px] text-zinc-400">
-                      Sem dados recentes da WHOOP. Toca em sincronizar para tentar de novo.
+                      {tr('profile:wearables.semDadosRecentesDa')}
                     </p>
                   ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 mt-4 pt-3.5 border-t border-white/[0.06]">
                       <MetricBadge
                         icon={Activity}
-                        label="Recuperação"
+                        label={tr('profile:wearables.recuperacao')}
                         value={`${whoopBio.recovery_score}%`}
                       />
                       <MetricBadge
                         icon={HeartPulse}
-                        label="HRV"
+                        label={tr('profile:wearables.hrv')}
                         value={whoopBio.hrv_ms ?? '--'}
                         sub={whoopBio.hrv_ms != null ? 'ms' : undefined}
                       />
                       <MetricBadge
                         icon={Flame}
-                        label="Day Strain"
+                        label={tr('profile:wearables.dayStrain')}
                         value={whoopBio.day_strain ?? '--'}
                       />
                       <MetricBadge
                         icon={Moon}
-                        label="Sono"
+                        label={tr('profile:wearables.sono')}
                         value={
                           whoopBio.sleep_duration_seconds != null
                             ? `${Math.floor(whoopBio.sleep_duration_seconds / 3600)}h ${Math.floor((whoopBio.sleep_duration_seconds % 3600) / 60)}m`
@@ -560,15 +561,15 @@ export default function WearablesModal({ isOpen, onClose }) {
                         onClick={() => handleConnectOfficial('whoop')}
                         disabled={!getWhoopClientId()}
                         className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-default"
-                        title={getWhoopClientId() ? undefined : 'Requer Client ID WHOOP'}
+                        title={getWhoopClientId() ? undefined : tr('profile:wearables.requerClientIdWhoop')}
                       >
                         <Link2 className="w-4 h-4" aria-hidden="true" />
-                        Conectar com WHOOP
+                        {tr('profile:wearables.conectarComWhoop')}
                         <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       {!getWhoopClientId() && (
                         <p className="text-[11px] text-zinc-400">
-                          Ligação indisponível neste momento.
+                          {tr('profile:wearables.ligacaoIndisponivelNesteMomento')}
                         </p>
                       )}
                     </>
@@ -578,7 +579,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                       onClick={() => handleDisconnect('whoop')}
                       className="w-full min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
                     >
-                      Desconectar WHOOP
+                      {tr('profile:wearables.desconectarWhoop')}
                     </button>
                   )}
                 </div>
@@ -594,19 +595,19 @@ export default function WearablesModal({ isOpen, onClose }) {
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-heading text-[15px] font-semibold text-white tracking-tight">
-                          Garmin Connect
+                          {tr('profile:wearables.garminConnect')}
                         </h3>
                         {garminConn ? (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                            {garminConn.status === 'simulated' ? 'Simulado' : 'Conectado'}
+                            {garminConn.status === 'simulated' ? tr('profile:wearables.simulado') : tr('profile:wearables.conectado')}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-zinc-400 font-medium">Desconectado</span>
+                          <span className="text-[11px] text-zinc-400 font-medium">{tr('profile:wearables.desconectado')}</span>
                         )}
                       </div>
                       <p className="text-[12px] text-zinc-400">
-                        Body Battery, HRV noturno, FC em repouso e sono
+                        {tr('profile:wearables.bodyBatteryHrvNoturno')}
                       </p>
                     </div>
                   </div>
@@ -616,9 +617,9 @@ export default function WearablesModal({ isOpen, onClose }) {
                       type="button"
                       onClick={() => handleSync('garmin')}
                       disabled={syncingProvider === 'garmin'}
-                      aria-label="Sincronizar Garmin"
+                      aria-label={tr('profile:wearables.sincronizarGarmin')}
                       className="min-w-[44px] min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
-                      title="Sincronizar agora"
+                      title={tr('profile:wearables.sincronizarAgora')}
                     >
                       <RefreshCw
                         className={`w-4 h-4 ${syncingProvider === 'garmin' ? 'animate-spin text-white' : ''}`}
@@ -631,29 +632,29 @@ export default function WearablesModal({ isOpen, onClose }) {
                 {garminConn && garminBio && (
                   garminBio.is_stale || (garminBio.recovery_score == null && garminBio.sleep_score == null) ? (
                     <p className="mt-4 pt-3.5 border-t border-white/[0.06] text-[12px] text-zinc-400">
-                      Sem dados recentes da Garmin. Toca em sincronizar para tentar de novo.
+                      {tr('profile:wearables.semDadosRecentesDa2')}
                     </p>
                   ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 mt-4 pt-3.5 border-t border-white/[0.06]">
                       <MetricBadge
                         icon={Activity}
-                        label="Body Battery"
+                        label={tr('profile:wearables.bodyBattery')}
                         value={garminBio.recovery_score != null ? `${garminBio.recovery_score}%` : '--'}
                       />
                       <MetricBadge
                         icon={HeartPulse}
-                        label="HRV"
+                        label={tr('profile:wearables.hrv')}
                         value={garminBio.hrv_ms ?? '--'}
                         sub={garminBio.hrv_ms != null ? 'ms' : undefined}
                       />
                       <MetricBadge
                         icon={Moon}
-                        label="Score Sono"
+                        label={tr('profile:wearables.scoreSono')}
                         value={garminBio.sleep_score != null ? `${garminBio.sleep_score}/100` : '--'}
                       />
                       <MetricBadge
                         icon={Flame}
-                        label="Calorias"
+                        label={tr('profile:wearables.calorias')}
                         value={garminBio.calories_burned ?? '--'}
                         sub={garminBio.calories_burned != null ? 'kcal' : undefined}
                       />
@@ -669,15 +670,15 @@ export default function WearablesModal({ isOpen, onClose }) {
                         onClick={() => handleConnectOfficial('garmin')}
                         disabled={!getGarminClientId()}
                         className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-default"
-                        title={getGarminClientId() ? undefined : 'Requer Client ID Garmin'}
+                        title={getGarminClientId() ? undefined : tr('profile:wearables.requerClientIdGarmin')}
                       >
                         <Link2 className="w-4 h-4" aria-hidden="true" />
-                        Conectar com Garmin
+                        {tr('profile:wearables.conectarComGarmin')}
                         <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       {!getGarminClientId() && (
                         <p className="text-[11px] text-zinc-400">
-                          Ligação indisponível neste momento.
+                          {tr('profile:wearables.ligacaoIndisponivelNesteMomento')}
                         </p>
                       )}
                     </>
@@ -687,7 +688,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                       onClick={() => handleDisconnect('garmin')}
                       className="w-full min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
                     >
-                      Desconectar Garmin
+                      {tr('profile:wearables.desconectarGarmin')}
                     </button>
                   )}
                 </div>
@@ -703,19 +704,19 @@ export default function WearablesModal({ isOpen, onClose }) {
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
                         <h3 className="font-heading text-[15px] font-semibold text-white tracking-tight">
-                          Strava
+                          {tr('profile:wearables.strava')}
                         </h3>
                         {stravaConn ? (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                            {stravaConn.status === 'simulated' ? 'Simulado' : 'Conectado'}
+                            {stravaConn.status === 'simulated' ? tr('profile:wearables.simulado') : tr('profile:wearables.conectado')}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-zinc-400 font-medium">Desconectado</span>
+                          <span className="text-[11px] text-zinc-400 font-medium">{tr('profile:wearables.desconectado')}</span>
                         )}
                       </div>
                       <p className="text-[12px] text-zinc-400">
-                        Carga cardiovascular relativa (Suffer Score) e atividades
+                        {tr('profile:wearables.cargaCardiovascularRelativaSuffer')}
                       </p>
                     </div>
                   </div>
@@ -725,9 +726,9 @@ export default function WearablesModal({ isOpen, onClose }) {
                       type="button"
                       onClick={() => handleSync('strava')}
                       disabled={syncingProvider === 'strava'}
-                      aria-label="Sincronizar Strava"
+                      aria-label={tr('profile:wearables.sincronizarStrava')}
                       className="min-w-[44px] min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer transition-colors"
-                      title="Sincronizar agora"
+                      title={tr('profile:wearables.sincronizarAgora')}
                     >
                       <RefreshCw
                         className={`w-4 h-4 ${syncingProvider === 'strava' ? 'animate-spin text-white' : ''}`}
@@ -740,23 +741,23 @@ export default function WearablesModal({ isOpen, onClose }) {
                 {stravaConn && stravaBio && (
                   stravaBio.is_stale || stravaBio.recovery_score == null ? (
                     <p className="mt-4 pt-3.5 border-t border-white/[0.06] text-[12px] text-zinc-400">
-                      Sem dados recentes da Strava. Toca em sincronizar para tentar de novo.
+                      {tr('profile:wearables.semDadosRecentesDa3')}
                     </p>
                   ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 mt-4 pt-3.5 border-t border-white/[0.06]">
                       <MetricBadge
                         icon={Activity}
-                        label="Prontidão"
+                        label={tr('profile:wearables.prontidao')}
                         value={`${stravaBio.recovery_score}%`}
                       />
                       <MetricBadge
                         icon={Flame}
-                        label="Carga Relativa"
+                        label={tr('profile:wearables.cargaRelativa')}
                         value={stravaBio.day_strain ?? '--'}
                       />
                       <MetricBadge
                         icon={HeartPulse}
-                        label="Calorias"
+                        label={tr('profile:wearables.calorias')}
                         value={stravaBio.calories_burned ?? '--'}
                         sub={stravaBio.calories_burned != null ? 'kcal' : undefined}
                       />
@@ -772,15 +773,15 @@ export default function WearablesModal({ isOpen, onClose }) {
                         onClick={() => handleConnectOfficial('strava')}
                         disabled={!getStravaClientId()}
                         className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-default"
-                        title={getStravaClientId() ? undefined : 'Requer Client ID Strava'}
+                        title={getStravaClientId() ? undefined : tr('profile:wearables.requerClientIdStrava')}
                       >
                         <Link2 className="w-4 h-4" aria-hidden="true" />
-                        Conectar com Strava
+                        {tr('profile:wearables.conectarComStrava')}
                         <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                       {!getStravaClientId() && (
                         <p className="text-[11px] text-zinc-400">
-                          Ligação indisponível neste momento.
+                          {tr('profile:wearables.ligacaoIndisponivelNesteMomento')}
                         </p>
                       )}
                     </>
@@ -790,7 +791,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                       onClick={() => handleDisconnect('strava')}
                       className="w-full min-h-[44px] rounded-xl bg-white/[0.04] hover:bg-red-500/10 border border-white/[0.06] hover:border-red-500/20 text-zinc-400 hover:text-red-400 text-[12px] font-medium transition-colors cursor-pointer"
                     >
-                      Desconectar Strava
+                      {tr('profile:wearables.desconectarStrava')}
                     </button>
                   )}
                 </div>
@@ -801,10 +802,10 @@ export default function WearablesModal({ isOpen, onClose }) {
             {/* Nota de Privacidade & Atribuição de Marcas */}
             <div className="mt-5 space-y-1.5 text-center">
               <p className="text-[11px] text-zinc-400 leading-relaxed">
-                O AB Fitness lê apenas dados fisiológicos necessários para calibrar a recuperação muscular. Nenhuma informação médica pessoal é partilhada com terceiros.
+                {tr('profile:wearables.oAbFitnessLe')}
               </p>
               <p className="text-[11px] text-zinc-400 leading-relaxed">
-                Conexão direta via APIs oficiais OAuth 2.0. WHOOP®, Garmin® e Strava® são marcas registadas dos respetivos proprietários.
+                {tr('profile:wearables.conexaoDiretaViaApis')}
               </p>
             </div>
           </motion.div>

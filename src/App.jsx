@@ -86,6 +86,7 @@ import ConfirmSheet from './components/ui/ConfirmSheet';
 import { useProPaywall } from './hooks/useProPaywall';
 import { useEdgeSwipe, useHorizontalPager } from './hooks/useGestures';
 import { tr } from './i18n/tr.js';
+import { planText } from './i18n/exerciseNames.js';
 // Ecrãs secundários em chunks separados: a primeira abertura do app fica mais leve.
 // Depois do arranque são pré-carregados em segundo plano, para ficarem em cache (offline).
 const lazyImports = {
@@ -1000,7 +1001,7 @@ function AppContent() {
                         {tr('home:app.treinoEmCurso', { draftElapsed: formatDraftElapsed(resumableDraft?.elapsedSeconds) })}
                       </p>
                       <p className="text-sm font-semibold text-white truncate">
-                        {resumableWorkout.title || resumableWorkout.name}
+                        {planText(resumableWorkout.title || resumableWorkout.name)}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">

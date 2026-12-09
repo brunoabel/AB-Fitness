@@ -69,7 +69,7 @@ import { applyPlateauToHint, detectPlateau } from '../utils/plateauDetection';
 import { currentMesoParams } from '../utils/mesocycleState';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { tr } from '../i18n/tr.js';
-import { exerciseName } from '../i18n/exerciseNames.js';
+import { exerciseName, planText } from '../i18n/exerciseNames.js';
 
 export default function ActiveWorkout({ workout, onBackToDashboard }) {
   const { user, isPro, isTrialActive, trialEndsAt } = useAuth();
@@ -706,7 +706,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   return (
     <div className="min-h-dvh bg-app text-zinc-100 pb-36">
       <WorkoutHeader
-        workoutTitle={workout?.title || workout?.name}
+        workoutTitle={planText(workout?.title || workout?.name)}
         computeElapsed={computeElapsed}
         isTimerRunning={isTimerRunning}
         completionPercentage={completionPercentage}
@@ -916,7 +916,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
             <div className="flex items-center justify-between">
               <div className="min-w-0">
                 <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block truncate">
-                  {workout?.title || workout?.name || tr('workout:active.sessaoDeTreino')}
+                  {planText(workout?.title || workout?.name) || tr('workout:active.sessaoDeTreino')}
                 </span>
                 <h3 className="text-base font-bold text-white">{tr('workout:active.opcoesDaSessao')}</h3>
               </div>

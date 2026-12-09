@@ -12,6 +12,8 @@ import { mesoWeekParams, mesoSetCount } from '../utils/mesocycleWeek.js';
 import { getExerciseMeta, prescribe, buildContext, balancePlan, validatePlan, MUSCLE_LABEL } from '../engine/index.js';
 import { slotFromExercise, candidatesFor, suggestForMuscle, inventoryFor } from '../engine/slots.js';
 import { runningLoad, concurrentAdjustments, trimMuscleVolume } from '../engine/concurrent.js';
+import { tr } from '../i18n/tr.js';
+import { exerciseName } from '../i18n/exerciseNames.js';
 
 
 const PRIORITY_GROUPS = {
@@ -81,7 +83,7 @@ function sportLegRisk(profile) {
  * Regra anti-fadiga de membros inferiores: proíbe pernas pesadas nos dias bloqueados (desporto de impacto e
  * corridas de qualidade/longas) e tenta mover esse treino para um dia com pelo menos 48h até ao próximo evento.
  */
-function applyLegFatigueProtection(remappedPlan, blocked, sportDaySet, notes, where = 'do desporto') {
+function applyLegFatigueProtection(remappedPlan, blocked, sportDaySet, notes, where = tr('workout:planNotes.whereSport')) {
   if (!blocked.size) return remappedPlan;
 
   const dayStats = remappedPlan.map((day, idx) => {
@@ -142,8 +144,8 @@ function applyLegFatigueProtection(remappedPlan, blocked, sportDaySet, notes, wh
     }
   });
 
-  if (swapped) notes.push(`Movi ${swapped} treino${swapped > 1 ? 's' : ''} de pernas para longe ${where}, com pelo menos 48h de recuperação.`);
-  if (capped) notes.push(`Reduzi o volume de pernas nos dias perto ${where} sem alternativa segura de troca.`);
+  if (swapped) notes.push(tr('workout:planNotes.movedLegs', { count: swapped, where }));
+  if (capped) notes.push(tr('workout:planNotes.cappedLegs', { where }));
   return remappedPlan;
 }
 
@@ -202,8 +204,8 @@ function toPlanExercise(ex100, template) {
     name: ex100.nome,
     target: `${ex100.grupo} (${ex100.mecanica})`,
     equipment: ex100.mecanica,
-    executionSteps: ['Posiciona-te com alinhamento articular e estabilidade.', 'Fase excêntrica controlada em 2 a 3 segundos.', 'Concêntrica com aceleração e contração no pico.'],
-    postureCheckpoints: ['Coluna neutra e abdómen ativado.', 'Controle articular completo, sem impulsos.'],
+    executionSteps: [tr('workout:planNotes.step1'), tr('workout:planNotes.step2'), tr('workout:planNotes.step3')],
+    postureCheckpoints: [tr('workout:planNotes.posture1'), tr('workout:planNotes.posture2')],
     suggestedReps: template.suggestedReps,
     defaultSets: template.defaultSets,
     restTime: template.restTime,
@@ -317,7 +319,7 @@ export function buildPlanFromProfile(profile, extras = {}) {
   });
 
   if (profile.splitPreference !== 'auto' && profile.splitPreference !== appliedSplit) {
-    notes.push(`Com ${profile.daysPerWeek} dias por semana, ${SPLIT_LABEL[appliedSplit]} distribui melhor o volume do que ${SPLIT_LABEL[profile.splitPreference]}, por isso usei-o.`);
+    notes.push(tr('workout:planNotes.splitChoice', { days: profile.daysPerWeek, chosen: SPLIT_LABEL[appliedSplit], asked: SPLIT_LABEL[profile.splitPreference] }));
   }
 
   // Se o utilizador personalizou os dias de treino, remapeamos as sessões ativas para esses dias
@@ -395,10 +397,10 @@ export function buildPlanFromProfile(profile, extras = {}) {
   const blocked = new Set([...sport.blocked, ...concurrent.blocked]);
   const eventDays = new Set([...sport.eventDays, ...concurrent.eventDays]);
   const where = sport.blocked.size && concurrent.blocked.size
-    ? 'do desporto e das corridas fortes'
-    : concurrent.blocked.size ? 'das tuas corridas de qualidade e longas' : 'do desporto';
+    ? tr('workout:planNotes.whereBoth')
+    : concurrent.blocked.size ? tr('workout:planNotes.whereRuns') : tr('workout:planNotes.whereSport');
   applyLegFatigueProtection(remappedPlan, blocked, eventDays, notes, where);
-  if (running?.highVolume) notes.push(`Com ${running.weeklyKm} km por semana de corrida, baixei 20% o volume semanal de quadríceps e posteriores.`);
+  if (running?.highVolume) notes.push(tr('workout:planNotes.runVolume', { km: running.weeklyKm }));
 
   const priorityGroups = new Set((profile.priorityMuscles || []).flatMap((m) => PRIORITY_GROUPS[m] || []));
   const sel = selectionContext(profile, extras.preferences);
@@ -443,11 +445,11 @@ export function buildPlanFromProfile(profile, extras = {}) {
   const balanced = balancePlan(adapted, ctx);
   balanced.days.forEach((day, idx) => { adapted[idx] = day; });
   const validation = validatePlan(adapted, { ...ctx, insertions: balanced.insertions });
-  if (balanced.removed.length) notes.push(`Para caber em ${ctx.sessionMinutes} min, tirei ${[...new Set(balanced.removed)].join(', ')}.`);
-  if (balanced.added.length) notes.push(`Acrescentei ${balanced.added.join(', ')} para chegar ao volume semanal mínimo.`);
-  if (balanced.trimmed.length) notes.push(`Tirei ${balanced.trimmed.join(', ')} para o volume semanal não passar do recomendado para o teu nível.`);
+  if (balanced.removed.length) notes.push(tr('workout:planNotes.removedForTime', { minutes: ctx.sessionMinutes, list: [...new Set(balanced.removed)].map(exerciseName).join(', ') }));
+  if (balanced.added.length) notes.push(tr('workout:planNotes.added', { list: balanced.added.map(exerciseName).join(', ') }));
+  if (balanced.trimmed.length) notes.push(tr('workout:planNotes.trimmed', { list: balanced.trimmed.map(exerciseName).join(', ') }));
   const timeBound = validation.filter((i) => i.code === 'VOL_LOW' && i.reason === 'time').map((i) => MUSCLE_LABEL[i.muscle]);
-  if (timeBound.length) notes.push(`Com ${ctx.sessionMinutes} min por sessão não cabe o volume mínimo para ${timeBound.join(', ')}. Mais tempo ou mais dias de treino resolvem isto.`);
+  if (timeBound.length) notes.push(tr('workout:planNotes.timeBound', { minutes: ctx.sessionMinutes, list: timeBound.join(', ') }));
 
   const sportDrills = profile.hasSport ? sportPreventionDrills(profile) : [];
   if (sportDrills.length) {
@@ -457,11 +459,11 @@ export function buildPlanFromProfile(profile, extras = {}) {
     });
   }
 
-  if (swapped) notes.push(`Troquei ${swapped} exercício${swapped > 1 ? 's' : ''} por alternativas seguras para o teu equipamento e articulações.`);
-  if (removed) notes.push(removed > 1 ? `${removed} exercícios sem alternativa segura ficaram de fora.` : '1 exercício sem alternativa segura ficou de fora.');
-  if (priorityGroups.size) notes.push('Dei mais volume semanal aos músculos prioritários.');
-  if (doubleSession) notes.push('Nos dias de sessão dupla, reduzi o volume acessório e removi exercícios de alta fadiga lombar.');
-  if (sportDrills.length) notes.push('Adicionei mobilidade e prevenção específicas para a tua modalidade nos dias de desporto.');
+  if (swapped) notes.push(tr('workout:planNotes.swapped', { count: swapped }));
+  if (removed) notes.push(tr('workout:planNotes.removed', { count: removed }));
+  if (priorityGroups.size) notes.push(tr('workout:planNotes.priority'));
+  if (doubleSession) notes.push(tr('workout:planNotes.doubleSession'));
+  if (sportDrills.length) notes.push(tr('workout:planNotes.sportDrills'));
 
   return { plan: adapted, notes, appliedSplit, validation, running };
 }
@@ -521,7 +523,7 @@ export function generateMesocyclePlan(profile = {}, weeks = 5, extras = {}) {
       isDeload,
       targetRir,
       loadMultiplier,
-      label: isDeload ? `Semana ${w} · Deload Regenerativo` : `Semana ${w} · Acumulação Progressiva`,
+      label: isDeload ? tr('workout:planNotes.weekDeload', { n: w }) : tr('workout:planNotes.weekAccum', { n: w }),
       plan: weekSchedule
     });
   }
@@ -531,7 +533,7 @@ export function generateMesocyclePlan(profile = {}, weeks = 5, extras = {}) {
     appliedSplit: base.appliedSplit,
     notes: [
       ...base.notes,
-      `Mesociclo de ${totalWeeks} semanas estruturado com progressão RIR 3→1 e Deload automático na semana ${totalWeeks}.`
+      tr('workout:planNotes.mesocycle', { weeks: totalWeeks })
     ],
     weeks: mesocycleWeeks,
     plan: mesocycleWeeks[0].plan

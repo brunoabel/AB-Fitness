@@ -53,7 +53,7 @@ import { planExtrasFromStorage, planSignature, isPlanUpdateDismissed, dismissPla
 import { getFootballSessions, matchDayIdOf } from '../utils/football';
 import { Trans } from 'react-i18next';
 import { tr } from '../i18n/tr.js';
-import { exerciseName, equipmentName, muscleName } from '../i18n/exerciseNames.js';
+import { exerciseName, equipmentName, muscleName, planText } from '../i18n/exerciseNames.js';
 // Lazy: evita arrastar o catálogo de 348 exercícios (227KB) para o chunk inicial —
 // DailyBriefing usa useMuscleRecovery, que também depende do catálogo (getCatalogEntry).
 const MESO_REPORT_SEEN_KEY = 'ab_meso_report_seen_v1';
@@ -136,7 +136,7 @@ export default function WeeklyDashboard({
   const [lastMove, setLastMove] = useState(null);
   const displaySchedule = applyWeekReschedule(schedule, weekPlan.moves);
   const reschedule = weekPlan.dismissed ? null : proposeReschedule({ schedule, completedDays, moves: weekPlan.moves, planStart: getSavedUserProfile()?.createdAt });
-  const rescheduleTitle = reschedule ? schedule.find((d) => d.dayId === reschedule.fromDayId)?.title : '';
+  const rescheduleTitle = reschedule ? planText(schedule.find((d) => d.dayId === reschedule.fromDayId)?.title) : '';
   const acceptReschedule = () => {
     if (!reschedule) return;
     triggerHaptic(12);
@@ -479,7 +479,7 @@ export default function WeeklyDashboard({
                   triggerHaptic(10);
                 }}
                 className="py-1.5 px-1 flex flex-col items-center gap-1.5 cursor-pointer select-none group"
-                aria-label={`${tr(`common:weekdaysLong.${day.dayId}`, { defaultValue: day.name })} - ${day.title}`}
+                aria-label={`${tr(`common:weekdaysLong.${day.dayId}`, { defaultValue: day.name })} - ${planText(day.title)}`}
                 aria-pressed={isDaySelected}
               >
                 <span
@@ -588,7 +588,7 @@ export default function WeeklyDashboard({
           <div className="flex items-center justify-between gap-3 text-xs text-zinc-400 mb-3">
             <span className="flex items-center gap-2 min-w-0">
               <span className="font-medium text-zinc-300 truncate">
-                {isToday ? tr('home:weekly.treinoDeHoje') : selectedWorkout.name} · {selectedWorkout.badge || tr('home:weekly.musculacao')}
+                {isToday ? tr('home:weekly.treinoDeHoje') : selectedWorkout.name} · {planText(selectedWorkout.badge) || tr('home:weekly.musculacao')}
               </span>
               {isSelectedDayCompleted && (
                 <span className="inline-flex items-center gap-1 text-emerald-400 text-[11px] font-semibold shrink-0">
@@ -606,11 +606,11 @@ export default function WeeklyDashboard({
           </div>
 
           <h1 className="font-heading font-bold text-3xl sm:text-4xl text-white tracking-[-0.025em] leading-[1.08]">
-            {selectedWorkout.title}
+            {planText(selectedWorkout.title)}
           </h1>
 
           <p className="text-sm text-zinc-400 font-normal mt-2 max-w-xl leading-relaxed">
-            {selectedWorkout.focus || selectedWorkout.description}
+            {planText(selectedWorkout.focus || selectedWorkout.description)}
           </p>
 
           {!selectedWorkout.isRestDay ? (
@@ -713,7 +713,7 @@ export default function WeeklyDashboard({
                                   )}
                                 </div>
                                 <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
-                                  {ex.badge || muscleName(ex.target) || tr('home:weekly.geral')} · {equipmentName(ex.equipment) || tr('home:weekly.livre')}
+                                  {planText(ex.badge) || muscleName(ex.target) || tr('home:weekly.geral')} · {equipmentName(ex.equipment) || tr('home:weekly.livre')}
                                 </p>
                               </div>
                             </div>
@@ -1026,7 +1026,7 @@ export default function WeeklyDashboard({
                 />
                 <div className="min-w-0">
                   <p className="text-[14px] font-semibold text-white truncate">
-                    {activeBlock ? activeBlock.title : tr('home:weekly.blocosDeTreino')}
+                    {activeBlock ? planText(activeBlock.title) : tr('home:weekly.blocosDeTreino')}
                   </p>
                   <p className="text-[11px] text-zinc-400 mt-0.5 tabular-nums truncate">
                     {blockReport

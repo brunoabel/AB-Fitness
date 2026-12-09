@@ -7,11 +7,12 @@ import {
   computeReadinessIndex
 } from '../../services/wearables/wearableManager';
 import { WhoopMark, GarminMark, StravaMark, AppleHealthMark } from './WearableLogos';
+import { tr } from '../../i18n/tr.js';
 
 const WearablesModal = lazy(() => import('./WearablesModal'));
 
 function formatProviderName(providerUsed) {
-  if (providerUsed === 'composite') return 'Fusão Multi-Sensor';
+  if (providerUsed === 'composite') return tr('profile:wearableCard.fusaoMultiSensor');
   if (providerUsed === 'apple_health') return 'Apple Health';
   if (providerUsed === 'whoop') return 'WHOOP';
   if (providerUsed === 'strava') return 'Strava';
@@ -78,7 +79,7 @@ export default function WearableReadinessCard({ onOpenWearables, compact = false
           onClick={handleClick}
           className="w-full py-1 px-2 text-center cursor-pointer group select-none"
         >
-          <span className="block text-[11px] font-medium text-zinc-400">Sensores</span>
+          <span className="block text-[11px] font-medium text-zinc-400">{tr('profile:wearableCard.sensores')}</span>
           <span
             className="block font-display font-semibold text-xl tabular-nums text-white mt-0.5"
             style={hasConnection && readiness?.color ? { color: readiness.color } : undefined}
@@ -114,10 +115,10 @@ export default function WearableReadinessCard({ onOpenWearables, compact = false
             </div>
             <div className="min-w-0">
               <p className="text-[13px] font-semibold text-white tracking-tight truncate">
-                Sincronizar Wearables
+                {tr('profile:wearableCard.sincronizarWearables')}
               </p>
               <p className="text-[11px] text-zinc-400 truncate">
-                Prontidão, HRV e sono integrados ao treino
+                {tr('profile:wearableCard.prontidaoHrvESono')}
               </p>
             </div>
           </div>
@@ -187,10 +188,10 @@ export default function WearableReadinessCard({ onOpenWearables, compact = false
           <div className="flex items-center gap-2 shrink-0">
             {readiness.hrv && (
               <div className="hidden sm:flex flex-col items-end text-right pr-2 border-r border-white/[0.06]">
-                <span className="text-[10px] text-zinc-400 uppercase tracking-wider">HRV</span>
+                <span className="text-[10px] text-zinc-400 uppercase tracking-wider">{tr('profile:wearableCard.hrv')}</span>
                 <span className="font-display text-[13px] font-semibold text-white tabular-nums">
                   {readiness.hrv}
-                  <span className="text-[10px] font-normal text-zinc-400 ml-0.5">ms</span>
+                  <span className="text-[10px] font-normal text-zinc-400 ml-0.5">{tr('profile:wearableCard.ms')}</span>
                 </span>
               </div>
             )}

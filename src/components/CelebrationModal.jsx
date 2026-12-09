@@ -11,7 +11,7 @@ import { useAuth } from '../context';
 import { useProPaywall } from '../hooks/useProPaywall';
 import { PRO_INTRO_KEY, hasSeenOnce, markSeenOnce } from '../utils/paywallCadence';
 import { tr } from '../i18n/tr.js';
-import { exerciseName } from '../i18n/exerciseNames.js';
+import { exerciseName, planText } from '../i18n/exerciseNames.js';
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 
@@ -59,8 +59,8 @@ export default function CelebrationModal({
   }, [proInvite]);
 
   const workoutSubtitle = (workout?.title && workout?.name && workout.title !== workout.name)
-    ? `${workout.title} · ${workout.name}`
-    : (workout?.title || workout?.name || tr('workout:celebration.sessaoRegistada'));
+    ? `${planText(workout.title)} · ${workout.name}`
+    : (planText(workout?.title || workout?.name) || tr('workout:celebration.sessaoRegistada'));
 
   const heroMetric = useMemo(() => {
     if (hasPRs) {
@@ -95,8 +95,8 @@ export default function CelebrationModal({
 
   const cardParams = {
     workoutName: (workout?.title && workout?.name && workout.title !== workout.name)
-      ? `${workout.title} • ${workout.name}`
-      : (workout?.title || workout?.name),
+      ? `${planText(workout.title)} • ${workout.name}`
+      : planText(workout?.title || workout?.name),
     durationMinutes,
     totalSetsCompleted,
     totalVolumeKg,

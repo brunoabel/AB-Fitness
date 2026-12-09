@@ -7,6 +7,7 @@ import useStickyMini from './useStickyMini';
 import { getExerciseMedia } from '../../data/exerciseMedia';
 import { triggerHaptic } from '../../utils/audio';
 import { exerciseName } from '../../i18n/exerciseNames.js';
+import { tr } from '../../i18n/tr.js';
 
 const pill = 'h-9 px-3 rounded-full text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-md border transition-colors cursor-pointer select-none';
 
@@ -66,7 +67,7 @@ export default function ExerciseVideoPlayer({ exercise, sticky = false, stickyTo
       className={`${pill} ${homeMode ? 'bg-accent/70 text-white border-accent-hover' : 'bg-black/50 text-zinc-100 border-white/15'}`}
     >
       <House className="w-3.5 h-3.5" />
-      {homeMode ? 'Modo casa' : 'Sem ginásio hoje?'}
+      {homeMode ? tr('workout:videoPlayer.modoCasa') : tr('workout:videoPlayer.semGinasioHoje')}
     </button>
   );
 
@@ -75,7 +76,7 @@ export default function ExerciseVideoPlayer({ exercise, sticky = false, stickyTo
       <div className="rounded-2xl bg-surface/80 backdrop-blur-md border border-white/10 p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-xs font-semibold text-zinc-400">
-            <ImageOff className="w-4 h-4" /> Vídeo deste exercício ainda não disponível
+            <ImageOff className="w-4 h-4" /> {tr('workout:videoPlayer.videoDesteExercicioAinda')}
           </span>
           {homeButton}
         </div>

@@ -15,12 +15,13 @@ import { useAuth } from '../../context';
 import { useProPaywall } from '../../hooks/useProPaywall';
 import { getWorkoutHistory, getRunsHistory } from '../../utils/storage';
 import { sound, triggerHaptic } from '../../utils/audio';
-import { exerciseName } from '../../i18n/exerciseNames.js';
+import { exerciseName, planText } from '../../i18n/exerciseNames.js';
+import { tr } from '../../i18n/tr.js';
 
 const VARIANTS = [
-  { id: 'card', label: 'Cartão' },
-  { id: 'sticker-white', label: 'Sticker claro' },
-  { id: 'sticker-dark', label: 'Sticker escuro' }
+  { id: 'card', label: tr('workout:blocks.cartao') },
+  { id: 'sticker-white', label: tr('workout:blocks.stickerClaro') },
+  { id: 'sticker-dark', label: tr('workout:blocks.stickerEscuro') }
 ];
 
 export default function TrainingBlockModal({ onClose, onBlockChange }) {
@@ -105,7 +106,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Blocos de treino"
+        aria-label={tr('workout:blocks.blocosDeTreino')}
         onClick={(e) => e.stopPropagation()}
         className="w-full sm:max-w-lg bg-app sm:bg-surface border-t sm:border border-white/[0.1] rounded-t-3xl sm:rounded-3xl max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] sm:max-h-[90dvh] flex flex-col overflow-hidden"
       >
@@ -113,13 +114,13 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
           <div className="flex items-center gap-2.5 min-w-0">
             <Layers className="w-4 h-4 text-white shrink-0" strokeWidth={1.9} aria-hidden="true" />
             <h2 className="font-heading text-base font-bold text-white truncate">
-              {pickingNew ? 'Blocos de treino (4–8 sem.)' : activeBlock?.title || 'Relatório do bloco'}
+              {pickingNew ? tr('workout:blocks.blocosDeTreino4') : planText(activeBlock?.title) || tr('workout:blocks.relatorioDoBloco')}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label={tr('workout:blocks.fechar')}
             className="min-w-[44px] min-h-[44px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
@@ -130,7 +131,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
           {pickingNew || !report ? (
             <div className="space-y-3">
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Treina com início, meio e fim. No final de cada bloco geras um relatório partilhável com a tua consistência e evolução real de força.
+                {tr('workout:blocks.treinaComInicioMeio')}
               </p>
 
               <div className="divide-y divide-white/[0.07] border-y border-white/[0.08]">
@@ -140,15 +141,14 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                     <div key={b.id} className="py-3.5 flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-semibold text-white truncate">{b.title}</h3>
+                          <h3 className="text-sm font-semibold text-white truncate">{planText(b.title)}</h3>
                           <span className="text-[11px] font-medium text-zinc-400 tabular-nums shrink-0">
-                            {b.weeks} sem
+                            {tr('workout:blocks.sem', { weeks: b.weeks })}
                           </span>
                         </div>
-                        <p className="text-xs text-zinc-400 mt-0.5">{b.subtitle}</p>
+                        <p className="text-xs text-zinc-400 mt-0.5">{planText(b.subtitle)}</p>
                         <p className="text-[11px] text-zinc-400 mt-1 tabular-nums">
-                          {b.targetWorkoutsPerWeek} treinos/sem
-                          {b.targetRunsPerWeek > 0 ? ` · ${b.targetRunsPerWeek} corridas/sem` : ''}
+                          {tr('workout:blocks.treinosSem', { targetWorkoutsPerWeek: b.targetWorkoutsPerWeek, value: b.targetRunsPerWeek > 0 ? tr('workout:blocks.corridasSem', { targetRunsPerWeek: b.targetRunsPerWeek }) : '' })}
                         </p>
                       </div>
                       <button
@@ -160,7 +160,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                             : 'bg-primary text-app hover:bg-zinc-200'
                         }`}
                       >
-                        {isCurrent ? 'Ativo' : 'Iniciar'}
+                        {isCurrent ? tr('workout:blocks.ativo') : tr('workout:blocks.iniciar')}
                       </button>
                     </div>
                   );
@@ -173,21 +173,21 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                   onClick={() => setPickingNew(false)}
                   className="w-full min-h-[44px] rounded-full bg-white/[0.05] text-xs font-semibold text-zinc-200 hover:bg-white/[0.09] cursor-pointer"
                 >
-                  Voltar ao relatório do bloco ativo
+                  {tr('workout:blocks.voltarAoRelatorioDo')}
                 </button>
               )}
 
               {completedBlocks.length > 0 && (
                 <div className="pt-2 space-y-2">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                    Blocos concluídos ({completedBlocks.length})
+                    {tr('workout:blocks.blocosConcluidos', { length: completedBlocks.length })}
                   </p>
                   <div className="space-y-1.5">
                     {completedBlocks.slice(0, 3).map((cb) => (
                       <div key={cb.uid} className="flex items-center justify-between text-xs text-zinc-400 py-1 border-b border-white/[0.05]">
-                        <span className="text-zinc-200 font-medium truncate">{cb.title}</span>
+                        <span className="text-zinc-200 font-medium truncate">{planText(cb.title)}</span>
                         <span className="tabular-nums shrink-0">
-                          {cb.summary?.workoutsCompleted || 0} treinos · {cb.summary?.consistencyPct || 0}%
+                          {tr('workout:blocks.treinos', { value: cb.summary?.workoutsCompleted || 0, value2: cb.summary?.consistencyPct || 0 })}
                         </span>
                       </div>
                     ))}
@@ -201,7 +201,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-white">
-                    {report.isFinished ? `${report.totalWeeks} semanas concluídas` : `Semana ${report.currentWeek} de ${report.totalWeeks}`}
+                    {report.isFinished ? tr('workout:blocks.semanasConcluidas', { totalWeeks: report.totalWeeks }) : tr('workout:blocks.semanaDe', { currentWeek: report.currentWeek, totalWeeks: report.totalWeeks })}
                   </span>
                   <span className="text-zinc-400 tabular-nums">
                     {activeBlock.startDate} → {activeBlock.endDate}
@@ -218,20 +218,20 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
               {/* Métricas em grelha minimalista sem caixas */}
               <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] py-3 text-center">
                 <div>
-                  <span className="text-[11px] text-zinc-400 uppercase block">Treinos</span>
+                  <span className="text-[11px] text-zinc-400 uppercase block">{tr('workout:blocks.treinos2')}</span>
                   <strong className="font-display text-lg font-bold text-white tabular-nums">
                     {report.workoutsCompleted}/{report.targetWorkouts}
                   </strong>
                 </div>
                 <div>
-                  <span className="text-[11px] text-zinc-400 uppercase block">Consistência</span>
+                  <span className="text-[11px] text-zinc-400 uppercase block">{tr('workout:blocks.consistencia')}</span>
                   <strong className="font-display text-lg font-bold text-white tabular-nums">
                     {report.consistencyPct}%
                   </strong>
                 </div>
                 <div>
                   <span className="text-[11px] text-zinc-400 uppercase block">
-                    {report.totalRunKm > 0 ? 'Corrida' : 'Tonelagem'}
+                    {report.totalRunKm > 0 ? tr('workout:blocks.corrida') : tr('workout:blocks.tonelagem')}
                   </span>
                   <strong className="font-display text-lg font-bold text-white tabular-nums">
                     {report.totalRunKm > 0
@@ -248,13 +248,13 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                 <div className="space-y-2">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-                    <span>Evolução de força no bloco</span>
+                    <span>{tr('workout:blocks.evolucaoDeForcaNo')}</span>
                   </p>
                   {!hasProAccess && (
                     <div className="flex items-center justify-between gap-3 py-1">
-                      <p className="text-xs text-zinc-400">O relatório antes e depois de cada exercício faz parte do PRO.</p>
+                      <p className="text-xs text-zinc-400">{tr('workout:blocks.oRelatorioAntesE')}</p>
                       <button type="button" onClick={() => openSheet('history')} className="shrink-0 min-h-[44px] px-3 text-xs font-semibold text-white cursor-pointer">
-                        Ver relatório
+                        {tr('workout:blocks.verRelatorio')}
                       </button>
                     </div>
                   )}
@@ -263,7 +263,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                       <div key={p.exerciseName} className="py-2 flex items-center justify-between gap-2 text-xs">
                         <span className="text-zinc-200 font-medium truncate">{exerciseName(p.exerciseName)}</span>
                         <span className="font-display font-semibold text-emerald-400 tabular-nums shrink-0">
-                          +{String(p.deltaKg).replace('.', ',')} kg (+{p.deltaPct}%)
+                          {tr('workout:blocks.kg', { value: String(p.deltaKg).replace('.', ','), deltaPct: p.deltaPct })}
                         </span>
                       </div>
                     ))}
@@ -296,7 +296,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
 
                 {activePreviewUrl && (
                   <div className={`mx-auto w-44 aspect-[9/16] rounded-2xl overflow-hidden border border-white/[0.1] ${variant === 'sticker-dark' ? 'bg-zinc-200' : 'bg-black'}`}>
-                    <img src={activePreviewUrl} alt="Pré-visualização do relatório do bloco" className="w-full h-full object-contain" />
+                    <img src={activePreviewUrl} alt={tr('workout:blocks.preVisualizacaoDoRelatorio')} className="w-full h-full object-contain" />
                   </div>
                 )}
 
@@ -306,7 +306,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                   className="w-full min-h-[48px] rounded-full bg-primary hover:bg-zinc-200 text-app text-sm font-bold inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform cursor-pointer"
                 >
                   <Share2 className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-                  <span>Partilhar</span>
+                  <span>{tr('workout:blocks.partilhar')}</span>
                 </button>
               </div>
 
@@ -318,7 +318,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                   className="min-h-[44px] px-3 rounded-full text-zinc-400 hover:text-white inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Trocar bloco</span>
+                  <span>{tr('workout:blocks.trocarBloco')}</span>
                 </button>
                 <div className="flex items-center gap-2">
                   <button
@@ -326,14 +326,14 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                     onClick={handleClear}
                     className="min-h-[44px] px-3 rounded-full text-zinc-400 hover:text-zinc-200 cursor-pointer"
                   >
-                    Encerrar
+                    {tr('workout:blocks.encerrar')}
                   </button>
                   <button
                     type="button"
                     onClick={handleComplete}
                     className="min-h-[44px] px-3.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-semibold cursor-pointer hover:bg-emerald-500/25"
                   >
-                    Concluir bloco
+                    {tr('workout:blocks.concluirBloco')}
                   </button>
                 </div>
               </div>

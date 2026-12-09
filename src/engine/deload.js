@@ -5,16 +5,17 @@
 import { e1RM } from '../utils/strengthMetrics.js';
 import { getExerciseMeta } from './exerciseMeta.js';
 import { progressionConfigFor } from './progressionConfig.js';
+import { localizedMap } from '../i18n/tr.js';
 
 const WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
-export const SIGNAL_LABEL = {
+export const SIGNAL_LABEL = localizedMap('workout:deloadSignal', {
   E1RM_DROP: 'a força estimada caiu em vários exercícios principais',
   FAIL_BELOW_RANGE: 'falhaste abaixo da faixa de repetições em vários exercícios',
   LOW_READINESS: 'a prontidão (wearables ou check-in diário) esteve baixa vários dias',
   HIGH_EFFORT: 'marcaste treinos como "Demais" mais de uma vez',
   PAIN: 'registaste dor na mesma zona mais de uma vez'
-};
+});
 
 const workingSets = (sets) => (Array.isArray(sets) ? sets.filter((s) => (s.done || s.completed) && s.type !== 'W' && Number(s.weight) > 0 && Number(s.reps) > 0) : []);
 export const rirOf = (s) => (s.rpe !== null && s.rpe !== undefined && s.rpe !== '' ? Math.max(0, 10 - Number(s.rpe)) : s.type === 'F' ? 0 : null);

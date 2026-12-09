@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { Trans } from 'react-i18next';
 import { Download, Share, PlusSquare, X } from 'lucide-react';
 import { triggerHaptic } from '../utils/audio';
+import { tr } from '../i18n/tr.js';
 
 export default function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -67,15 +69,15 @@ export default function InstallPrompt() {
           </div>
           <div>
             <h4 className="text-xs font-bold text-white leading-tight">
-              Instalar a Aplicação no Telemóvel
+              {tr('common:install.instalarAAplicacaoNo')}
             </h4>
             <p className="text-[11px] text-zinc-400 font-normal leading-snug">
               {isIos ? (
                 <span className="flex items-center gap-1">
-                  Toque em <Share className="w-3 h-3 inline text-zinc-300" /> e depois em <PlusSquare className="w-3 h-3 inline text-zinc-300" /> <strong>"Ecrã Principal"</strong>
+                  <Trans i18nKey="common:install.toqueEmC0E" components={{ c0: <Share className="w-3 h-3 inline text-zinc-300" />, c1: <PlusSquare className="w-3 h-3 inline text-zinc-300" />, c2: <strong /> }} />
                 </span>
               ) : (
-                'Abra em ecrã inteiro como aplicação nativa e use offline no treino'
+                tr('common:install.abraEmEcraInteiro')
               )}
             </p>
           </div>
@@ -87,14 +89,14 @@ export default function InstallPrompt() {
               onClick={handleInstallClick}
               className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-primary text-app hover:bg-primary-hover text-xs font-bold active:scale-95 transition-colors cursor-pointer"
             >
-              Instalar
+              {tr('common:install.instalar')}
             </button>
           )}
           <button
             onClick={handleDismiss}
             className="w-9 h-9 rounded-xl text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 flex items-center justify-center transition-colors cursor-pointer"
-            title="Fechar"
-            aria-label="Dispensar aviso"
+            title={tr('common:install.fechar')}
+            aria-label={tr('common:install.dispensarAviso')}
           >
             <X className="w-4 h-4" />
           </button>

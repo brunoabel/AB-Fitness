@@ -1,6 +1,7 @@
 import React, { Component } from 'react';
 import { AlertTriangle, RotateCcw } from 'lucide-react';
 import { reportClientError } from '../../utils/errorReporter.js';
+import { tr } from '../../i18n/tr.js';
 
 export const ERROR_LOG_STORAGE_KEY = 'ab_error_log_v1';
 const MAX_ERROR_LOG_ENTRIES = 10;
@@ -36,7 +37,7 @@ export default class ErrorBoundary extends Component {
     persistErrorEntry({
       timestamp: new Date().toISOString(),
       scope,
-      message: error?.message ? String(error.message).slice(0, 240) : 'Erro inesperado',
+      message: error?.message ? String(error.message).slice(0, 240) : tr('common:errorBoundary.erroInesperado'),
       stack: info?.componentStack ? String(info.componentStack).slice(0, 600) : '',
     });
     reportClientError(error, { scope, extraStack: info?.componentStack ? String(info.componentStack) : '' });
@@ -55,7 +56,7 @@ export default class ErrorBoundary extends Component {
     }
 
     const { compact = false, title } = this.props;
-    const heading = title || (compact ? 'Não foi possível carregar esta secção' : 'Algo correu mal neste ecrã');
+    const heading = title || (compact ? tr('common:errorBoundary.naoFoiPossivelCarregar') : tr('common:errorBoundary.algoCorreuMalNeste'));
 
     return (
       <div
@@ -71,7 +72,7 @@ export default class ErrorBoundary extends Component {
           {heading}
         </h2>
         <p className="mt-1.5 max-w-sm text-xs text-zinc-400 leading-relaxed">
-          Ocorreu uma falha temporária neste painel. Os teus treinos e registos locais continuam protegidos.
+          {tr('common:errorBoundary.ocorreuUmaFalhaTemporaria')}
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -81,7 +82,7 @@ export default class ErrorBoundary extends Component {
             className="min-h-[44px] px-5 rounded-full bg-white text-black hover:bg-zinc-200 font-semibold text-xs inline-flex items-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Tentar de novo</span>
+            <span>{tr('common:errorBoundary.tentarDeNovo')}</span>
           </button>
 
           {!compact && typeof window !== 'undefined' && (
@@ -90,7 +91,7 @@ export default class ErrorBoundary extends Component {
               onClick={() => window.location.reload()}
               className="min-h-[44px] px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/[0.1] font-semibold text-xs cursor-pointer transition-colors"
             >
-              Recarregar página
+              {tr('common:errorBoundary.recarregarPagina')}
             </button>
           )}
         </div>

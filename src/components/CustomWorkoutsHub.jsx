@@ -27,6 +27,7 @@ import { useProPaywall } from '../hooks/useProPaywall';
 import { freeLimitState } from '../utils/proFeatures';
 import { trackFunnel } from '../services/funnelEvents';
 import { exerciseName } from '../i18n/exerciseNames.js';
+import { tr } from '../i18n/tr.js';
 
 const TEMPLATE_IDS = new Set(DEFAULT_CUSTOM_WORKOUTS.map((w) => w.id));
 
@@ -152,10 +153,10 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
       <header className="flex items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-[-0.025em]">
-            Meus Treinos
+            {tr('workout:customHub.meusTreinos')}
           </h1>
           <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
-            {workouts.length} {workouts.length === 1 ? 'plano guardado' : 'planos guardados'}
+            {workouts.length} {workouts.length === 1 ? tr('workout:customHub.planoGuardado') : tr('workout:customHub.planosGuardados')}
           </p>
         </div>
 
@@ -165,7 +166,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
           className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app text-[13px] font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
-          <span>Novo</span>
+          <span>{tr('workout:customHub.novo')}</span>
         </button>
       </header>
 
@@ -179,8 +180,8 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
         className="w-full py-3.5 px-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] flex items-center justify-between gap-3 text-left transition-colors cursor-pointer active:scale-[0.99]"
       >
         <div className="min-w-0">
-          <span className="block text-[14px] font-semibold text-white">Treino livre</span>
-          <span className="block text-[12px] text-zinc-400 mt-0.5">Começar do zero sem plano fixo</span>
+          <span className="block text-[14px] font-semibold text-white">{tr('workout:customHub.treinoLivre')}</span>
+          <span className="block text-[12px] text-zinc-400 mt-0.5">{tr('workout:customHub.comecarDoZeroSem')}</span>
         </div>
         <span className="w-9 h-9 rounded-full bg-white/[0.06] flex items-center justify-center text-white shrink-0">
           <Play className="w-3.5 h-3.5 fill-current ml-0.5" aria-hidden="true" />
@@ -196,18 +197,18 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Procurar treino ou exercício..."
-              aria-label="Procurar treino ou exercício"
+              placeholder={tr('workout:customHub.procurarTreinoOuExercicio')}
+              aria-label={tr('workout:customHub.procurarTreinoOuExercicio2')}
               className="w-full min-h-[46px] pl-10 pr-4 rounded-full bg-surface border border-white/[0.08] text-base sm:text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 transition-colors"
             />
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             {[
-              { id: 'Todos', label: 'Todos', count: workouts.length },
-              { id: 'Iniciante', label: 'Iniciante', count: countIniciante },
-              { id: 'Intermédio', label: 'Intermédio', count: countIntermedio },
-              { id: 'Avançado', label: 'Avançado', count: countAvancado }
+              { id: 'Todos', label: tr('workout:customHub.todos'), count: workouts.length },
+              { id: 'Iniciante', label: tr('workout:customHub.iniciante'), count: countIniciante },
+              { id: 'Intermédio', label: tr('workout:customHub.intermedio'), count: countIntermedio },
+              { id: 'Avançado', label: tr('workout:customHub.avancado'), count: countAvancado }
             ].map((tab) => {
               const isSelected = selectedLevel === tab.id;
               return (
@@ -242,12 +243,12 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
           <Dumbbell className="w-7 h-7 text-zinc-500 mx-auto stroke-[1.6]" />
           <div className="space-y-1">
             <h3 className="text-sm font-semibold text-white">
-              Nenhum treino encontrado
+              {tr('workout:customHub.nenhumTreinoEncontrado')}
             </h3>
             <p className="text-xs text-zinc-400 max-w-sm mx-auto">
               {searchQuery || selectedLevel !== 'Todos'
-                ? 'Ajusta os filtros ou cria um plano à tua medida.'
-                : 'Cria o teu primeiro treino ou carrega os modelos iniciais.'}
+                ? tr('workout:customHub.ajustaOsFiltrosOu')
+                : tr('workout:customHub.criaOTeuPrimeiro')}
             </p>
           </div>
 
@@ -257,7 +258,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
               onClick={handleOpenCreateModal}
               className="min-h-[42px] px-5 rounded-full bg-primary text-app hover:bg-zinc-200 text-xs font-semibold active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
             >
-              Criar Treino
+              {tr('workout:customHub.criarTreino')}
             </button>
             <button
               type="button"
@@ -269,7 +270,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
               }`}
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>{confirmResetTpl ? 'Confirmar reposição' : 'Repor Modelos'}</span>
+              <span>{confirmResetTpl ? tr('workout:customHub.confirmarReposicao') : tr('workout:customHub.reporModelos')}</span>
             </button>
           </div>
         </div>
@@ -283,7 +284,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 space-y-1">
                     <span className="text-[11px] font-medium text-zinc-400 tabular-nums block">
-                      {workout.level} · {workout.duration} · {workout.exercises?.length || 0} exercícios
+                      {tr('workout:customHub.exercicios', { level: workout.level, duration: workout.duration, value: workout.exercises?.length || 0 })}
                     </span>
                     <h2 className="font-heading text-lg sm:text-xl font-bold text-white tracking-tight leading-snug">
                       {workout.title}
@@ -307,7 +308,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                     className="shrink-0 min-h-[44px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-xs flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 ease-out cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                    <span>Iniciar</span>
+                    <span>{tr('workout:customHub.iniciar')}</span>
                   </button>
                 </div>
 
@@ -320,7 +321,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                       onClick={() => handleToggleExpand(workout.id)}
                       className="text-xs text-zinc-300 hover:text-white inline-flex items-center gap-1 cursor-pointer font-medium min-h-[44px]"
                     >
-                      <span>{isExpanded ? 'Ocultar exercícios' : 'Ver exercícios'}</span>
+                      <span>{isExpanded ? tr('workout:customHub.ocultarExercicios') : tr('workout:customHub.verExercicios')}</span>
                       {isExpanded ? <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />}
                     </button>
                   ) : (
@@ -336,9 +337,9 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                       setOpenMenuId((prev) => (prev === workout.id ? null : workout.id));
                     }}
                     className="min-h-[44px] min-w-[44px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer flex items-center justify-center"
-                    aria-label={`Mais opções para ${workout.title}`}
+                    aria-label={tr('workout:customHub.maisOpcoesPara', { title: workout.title })}
                     aria-expanded={openMenuId === workout.id}
-                    title="Mais opções"
+                    title={tr('workout:customHub.maisOpcoes')}
                   >
                     <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -354,7 +355,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                         className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" />
-                        <span>Editar plano</span>
+                        <span>{tr('workout:customHub.editarPlano')}</span>
                       </button>
                       <button
                         type="button"
@@ -362,7 +363,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                         className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
                       >
                         <Copy className="w-3.5 h-3.5" />
-                        <span>Duplicar</span>
+                        <span>{tr('workout:customHub.duplicar')}</span>
                       </button>
                       <button
                         type="button"
@@ -370,7 +371,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                         className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                        <span>{confirmDeleteId === workout.id ? 'Confirmar eliminação' : 'Eliminar'}</span>
+                        <span>{confirmDeleteId === workout.id ? tr('workout:customHub.confirmarEliminacao') : tr('workout:customHub.eliminar')}</span>
                       </button>
                     </div>
                   )}
@@ -392,7 +393,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                           </p>
                           {ex.suggestedWeight > 0 && (
                             <span className="text-[11px] text-zinc-400 pl-5 tabular-nums">
-                              Sugestão: {ex.suggestedWeight} kg
+                              {tr('workout:customHub.sugestaoKg', { suggestedWeight: ex.suggestedWeight })}
                             </span>
                           )}
                         </div>
