@@ -14,6 +14,7 @@ import {
   getProgramExpiryStatus
 } from '../components/trainer/trainerAnalytics.js';
 import { normalizeBlockInput } from '../components/trainer/trainerPeriodization.js';
+import { tr } from '../i18n/tr.js';
 
 export const CHECKIN_SYNC_QUEUE_KEY = 'ab_fitness_checkin_sync_queue_v1';
 
@@ -81,7 +82,7 @@ const programV2Fields = (program, withV2) =>
  * com userId, lê essa data da própria linha de profiles (melhor esforço).
  */
 export async function redeemInviteCode(code, userId) {
-  if (!canUseTrainerHub()) return fail('Sem sessão');
+  if (!canUseTrainerHub()) return fail(tr('trainer:service.semSessao'));
   const p_code = (code || '').trim();
   // App iOS: o código liga ao PT sem conceder o teste PRO (App Store 3.1.1; migration 20261225)
   let { data, error } = await supabase.rpc('redeem_trainer_invite_code', isNativeApp() ? { p_code, p_grant_trial: false } : { p_code });
@@ -89,7 +90,7 @@ export async function redeemInviteCode(code, userId) {
   if (error && isNativeApp() && /PGRST202|Could not find the function/i.test(`${error.code} ${error.message}`)) {
     ({ data, error } = await supabase.rpc('redeem_trainer_invite_code', { p_code }));
   }
-  if (error) return fail(error.message?.includes('inválido') ? 'Código de convite inválido.' : error);
+  if (error) return fail(error.message?.includes('inválido') ? tr('trainer:service.codigoDeConviteInvalido') : error);
   const row = data?.[0] || null;
   if (!row || !canUseTrainerHub(userId)) return { data: row, error: null };
   const { data: profile } = await supabase.from('profiles').select('trial_ends_at').eq('id', userId).maybeSingle();
@@ -106,7 +107,7 @@ export async function getMyTrainer() {
 
 /** Código de convite do próprio trainer (lido diretamente de profiles, já que é a própria linha). */
 export async function getMyInviteCode(userId) {
-  if (!canUseTrainerHub(userId)) return fail('Sem sessão');
+  if (!canUseTrainerHub(userId)) return fail(tr('trainer:service.semSessao'));
   const { data, error } = await supabase.from('profiles').select('trainer_invite_code').eq('id', userId).maybeSingle();
   if (error) return fail(error);
   return { data: data?.trainer_invite_code || null, error: null };
@@ -178,7 +179,7 @@ export async function getRosterOverview() {
 
 /** Nota privada do trainer sobre o atleta (RPC: só o próprio trainer escreve, coluna fora do GRANT direto). */
 export async function setRosterNote(athleteId, note) {
-  if (!canUseTrainerHub()) return fail('Sem sessão');
+  if (!canUseTrainerHub()) return fail(tr('trainer:service.semSessao'));
   const { error } = await supabase.rpc('set_roster_note', { p_athlete_id: athleteId, p_note: note || null });
   if (error) return fail(error);
   return { data: true, error: null };
@@ -186,7 +187,7 @@ export async function setRosterNote(athleteId, note) {
 
 /** Arquiva o vínculo com um atleta (soft-unlink, qualquer uma das partes pode fazer). */
 export async function archiveRosterLink(trainerId, athleteId) {
-  if (!canUseTrainerHub(trainerId)) return fail('Sem sessão');
+  if (!canUseTrainerHub(trainerId)) return fail(tr('trainer:service.semSessao'));
   const { error } = await supabase.from('trainer_rosters').update({ status: 'archived' }).eq('trainer_id', trainerId).eq('athlete_id', athleteId);
   if (error) return fail(error);
   return { data: true, error: null };
@@ -194,7 +195,7 @@ export async function archiveRosterLink(trainerId, athleteId) {
 
 /** Arquiva o vínculo ativo do próprio atleta com o seu PT (soft-unlink pelo atleta). */
 export async function unlinkMyTrainer(athleteId) {
-  if (!canUseTrainerHub(athleteId)) return fail('Sem sessão');
+  if (!canUseTrainerHub(athleteId)) return fail(tr('trainer:service.semSessao'));
   const { error } = await supabase
     .from('trainer_rosters')
     .update({ status: 'archived' })
@@ -206,7 +207,7 @@ export async function unlinkMyTrainer(athleteId) {
 
 /** Tags livres do trainer sobre o atleta (ex: "iniciante", "VIP", "lesão no joelho"). */
 export async function setRosterTags(athleteId, tags) {
-  if (!canUseTrainerHub()) return fail('Sem sessão');
+  if (!canUseTrainerHub()) return fail(tr('trainer:service.semSessao'));
   const { error } = await supabase.rpc('set_roster_tags', { p_athlete_id: athleteId, p_tags: tags || [] });
   if (error) return fail(error);
   return { data: true, error: null };
@@ -230,7 +231,7 @@ export async function listAthleteFeedback(athleteId, limit = 10) {
 
 /** Grava ou limpa a resposta do Personal Trainer numa sessão concluída pelo atleta (RPC). */
 export async function replyToAthleteSession(sessionId, reply) {
-  if (!canUseTrainerHub() || !sessionId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !sessionId) return fail(tr('trainer:service.semSessao'));
   const { error } = await supabase.rpc('reply_to_athlete_session', {
     p_session_id: sessionId,
     p_reply: (reply || '').trim()
@@ -316,7 +317,7 @@ export async function listTemplates(trainerId) {
 }
 
 export async function createTemplate(trainerId, { title, category, structure }) {
-  if (!canUseTrainerHub(trainerId)) return fail('Sem sessão');
+  if (!canUseTrainerHub(trainerId)) return fail(tr('trainer:service.semSessao'));
   const { data, error } = await supabase
     .from('trainer_templates')
     .insert({ trainer_id: trainerId, title, category: category || null, structure_json: structure || [] })
@@ -327,7 +328,7 @@ export async function createTemplate(trainerId, { title, category, structure }) 
 }
 
 export async function updateTemplate(templateId, { title, category, structure }) {
-  if (!canUseTrainerHub() || !templateId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !templateId) return fail(tr('trainer:service.semSessao'));
   const { data, error } = await supabase
     .from('trainer_templates')
     .update({ title, category: category || null, structure_json: structure || [] })
@@ -339,7 +340,7 @@ export async function updateTemplate(templateId, { title, category, structure })
 }
 
 export async function deleteTemplate(templateId) {
-  if (!canUseTrainerHub()) return fail('Sem sessão');
+  if (!canUseTrainerHub()) return fail(tr('trainer:service.semSessao'));
   const { error } = await supabase.from('trainer_templates').delete().eq('id', templateId);
   if (error) return fail(error);
   return { data: true, error: null };
@@ -360,7 +361,7 @@ export async function getAthleteContext(athleteId) {
   ]);
   const criticalErr = profileRes.error || rosterRes.error;
   if (criticalErr) {
-    return { data: null, error: criticalErr.message || 'Erro ao carregar dados do atleta' };
+    return { data: null, error: criticalErr.message || tr('trainer:service.erroAoCarregarDados') };
   }
   return {
     data: {
@@ -379,11 +380,14 @@ export async function getAthleteContext(athleteId) {
  */
 export function exportAthleteMonthlyPdf(athleteContext, programs = [], feedback = [], extras = {}) {
   if (typeof window === 'undefined') return false;
-  const safeName = escapeHtml(athleteContext?.profile?.full_name || 'Atleta AB Fitness');
+  // Só o texto passa pelo i18n; a marcação e o CSS ficam aqui
+  const t = (key, opts) => tr(`trainer:report.${key}`, opts);
+  const safeName = escapeHtml(athleteContext?.profile?.full_name || tr('profile:card.atletaAbFitness'));
   const trainerName = typeof extras?.trainerName === 'string' && extras.trainerName.trim()
     ? escapeHtml(extras.trainerName.trim())
     : '';
-  const dateStr = escapeHtml(new Date().toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' }));
+  const localeTag = tr('common:localeTag');
+  const dateStr = escapeHtml(new Date().toLocaleDateString(localeTag, { month: 'long', year: 'numeric' }));
   const bio = athleteContext?.recovery?.biometrics;
   const fatigueList = Array.isArray(athleteContext?.recovery?.fatigue) ? athleteContext.recovery.fatigue : [];
   const volumeTrend = extras?.volumeTrend || null;
@@ -392,12 +396,12 @@ export function exportAthleteMonthlyPdf(athleteContext, programs = [], feedback 
   const programsHtml = (programs || [])
     .slice(0, 8)
     .map((p) => {
-      const title = escapeHtml(p.title || 'Programa');
-      const statusLabel = p.status === 'active' ? 'Ativo' : 'Histórico';
+      const title = escapeHtml(p.title || t('programa'));
+      const statusLabel = p.status === 'active' ? t('ativo') : t('historico');
       const rpe = escapeHtml(p.target_rpe ?? 8);
       const daysLabel = formatScheduledDays(p.scheduled_days);
       const exp = getProgramExpiryStatus(p.expires_at);
-      const metaParts = [statusLabel, `RPE Alvo ${rpe}`, daysLabel || null, exp?.label || null].filter(Boolean);
+      const metaParts = [statusLabel, t('rpeAlvo', { rpe }), daysLabel || null, exp?.label || null].filter(Boolean);
       return `<li><strong>${title}</strong> (${escapeHtml(metaParts.join(' · '))})</li>`;
     })
     .join('');
@@ -407,48 +411,48 @@ export function exportAthleteMonthlyPdf(athleteContext, programs = [], feedback 
     .map((f) => {
       const rawDate = f.completed_at || f.created_at;
       const dateLabel = rawDate && !Number.isNaN(new Date(rawDate).getTime())
-        ? escapeHtml(new Date(rawDate).toLocaleDateString('pt-PT'))
+        ? escapeHtml(new Date(rawDate).toLocaleDateString(localeTag))
         : '-';
-      const sessionTitle = escapeHtml(f.workout_title || 'Sessão');
+      const sessionTitle = escapeHtml(f.workout_title || t('sessao'));
       const rpeVal = escapeHtml(f.actual_rpe ?? f.session_rpe ?? '-');
       const painVal = f.pain_flag
-        ? 'Dor reportada'
-        : (f.joint_comfort != null ? escapeHtml(`${f.joint_comfort}/5`) : 'Sem dor');
+        ? t('dorReportada')
+        : (f.joint_comfort != null ? escapeHtml(`${f.joint_comfort}/5`) : t('semDor'));
       const notesVal = escapeHtml(f.athlete_feedback || f.notes || '-');
       return `<tr><td>${dateLabel}</td><td>${sessionTitle}</td><td>${rpeVal}</td><td>${painVal}</td><td>${notesVal}</td></tr>`;
     })
     .join('');
 
   const fatigueHtml = fatigueList
-    .map((m) => `<span style="display:inline-block;margin:2px 6px 2px 0;padding:2px 6px;border:1px solid #ccc;border-radius:4px;font-size:11px;">${escapeHtml(m.muscle_id)}: ${escapeHtml(m.recovery)}% rec.</span>`)
+    .map((m) => `<span style="display:inline-block;margin:2px 6px 2px 0;padding:2px 6px;border:1px solid #ccc;border-radius:4px;font-size:11px;">${escapeHtml(m.muscle_id)}: ${escapeHtml(m.recovery)}% ${t('rec')}</span>`)
     .join('');
 
   const bioSummary = bio
-    ? `Fornecedor: <strong>${escapeHtml((bio.provider || 'wearable').toUpperCase())}</strong> · Recuperação: <strong>${escapeHtml(bio.recovery_score ?? bio.sleep_score ?? '--')}%</strong> · HRV: <strong>${escapeHtml(bio.hrv_ms ?? '--')} ms</strong> · FC Repouso: <strong>${escapeHtml(bio.resting_hr_bpm ?? '--')} bpm</strong>`
-    : 'Sem leitura wearable sincronizada recentemente.';
+    ? `${t('fornecedor')}: <strong>${escapeHtml((bio.provider || 'wearable').toUpperCase())}</strong> · ${t('recuperacao')}: <strong>${escapeHtml(bio.recovery_score ?? bio.sleep_score ?? '--')}%</strong> · HRV: <strong>${escapeHtml(bio.hrv_ms ?? '--')} ms</strong> · ${t('fcRepouso')}: <strong>${escapeHtml(bio.resting_hr_bpm ?? '--')} bpm</strong>`
+    : escapeHtml(t('semLeituraWearable'));
 
   const volKg = Number(volumeTrend?.totalVolume28d) || 0;
   const volLabel = volKg >= 1000
-    ? `${(volKg / 1000).toFixed(1).replace('.', ',')} t`
+    ? `${(volKg / 1000).toLocaleString(localeTag, { maximumFractionDigits: 1 })} t`
     : `${Math.round(volKg)} kg`;
   const deltaStr = volumeTrend?.deltaPct != null
-    ? ` · Variação semanal: <strong>${volumeTrend.deltaPct >= 0 ? `+${volumeTrend.deltaPct}` : volumeTrend.deltaPct}%</strong>`
+    ? ` · ${t('variacaoSemanal')}: <strong>${volumeTrend.deltaPct >= 0 ? `+${volumeTrend.deltaPct}` : volumeTrend.deltaPct}%</strong>`
     : '';
   const prsRowsHtml = topPrs
     .slice(0, 6)
     .map((pr) => `<tr><td>${escapeHtml(pr.name)}</td><td>${escapeHtml(`${pr.weightKg} kg × ${pr.reps}`)}</td><td>${escapeHtml(`${pr.e1rm} kg`)}</td></tr>`)
     .join('');
   const strengthSectionHtml = (volumeTrend?.totalSessions28d > 0 || topPrs.length > 0)
-    ? `<h2>2. Evolução de Carga & PRs (28 dias)</h2>
-       <p style="font-size:13px;">Sessões concluídas: <strong>${escapeHtml(volumeTrend?.totalSessions28d ?? 0)}</strong> · Tonelagem total: <strong>${escapeHtml(volLabel)}</strong>${deltaStr}</p>
-       ${prsRowsHtml ? `<table><thead><tr><th>Exercício</th><th>Melhor série</th><th>1RM est.</th></tr></thead><tbody>${prsRowsHtml}</tbody></table>` : ''}`
+    ? `<h2>2. ${t('evolucaoCarga')}</h2>
+       <p style="font-size:13px;">${t('sessoesConcluidas')}: <strong>${escapeHtml(volumeTrend?.totalSessions28d ?? 0)}</strong> · ${t('tonelagemTotal')}: <strong>${escapeHtml(volLabel)}</strong>${deltaStr}</p>
+       ${prsRowsHtml ? `<table><thead><tr><th>${t('exercicio')}</th><th>${t('melhorSerie')}</th><th>${t('rmEst')}</th></tr></thead><tbody>${prsRowsHtml}</tbody></table>` : ''}`
     : '';
 
   const html = `<!DOCTYPE html>
-<html lang="pt">
+<html lang="${escapeHtml(localeTag)}">
 <head>
   <meta charset="utf-8" />
-  <title>Dossier Mensal - ${safeName}</title>
+  <title>${t('titulo')} - ${safeName}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #070709; padding: 32px; max-width: 800px; margin: 0 auto; }
     h1 { font-size: 22px; margin: 0 0 4px; }
@@ -460,18 +464,18 @@ export function exportAthleteMonthlyPdf(athleteContext, programs = [], feedback 
   </style>
 </head>
 <body>
-  <h1>AB FITNESS · Relatório Mensal do Atleta</h1>
-  <div class="meta">Atleta: <strong>${safeName}</strong>${trainerName ? ` · Treinador: <strong>${trainerName}</strong>` : ''} · Período: ${dateStr}</div>
-  <h2>1. Biometria & Prontidão Wearable</h2>
+  <h1>AB FITNESS · ${t('cabecalho')}</h1>
+  <div class="meta">${t('atleta')}: <strong>${safeName}</strong>${trainerName ? ` · ${t('treinador')}: <strong>${trainerName}</strong>` : ''} · ${t('periodo')}: ${dateStr}</div>
+  <h2>1. ${t('biometria')}</h2>
   <p style="font-size:13px;">${bioSummary}</p>
   <div>${fatigueHtml}</div>
   ${strengthSectionHtml}
-  <h2>${strengthSectionHtml ? '3' : '2'}. Programas Prescritos</h2>
-  <ul style="font-size:13px;">${programsHtml || '<li>Nenhum programa atribuído.</li>'}</ul>
-  <h2>${strengthSectionHtml ? '4' : '3'}. Registo de Check-ins Pós-Sessão</h2>
+  <h2>${strengthSectionHtml ? '3' : '2'}. ${t('programas')}</h2>
+  <ul style="font-size:13px;">${programsHtml || `<li>${t('nenhumPrograma')}</li>`}</ul>
+  <h2>${strengthSectionHtml ? '4' : '3'}. ${t('checkins')}</h2>
   <table>
-    <thead><tr><th>Data</th><th>Sessão</th><th>RPE</th><th>Conforto / Dor</th><th>Notas</th></tr></thead>
-    <tbody>${feedbackHtml || '<tr><td colspan="5">Sem check-ins registados.</td></tr>'}</tbody>
+    <thead><tr><th>${t('data')}</th><th>${t('sessao')}</th><th>RPE</th><th>${t('confortoDor')}</th><th>${t('notas')}</th></tr></thead>
+    <tbody>${feedbackHtml || `<tr><td colspan="5">${t('semCheckins')}</td></tr>`}</tbody>
   </table>
   <script>window.onload = () => { window.print(); };</script>
 </body>
@@ -501,7 +505,7 @@ export async function listAssignedProgramsForAthlete(athleteId) {
 }
 
 export async function createAssignedProgram(trainerId, athleteId, program) {
-  if (!canUseTrainerHub(trainerId)) return fail('Sem sessão');
+  if (!canUseTrainerHub(trainerId)) return fail(tr('trainer:service.semSessao'));
   const { data, error } = await withSchemaFallback((withV2) =>
     supabase
       .from('assigned_programs')
@@ -525,9 +529,9 @@ export async function createAssignedProgram(trainerId, athleteId, program) {
 
 /** Atribui um modelo/programa em lote para vários atletas ativos do trainer num único INSERT. */
 export async function assignTemplateToAthletes(trainerId, athleteIds = [], program = {}) {
-  if (!canUseTrainerHub(trainerId)) return fail('Sem sessão');
+  if (!canUseTrainerHub(trainerId)) return fail(tr('trainer:service.semSessao'));
   const uniqueIds = Array.from(new Set((Array.isArray(athleteIds) ? athleteIds : []).filter(Boolean)));
-  if (uniqueIds.length === 0) return fail('Seleciona pelo menos um atleta.');
+  if (uniqueIds.length === 0) return fail(tr('trainer:service.selecionaPeloMenosUm'));
 
   const rows = (withV2) =>
     uniqueIds.map((athleteId) => ({
@@ -553,7 +557,7 @@ export async function assignTemplateToAthletes(trainerId, athleteIds = [], progr
 }
 
 export async function updateAssignedProgram(programId, program) {
-  if (!canUseTrainerHub() || !programId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !programId) return fail(tr('trainer:service.semSessao'));
   const { data, error } = await withSchemaFallback((withV2) =>
     supabase
       .from('assigned_programs')
@@ -574,7 +578,7 @@ export async function updateAssignedProgram(programId, program) {
 }
 
 export async function archiveAssignedProgram(programId) {
-  if (!canUseTrainerHub()) return fail('Sem sessão');
+  if (!canUseTrainerHub()) return fail(tr('trainer:service.semSessao'));
   const { error } = await supabase.from('assigned_programs').update({ status: 'archived' }).eq('id', programId);
   if (error) return fail(error);
   return { data: true, error: null };
@@ -614,7 +618,7 @@ export function assignedProgramToWorkout(program, trainerName, options = {}) {
       suggestedReps: ex.repsRange || ex.reps || '10-12',
       defaultSets: Number(ex.sets) || 3,
       restTime: Number(ex.restSeconds || program.rest_timer_seconds) || 60,
-      badge: rpeVal ? (isBeginner ? `Esforço ${rpeVal}/10` : `RPE ${rpeVal}`) : undefined,
+      badge: rpeVal ? (isBeginner ? tr('trainer:service.esforco10', { rpeVal: rpeVal }) : tr('trainer:service.rpe', { rpeVal: rpeVal })) : undefined,
       notes: ex.coachNote || '',
       supersetGroupId: ex.supersetGroupId || null,
       videoUrl: ex.customVideoUrl || null,
@@ -626,9 +630,9 @@ export function assignedProgramToWorkout(program, trainerName, options = {}) {
     ...(options?.shortName ? { shortName: options.shortName } : {}),
     code: options?.code || `assigned-${program.id}`,
     title: program.title,
-    focus: 'Prescrito pelo PT',
+    focus: tr('trainer:service.prescritoPeloPt'),
     duration: `${Math.max(20, (exercises.length || 4) * 8)} min`,
-    badge: 'Prescrito pelo PT',
+    badge: tr('trainer:service.prescritoPeloPt'),
     isRestDay: false,
     exercises,
     assignedProgramId: program.id,
@@ -639,7 +643,7 @@ export function assignedProgramToWorkout(program, trainerName, options = {}) {
     blockWeek: program.block_week ?? null,
     blockTotalWeeks: program.block_total_weeks ?? null,
     blockPhase: program.block_phase || null,
-    trainerName: trainerName || 'o teu PT',
+    trainerName: trainerName || tr('trainer:service.oTeuPt'),
     coachNotes: program.coach_notes || '',
     latestCoachReply: options?.latestCoachReply || null,
   };
@@ -721,7 +725,7 @@ async function sendPostWorkoutCheckinJob(job) {
 
 /** Grava o check-in pós-treino (RPE percebido, dor, feedback) numa sessão prescrita, com fila offline. */
 export async function submitPostWorkoutCheckin(sessionId, { actualRpe, painFlag, athleteFeedback, userId = null } = {}) {
-  if (!canUseTrainerHub(userId || undefined) || !sessionId) return fail('Sem sessão');
+  if (!canUseTrainerHub(userId || undefined) || !sessionId) return fail(tr('trainer:service.semSessao'));
   const job = {
     key: `checkin:${sessionId}`,
     sessionId,
@@ -767,7 +771,7 @@ export async function flushPostWorkoutCheckinQueue(userId) {
 
 /** Passa o próprio utilizador a Personal Trainer no plano grátis. */
 export async function startFreeTrainer() {
-  if (!canUseTrainerHub()) return fail('Sem sessão');
+  if (!canUseTrainerHub()) return fail(tr('trainer:service.semSessao'));
   const { error } = await supabase.rpc('start_free_trainer');
   if (error) return fail(error);
   return { data: true, error: null };

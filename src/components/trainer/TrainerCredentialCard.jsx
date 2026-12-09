@@ -8,8 +8,9 @@ import {
   normalizeRegistry,
   submitCredential
 } from '../../services/trainerCredentialService';
-import { hubLocale, L } from '../../utils/hubLocale';
+import { hubLocale } from '../../utils/hubLocale';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 /** Selo pequeno "CREF 012345-G/SP verificado" ao lado do nome do PT (só aparece se aprovado). */
 export function VerifiedTrainerBadge({ trainerId, credential = null, className = '' }) {
@@ -24,7 +25,7 @@ export function VerifiedTrainerBadge({ trainerId, credential = null, className =
   return (
     <span
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-accent/70 border border-accent-hover text-[11px] font-semibold text-white whitespace-nowrap ${className}`}
-      title={L('Registo profissional conferido pela AB Fitness', 'Registro profissional conferido pela AB Fitness')}
+      title={tr('trainer:credential.registoProfissionalConferidoPela')}
     >
       <ShieldCheck className="w-3 h-3" strokeWidth={2} />
       {credentialLabel(cred)}
@@ -59,7 +60,7 @@ export default function TrainerCredentialCard({ trainerId }) {
     if (saving) return;
     const norm = normalizeRegistry(registry);
     if (!norm.valid) {
-      setError(L('Confirma o número de registo (com os dígitos).', 'Confirme o número de registro (com os dígitos).'));
+      setError(tr('trainer:credential.confirmaONumeroDe'));
       return;
     }
     setSaving(true);
@@ -80,7 +81,7 @@ export default function TrainerCredentialCard({ trainerId }) {
       <div className="px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center gap-2.5 text-[12px] text-zinc-300">
         <Clock3 className="w-4 h-4 text-zinc-400 shrink-0" strokeWidth={1.75} />
         <span className="min-w-0">
-          {L('Selo verificado em análise', 'Selo verificado em análise')}: <strong className="text-white">{credentialLabel(cred)}</strong>
+          {tr('trainer:credential.seloVerificadoEmAnalise')}: <strong className="text-white">{credentialLabel(cred)}</strong>
         </span>
       </div>
     );
@@ -97,11 +98,8 @@ export default function TrainerCredentialCard({ trainerId }) {
           )}
           <p className="text-[12px] text-zinc-300 leading-relaxed">
             {cred?.status === 'rejected'
-              ? `${L('O selo não foi aprovado', 'O selo não foi aprovado')}${cred.review_note ? `: ${cred.review_note}` : '.'}`
-              : L(
-                  'Mostra aos alunos que és profissional registado: pede o selo verificado (CREF ou cédula TPTD).',
-                  'Mostre aos alunos que você é profissional registrado: peça o selo verificado (CREF ou cédula TPTD).'
-                )}
+              ? `${tr('trainer:credential.oSeloNaoFoi')}${cred.review_note ? `: ${cred.review_note}` : '.'}`
+              : tr('trainer:credential.mostraAosAlunosQue')}
           </p>
         </div>
         <button
@@ -109,7 +107,7 @@ export default function TrainerCredentialCard({ trainerId }) {
           onClick={() => { triggerHaptic(8); setOpen(true); }}
           className="min-h-[40px] px-3.5 rounded-full glass-btn text-white font-semibold text-[12px] shrink-0 cursor-pointer"
         >
-          {cred?.status === 'rejected' ? L('Reenviar', 'Reenviar') : L('Pedir selo', 'Pedir selo')}
+          {cred?.status === 'rejected' ? tr('trainer:credential.reenviar') : tr('trainer:credential.pedirSelo')}
         </button>
       </div>
     );
@@ -117,7 +115,7 @@ export default function TrainerCredentialCard({ trainerId }) {
 
   return (
     <form onSubmit={submit} className="p-4 rounded-2xl bg-surface-2 border border-white/[0.08] space-y-3">
-      <div className="flex gap-2" role="radiogroup" aria-label={L('País do registo', 'País do registro')}>
+      <div className="flex gap-2" role="radiogroup" aria-label={tr('trainer:credential.paisDoRegisto')}>
         {Object.entries(CREDENTIAL_COUNTRIES).map(([id, c]) => (
           <button
             key={id}
@@ -136,27 +134,27 @@ export default function TrainerCredentialCard({ trainerId }) {
       <input
         value={registry}
         onChange={(e) => setRegistry(e.target.value)}
-        placeholder={`${info.registry} (ex.: ${info.example})`}
+        placeholder={tr('trainer:credential.ex', { registry: info.registry, example: info.example })}
         className={inputClass}
         autoCapitalize="characters"
       />
       <input
         value={registryName}
         onChange={(e) => setRegistryName(e.target.value)}
-        placeholder={L('Nome tal como está no registo (opcional)', 'Nome como está no registro (opcional)')}
+        placeholder={tr('trainer:credential.nomeTalComoEsta')}
         className={inputClass}
         maxLength={120}
       />
       <p className="text-[11px] text-zinc-500">
-        {L('Conferimos no registo público', 'Conferimos no registro público')} ({info.source}). {L('O selo é opcional e não limita o Hub.', 'O selo é opcional e não limita o Hub.')}
+        {tr('trainer:credential.conferimosNoRegistoPublico')} ({info.source}). {tr('trainer:credential.oSeloEOpcional')}
       </p>
       {error && <p className="text-[12px] text-rose-300" role="alert">{error}</p>}
       <div className="flex gap-2">
         <button type="button" onClick={() => setOpen(false)} className="min-h-[44px] px-4 rounded-full text-zinc-400 text-[13px] font-semibold cursor-pointer">
-          {L('Cancelar', 'Cancelar')}
+          {tr('trainer:credential.cancelar')}
         </button>
         <button type="submit" disabled={saving} className="flex-1 min-h-[44px] rounded-full bg-primary text-app font-bold text-[13px] cursor-pointer disabled:opacity-50">
-          {saving ? L('A enviar...', 'Enviando...') : L('Enviar para verificação', 'Enviar para verificação')}
+          {saving ? tr('trainer:credential.aEnviar') : tr('trainer:credential.enviarParaVerificacao')}
         </button>
       </div>
     </form>

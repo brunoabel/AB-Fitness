@@ -1,8 +1,9 @@
+import { tr } from '../../i18n/tr.js';
 export const BLOCK_PHASES = [
-  { id: 'base', label: 'Base' },
-  { id: 'carga', label: 'Carga' },
-  { id: 'pico', label: 'Pico' },
-  { id: 'deload', label: 'Deload' },
+  { id: 'base', label: tr('trainer:periodization.base') },
+  { id: 'carga', label: tr('trainer:periodization.carga') },
+  { id: 'pico', label: tr('trainer:periodization.pico') },
+  { id: 'deload', label: tr('trainer:periodization.deload') },
 ];
 
 const BLOCK_PHASE_SET = new Set(BLOCK_PHASES.map((p) => p.id));
@@ -77,7 +78,7 @@ export function formatBlockBadge(program) {
   if (program.block_week != null) {
     const week = clampInt(program.block_week, 1, 16, 1);
     const total = program.block_total_weeks != null ? clampInt(program.block_total_weeks, week, 16, week) : null;
-    parts.push(total ? `Sem ${week}/${total}` : `Sem ${week}`);
+    parts.push(total ? tr('trainer:periodization.sem', { week: week, total: total }) : tr('trainer:periodization.sem2', { week: week }));
   }
 
   const phaseMeta = BLOCK_PHASES.find((p) => p.id === program.block_phase);

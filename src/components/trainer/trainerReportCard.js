@@ -16,6 +16,7 @@ import {
   canvasToBlob,
   shareImageBlob
 } from '../../utils/shareCardKit.js';
+import { tr } from '../../i18n/tr.js';
 
 /** Constrói os dados do cartão partilhável de acompanhamento do atleta (28 dias). */
 export function buildAthleteReportCardContent({
@@ -26,9 +27,9 @@ export function buildAthleteReportCardContent({
   programs = [],
   readiness = []
 } = {}) {
-  const athleteName = athleteContext?.profile?.full_name || 'Atleta AB Fitness';
+  const athleteName = athleteContext?.profile?.full_name || tr('profile:card.atletaAbFitness');
   const cleanTrainer = typeof trainerName === 'string' ? trainerName.trim() : '';
-  const trainerLine = cleanTrainer ? `Acompanhamento · ${cleanTrainer}` : 'AB Fitness · Relatório 28 dias';
+  const trainerLine = cleanTrainer ? `Acompanhamento · ${cleanTrainer}` : tr('trainer:reportCard.abFitnessRelatorio28');
 
   const sessions28d = Math.max(0, Number(volumeTrend?.totalSessions28d) || 0);
   const totalVolumeKg = Math.max(0, Number(volumeTrend?.totalVolume28d) || 0);
@@ -48,8 +49,8 @@ export function buildAthleteReportCardContent({
     : (Number.isFinite(wearScore) && wearScore > 0 ? Math.round(wearScore) : null);
 
   const prs = (Array.isArray(topPrs) ? topPrs : []).slice(0, 3).map((p) => ({
-    name: p.name?.length > 26 ? `${p.name.slice(0, 24)}…` : (p.name || 'Exercício'),
-    setLabel: `${p.weightKg} kg × ${p.reps}`,
+    name: p.name?.length > 26 ? `${p.name.slice(0, 24)}…` : (p.name || tr('trainer:reportCard.exercicio')),
+    setLabel: tr('trainer:reportCard.kg', { weightKg: p.weightKg, reps: p.reps }),
     e1rmLabel: `e1RM ${p.e1rm} kg`
   }));
 
@@ -86,7 +87,7 @@ export async function renderAthleteReportCard(content, { aspectRatio = 'story' }
 
   const heroY = nameLines.length > 1 ? 650 : 590;
   if (content.totalVolumeKg > 0) {
-    text(ctx, 'VOLUME NOS ÚLTIMOS 28 DIAS', PAD, heroY, {
+    text(ctx, tr('trainer:reportCard.volumeNosUltimos28'), PAD, heroY, {
       size: 26,
       weight: 700,
       color: MUTED,
@@ -98,7 +99,7 @@ export async function renderAthleteReportCard(content, { aspectRatio = 'story' }
       color: WHITE
     });
   } else {
-    text(ctx, 'SESSÕES NOS ÚLTIMOS 28 DIAS', PAD, heroY, {
+    text(ctx, tr('trainer:reportCard.sessoesNosUltimos28'), PAD, heroY, {
       size: 26,
       weight: 700,
       color: MUTED,
@@ -113,7 +114,7 @@ export async function renderAthleteReportCard(content, { aspectRatio = 'story' }
 
   if (content.deltaPct !== null) {
     const sign = content.deltaPct >= 0 ? `+${content.deltaPct}%` : `${content.deltaPct}%`;
-    text(ctx, `${sign} face à semana anterior`, PAD, heroY + 190, {
+    text(ctx, tr('trainer:reportCard.faceASemanaAnterior', { sign: sign }), PAD, heroY + 190, {
       size: 32,
       weight: 600,
       color: content.deltaPct >= 0 ? '#73D083' : MUTED
@@ -122,12 +123,12 @@ export async function renderAthleteReportCard(content, { aspectRatio = 'story' }
 
   const statY = heroY + 300;
   const thirdCol = content.avgReadiness != null
-    ? ['PRONTIDÃO MÉDIA', `${content.avgReadiness}%`]
+    ? [tr('trainer:reportCard.prontidaoMedia'), `${content.avgReadiness}%`]
     : ['FICHAS ATIVAS', String(content.activeProgramsCount)];
   drawStatRow(
     ctx,
     [
-      ['SESSÕES (28D)', String(content.sessions28d)],
+      [tr('trainer:reportCard.sessoes28d'), String(content.sessions28d)],
       ['TONELAGEM', `${content.volumeFormatted.value} ${content.volumeFormatted.unit}`],
       thirdCol
     ],

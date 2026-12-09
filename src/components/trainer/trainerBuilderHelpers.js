@@ -1,19 +1,20 @@
-export const EQUIPMENT_LABELS = {
+import { localizedMap, tr } from '../../i18n/tr.js';
+export const EQUIPMENT_LABELS = localizedMap('trainer:labels.equipment', {
   barbell: 'Barra',
   dumbbell: 'Halteres',
   machine: 'Máquina',
   cable: 'Polia',
   bodyweight: 'Peso corporal',
   bands: 'Elásticos'
-};
+});
 
 export const EQUIPMENT_FILTERS = [
-  { id: 'barbell', label: 'Barra' },
-  { id: 'dumbbell', label: 'Halteres' },
-  { id: 'machine', label: 'Máquina' },
-  { id: 'cable', label: 'Polia' },
-  { id: 'bodyweight', label: 'Peso corporal' },
-  { id: 'bands', label: 'Elásticos' }
+  { id: 'barbell', label: tr('trainer:builderData.barra') },
+  { id: 'dumbbell', label: tr('trainer:builderData.halteres') },
+  { id: 'machine', label: tr('trainer:builderData.maquina') },
+  { id: 'cable', label: tr('trainer:builderData.polia') },
+  { id: 'bodyweight', label: tr('trainer:builderData.pesoCorporal') },
+  { id: 'bands', label: tr('trainer:builderData.elasticos') }
 ];
 
 /** Normaliza texto para pesquisa sem acentos nem maiúsculas. */
@@ -69,32 +70,32 @@ export function filterExerciseCatalog(catalogList, { search = '', muscle = null,
 export const STARTER_TEMPLATES = [
   {
     id: 'starter-upper-a',
-    title: 'Upper A · Força e Hipertrofia',
+    title: tr('trainer:builderData.upperAForcaE'),
     category: 'Upper/Lower',
     structure_json: [
       {
         exerciseCode: 'supino-reto-barra',
-        name: 'Supino Reto com Barra',
+        name: tr('trainer:builderData.supinoRetoComBarra'),
         targetMuscle: 'Peito',
         equipment: 'barbell',
         sets: 4,
         repsRange: '6-8',
         restSeconds: 120,
-        coachNote: 'Controla a descida e mantém as escápulas fixas.'
+        coachNote: tr('trainer:builderData.controlaADescidaE')
       },
       {
         exerciseCode: 'remada-curvada-barra',
-        name: 'Remada Curvada com Barra',
+        name: tr('trainer:builderData.remadaCurvadaComBarra'),
         targetMuscle: 'Costas',
         equipment: 'barbell',
         sets: 4,
         repsRange: '6-8',
         restSeconds: 120,
-        coachNote: 'Tronco estável sem balançar a lombar.'
+        coachNote: tr('trainer:builderData.troncoEstavelSemBalancar')
       },
       {
         exerciseCode: 'supino-inclinado-halteres',
-        name: 'Supino Inclinado com Halteres',
+        name: tr('trainer:builderData.supinoInclinadoComHalteres'),
         targetMuscle: 'Peito',
         equipment: 'dumbbell',
         sets: 3,
@@ -104,121 +105,121 @@ export const STARTER_TEMPLATES = [
       },
       {
         exerciseCode: 'puxada-frontal-aberta',
-        name: 'Puxada Frontal Aberta',
+        name: tr('trainer:builderData.puxadaFrontalAberta'),
         targetMuscle: 'Costas',
         equipment: 'machine',
         sets: 3,
         repsRange: '8-10',
         restSeconds: 90,
-        coachNote: 'Puxa com os cotovelos para baixo.'
+        coachNote: tr('trainer:builderData.puxaComOsCotovelos')
       },
       {
         exerciseCode: 'elevacao-lateral-halteres',
-        name: 'Elevação Lateral com Halteres',
+        name: tr('trainer:builderData.elevacaoLateralComHalteres'),
         targetMuscle: 'Ombros',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '12-15',
         restSeconds: 60,
-        coachNote: 'Sobe até à altura dos ombros com controlo.'
+        coachNote: tr('trainer:builderData.sobeAteAAltura')
       },
       {
         exerciseCode: 'triceps-corda',
-        name: 'Tríceps Corda',
+        name: tr('trainer:builderData.tricepsCorda'),
         targetMuscle: 'Tríceps',
         equipment: 'cable',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 60,
-        coachNote: 'Abre a corda em baixo sem mexer os cotovelos.'
+        coachNote: tr('trainer:builderData.abreACordaEm')
       }
     ]
   },
   {
     id: 'starter-lower-a',
-    title: 'Lower A · Quadríceps e Posterior',
+    title: tr('trainer:builderData.lowerAQuadricepsE'),
     category: 'Upper/Lower',
     structure_json: [
       {
         exerciseCode: 'agachamento-livre',
-        name: 'Agachamento Livre',
+        name: tr('trainer:builderData.agachamentoLivre'),
         targetMuscle: 'Quadríceps',
         equipment: 'barbell',
         sets: 4,
         repsRange: '6-8',
         restSeconds: 150,
-        coachNote: 'Profundidade paralela ou abaixo com joelhos alinhados.'
+        coachNote: tr('trainer:builderData.profundidadeParalelaOuAbaixo')
       },
       {
         exerciseCode: 'terra-romeno-rdl',
-        name: 'Levantamento Terra Romeno (RDL)',
+        name: tr('trainer:builderData.levantamentoTerraRomenoRdl'),
         targetMuscle: 'Posteriores',
         equipment: 'barbell',
         sets: 4,
         repsRange: '8-10',
         restSeconds: 120,
-        coachNote: 'Empurra a anca para trás com barra colada às pernas.'
+        coachNote: tr('trainer:builderData.empurraAAncaPara')
       },
       {
         exerciseCode: 'leg-press-45',
-        name: 'Leg Press 45°',
+        name: tr('trainer:builderData.legPress45'),
         targetMuscle: 'Quadríceps',
         equipment: 'machine',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 90,
-        coachNote: 'Não bloqueies os joelhos no topo.'
+        coachNote: tr('trainer:builderData.naoBloqueiesOsJoelhos')
       },
       {
         exerciseCode: 'cadeira-flexora',
-        name: 'Cadeira Flexora',
+        name: tr('trainer:builderData.cadeiraFlexora'),
         targetMuscle: 'Posteriores',
         equipment: 'machine',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 75,
-        coachNote: 'Fase excêntrica controlada em 2 segundos.'
+        coachNote: tr('trainer:builderData.faseExcentricaControladaEm')
       },
       {
         exerciseCode: 'prancha-isometrica',
-        name: 'Prancha Isométrica',
+        name: tr('trainer:builderData.pranchaIsometrica'),
         targetMuscle: 'Abdômen',
         equipment: 'bodyweight',
         sets: 3,
         repsRange: '45s',
         restSeconds: 60,
-        coachNote: 'Glúteos contraídos e abdómen firme.'
+        coachNote: tr('trainer:builderData.gluteosContraidosEAbdomen')
       }
     ]
   },
   {
     id: 'starter-fullbody',
-    title: 'Full Body 3x · Base',
+    title: tr('trainer:builderData.fullBody3xBase'),
     category: 'Full Body',
     structure_json: [
       {
         exerciseCode: 'agachamento-livre',
-        name: 'Agachamento Livre',
+        name: tr('trainer:builderData.agachamentoLivre'),
         targetMuscle: 'Quadríceps',
         equipment: 'barbell',
         sets: 3,
         repsRange: '8-10',
         restSeconds: 120,
-        coachNote: 'Prioriza técnica limpa e cadência constante.'
+        coachNote: tr('trainer:builderData.priorizaTecnicaLimpaE')
       },
       {
         exerciseCode: 'supino-inclinado-halteres',
-        name: 'Supino Inclinado com Halteres',
+        name: tr('trainer:builderData.supinoInclinadoComHalteres'),
         targetMuscle: 'Peito',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '8-10',
         restSeconds: 90,
-        coachNote: 'Amplitude confortável sem elevar os ombros.'
+        coachNote: tr('trainer:builderData.amplitudeConfortavelSemElevar')
       },
       {
         exerciseCode: 'puxada-frontal-aberta',
-        name: 'Puxada Frontal Aberta',
+        name: tr('trainer:builderData.puxadaFrontalAberta'),
         targetMuscle: 'Costas',
         equipment: 'machine',
         sets: 3,
@@ -228,90 +229,90 @@ export const STARTER_TEMPLATES = [
       },
       {
         exerciseCode: 'terra-romeno-rdl-halteres',
-        name: 'Levantamento Terra Romeno (RDL) com Halteres',
+        name: tr('trainer:builderData.levantamentoTerraRomenoRdl2'),
         targetMuscle: 'Posteriores',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 90,
-        coachNote: 'Sente o alongamento dos posteriores antes de subir.'
+        coachNote: tr('trainer:builderData.senteOAlongamentoDos')
       },
       {
         exerciseCode: 'desenvolvimento-com-halteres',
-        name: 'Desenvolvimento com Halteres',
+        name: tr('trainer:builderData.desenvolvimentoComHalteres'),
         targetMuscle: 'Ombros',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 75,
-        coachNote: 'Cotovelos ligeiramente à frente do tronco.'
+        coachNote: tr('trainer:builderData.cotovelosLigeiramenteAFrente')
       },
       {
         exerciseCode: 'prancha-isometrica',
-        name: 'Prancha Isométrica',
+        name: tr('trainer:builderData.pranchaIsometrica'),
         targetMuscle: 'Abdômen',
         equipment: 'bodyweight',
         sets: 3,
         repsRange: '40s',
         restSeconds: 60,
-        coachNote: 'Mantém a respiração fluida.'
+        coachNote: tr('trainer:builderData.mantemARespiracaoFluida')
       }
     ]
   },
   {
     id: 'starter-gluteos',
-    title: 'Inferior · Foco Glúteos',
+    title: tr('trainer:builderData.inferiorFocoGluteos'),
     category: 'Glúteos',
     structure_json: [
       {
         exerciseCode: 'elevacao-pelvica-hip-thrust',
-        name: 'Elevação Pélvica (Hip Thrust)',
+        name: tr('trainer:builderData.elevacaoPelvicaHipThrust'),
         targetMuscle: 'Glúteos',
         equipment: 'barbell',
         sets: 4,
         repsRange: '8-10',
         restSeconds: 120,
-        coachNote: 'Pausa de 1 segundo no topo com contração máxima.'
+        coachNote: tr('trainer:builderData.pausaDe1Segundo')
       },
       {
         exerciseCode: 'agachamento-bulgaro',
-        name: 'Agachamento Búlgaro',
+        name: tr('trainer:builderData.agachamentoBulgaro'),
         targetMuscle: 'Quadríceps',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 90,
-        coachNote: 'Inclina ligeiramente o tronco para ativar mais o glúteo.'
+        coachNote: tr('trainer:builderData.inclinaLigeiramenteOTronco')
       },
       {
         exerciseCode: 'terra-romeno-rdl-halteres',
-        name: 'Levantamento Terra Romeno (RDL) com Halteres',
+        name: tr('trainer:builderData.levantamentoTerraRomenoRdl2'),
         targetMuscle: 'Posteriores',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 90,
-        coachNote: 'Coluna neutra do início ao fim.'
+        coachNote: tr('trainer:builderData.colunaNeutraDoInicio')
       },
       {
         exerciseCode: 'cadeira-abdutora',
-        name: 'Cadeira Abdutora',
+        name: tr('trainer:builderData.cadeiraAbdutora'),
         targetMuscle: 'Glúteos',
         equipment: 'machine',
         sets: 3,
         repsRange: '12-15',
         restSeconds: 60,
-        coachNote: 'Controla o fecho sem bater as placas.'
+        coachNote: tr('trainer:builderData.controlaOFechoSem')
       },
       {
         exerciseCode: 'cadeira-flexora',
-        name: 'Cadeira Flexora',
+        name: tr('trainer:builderData.cadeiraFlexora'),
         targetMuscle: 'Posteriores',
         equipment: 'machine',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 75,
-        coachNote: 'Extensão completa em cada repetição.'
+        coachNote: tr('trainer:builderData.extensaoCompletaEmCada')
       }
     ]
   }

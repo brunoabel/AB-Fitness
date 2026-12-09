@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { Check, CreditCard, ExternalLink, Target, X } from 'lucide-react';
 import {
   buildBillingReminderWhatsAppUrl,
@@ -15,8 +16,8 @@ import {
   updateRosterBilling
 } from '../../services/trainerProService';
 import { triggerHaptic } from '../../utils/audio';
-import { L } from '../../utils/hubLocale';
 import PixChargeSection from './PixChargeSection';
+import { tr } from '../../i18n/tr.js';
 
 const INPUT_CLASS =
   'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 tabular-nums';
@@ -157,7 +158,7 @@ export default function AthleteBillingHabitsPanel({
       ? Math.round(Number(feeValue.replace(',', '.')) * 100)
       : null;
     if (feeValue.trim() && (!Number.isFinite(parsedFee) || parsedFee < 0)) {
-      setActionError('Indica um valor mensal válido.');
+      setActionError(tr('trainer:billing.indicaUmValorMensal'));
       return;
     }
     const parsedDueDay = dueDay.trim() ? Number(dueDay) : null;
@@ -191,7 +192,7 @@ export default function AthleteBillingHabitsPanel({
       }
     });
     setEditingBilling(false);
-    flashMsg('Plano guardado');
+    flashMsg(tr('trainer:billing.planoGuardado'));
     onBillingUpdated?.();
   };
 
@@ -216,7 +217,7 @@ export default function AthleteBillingHabitsPanel({
         next_due_date: nextDate
       }
     });
-    flashMsg('Pagamento registado');
+    flashMsg(tr('trainer:billing.pagamentoRegistado'));
     onBillingUpdated?.();
   };
 
@@ -252,7 +253,7 @@ export default function AthleteBillingHabitsPanel({
     }
     setHabitsOverride({ athleteId, data: data || {} });
     setEditingHabits(false);
-    flashMsg('Metas atualizadas');
+    flashMsg(tr('trainer:billing.metasAtualizadas'));
     onBillingUpdated?.();
   };
 
@@ -284,15 +285,15 @@ export default function AthleteBillingHabitsPanel({
           <div className="min-w-0">
             <h3 className="font-heading text-section font-semibold text-white flex items-center gap-2">
               <CreditCard className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-              <span>Plano e mensalidade</span>
+              <span>{tr('trainer:billing.planoEMensalidade')}</span>
             </h3>
             <p className="text-[12px] text-zinc-400 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
               <span className={`font-semibold ${STATUS_STYLE[billingInfo.status] || 'text-zinc-300'}`}>
                 {billingInfo.label}
               </span>
               {activeBilling.plan_name && <span>· {activeBilling.plan_name}</span>}
-              {feeDisplay && <span className="text-zinc-200 font-medium">· {feeDisplay}/mês</span>}
-              {dueDisplay && <span>· Vence {dueDisplay}</span>}
+              {feeDisplay && <span className="text-zinc-200 font-medium">{tr('trainer:billing.mes', { feeDisplay })}</span>}
+              {dueDisplay && <span>{tr('trainer:billing.vence', { dueDisplay })}</span>}
             </p>
           </div>
 
@@ -305,7 +306,7 @@ export default function AthleteBillingHabitsPanel({
                   disabled={savingBilling}
                   className="min-h-[38px] px-3.5 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
                 >
-                  Marcar pago
+                  {tr('trainer:billing.marcarPago')}
                 </button>
                 <a
                   href={whatsappReminderUrl}
@@ -314,7 +315,7 @@ export default function AthleteBillingHabitsPanel({
                   className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5"
                 >
                   <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} />
-                  <span>Lembrar</span>
+                  <span>{tr('trainer:billing.lembrar')}</span>
                 </a>
               </>
             )}
@@ -324,7 +325,7 @@ export default function AthleteBillingHabitsPanel({
               className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer"
             >
               {editingBilling ? <X className="w-3.5 h-3.5" /> : null}
-              <span>{editingBilling ? 'Fechar' : (billingInfo.configured ? 'Editar plano' : 'Configurar')}</span>
+              <span>{editingBilling ? tr('trainer:billing.fechar') : (billingInfo.configured ? tr('trainer:billing.editarPlano') : tr('trainer:billing.configurar'))}</span>
             </button>
           </div>
         </div>
@@ -333,28 +334,28 @@ export default function AthleteBillingHabitsPanel({
           <form onSubmit={handleSaveBilling} className="p-4 rounded-2xl bg-[#07090E] border border-white/[0.09] space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <label className="space-y-1 sm:col-span-2">
-                <span className="text-[11px] text-zinc-400 block">Nome do plano</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.nomeDoPlano')}</span>
                 <input
                   type="text"
                   value={planName}
                   onChange={(e) => setPlanName(e.target.value)}
-                  placeholder="Ex: Consultoria Online"
+                  placeholder={tr('trainer:billing.exConsultoriaOnline')}
                   className={INPUT_CLASS}
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Moeda</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.moeda')}</span>
                 <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={INPUT_CLASS}>
-                  <option value="EUR" className="bg-zinc-950 text-white">EUR (€)</option>
-                  <option value="BRL" className="bg-zinc-950 text-white">BRL (R$)</option>
-                  <option value="USD" className="bg-zinc-950 text-white">USD ($)</option>
+                  <option value="EUR" className="bg-zinc-950 text-white">{tr('trainer:billing.eur')}</option>
+                  <option value="BRL" className="bg-zinc-950 text-white">{tr('trainer:billing.brlR')}</option>
+                  <option value="USD" className="bg-zinc-950 text-white">{tr('trainer:billing.usd')}</option>
                 </select>
               </label>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Valor mensal</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.valorMensal')}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -365,7 +366,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Dia cobr. (1-31)</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.diaCobr131')}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -376,7 +377,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Próx. vencimento</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.proxVencimento')}</span>
                 <input
                   type="date"
                   value={nextDueDate}
@@ -385,12 +386,12 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Estado</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.estado')}</span>
                 <select value={billingStatus} onChange={(e) => setBillingStatus(e.target.value)} className={INPUT_CLASS}>
-                  <option value="paid" className="bg-zinc-950 text-white">Em dia</option>
-                  <option value="due_soon" className="bg-zinc-950 text-white">A vencer</option>
-                  <option value="overdue" className="bg-zinc-950 text-white">Em atraso</option>
-                  <option value="paused" className="bg-zinc-950 text-white">Pausado</option>
+                  <option value="paid" className="bg-zinc-950 text-white">{tr('trainer:billing.emDia')}</option>
+                  <option value="due_soon" className="bg-zinc-950 text-white">{tr('trainer:billing.aVencer')}</option>
+                  <option value="overdue" className="bg-zinc-950 text-white">{tr('trainer:billing.emAtraso')}</option>
+                  <option value="paused" className="bg-zinc-950 text-white">{tr('trainer:billing.pausado')}</option>
                 </select>
               </label>
             </div>
@@ -400,7 +401,7 @@ export default function AthleteBillingHabitsPanel({
               disabled={savingBilling}
               className="w-full min-h-[46px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
             >
-              {savingBilling ? L('A guardar...', 'Salvando...') : L('Guardar plano', 'Salvar plano')}
+              {savingBilling ? tr('trainer:billing.aGuardar') : tr('trainer:billing.guardarPlano')}
             </button>
           </form>
         )}
@@ -422,10 +423,10 @@ export default function AthleteBillingHabitsPanel({
           <div>
             <h3 className="font-heading text-section font-semibold text-white flex items-center gap-2">
               <Target className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-              <span>{L('Metas fora do ginásio', 'Metas fora da academia')}</span>
+              <span>{tr('trainer:billing.metasForaDoGinasio')}</span>
             </h3>
             <p className="text-[12px] text-zinc-500 mt-0.5">
-              Hidratação, passos, corridas semanais e sono
+              {tr('trainer:billing.hidratacaoPassosCorridasSemanais')}
             </p>
           </div>
 
@@ -435,7 +436,7 @@ export default function AthleteBillingHabitsPanel({
             className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0"
           >
             {editingHabits ? <X className="w-3.5 h-3.5" /> : null}
-            <span>{editingHabits ? 'Fechar' : 'Definir metas'}</span>
+            <span>{editingHabits ? tr('trainer:billing.fechar') : tr('trainer:billing.definirMetas')}</span>
           </button>
         </div>
 
@@ -443,7 +444,7 @@ export default function AthleteBillingHabitsPanel({
           <form onSubmit={handleSaveHabits} className="p-4 rounded-2xl bg-[#07090E] border border-white/[0.09] space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Água (ml/dia)</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.aguaMlDia')}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -454,7 +455,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Passos/dia</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.passosDia')}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -465,7 +466,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Corridas/sem</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.corridasSem')}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -476,7 +477,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Sono (h/noite)</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.sonoHNoite')}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -492,14 +493,14 @@ export default function AthleteBillingHabitsPanel({
               disabled={savingHabits}
               className="w-full min-h-[46px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
             >
-              {savingHabits ? L('A guardar...', 'Salvando...') : L('Guardar metas', 'Salvar metas')}
+              {savingHabits ? tr('trainer:billing.aGuardar') : tr('trainer:billing.guardarMetas')}
             </button>
           </form>
         )}
 
         {habitItems.length === 0 ? (
           <p className="py-3 border-y border-white/[0.06] text-[13px] text-zinc-400">
-            Sem metas diárias definidas para este atleta.
+            {tr('trainer:billing.semMetasDiariasDefinidas')}
           </p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-y border-white/[0.08] py-3">
@@ -508,7 +509,7 @@ export default function AthleteBillingHabitsPanel({
                 <div className="flex items-baseline justify-between gap-2 text-[12px] tabular-nums">
                   <span className="font-semibold text-zinc-200">{item.label}</span>
                   <span className="text-zinc-400">
-                    Alvo <strong className="text-white">{item.targetText}</strong>
+                    <Trans i18nKey="trainer:billing.alvoC0C0" values={{ targetText: item.targetText }} components={{ c0: <strong className="text-white" /> }} />
                   </span>
                 </div>
                 <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">

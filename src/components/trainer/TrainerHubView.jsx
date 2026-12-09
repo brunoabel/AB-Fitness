@@ -22,7 +22,7 @@ import RosterPanel from './RosterPanel';
 import RedFlagList, { isAlert } from './RedFlagList';
 import AthleteWorkspace from './AthleteWorkspace';
 import ProgramBuilderSheet from './ProgramBuilderSheet';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 
 const isSameDay = (iso) => iso && new Date(iso).toDateString() === new Date().toDateString();
 
@@ -59,12 +59,12 @@ export default function TrainerHubView({ onBack }) {
     try {
       const { data, error } = await getRosterOverview();
       if (error) {
-        setLoadError('Não foi possível carregar os atletas.');
+        setLoadError(tr('trainer:hub.naoFoiPossivelCarregar'));
       } else {
         setRoster(await mergeBillingIntoRoster(data || []));
       }
     } catch {
-      setLoadError('Não foi possível carregar os atletas.');
+      setLoadError(tr('trainer:hub.naoFoiPossivelCarregar'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -78,14 +78,14 @@ export default function TrainerHubView({ onBack }) {
       .then(async ({ data, error }) => {
         if (!alive) return;
         if (error) {
-          setLoadError('Não foi possível carregar os atletas.');
+          setLoadError(tr('trainer:hub.naoFoiPossivelCarregar'));
         } else {
           const enriched = await mergeBillingIntoRoster(data || []);
           if (alive) setRoster(enriched);
         }
       })
       .catch(() => {
-        if (alive) setLoadError('Não foi possível carregar os atletas.');
+        if (alive) setLoadError(tr('trainer:hub.naoFoiPossivelCarregar'));
       })
       .finally(() => {
         if (alive) {
@@ -110,13 +110,13 @@ export default function TrainerHubView({ onBack }) {
     try {
       const { error } = await archiveRosterLink(user?.id, athleteId);
       if (error) {
-        setActionError('Não foi possível arquivar o vínculo.');
+        setActionError(tr('trainer:hub.naoFoiPossivelArquivar'));
         return;
       }
       if (selectedAthleteId === athleteId) setSelectedAthleteId(null);
       load();
     } catch {
-      setActionError('Não foi possível arquivar o vínculo.');
+      setActionError(tr('trainer:hub.naoFoiPossivelArquivar'));
     }
   };
 
@@ -130,7 +130,7 @@ export default function TrainerHubView({ onBack }) {
         getAthleteStrengthSnapshot(athleteId, 28).catch(() => ({ data: null }))
       ]);
       if (progsRes.error) {
-        setActionError('Não foi possível carregar os programas do atleta.');
+        setActionError(tr('trainer:hub.naoFoiPossivelCarregar2'));
         return;
       }
       const { latestWeightsByCode } = extractTopPrsAndLatestWeights(snapRes?.data?.logs || [], EXERCISE_CATALOG, 0);
@@ -143,7 +143,7 @@ export default function TrainerHubView({ onBack }) {
         latestWeights: latestWeightsByCode
       });
     } catch {
-      setActionError('Não foi possível carregar os programas do atleta.');
+      setActionError(tr('trainer:hub.naoFoiPossivelCarregar2'));
     }
   };
 
@@ -163,7 +163,7 @@ export default function TrainerHubView({ onBack }) {
                 }
               }}
               className="w-11 h-11 rounded-full bg-surface border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer active:scale-95 flex items-center justify-center md:hidden shrink-0"
-              aria-label={selectedAthleteId ? 'Voltar à lista' : 'Voltar'}
+              aria-label={selectedAthleteId ? tr('trainer:hub.voltarALista') : tr('trainer:hub.voltar')}
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
             </button>
@@ -171,7 +171,7 @@ export default function TrainerHubView({ onBack }) {
               type="button"
               onClick={onBack}
               className="hidden md:flex w-11 h-11 rounded-full bg-surface border border-white/[0.08] text-zinc-300 hover:text-white transition-colors cursor-pointer active:scale-95 items-center justify-center shrink-0"
-              aria-label="Voltar"
+              aria-label={tr('trainer:hub.voltar')}
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
             </button>
@@ -180,10 +180,10 @@ export default function TrainerHubView({ onBack }) {
                 {selectedAthleteId && selectedAthlete ? (
                   <span className="md:hidden">{selectedAthlete.full_name}</span>
                 ) : null}
-                <span className={selectedAthleteId ? 'hidden md:inline' : 'inline'}>Trainer Hub</span>
+                <span className={selectedAthleteId ? 'hidden md:inline' : 'inline'}>{tr('trainer:hub.trainerHub')}</span>
               </h1>
               <p className="text-[12px] text-zinc-400 tabular-nums mt-0.5 truncate flex items-center gap-2">
-                <span className="truncate">{roster.length} {roster.length === 1 ? 'atleta vinculado' : 'atletas vinculados'}</span>
+                <span className="truncate">{roster.length} {roster.length === 1 ? tr('trainer:hub.atletaVinculado') : tr('trainer:hub.atletasVinculados')}</span>
                 <VerifiedTrainerBadge trainerId={user?.id} />
               </p>
             </div>
@@ -197,7 +197,7 @@ export default function TrainerHubView({ onBack }) {
               className="min-h-[44px] px-4 rounded-full glass-btn text-white font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Layers className="w-4 h-4 text-zinc-300" strokeWidth={1.75} />
-              <span>Modelos</span>
+              <span>{tr('trainer:hub.modelos')}</span>
             </button>
             <button
               type="button"
@@ -205,14 +205,14 @@ export default function TrainerHubView({ onBack }) {
               className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover glass-btn-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Ticket className="w-4 h-4" strokeWidth={2} />
-              <span>Convidar</span>
+              <span>{tr('trainer:hub.convidar')}</span>
             </button>
             <button
               type="button"
               onClick={() => { setRefreshing(true); triggerHaptic(10); load(); }}
               disabled={refreshing}
               className="w-11 h-11 rounded-full glass-btn text-zinc-200 hover:text-white cursor-pointer flex items-center justify-center disabled:opacity-50"
-              aria-label="Atualizar"
+              aria-label={tr('trainer:hub.atualizar')}
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} strokeWidth={1.75} />
             </button>
@@ -231,7 +231,7 @@ export default function TrainerHubView({ onBack }) {
                 className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover glass-btn-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Ticket className="w-4 h-4" strokeWidth={2} />
-                <span>Convidar</span>
+                <span>{tr('trainer:hub.convidar')}</span>
               </button>
               <button
                 type="button"
@@ -239,7 +239,7 @@ export default function TrainerHubView({ onBack }) {
                   triggerHaptic(8);
                   setMobileMenuOpen((v) => !v);
                 }}
-                aria-label="Mais opções"
+                aria-label={tr('trainer:hub.maisOpcoes')}
                 aria-expanded={mobileMenuOpen}
                 className="w-11 h-11 rounded-full glass-btn text-zinc-200 hover:text-white cursor-pointer flex items-center justify-center"
               >
@@ -258,7 +258,7 @@ export default function TrainerHubView({ onBack }) {
                     className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2.5 cursor-pointer"
                   >
                     <Layers className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-                    <span>Modelos de treino</span>
+                    <span>{tr('trainer:hub.modelosDeTreino')}</span>
                   </button>
                   <button
                     type="button"
@@ -272,7 +272,7 @@ export default function TrainerHubView({ onBack }) {
                     className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2.5 cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`w-4 h-4 text-zinc-400 ${refreshing ? 'animate-spin' : ''}`} strokeWidth={1.75} />
-                    <span>Atualizar lista</span>
+                    <span>{tr('trainer:hub.atualizarLista')}</span>
                   </button>
                 </div>
               )}
@@ -287,19 +287,19 @@ export default function TrainerHubView({ onBack }) {
           } border-t border-white/[0.06]`}
         >
           <div className="pr-3">
-            <span className="block text-[11px] text-zinc-400">Atletas ativos</span>
+            <span className="block text-[11px] text-zinc-400">{tr('trainer:hub.atletasAtivos')}</span>
             <span className="font-display text-[22px] font-bold tabular-nums text-white leading-tight mt-0.5 block">
               {roster.length}
             </span>
           </div>
           <div className="px-3">
-            <span className="block text-[11px] text-zinc-400">Treinaram hoje</span>
+            <span className="block text-[11px] text-zinc-400">{tr('trainer:hub.treinaramHoje')}</span>
             <span className="font-display text-[22px] font-bold tabular-nums text-white leading-tight mt-0.5 block">
               {activeToday}<span className="text-zinc-500 font-normal">/{roster.length}</span>
             </span>
           </div>
           <div className={revenueLabel ? 'pr-3 sm:px-3' : 'pl-3'}>
-            <span className="block text-[11px] text-zinc-400">Aderência 7d</span>
+            <span className="block text-[11px] text-zinc-400">{tr('trainer:hub.aderencia7d')}</span>
             <span className="font-display text-[22px] font-bold tabular-nums text-white leading-tight mt-0.5 block">
               {avgAdherence}%
             </span>
@@ -307,7 +307,7 @@ export default function TrainerHubView({ onBack }) {
           {revenueLabel && (
             <div className="pl-3">
               <span className="block text-[11px] text-zinc-400">
-                Mensalidades{revenue.overdueCount > 0 ? ` (${revenue.overdueCount} atraso)` : ''}
+                {tr('trainer:hub.mensalidades', { value: revenue.overdueCount > 0 ? tr('trainer:hub.atraso', { overdueCount: revenue.overdueCount }) : '' })}
               </span>
               <span className="font-display text-[22px] font-bold tabular-nums text-white leading-tight mt-0.5 block">
                 {revenueLabel}
@@ -333,7 +333,7 @@ export default function TrainerHubView({ onBack }) {
                 onClick={() => { setLoading(true); load(); }}
                 className="min-h-[36px] px-3 rounded-lg bg-surface border border-white/[0.08] text-[12px] font-semibold text-white hover:bg-surface-2 cursor-pointer shrink-0"
               >
-                Tentar novamente
+                {tr('trainer:hub.tentarNovamente')}
               </button>
             )}
           </div>
@@ -377,10 +377,10 @@ export default function TrainerHubView({ onBack }) {
           ) : (
             <div className="h-full flex flex-col items-center justify-center p-8 text-center space-y-1.5">
               <p className="text-[14px] font-medium text-zinc-300">
-                {L('Seleciona um atleta à esquerda', 'Selecione um atleta à esquerda')}
+                {tr('trainer:hub.selecionaUmAtletaA')}
               </p>
               <p className="text-[12px] text-zinc-500 max-w-xs">
-                Consulta volume semanal, restrições articulares, feedback pós-treino e prescreve novas rotinas.
+                {tr('trainer:hub.consultaVolumeSemanalRestricoes')}
               </p>
             </div>
           )}

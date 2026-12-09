@@ -1,7 +1,8 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { getMyTrainerPlan } from '../../services/trainerService';
 import { triggerHaptic } from '../../utils/audio';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 
 const ProUpgradeSheet = lazy(() => import('../pro/ProUpgradeSheet'));
 
@@ -24,13 +25,11 @@ export default function TrainerPlanBar({ refreshKey = 0 }) {
       <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
         <div className="min-w-0">
           <p className="text-[12px] text-zinc-300 tabular-nums">
-            <strong className="text-white font-semibold">{L('Plano grátis', 'Plano grátis')}</strong>
-            {' · '}
-            {plan.activeCount} de {plan.limit} {L('alunos', 'alunos')}
+            <Trans i18nKey="trainer:planBar.c0C0De" values={{ l: tr('trainer:planBar.planoGratis'), activeCount: plan.activeCount, limit: plan.limit, l2: tr('trainer:planBar.alunos') }} components={{ c0: <strong className="text-white font-semibold" /> }} />
           </p>
           {full && (
             <p className="text-[11px] text-zinc-500 mt-0.5 leading-snug">
-              {L('Limite atingido: novos alunos não conseguem entrar com o teu código.', 'Limite atingido: novos alunos não conseguem entrar com o seu código.')}
+              {tr('trainer:planBar.limiteAtingidoNovosAlunos')}
             </p>
           )}
         </div>
@@ -44,7 +43,7 @@ export default function TrainerPlanBar({ refreshKey = 0 }) {
             full ? 'bg-primary hover:bg-primary-hover text-app' : 'glass-btn text-zinc-100'
           }`}
         >
-          {L('Alunos ilimitados', 'Alunos ilimitados')}
+          {tr('trainer:planBar.alunosIlimitados')}
         </button>
       </div>
       {upgradeOpen && (

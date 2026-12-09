@@ -4,12 +4,13 @@
  */
 import { supabase } from '../lib/supabase.js';
 import { canUseTrainerHub } from './trainerService.js';
+import { tr } from '../i18n/tr.js';
 
 const fail = (error) => ({ data: null, error: error?.message || String(error) });
 
 export const CREDENTIAL_COUNTRIES = {
-  BR: { label: 'Brasil', registry: 'CREF', example: '012345-G/SP', source: 'CONFEF / CREF do estado' },
-  PT: { label: 'Portugal', registry: 'Cédula TPTD', example: '12345', source: 'IPDJ' }
+  BR: { label: tr('trainer:credentialService.brasil'), registry: 'CREF', example: '012345-G/SP', source: tr('trainer:credentialService.confefCrefDoEstado') },
+  PT: { label: tr('trainer:credentialService.portugal'), registry: tr('trainer:credentialService.cedulaTptd'), example: '12345', source: 'IPDJ' }
 };
 
 /** Normaliza e valida o número antes de enviar (o servidor repete a validação). */
@@ -55,9 +56,9 @@ export async function getApprovedCredential(trainerId) {
 }
 
 export async function submitCredential(userId, { country, registry, registryName }) {
-  if (!canUseTrainerHub(userId)) return fail('Sem sessão');
+  if (!canUseTrainerHub(userId)) return fail(tr('trainer:credentialService.semSessao'));
   const norm = normalizeRegistry(registry);
-  if (!CREDENTIAL_COUNTRIES[country] || !norm.valid) return fail('Confirme o país e o número de registo.');
+  if (!CREDENTIAL_COUNTRIES[country] || !norm.valid) return fail(tr('trainer:credentialService.confirmeOPaisE'));
   const { error } = await supabase.rpc('submit_trainer_credential', {
     p_country: country,
     p_registry: norm.value,
@@ -75,7 +76,7 @@ export async function listCredentials(status = 'pending') {
 }
 
 export async function reviewCredential(trainerId, approve, note = '') {
-  if (!canUseTrainerHub() || !trainerId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !trainerId) return fail(tr('trainer:credentialService.semSessao'));
   const { error } = await supabase.rpc('review_trainer_credential', {
     p_trainer_id: trainerId,
     p_approve: Boolean(approve),

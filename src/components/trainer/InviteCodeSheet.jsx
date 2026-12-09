@@ -8,7 +8,7 @@ import { buildTrainerWhatsAppUrl } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
 
 import { publicOrigin } from '../../platform/native.js';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
 
 /** Folha com o código de convite do trainer, QR Code presencial, WhatsApp direto e partilha nativa. */
@@ -64,15 +64,15 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
     try {
       triggerHaptic(10);
       await navigator.share({
-        title: 'Convite Personal Trainer · AB Fitness',
-        text: L(`Usa o meu código ${code} na AB Fitness para te vinculares ao meu acompanhamento:`, `Use meu código ${code} no AB Fitness para se vincular ao meu acompanhamento:`),
+        title: tr('trainer:invite.convitePersonalTrainerAb'),
+        text: tr('trainer:invite.usaOMeuCodigo', { code }),
         url: link
       });
     } catch {}
   };
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Convidar atleta">
+    <div className="fixed inset-0 z-[90] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={tr('trainer:invite.convidarAtleta')}>
       <motion.div
         className="absolute inset-0 bg-black/70"
         initial={{ opacity: 0 }}
@@ -91,11 +91,11 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
         <span className="block mx-auto mt-2 w-9 h-1 rounded-full bg-white/15" aria-hidden />
 
         <div className="flex items-center justify-between px-5 pt-4 pb-2">
-          <h2 className="font-heading text-section font-semibold text-white">Convidar atleta</h2>
+          <h2 className="font-heading text-section font-semibold text-white">{tr('trainer:invite.convidarAtleta')}</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label={tr('trainer:invite.fechar')}
             className="w-11 h-11 -mr-1 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
@@ -104,13 +104,13 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
 
         <div className="px-5 pb-6 space-y-4">
           <p className="text-[13px] text-zinc-400">
-            {L('Partilha este código com o teu atleta. Ele pode abrir o link direto ou inserir o código em "Vincular Personal Trainer" no menu lateral.', 'Compartilhe este código com seu aluno. Ele pode abrir o link direto ou inserir o código em "Vincular Personal Trainer" no menu lateral.')}
+            {tr('trainer:invite.partilhaEsteCodigoCom')}
           </p>
 
           <div className="py-5 border-y border-white/[0.08] text-center space-y-4">
             <div>
               <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500 mb-1.5">
-                Código de vínculo
+                {tr('trainer:invite.codigoDeVinculo')}
               </span>
               <span className="font-display text-[36px] font-bold tracking-[0.26em] text-white tabular-nums">
                 {code || '......'}
@@ -122,12 +122,12 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
                 <div className="inline-block p-2.5 rounded-2xl bg-white">
                   <img
                     src={qrDataUrl}
-                    alt="QR Code do convite do treinador"
+                    alt={tr('trainer:invite.qrCodeDoConvite')}
                     className="w-36 h-36 rounded-md block"
                   />
                 </div>
                 <p className="text-[11px] text-zinc-400">
-                  {L('O aluno aponta a câmara no ginásio para vincular em segundos.', 'O aluno aponta a câmera na academia para vincular em segundos.')}
+                  {tr('trainer:invite.oAlunoApontaA')}
                 </p>
               </div>
             )}
@@ -141,7 +141,7 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
               className="min-h-[48px] rounded-2xl bg-surface-2 border border-white/[0.08] text-white font-semibold text-[13px] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {copiedType === 'code' ? <Check className="w-4 h-4 text-emerald-400" strokeWidth={2.5} /> : <Copy className="w-4 h-4" strokeWidth={1.75} />}
-              {copiedType === 'code' ? 'Código copiado' : 'Copiar código'}
+              {copiedType === 'code' ? tr('trainer:invite.codigoCopiado') : tr('trainer:invite.copiarCodigo')}
             </button>
 
             <button
@@ -151,7 +151,7 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
               className="min-h-[48px] rounded-2xl bg-surface-2 border border-white/[0.08] text-white font-semibold text-[13px] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {copiedType === 'link' ? <Check className="w-4 h-4 text-emerald-400" strokeWidth={2.5} /> : <Copy className="w-4 h-4" strokeWidth={1.75} />}
-              {copiedType === 'link' ? 'Link copiado' : 'Copiar link'}
+              {copiedType === 'link' ? tr('trainer:invite.linkCopiado') : tr('trainer:invite.copiarLink')}
             </button>
           </div>
 
@@ -172,7 +172,7 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
             }`}
           >
             <MessageCircle className="w-4 h-4" strokeWidth={2} />
-            Enviar convite por WhatsApp
+            {tr('trainer:invite.enviarConvitePorWhatsapp')}
           </a>
 
           {canNativeShare && (
@@ -183,7 +183,7 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
               className="w-full min-h-[52px] rounded-2xl bg-primary text-app font-bold text-body inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Share2 className="w-4 h-4" strokeWidth={2} />
-              Partilhar convite
+              {tr('trainer:invite.partilharConvite')}
             </button>
           )}
         </div>

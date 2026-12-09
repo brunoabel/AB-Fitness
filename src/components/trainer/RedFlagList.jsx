@@ -1,22 +1,23 @@
 import React from 'react';
 import { AlertTriangle, ChevronRight } from 'lucide-react';
 import { getProgramExpiryStatus } from './trainerAnalytics';
+import { tr } from '../../i18n/tr.js';
 
 const isStale = (iso, days = 4) => !iso || Date.now() - new Date(iso).getTime() > days * 86400000;
 
 export const alertDetails = (ath) => {
   if (ath.last_pain_flag) {
-    return { label: 'Dor reportada', barClass: 'bg-rose-400', textClass: 'text-rose-400' };
+    return { label: tr('trainer:redFlags.dorReportada'), barClass: 'bg-rose-400', textClass: 'text-rose-400' };
   }
   if (Number(ath.acwr_ratio) > 1.5 || Number(ath.workouts_7d) >= 7) {
     return {
-      label: Number(ath.acwr_ratio) > 1.5 ? `ACWR ${Number(ath.acwr_ratio).toFixed(2)}×` : `${ath.workouts_7d} treinos/7d (pico)`,
+      label: Number(ath.acwr_ratio) > 1.5 ? tr('trainer:redFlags.acwr', { value: Number(ath.acwr_ratio).toFixed(2) }) : tr('trainer:redFlags.treinos7dPico', { workouts_7d: ath.workouts_7d }),
       barClass: 'bg-amber-400',
       textClass: 'text-amber-300'
     };
   }
   if (Number(ath.last_actual_rpe) >= 9.5) {
-    return { label: `RPE ${ath.last_actual_rpe}`, barClass: 'bg-accent-hover', textClass: 'text-white' };
+    return { label: tr('trainer:redFlags.rpe', { last_actual_rpe: ath.last_actual_rpe }), barClass: 'bg-accent-hover', textClass: 'text-white' };
   }
   const expiry = getProgramExpiryStatus(ath.nearest_program_expires_at);
   if (expiry?.expired || expiry?.expiringSoon) {
@@ -27,7 +28,7 @@ export const alertDetails = (ath) => {
     };
   }
   if (isStale(ath.last_session_at)) {
-    return { label: 'Sem treinar há +4d', barClass: 'bg-zinc-500', textClass: 'text-zinc-400' };
+    return { label: tr('trainer:redFlags.semTreinarHa4d'), barClass: 'bg-zinc-500', textClass: 'text-zinc-400' };
   }
   return null;
 };
@@ -44,7 +45,7 @@ export default function RedFlagList({ athletes, onSelect }) {
       <div className="flex items-center justify-between pb-1.5">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-rose-400 tabular-nums">
           <AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.75} />
-          {athletes.length} {athletes.length === 1 ? 'atenção prioritária' : 'atenções prioritárias'}
+          {athletes.length} {athletes.length === 1 ? tr('trainer:redFlags.atencaoPrioritaria') : tr('trainer:redFlags.atencoesPrioritarias')}
         </span>
       </div>
       <div className="divide-y divide-white/[0.06] border-y border-white/[0.08]">

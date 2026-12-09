@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 import {
   ArrowLeft,
   AlertTriangle,
@@ -54,7 +55,7 @@ import {
   formatScheduledDays,
   getProgramExpiryStatus
 } from './trainerAnalytics';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 
 /**
  * Dossiê do atleta em fluxo OLED sem blocos: telemetria de 7 dias, restrições articulares,
@@ -126,7 +127,7 @@ export default function AthleteWorkspace({
       ]);
       if (latestAthleteRef.current !== requestedId) return;
       if (ctx.error || progs.error || fb.error) {
-        setLoadError('Não foi possível carregar os dados do atleta.');
+        setLoadError(tr('trainer:workspace.naoFoiPossivelCarregar'));
       }
       if (!ctx.error) {
         setContext(ctx.data);
@@ -144,7 +145,7 @@ export default function AthleteWorkspace({
       setStrengthRaw(snapRes?.data ? { ...snapRes.data, fetchedAt: Date.now() } : null);
     } catch {
       if (latestAthleteRef.current === requestedId) {
-        setLoadError('Não foi possível carregar os dados do atleta.');
+        setLoadError(tr('trainer:workspace.naoFoiPossivelCarregar'));
       }
     } finally {
       if (latestAthleteRef.current === requestedId) {
@@ -175,13 +176,13 @@ export default function AthleteWorkspace({
       const { error } = await setRosterTags(athleteId, nextTags);
       if (error) {
         setTags(prevTags);
-        setActionError(L('Não foi possível guardar as etiquetas.', 'Não foi possível salvar as etiquetas.'));
+        setActionError(tr('trainer:workspace.naoFoiPossivelGuardar'));
         return;
       }
       onTagsChanged?.();
     } catch {
       setTags(prevTags);
-      setActionError(L('Não foi possível guardar as etiquetas.', 'Não foi possível salvar as etiquetas.'));
+      setActionError(tr('trainer:workspace.naoFoiPossivelGuardar'));
     } finally {
       setSavingTags(false);
     }
@@ -207,7 +208,7 @@ export default function AthleteWorkspace({
   const pastPrograms = programs.filter((p) => p.status !== 'active');
   const lastProgram = programs[0] || null;
 
-  const displayName = context?.profile?.full_name || athleteSummary?.full_name || 'Atleta';
+  const displayName = context?.profile?.full_name || athleteSummary?.full_name || tr('social:common.atleta');
   const avatarUrl = context?.profile?.avatar_url || athleteSummary?.avatar_url || '';
   const initials = displayName.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
   const workouts7d = athleteSummary?.workouts_7d ?? 0;
@@ -245,12 +246,12 @@ export default function AthleteWorkspace({
     try {
       const { error } = await archiveAssignedProgram(programId);
       if (error) {
-        setActionError('Não foi possível arquivar a prescrição.');
+        setActionError(tr('trainer:workspace.naoFoiPossivelArquivar'));
         return;
       }
       load();
     } catch {
-      setActionError('Não foi possível arquivar a prescrição.');
+      setActionError(tr('trainer:workspace.naoFoiPossivelArquivar'));
     }
   };
 
@@ -260,7 +261,7 @@ export default function AthleteWorkspace({
     try {
       const { error } = await setRosterNote(athleteId, note);
       if (error) {
-        setActionError(L('Não foi possível guardar a nota privada.', 'Não foi possível salvar a nota privada.'));
+        setActionError(tr('trainer:workspace.naoFoiPossivelGuardar2'));
         return;
       }
       triggerHaptic(10);
@@ -268,7 +269,7 @@ export default function AthleteWorkspace({
       setTimeout(() => setNoteSavedFlash(false), 2000);
       onTagsChanged?.();
     } catch {
-      setActionError(L('Não foi possível guardar a nota privada.', 'Não foi possível salvar a nota privada.'));
+      setActionError(tr('trainer:workspace.naoFoiPossivelGuardar2'));
     } finally {
       setSavingNote(false);
     }
@@ -289,7 +290,7 @@ export default function AthleteWorkspace({
         readiness
       });
     } catch {
-      setActionError('Não foi possível gerar o cartão de relatório.');
+      setActionError(tr('trainer:workspace.naoFoiPossivelGerar'));
     } finally {
       setSharingReport(false);
     }
@@ -318,13 +319,13 @@ export default function AthleteWorkspace({
               onClick={load}
               className="min-h-[36px] px-3 rounded-lg bg-surface border border-white/[0.08] text-[12px] font-semibold text-white hover:bg-surface-2 cursor-pointer shrink-0"
             >
-              Tentar novamente
+              {tr('trainer:workspace.tentarNovamente')}
             </button>
           )}
         </div>
       )}
       {loading ? (
-        <SkeletonList rows={4} label="A carregar dossiê do atleta" />
+        <SkeletonList rows={4} label={tr('trainer:workspace.aCarregarDossieDo')} />
       ) : (
         <>
           {/* Cabeçalho de Identidade e Ledger 7 Dias */}
@@ -346,7 +347,7 @@ export default function AthleteWorkspace({
                     {isAthleteVerified(context?.profile) && <VerifiedBadge size={16} profile={context?.profile} />}
                   </div>
                   <p className="text-[12px] text-zinc-400 truncate mt-0.5">
-                    {fitnessLabels.summaryLine || 'Acompanhamento ativo'}
+                    {fitnessLabels.summaryLine || tr('trainer:workspace.acompanhamentoAtivo')}
                   </p>
                   {fitnessLabels.metricsLine && (
                     <p className="text-[11px] text-zinc-500 tabular-nums truncate mt-0.5">
@@ -367,7 +368,7 @@ export default function AthleteWorkspace({
                   className="min-h-[42px] px-4 rounded-full bg-primary hover:bg-primary-hover glass-btn-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.5} />
-                  <span>Prescrever</span>
+                  <span>{tr('trainer:workspace.prescrever')}</span>
                 </button>
                 <button
                   type="button"
@@ -375,7 +376,7 @@ export default function AthleteWorkspace({
                     triggerHaptic(8);
                     setHeaderMenuOpen((v) => !v);
                   }}
-                  aria-label="Mais opções do atleta"
+                  aria-label={tr('trainer:workspace.maisOpcoesDoAtleta')}
                   aria-expanded={headerMenuOpen}
                   className="w-11 h-11 rounded-full glass-btn text-zinc-200 hover:text-white flex items-center justify-center cursor-pointer"
                 >
@@ -394,7 +395,7 @@ export default function AthleteWorkspace({
                       className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2.5 cursor-pointer disabled:opacity-50"
                     >
                       <Share2 className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-                      <span>{sharingReport ? 'A preparar relatório...' : 'Partilhar relatório visual'}</span>
+                      <span>{sharingReport ? tr('trainer:workspace.aPrepararRelatorio') : tr('trainer:workspace.partilharRelatorioVisual')}</span>
                     </button>
                     {!isNativeApp() && (
                       <button
@@ -411,7 +412,7 @@ export default function AthleteWorkspace({
                         className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2.5 cursor-pointer"
                       >
                         <FileDown className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-                        <span>Exportar PDF mensal</span>
+                        <span>{tr('trainer:workspace.exportarPdfMensal')}</span>
                       </button>
                     )}
                     <button
@@ -424,7 +425,7 @@ export default function AthleteWorkspace({
                       className="w-full px-3.5 py-2.5 text-left text-[13px] font-medium text-zinc-200 hover:bg-white/[0.06] flex items-center gap-2.5 cursor-pointer"
                     >
                       <MessageSquare className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-                      <span>Mensagem direta</span>
+                      <span>{tr('trainer:workspace.mensagemDireta')}</span>
                       {unreadChat > 0 && (
                         <span className="ml-auto px-1.5 py-0.5 rounded-full bg-white text-black text-[10px] font-bold tabular-nums">
                           {unreadChat}
@@ -438,21 +439,21 @@ export default function AthleteWorkspace({
 
             <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-y border-white/[0.08] py-3">
               <div className="pr-3">
-                <span className="block text-[11px] text-zinc-400">Sessões (7d)</span>
+                <span className="block text-[11px] text-zinc-400">{tr('trainer:workspace.sessoes7d')}</span>
                 <span className="font-display text-[20px] font-bold tabular-nums text-white mt-0.5 block">
                   {workouts7d}
                 </span>
               </div>
               <div className="px-3">
-                <span className="block text-[11px] text-zinc-400">Volume (7d)</span>
+                <span className="block text-[11px] text-zinc-400">{tr('trainer:workspace.volume7d')}</span>
                 <span className="font-display text-[20px] font-bold tabular-nums text-white mt-0.5 block">
-                  {volume7d.toLocaleString('pt-PT')} <span className="text-[12px] font-normal text-zinc-400">kg</span>
+                  {volume7d.toLocaleString(tr('common:localeTag'))} <span className="text-[12px] font-normal text-zinc-400">{tr('trainer:workspace.kg')}</span>
                 </span>
               </div>
               <div className="pl-3">
-                <span className="block text-[11px] text-zinc-400">Sequência</span>
+                <span className="block text-[11px] text-zinc-400">{tr('trainer:workspace.sequencia')}</span>
                 <span className="font-display text-[20px] font-bold tabular-nums text-white mt-0.5 block">
-                  {streak} <span className="text-[12px] font-normal text-zinc-400">dias</span>
+                  {streak} <span className="text-[12px] font-normal text-zinc-400">{tr('trainer:workspace.dias')}</span>
                 </span>
               </div>
             </div>
@@ -467,7 +468,7 @@ export default function AthleteWorkspace({
                 className="glass-btn min-h-[44px] px-4 rounded-full text-[13px] font-semibold text-white inline-flex items-center gap-2 cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4 text-zinc-200" strokeWidth={1.85} />
-                <span>Mensagem direta</span>
+                <span>{tr('trainer:workspace.mensagemDireta')}</span>
                 {unreadChat > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-white text-black text-[11px] font-bold tabular-nums">
                     {unreadChat}
@@ -482,15 +483,15 @@ export default function AthleteWorkspace({
                 <div className="flex items-center justify-between text-xs">
                   <span className="flex items-center gap-1.5 font-semibold text-white">
                     <Activity className="w-3.5 h-3.5 text-zinc-400" />
-                    Prontidão & Recuperação (72h)
+                    {tr('trainer:workspace.prontidaoRecuperacao72h')}
                   </span>
                   {context.recovery.biometrics ? (
                     <span className="text-[11px] font-semibold text-emerald-400 tabular-nums">
                       {String(context.recovery.biometrics.provider || '').toUpperCase()} · {context.recovery.biometrics.recovery_score ?? context.recovery.biometrics.sleep_score ?? '--'}%
-                      {context.recovery.biometrics.hrv_ms ? ` · HRV ${context.recovery.biometrics.hrv_ms}ms` : ''}
+                      {context.recovery.biometrics.hrv_ms ? tr('trainer:workspace.hrvMs', { hrv_ms: context.recovery.biometrics.hrv_ms }) : ''}
                     </span>
                   ) : (
-                    <span className="text-[11px] text-zinc-500">Sem wearable ativo</span>
+                    <span className="text-[11px] text-zinc-500">{tr('trainer:workspace.semWearableAtivo')}</span>
                   )}
                 </div>
                 {Array.isArray(context.recovery.fatigue) && context.recovery.fatigue.some((m) => Number(m.fatigue) >= 35) ? (
@@ -502,12 +503,12 @@ export default function AthleteWorkspace({
                           key={m.muscle_id}
                           className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-[11px] text-zinc-300 tabular-nums"
                         >
-                          {m.muscle_id}: <strong className="text-white">{m.recovery}%</strong> rec.
+                          <Trans i18nKey="trainer:workspace.c0C0Rec" values={{ muscle_id: m.muscle_id, recovery: m.recovery }} components={{ c0: <strong className="text-white" /> }} />
                         </span>
                       ))}
                   </div>
                 ) : (
-                  <p className="text-[11px] text-zinc-400">Todas as regiões musculares 100% recuperadas.</p>
+                  <p className="text-[11px] text-zinc-400">{tr('trainer:workspace.todasAsRegioesMusculares')}</p>
                 )}
               </div>
             )}
@@ -516,26 +517,26 @@ export default function AthleteWorkspace({
             <div className="p-3.5 rounded-xl bg-surface-2 border border-white/[0.08] space-y-2.5">
               {(() => {
                 const today = readiness.find((r) => r.checkin_date === localDateKey(new Date()));
-                const label = { peak: 'Pronto para carga', moderate: 'Moderado', recovery: 'Precisa de recuperar' };
+                const label = { peak: tr('trainer:workspace.prontoParaCarga'), moderate: tr('trainer:workspace.moderado'), recovery: tr('trainer:workspace.precisaDeRecuperar') };
                 return (
                   <>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-white">Check-in de hoje</span>
+                      <span className="font-semibold text-white">{tr('trainer:workspace.checkInDeHoje')}</span>
                       {today ? (
                         <span className="text-[11px] font-semibold text-white tabular-nums">
                           {today.score}% · {label[today.status] || today.status}
                         </span>
                       ) : (
-                        <span className="text-[11px] text-zinc-500">Ainda sem check-in</span>
+                        <span className="text-[11px] text-zinc-500">{tr('trainer:workspace.aindaSemCheckIn')}</span>
                       )}
                     </div>
                     {today && (
                       <p className="text-[11px] text-zinc-400 tabular-nums">
-                        Sono {today.sleep}/5 · Energia {today.energy}/5 · Corpo {today.soreness}/5
+                        {tr('trainer:workspace.sono5Energia5', { sleep: today.sleep, energy: today.energy, soreness: today.soreness })}
                       </p>
                     )}
                     {readiness.length > 1 && (
-                      <div className="flex items-end gap-1 h-8" aria-label="Prontidão dos últimos 7 dias">
+                      <div className="flex items-end gap-1 h-8" aria-label={tr('trainer:workspace.prontidaoDosUltimos7')}>
                         {[...readiness].reverse().map((r) => (
                           <span
                             key={r.checkin_date}
@@ -557,11 +558,11 @@ export default function AthleteWorkspace({
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="flex items-center gap-1.5 font-semibold text-white">
                     <TrendingUp className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.9} />
-                    Evolução & Força (28d)
+                    {tr('trainer:workspace.evolucaoForca28d')}
                   </span>
                   <div className="flex items-center gap-2 tabular-nums">
                     <span className="text-[11px] text-zinc-400">
-                      {volumeTrend.totalSessions28d} sessões
+                      {tr('trainer:workspace.sessoes', { totalSessions28d: volumeTrend.totalSessions28d })}
                     </span>
                     {volumeTrend.deltaPct !== null && (
                       <span
@@ -569,7 +570,7 @@ export default function AthleteWorkspace({
                           volumeTrend.deltaPct >= 0 ? 'text-emerald-400' : 'text-zinc-400'
                         }`}
                       >
-                        {volumeTrend.deltaPct >= 0 ? `+${volumeTrend.deltaPct}%` : `${volumeTrend.deltaPct}%`} vs sem. ant.
+                        {tr('trainer:workspace.vsSemAnt', { value: volumeTrend.deltaPct >= 0 ? `+${volumeTrend.deltaPct}%` : `${volumeTrend.deltaPct}%` })}
                       </span>
                     )}
                   </div>
@@ -590,7 +591,7 @@ export default function AthleteWorkspace({
                                 b.volumeKg > 0 ? 'bg-white/75' : 'bg-white/[0.08]'
                               }`}
                               style={{ height: `${heightPct}%` }}
-                              title={`${b.label}: ${b.volumeKg.toLocaleString('pt-PT')} kg (${b.sessionsCount} sessões)`}
+                              title={tr('trainer:workspace.kgSessoes', { label: b.label, value: b.volumeKg.toLocaleString(tr('common:localeTag')), sessionsCount: b.sessionsCount })}
                             />
                           </div>
                           <span className="block text-[10px] font-semibold text-white tabular-nums">{volLabel}</span>
@@ -607,7 +608,7 @@ export default function AthleteWorkspace({
                   <div className="pt-2.5 border-t border-white/[0.06] space-y-1.5">
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-400">
                       <Award className="w-3 h-3" strokeWidth={2} />
-                      Top PRs estimados (28d)
+                      {tr('trainer:workspace.topPrsEstimados28d')}
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                       {strengthStats.topPrs.map((pr) => (
@@ -617,7 +618,7 @@ export default function AthleteWorkspace({
                         >
                           <span className="text-[12px] text-zinc-200 truncate">{pr.name}</span>
                           <span className="text-[11px] font-semibold text-white tabular-nums shrink-0">
-                            {pr.weightKg}×{pr.reps} · e1RM {pr.e1rm} kg
+                            {tr('trainer:workspace.e1rmKg', { weightKg: pr.weightKg, reps: pr.reps, e1rm: pr.e1rm })}
                           </span>
                         </div>
                       ))}
@@ -633,8 +634,7 @@ export default function AthleteWorkspace({
             <div className="border-l-2 border-rose-400 pl-3.5 py-1 flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" strokeWidth={1.75} />
               <p className="text-[13px] text-zinc-200 leading-relaxed">
-                <strong className="text-rose-400 font-semibold">Restrições articulares reportadas:</strong>{' '}
-                {injuries.join(', ')}. Evita exercícios de sobrecarga direta nestas estruturas.
+                <Trans i18nKey="trainer:workspace.c0RestricoesArticularesReportadas" values={{ value: injuries.join(', ') }} components={{ c0: <strong className="text-rose-400 font-semibold" /> }} />
               </p>
             </div>
           )}
@@ -643,7 +643,7 @@ export default function AthleteWorkspace({
           <section>
             <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-2">
               <Tag className="w-3.5 h-3.5" strokeWidth={1.75} />
-              <span>Etiquetas do treinador</span>
+              <span>{tr('trainer:workspace.etiquetasDoTreinador')}</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {tags.map((tag) => (
@@ -655,7 +655,7 @@ export default function AthleteWorkspace({
                   <button
                     type="button"
                     onClick={() => removeTag(tag)}
-                    aria-label={`Remover etiqueta ${tag}`}
+                    aria-label={tr('trainer:workspace.removerEtiqueta', { tag: tag })}
                     className="w-4 h-4 rounded-full hover:bg-white/10 cursor-pointer flex items-center justify-center"
                   >
                     <XIcon className="w-2.5 h-2.5" strokeWidth={2.5} />
@@ -668,7 +668,7 @@ export default function AthleteWorkspace({
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } }}
                 onBlur={addTag}
-                placeholder={tags.length ? 'Nova etiqueta...' : 'Ex: hipertrofia, VIP, ombro...'}
+                placeholder={tags.length ? tr('trainer:workspace.novaEtiqueta') : tr('trainer:workspace.exHipertrofiaVipOmbro')}
                 disabled={savingTags}
                 className="min-w-[140px] flex-1 px-2.5 py-1 rounded-full bg-transparent border border-dashed border-white/[0.15] text-base sm:text-[12px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
               />
@@ -679,11 +679,11 @@ export default function AthleteWorkspace({
           <section className="space-y-2.5">
             <div className="flex items-center justify-between">
               <h3 className="font-heading text-section font-semibold text-white">
-                Treinos prescritos
+                {tr('trainer:workspace.treinosPrescritos')}
               </h3>
               {pastPrograms.length > 0 && (
                 <span className="text-[12px] text-zinc-500 tabular-nums">
-                  {pastPrograms.length} arquivado(s)
+                  {tr('trainer:workspace.arquivadoS', { length: pastPrograms.length })}
                 </span>
               )}
             </div>
@@ -692,10 +692,10 @@ export default function AthleteWorkspace({
               <div className="py-6 border-y border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <p className="text-[14px] font-medium text-zinc-300">
-                    Ainda sem treino ativo atribuído.
+                    {tr('trainer:workspace.aindaSemTreinoAtivo')}
                   </p>
                   <p className="text-[12px] text-zinc-500 mt-0.5">
-                    {L('Cria uma prescrição do zero ou aplica um modelo guardado.', 'Crie uma prescrição do zero ou aplique um modelo salvo.')}
+                    {tr('trainer:workspace.criaUmaPrescricaoDo')}
                   </p>
                 </div>
                 <button
@@ -704,7 +704,7 @@ export default function AthleteWorkspace({
                   className="self-start sm:self-auto min-h-[40px] px-3.5 rounded-xl bg-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.5} />
-                  Prescrever primeiro treino
+                  {tr('trainer:workspace.prescreverPrimeiroTreino')}
                 </button>
               </div>
             ) : (
@@ -724,9 +724,9 @@ export default function AthleteWorkspace({
                           </span>
                         )}
                         <p className="text-[12px] text-zinc-400 tabular-nums mt-0.5 flex items-center gap-1.5 flex-wrap">
-                          <span>{(p.structure_json || []).length} exercícios</span>
-                          {p.target_rpe && <span>· RPE {p.target_rpe}</span>}
-                          {p.rest_timer_seconds && <span>· Descanso {p.rest_timer_seconds}s</span>}
+                          <span>{tr('trainer:workspace.exercicios', { length: (p.structure_json || []).length })}</span>
+                          {p.target_rpe && <span>{tr('trainer:workspace.rpe', { target_rpe: p.target_rpe })}</span>}
+                          {p.rest_timer_seconds && <span>{tr('trainer:workspace.descansoS', { rest_timer_seconds: p.rest_timer_seconds })}</span>}
                           {daysLabel && <span className="text-zinc-200 font-medium">· {daysLabel}</span>}
                           {expiry && (
                             <span
@@ -744,7 +744,7 @@ export default function AthleteWorkspace({
                         </p>
                         {p.coach_notes && (
                           <p className="text-[12px] text-zinc-300 mt-1 line-clamp-2">
-                            Nota: {p.coach_notes}
+                            {tr('trainer:workspace.nota', { coach_notes: p.coach_notes })}
                           </p>
                         )}
                       </div>
@@ -756,11 +756,11 @@ export default function AthleteWorkspace({
                             setOpenProgMenuId(null);
                             setBuildingProgram({ mode: 'edit', program: p });
                           }}
-                          title="Editar treino"
+                          title={tr('trainer:workspace.editarTreino')}
                           className="min-h-[38px] px-3 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
-                          <span>Editar</span>
+                          <span>{tr('trainer:workspace.editar')}</span>
                         </button>
                         <button
                           type="button"
@@ -769,7 +769,7 @@ export default function AthleteWorkspace({
                             setConfirmArchiveProgId(null);
                             setOpenProgMenuId((prev) => (prev === p.id ? null : p.id));
                           }}
-                          aria-label={`Mais ações para ${p.title}`}
+                          aria-label={tr('trainer:workspace.maisAcoesPara', { title: p.title })}
                           aria-expanded={openProgMenuId === p.id}
                           className="w-9 h-9 rounded-full glass-btn text-zinc-200 hover:text-white flex items-center justify-center cursor-pointer"
                         >
@@ -788,7 +788,7 @@ export default function AthleteWorkspace({
                               className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-zinc-200 hover:bg-white/[0.08] flex items-center gap-2 cursor-pointer"
                             >
                               <Copy className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
-                              <span>Duplicar e progredir</span>
+                              <span>{tr('trainer:workspace.duplicarEProgredir')}</span>
                             </button>
                             <button
                               type="button"
@@ -796,7 +796,7 @@ export default function AthleteWorkspace({
                               className="w-full min-h-[44px] px-3 rounded-xl text-left text-xs font-semibold text-rose-400 hover:bg-rose-500/10 flex items-center gap-2 cursor-pointer"
                             >
                               <Archive className="w-3.5 h-3.5" strokeWidth={1.75} />
-                              <span>{isConfirming ? 'Confirmar arquivo' : 'Arquivar prescrição'}</span>
+                              <span>{isConfirming ? tr('trainer:workspace.confirmarArquivo') : tr('trainer:workspace.arquivarPrescricao')}</span>
                             </button>
                           </div>
                         )}
@@ -812,7 +812,7 @@ export default function AthleteWorkspace({
           <section className="space-y-2">
             <h3 className="font-heading text-section font-semibold text-white flex items-center gap-2">
               <MessageSquareText className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-              Feedback & sessões executadas
+              {tr('trainer:workspace.feedbackSessoesExecutadas')}
             </h3>
             <AthleteFeedback
               sessions={feedback}
@@ -852,12 +852,12 @@ export default function AthleteWorkspace({
             <div className="flex items-center justify-between">
               <h3 className="font-heading text-section font-semibold text-white flex items-center gap-2">
                 <StickyNote className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-                Nota clínica privada
+                {tr('trainer:workspace.notaClinicaPrivada')}
               </h3>
               {noteSavedFlash && (
                 <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-400">
                   <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
-                  Guardada
+                  {tr('trainer:workspace.guardada')}
                 </span>
               )}
             </div>
@@ -865,7 +865,7 @@ export default function AthleteWorkspace({
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, 500))}
               rows={3}
-              placeholder="Visível apenas para ti (histórico clínico, ajustes de postura, combinados)"
+              placeholder={tr('trainer:workspace.visivelApenasParaTi')}
               className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base text-white placeholder:text-zinc-500 resize-none focus:outline-none focus:border-accent-hover"
             />
             <div className="flex items-center justify-between pt-1">
@@ -875,7 +875,7 @@ export default function AthleteWorkspace({
                 disabled={savingNote}
                 className="min-h-[40px] px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-white text-[13px] font-semibold cursor-pointer disabled:opacity-60 transition-colors"
               >
-                {savingNote ? L('A guardar...', 'Salvando...') : L('Guardar nota', 'Salvar nota')}
+                {savingNote ? tr('trainer:workspace.aGuardar') : tr('trainer:workspace.guardarNota')}
               </button>
 
               {onArchiveAthlete && (
@@ -886,7 +886,7 @@ export default function AthleteWorkspace({
                       onClick={() => setConfirmUnlink(false)}
                       className="min-h-[36px] px-2.5 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer"
                     >
-                      Cancelar
+                      {tr('trainer:workspace.cancelar')}
                     </button>
                   )}
                   <button
@@ -899,7 +899,7 @@ export default function AthleteWorkspace({
                     }`}
                   >
                     <UserMinus className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    {confirmUnlink ? 'Confirmar arquivo do vínculo' : 'Arquivar vínculo'}
+                    {confirmUnlink ? tr('trainer:workspace.confirmarArquivoDoVinculo') : tr('trainer:workspace.arquivarVinculo')}
                   </button>
                 </div>
               )}
@@ -918,7 +918,7 @@ export default function AthleteWorkspace({
             <button
               type="button"
               onClick={onBack}
-              aria-label="Voltar à lista"
+              aria-label={tr('trainer:workspace.voltarALista')}
               className="w-11 h-11 rounded-xl bg-surface-2 border border-white/[0.08] text-zinc-300 hover:text-white cursor-pointer active:scale-95 flex items-center justify-center"
             >
               <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />

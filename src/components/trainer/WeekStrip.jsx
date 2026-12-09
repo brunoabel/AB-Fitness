@@ -1,6 +1,7 @@
 import React from 'react';
+import { tr } from '../../i18n/tr.js';
 
-const DAY_LABELS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const DAY_LABELS = [1, 2, 3, 4, 5, 6, 0].map((d) => tr(`common:weekdaysShort.${d}`));
 
 /**
  * Grelha semanal de aderência (padrão "GitHub contribution graph"): 7 células Seg..Dom.
@@ -10,7 +11,7 @@ const DAY_LABELS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export default function WeekStrip({ daysTrainedThisWeek = [], size = 18 }) {
   const trained = new Set((daysTrainedThisWeek || []).map(Number));
   return (
-    <div className="flex items-center gap-1" role="img" aria-label={`Treinou ${trained.size} de 7 dias esta semana`}>
+    <div className="flex items-center gap-1" role="img" aria-label={tr('trainer:week.treinouDe7Dias', { size: trained.size })}>
       {DAY_LABELS.map((label, idx) => {
         const isoDay = idx + 1;
         const did = trained.has(isoDay);

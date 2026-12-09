@@ -6,18 +6,18 @@ import { isAlert, alertReason } from './RedFlagList';
 import { getProgramExpiryStatus } from './trainerAnalytics';
 import { computeEffectiveBillingStatus } from './trainerBillingAndHabits';
 import { triggerHaptic } from '../../utils/audio';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 
 const FILTERS = [
-  { id: 'all', label: 'Todos' },
-  { id: 'today', label: 'Hoje' },
-  { id: 'alert', label: 'Alerta' }
+  { id: 'all', label: tr('trainer:roster.todos') },
+  { id: 'today', label: tr('trainer:roster.hoje') },
+  { id: 'alert', label: tr('trainer:roster.alerta') }
 ];
 
 const SORT_MODES = [
-  { id: 'priority', label: 'Urgência' },
-  { id: 'recent', label: 'Recentes' },
-  { id: 'adherence', label: 'Aderência' },
+  { id: 'priority', label: tr('trainer:roster.urgencia') },
+  { id: 'recent', label: tr('trainer:roster.recentes') },
+  { id: 'adherence', label: tr('trainer:roster.aderencia') },
   { id: 'name', label: 'A-Z' }
 ];
 
@@ -27,13 +27,13 @@ const isSameDay = (iso) => {
 };
 
 const timeAgo = (iso) => {
-  if (!iso) return 'Sem sessões';
+  if (!iso) return tr('trainer:roster.semSessoes');
   const diffMs = Date.now() - new Date(iso).getTime();
   const hours = Math.floor(diffMs / 3600000);
-  if (hours < 1) return 'Agora há pouco';
-  if (hours < 24) return `há ${hours}h`;
+  if (hours < 1) return tr('trainer:roster.agoraHaPouco');
+  if (hours < 24) return tr('trainer:roster.haH', { hours: hours });
   const days = Math.floor(hours / 24);
-  return `há ${days}d`;
+  return tr('trainer:roster.haD', { days: days });
 };
 
 const alertWeight = (ath) => {
@@ -96,7 +96,7 @@ export default function RosterPanel({
     setSortBy(SORT_MODES[(idx + 1) % SORT_MODES.length].id);
   };
 
-  const currentSortLabel = SORT_MODES.find((m) => m.id === sortBy)?.label || 'Urgência';
+  const currentSortLabel = SORT_MODES.find((m) => m.id === sortBy)?.label || tr('trainer:roster.urgencia');
 
   return (
     <div className="flex flex-col h-full">
@@ -136,7 +136,7 @@ export default function RosterPanel({
           <button
             type="button"
             onClick={cycleSort}
-            title="Alternar ordenação da lista"
+            title={tr('trainer:roster.alternarOrdenacaoDaLista')}
             className="shrink-0 min-h-[34px] px-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-[11px] font-semibold text-zinc-300 inline-flex items-center gap-1 cursor-pointer transition-colors"
           >
             <ArrowUpDown className="w-3 h-3 text-zinc-400" strokeWidth={1.75} />
@@ -150,7 +150,7 @@ export default function RosterPanel({
             type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Pesquisar atleta..."
+            placeholder={tr('trainer:roster.pesquisarAtleta')}
             className="w-full min-h-[44px] pl-10 pr-4 py-1.5 rounded-full bg-surface border border-white/[0.08] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-accent-hover transition-colors"
           />
         </div>
@@ -158,16 +158,16 @@ export default function RosterPanel({
 
       <div className="flex-1 overflow-y-auto divide-y divide-white/[0.05]">
         {loading ? (
-          <div className="p-4"><SkeletonList rows={4} label="A carregar atletas" /></div>
+          <div className="p-4"><SkeletonList rows={4} label={tr('trainer:roster.aCarregarAtletas')} /></div>
         ) : filtered.length === 0 ? (
           <div className="px-6 py-10 text-center space-y-3">
             <p className="text-[14px] font-medium text-zinc-300">
-              {roster.length === 0 ? 'Ainda sem atletas vinculados.' : 'Nenhum atleta para este filtro.'}
+              {roster.length === 0 ? tr('trainer:roster.aindaSemAtletasVinculados') : tr('trainer:roster.nenhumAtletaParaEste')}
             </p>
             {roster.length === 0 && onOpenInvite && (
               <>
                 <p className="text-[12px] text-zinc-500 max-w-xs mx-auto">
-                  {L('Partilha o teu código de 6 dígitos para acompanhar cargas, aderência e prescrever treinos.', 'Compartilhe seu código de 6 dígitos para acompanhar cargas, aderência e prescrever treinos.')}
+                  {tr('trainer:roster.partilhaOTeuCodigo')}
                 </p>
                 <button
                   type="button"
@@ -175,7 +175,7 @@ export default function RosterPanel({
                   className="mt-1 min-h-[44px] px-5 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <UserPlus className="w-4 h-4" strokeWidth={2} />
-                  Convidar primeiro atleta
+                  {tr('trainer:roster.convidarPrimeiroAtleta')}
                 </button>
               </>
             )}
@@ -218,7 +218,7 @@ export default function RosterPanel({
                     <p className="text-[11px] text-zinc-400 tabular-nums truncate mt-0.5">
                       <span>{timeAgo(ath.last_session_at)}</span>
                       <span aria-hidden="true" className="mx-1.5 text-zinc-600">·</span>
-                      <span>{ath.workouts_7d || 0} sessões/7d</span>
+                      <span>{tr('trainer:roster.sessoes7d', { value: ath.workouts_7d || 0 })}</span>
                       {Number(ath.streak) > 0 && (
                         <>
                           <span aria-hidden="true" className="mx-1.5 text-zinc-600">·</span>
@@ -250,11 +250,11 @@ export default function RosterPanel({
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); triggerHaptic(10); onQuickAssign(ath.athlete_id); }}
-                    title="Prescrever treino"
+                    title={tr('trainer:roster.prescreverTreino')}
                     className="min-h-[34px] px-3 rounded-full bg-surface hover:bg-accent/30 border border-white/[0.08] hover:border-accent-hover text-zinc-200 hover:text-white text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors"
                   >
                     <ClipboardPlus className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    <span>Prescrever</span>
+                    <span>{tr('trainer:roster.prescrever')}</span>
                   </button>
                 </div>
               </div>

@@ -9,6 +9,7 @@ import {
   computeExpiryIso
 } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 /** Folha para atribuir um modelo a vários atletas em lote (filtrável por nome ou etiqueta). */
 export default function BulkAssignModal({ trainerId, template, roster = [], onClose, onAssigned }) {
@@ -76,7 +77,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
     try {
       const { count, error: assignErr } = await assignTemplateToAthletes(trainerId, Array.from(selectedIds), {
         templateId: template?.isStarter ? null : template?.id || null,
-        title: template?.title || 'Treino Prescrito',
+        title: template?.title || tr('trainer:bulk.treinoPrescrito'),
         structure: template?.structure_json || [],
         scheduledDays,
         expiresAt: expiryWeeks > 0 ? computeExpiryIso(expiryWeeks) : null
@@ -88,7 +89,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
       triggerHaptic([12, 40, 12]);
       onAssigned?.(count || selectedIds.size);
     } catch {
-      setError('Não foi possível atribuir este modelo aos atletas.');
+      setError(tr('trainer:bulk.naoFoiPossivelAtribuir'));
     } finally {
       setSaving(false);
     }
@@ -99,20 +100,20 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
       className="fixed inset-0 z-[100] bg-app flex flex-col"
       role="dialog"
       aria-modal="true"
-      aria-label="Atribuir modelo a atletas"
+      aria-label={tr('trainer:bulk.atribuirModeloAAtletas')}
     >
       <header className="shrink-0 border-b border-white/[0.08] pt-[max(env(safe-area-inset-top,0px),12px)] bg-surface/95 backdrop-blur-md">
         <div className="max-w-xl mx-auto px-5 pt-2 pb-3 flex items-center justify-between">
           <div className="min-w-0">
             <h3 className="font-heading text-section font-semibold text-white truncate">
-              Atribuir em massa
+              {tr('trainer:bulk.atribuirEmMassa')}
             </h3>
             <p className="text-[12px] text-zinc-400 truncate mt-0.5">{template?.title}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar atribuição em massa"
+            aria-label={tr('trainer:bulk.fecharAtribuicaoEmMassa')}
             className="w-11 h-11 -mr-2 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
@@ -129,7 +130,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Pesquisar atleta..."
+                placeholder={tr('trainer:bulk.pesquisarAtleta')}
                 className="w-full min-h-[44px] pl-10 pr-4 py-1.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-accent-hover"
               />
             </div>
@@ -143,7 +144,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                     !tagFilter ? 'bg-primary border-primary text-app' : 'bg-white/[0.03] border-white/[0.08] text-zinc-300'
                   }`}
                 >
-                  Todos
+                  {tr('trainer:bulk.todos')}
                 </button>
                 {allTags.map((t) => (
                   <button
@@ -162,7 +163,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
 
             <div className="flex items-center justify-between pt-1">
               <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-400 tabular-nums">
-                Atletas ({selectedIds.size}/{roster.length})
+                {tr('trainer:bulk.atletas', { size: selectedIds.size, length: roster.length })}
               </span>
               {visibleAthletes.length > 0 && (
                 <button
@@ -170,14 +171,14 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                   onClick={toggleAllVisible}
                   className="text-[12px] font-semibold text-zinc-300 hover:text-white cursor-pointer"
                 >
-                  {allVisibleSelected ? 'Limpar visíveis' : 'Selecionar visíveis'}
+                  {allVisibleSelected ? tr('trainer:bulk.limparVisiveis') : tr('trainer:bulk.selecionarVisiveis')}
                 </button>
               )}
             </div>
 
             {visibleAthletes.length === 0 ? (
               <p className="py-6 border-y border-white/[0.06] text-center text-[13px] text-zinc-500">
-                Nenhum atleta encontrado.
+                {tr('trainer:bulk.nenhumAtletaEncontrado')}
               </p>
             ) : (
               <div className="divide-y divide-white/[0.06] border-y border-white/[0.08]">
@@ -221,7 +222,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
           <div className="space-y-3 pt-1">
             <div className="space-y-2">
               <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-400">
-                Dias da semana (opcional)
+                {tr('trainer:bulk.diasDaSemanaOpcional')}
               </span>
               <div className="grid grid-cols-7 gap-1.5">
                 {WEEKDAY_OPTIONS.map((d) => {
@@ -246,7 +247,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
 
             <div className="space-y-2">
               <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-400">
-                Validade da ficha
+                {tr('trainer:bulk.validadeDaFicha')}
               </span>
               <div className="grid grid-cols-4 gap-1.5">
                 {EXPIRY_WEEKS_OPTIONS.map((opt) => (
@@ -280,8 +281,8 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
         >
           <Users className="w-4 h-4" strokeWidth={2.2} />
           {saving
-            ? 'A atribuir...'
-            : `Atribuir a ${selectedIds.size} ${selectedIds.size === 1 ? 'atleta' : 'atletas'}`}
+            ? tr('trainer:bulk.aAtribuir')
+            : tr('trainer:bulk.atribuirA', { size: selectedIds.size, value: selectedIds.size === 1 ? tr('trainer:bulk.atleta') : tr('trainer:bulk.atletas2') })}
         </button>
       </div>
     </div>

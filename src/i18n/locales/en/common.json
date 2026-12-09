@@ -19,7 +19,9 @@
     "semanas": "weeks",
     "treino": "workout",
     "treinos": "workouts",
-    "hoje": "today"
+    "hoje": "today",
+    "sim": "Yes",
+    "nao": "No"
   },
   "weekdays": {
     "0": "Sunday",

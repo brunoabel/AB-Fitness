@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { useOverlay } from '../../hooks/useOverlay';
 import {
   X,
@@ -58,7 +59,7 @@ import {
   computeExpiryIso,
   getProgramExpiryStatus
 } from './trainerAnalytics';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 
 const CATALOG_LIST = Object.values(EXERCISE_CATALOG).sort(
   (a, b) => (a.legacy_id ?? 9999) - (b.legacy_id ?? 9999) || (a.name || '').localeCompare(b.name || '', 'pt')
@@ -80,7 +81,7 @@ const mapStructureToRows = (structure = [], factor = 1) =>
     return {
       rowId: createRowId(),
       exerciseCode: code,
-      name: ex.name || catalogEntry?.name || 'Exercício',
+      name: ex.name || catalogEntry?.name || tr('trainer:builder.exercicio'),
       targetMuscle: ex.targetMuscle || catalogEntry?.primary_muscle || '',
       equipment: ex.equipment || catalogEntry?.equipment || '',
       sets: ex.sets || 3,
@@ -195,14 +196,14 @@ export default function ProgramBuilderSheet({
     try {
       const { data, error } = await listTemplates(trainerId);
       if (error) {
-        setSaveError('Não foi possível carregar os modelos guardados.');
+        setSaveError(tr('trainer:builder.naoFoiPossivelCarregar'));
         return;
       }
       const list = data || [];
       templatesCacheRef.current.set(trainerId, list);
       setTemplates(list);
     } catch {
-      setSaveError('Não foi possível carregar os modelos guardados.');
+      setSaveError(tr('trainer:builder.naoFoiPossivelCarregar'));
     }
   };
 
@@ -320,7 +321,7 @@ export default function ProgramBuilderSheet({
       const { error } = await deleteTemplate(tplId);
       setConfirmDeleteTplId(null);
       if (error) {
-        setSaveError('Não foi possível eliminar o modelo.');
+        setSaveError(tr('trainer:builder.naoFoiPossivelEliminar'));
         return;
       }
       if (selectedTemplateId === tplId) setSelectedTemplateId(null);
@@ -328,7 +329,7 @@ export default function ProgramBuilderSheet({
       loadTrainerTemplates(true);
     } catch {
       setConfirmDeleteTplId(null);
-      setSaveError('Não foi possível eliminar o modelo.');
+      setSaveError(tr('trainer:builder.naoFoiPossivelEliminar'));
     }
   };
 
@@ -353,7 +354,7 @@ export default function ProgramBuilderSheet({
     const rawUrl = customVideoUrl.trim();
     const safeUrl = rawUrl ? sanitizeVideoUrl(rawUrl) : null;
     if (rawUrl && !safeUrl) {
-      setCustomError(L('Link de vídeo inválido. Usa http:// ou https://.', 'Link de vídeo inválido. Use http:// ou https://.'));
+      setCustomError(tr('trainer:builder.linkDeVideoInvalido'));
       return;
     }
     setSavingCustom(true);
@@ -527,7 +528,7 @@ export default function ProgramBuilderSheet({
         return;
       }
       triggerHaptic([12, 40, 12]);
-      const flash = editingTemplateId ? 'Modelo atualizado' : 'Modelo guardado';
+      const flash = editingTemplateId ? tr('trainer:builder.modeloAtualizado') : tr('trainer:builder.modeloGuardado');
       setEditingTemplateId(null);
       setTitle('');
       setCategory('Geral');
@@ -589,15 +590,15 @@ export default function ProgramBuilderSheet({
 
   const showStarterList = starterExpanded ?? templates.length === 0;
   const sheetTitle = templateOnly
-    ? (editingTemplateId ? 'Editar modelo' : 'Biblioteca de Modelos')
+    ? (editingTemplateId ? tr('trainer:builder.editarModelo') : tr('trainer:builder.bibliotecaDeModelos'))
     : editingProgram
-      ? 'Editar treino'
-      : 'Prescrever treino';
+      ? tr('trainer:builder.editarTreino')
+      : tr('trainer:builder.prescreverTreino');
   const primaryActionLabel = templateOnly
-    ? (editingTemplateId ? 'Atualizar modelo' : L('Guardar novo modelo', 'Salvar novo modelo'))
+    ? (editingTemplateId ? tr('trainer:builder.atualizarModelo') : tr('trainer:builder.guardarNovoModelo'))
     : editingProgram
-      ? L('Guardar alterações', 'Salvar alterações')
-      : 'Atribuir treino ao atleta';
+      ? tr('trainer:builder.guardarAlteracoes')
+      : tr('trainer:builder.atribuirTreinoAoAtleta');
 
   return (
     <div
@@ -613,13 +614,13 @@ export default function ProgramBuilderSheet({
               {sheetTitle}
             </h2>
             {athleteName && !templateOnly && (
-              <p className="text-[12px] text-zinc-400 mt-0.5">Para {athleteName}</p>
+              <p className="text-[12px] text-zinc-400 mt-0.5">{tr('trainer:builder.para', { athleteName })}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label={tr('trainer:builder.fechar')}
             className="w-11 h-11 -mr-2 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
@@ -631,30 +632,27 @@ export default function ProgramBuilderSheet({
         <div className="max-w-2xl mx-auto px-5 py-5 space-y-6">
           {showClinicalBar && (
             <section
-              aria-label="Alerta clínico do atleta"
+              aria-label={tr('trainer:builder.alertaClinicoDoAtleta')}
               className="bg-surface-2 border-l-2 border-accent-hover rounded-r-xl px-3.5 py-3 flex items-start justify-between gap-3"
             >
               <div className="min-w-0 space-y-1">
                 <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-300">
                   <Activity className="w-3.5 h-3.5" strokeWidth={1.9} />
-                  Copiloto biométrico
+                  {tr('trainer:builder.copilotoBiometrico')}
                 </p>
                 {overloadedMuscles.length > 0 && (
                   <p className="text-[12px] text-zinc-300">
-                    Sobrecarga:{' '}
-                    <span className="text-white font-semibold">
-                      {overloadedMuscles.map((m) => `${m.muscle_id} ${Math.round(Number(m.fatigue))}%`).join(', ')}
-                    </span>
+                    <Trans i18nKey="trainer:builder.sobrecargaC0C0" values={{ value: overloadedMuscles.map((m) => `${m.muscle_id} ${Math.round(Number(m.fatigue))}%`).join(', ') }} components={{ c0: <span className="text-white font-semibold" /> }} />
                   </p>
                 )}
                 {lowRecovery && (
                   <p className="text-[12px] text-zinc-300 tabular-nums">
-                    Recuperação do wearable: <span className="text-white font-semibold">{Math.round(Number(recoveryScore))}%</span>
+                    <Trans i18nKey="trainer:builder.recuperacaoDoWearableC0" values={{ value: Math.round(Number(recoveryScore)) }} components={{ c0: <span className="text-white font-semibold" /> }} />
                   </p>
                 )}
                 {injuryList.length > 0 && (
                   <p className="text-[12px] text-zinc-300">
-                    Lesões: <span className="text-white font-semibold">{injuryList.join(', ')}</span>
+                    <Trans i18nKey="trainer:builder.lesoesC0C0" values={{ value: injuryList.join(', ') }} components={{ c0: <span className="text-white font-semibold" /> }} />
                   </p>
                 )}
               </div>
@@ -664,7 +662,7 @@ export default function ProgramBuilderSheet({
                 disabled={!hasWeights}
                 className="shrink-0 min-h-[36px] px-3 rounded-lg border border-white/[0.12] bg-white/[0.05] hover:bg-white/[0.1] text-white text-[12px] font-semibold tabular-nums cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
-                Deload (-10% carga)
+                {tr('trainer:builder.deload10Carga')}
               </button>
             </section>
           )}
@@ -674,8 +672,7 @@ export default function ProgramBuilderSheet({
             <section className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 tabular-nums">
-                  <Layers className="w-3.5 h-3.5" strokeWidth={1.75} />
-                  Modelos guardados ({templates.length})
+                  <Trans i18nKey="trainer:builder.c0ModelosGuardados" values={{ length: templates.length }} components={{ c0: <Layers className="w-3.5 h-3.5" strokeWidth={1.75} /> }} />
                 </span>
                 {templateFlashLabel && (
                   <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-400">
@@ -687,7 +684,7 @@ export default function ProgramBuilderSheet({
 
               {templates.length === 0 ? (
                 <p className="py-3 border-y border-white/[0.06] text-[13px] text-zinc-500">
-                  {L('Ainda não tens modelos guardados. Usa um modelo pronto abaixo ou cria o teu para reutilizar com 1 toque.', 'Você ainda não tem modelos salvos. Use um modelo pronto abaixo ou crie o seu para reutilizar com 1 toque.')}
+                  {tr('trainer:builder.aindaNaoTensModelos')}
                 </p>
               ) : (
                 <div className="divide-y divide-white/[0.06] border-y border-white/[0.08]">
@@ -706,8 +703,7 @@ export default function ProgramBuilderSheet({
                             {tpl.title}
                           </p>
                           <p className="text-[11px] text-zinc-400 tabular-nums">
-                            {(tpl.structure_json || []).length} exercícios
-                            {tpl.category ? ` · ${tpl.category}` : ''}
+                            {tr('trainer:builder.exercicios', { length: (tpl.structure_json || []).length, value: tpl.category ? ` · ${tpl.category}` : '' })}
                           </p>
                         </button>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -715,18 +711,18 @@ export default function ProgramBuilderSheet({
                             <button
                               type="button"
                               onClick={() => { triggerHaptic(8); setBulkTemplate({ ...tpl, isStarter: false }); }}
-                              title="Atribuir a vários atletas"
+                              title={tr('trainer:builder.atribuirAVariosAtletas')}
                               className="min-h-[34px] px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                             >
                               <Users className="w-3.5 h-3.5" strokeWidth={1.85} />
-                              <span className="hidden sm:inline">Atribuir</span>
+                              <span className="hidden sm:inline">{tr('trainer:builder.atribuir')}</span>
                             </button>
                           )}
                           {templateOnly && (
                             <button
                               type="button"
                               onClick={() => (isEditing ? cancelEditTemplate() : startEditTemplate(tpl))}
-                              title={isEditing ? 'Cancelar edição' : 'Editar modelo'}
+                              title={isEditing ? tr('trainer:builder.cancelarEdicao') : tr('trainer:builder.editarModelo')}
                               className={`min-h-[34px] px-2.5 rounded-lg text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                                 isEditing
                                   ? 'bg-accent text-white border border-accent-hover'
@@ -734,7 +730,7 @@ export default function ProgramBuilderSheet({
                               }`}
                             >
                               <Pencil className="w-3 h-3" strokeWidth={1.9} />
-                              <span>{isEditing ? 'A editar' : 'Editar'}</span>
+                              <span>{isEditing ? tr('trainer:builder.aEditar') : tr('trainer:builder.editar')}</span>
                             </button>
                           )}
                           <button
@@ -746,19 +742,19 @@ export default function ProgramBuilderSheet({
                                 : 'bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200'
                             }`}
                           >
-                            {isSelected ? 'Carregado' : 'Usar'}
+                            {isSelected ? tr('trainer:builder.carregado') : tr('trainer:builder.usar')}
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteTemplate(tpl.id)}
-                            title="Eliminar modelo"
+                            title={tr('trainer:builder.eliminarModelo')}
                             className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors ${
                               isConfirmingDelete
                                 ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300'
                                 : 'text-zinc-500 hover:text-rose-400'
                             }`}
                           >
-                            {isConfirmingDelete ? 'Confirmar' : <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />}
+                            {isConfirmingDelete ? tr('trainer:builder.confirmar') : <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />}
                           </button>
                         </div>
                       </div>
@@ -778,11 +774,10 @@ export default function ProgramBuilderSheet({
                 className="w-full flex items-center justify-between text-left cursor-pointer py-0.5"
               >
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400">
-                  <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} />
-                  Modelos prontos ({STARTER_TEMPLATES.length})
+                  <Trans i18nKey="trainer:builder.c0ModelosProntos" values={{ length: STARTER_TEMPLATES.length }} components={{ c0: <Sparkles className="w-3.5 h-3.5" strokeWidth={1.75} /> }} />
                 </span>
                 <span className="text-[11px] font-semibold text-zinc-400 hover:text-white">
-                  {showStarterList ? 'Ocultar' : 'Mostrar'}
+                  {showStarterList ? tr('trainer:builder.ocultar') : tr('trainer:builder.mostrar')}
                 </span>
               </button>
               {showStarterList && (
@@ -799,15 +794,15 @@ export default function ProgramBuilderSheet({
                       >
                         <p className="text-[13px] font-semibold text-white group-hover:underline truncate">{tpl.title}</p>
                         <p className="text-[11px] text-zinc-400 tabular-nums mt-0.5">
-                          {tpl.structure_json.length} exercícios · {tpl.category}
+                          {tr('trainer:builder.exercicios2', { length: tpl.structure_json.length, category: tpl.category })}
                         </p>
                       </button>
                       {templateOnly && roster.length > 0 && (
                         <button
                           type="button"
                           onClick={() => { triggerHaptic(8); setBulkTemplate({ ...tpl, isStarter: true }); }}
-                          title="Atribuir modelo a atletas"
-                          aria-label={`Atribuir ${tpl.title} a atletas`}
+                          title={tr('trainer:builder.atribuirModeloAAtletas')}
+                          aria-label={tr('trainer:builder.atribuirAAtletas', { title: tpl.title })}
                           className="w-8 h-8 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 hover:text-white flex items-center justify-center cursor-pointer shrink-0"
                         >
                           <Users className="w-3.5 h-3.5" strokeWidth={1.85} />
@@ -827,7 +822,7 @@ export default function ProgramBuilderSheet({
                 <div className="flex items-center gap-2 min-w-0">
                   <Copy className="w-4 h-4 text-zinc-300 shrink-0" strokeWidth={1.75} />
                   <p className="text-[13px] text-zinc-200 truncate">
-                    Duplicar <strong className="text-white">"{lastProgram.title}"</strong> e progredir carga
+                    <Trans i18nKey="trainer:builder.duplicarC0C0E" values={{ title: lastProgram.title }} components={{ c0: <strong className="text-white" /> }} />
                   </p>
                 </div>
               </div>
@@ -843,7 +838,7 @@ export default function ProgramBuilderSheet({
                         : 'bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300'
                     }`}
                   >
-                    {pct === 0 ? 'Manter (0%)' : `+${pct}%`}
+                    {pct === 0 ? tr('trainer:builder.manter0') : `+${pct}%`}
                   </button>
                 ))}
               </div>
@@ -853,39 +848,39 @@ export default function ProgramBuilderSheet({
           {/* 3. Título e Categoria */}
           {editingTemplateId && templateOnly && (
             <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-accent/15 border border-accent-hover/40">
-              <span className="text-[12px] font-semibold text-white">A editar modelo guardado</span>
+              <span className="text-[12px] font-semibold text-white">{tr('trainer:builder.aEditarModeloGuardado')}</span>
               <button
                 type="button"
                 onClick={cancelEditTemplate}
                 className="text-[12px] font-semibold text-zinc-300 hover:text-white cursor-pointer"
               >
-                Cancelar
+                {tr('trainer:builder.cancelar')}
               </button>
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px] gap-4">
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-1.5">
-                {templateOnly ? 'Nome do modelo' : 'Título do treino'}
+                {templateOnly ? tr('trainer:builder.nomeDoModelo') : tr('trainer:builder.tituloDoTreino')}
               </label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ex: Push A · Força e Hipertrofia"
+                placeholder={tr('trainer:builder.exPushAForca')}
                 className="w-full px-3.5 min-h-[46px] rounded-xl bg-white/[0.03] border border-white/[0.08] text-white text-base sm:text-[15px] placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
               />
             </div>
             {(templateOnly || saveAsTemplate) && (
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-1.5">
-                  Categoria
+                  {tr('trainer:builder.categoria')}
                 </label>
                 <input
                   type="text"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  placeholder="Ex: Upper/Lower"
+                  placeholder={tr('trainer:builder.exUpperLower')}
                   className="w-full px-3.5 min-h-[46px] rounded-xl bg-white/[0.03] border border-white/[0.08] text-white text-base sm:text-[14px] placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
                 />
               </div>
@@ -896,7 +891,7 @@ export default function ProgramBuilderSheet({
           <section>
             <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
               <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 tabular-nums">
-                Exercícios ({rows.length})
+                {tr('trainer:builder.exercicios3', { length: rows.length })}
               </span>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {matchedRealWeightCount > 0 && (
@@ -904,18 +899,18 @@ export default function ProgramBuilderSheet({
                     <button
                       type="button"
                       onClick={() => applyRealWeights(0)}
-                      title={L('Preencher cargas com o último registo real do atleta', 'Preencher cargas com o último registro real do atleta')}
+                      title={tr('trainer:builder.preencherCargasComO')}
                       className="min-h-[34px] px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-[12px] font-semibold cursor-pointer transition-colors"
                     >
-                      Cargas reais
+                      {tr('trainer:builder.cargasReais')}
                     </button>
                     <button
                       type="button"
                       onClick={() => applyRealWeights(2.5)}
-                      title={L('Progredir +2,5% sobre o último registo real do atleta', 'Progredir +2,5% sobre o último registro real do atleta')}
+                      title={tr('trainer:builder.progredir25Sobre')}
                       className="min-h-[34px] px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-emerald-300 text-[12px] font-semibold tabular-nums cursor-pointer transition-colors"
                     >
-                      +2,5% reais
+                      {tr('trainer:builder.t25Reais')}
                     </button>
                   </>
                 )}
@@ -925,7 +920,7 @@ export default function ProgramBuilderSheet({
                   className="min-h-[38px] px-3.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.2} />
-                  Adicionar exercício
+                  {tr('trainer:builder.adicionarExercicio')}
                 </button>
               </div>
             </div>
@@ -933,7 +928,7 @@ export default function ProgramBuilderSheet({
             {rows.length === 0 ? (
               <div className="py-8 border-y border-white/[0.08] text-center space-y-2">
                 <p className="text-[13px] text-zinc-400">
-                  Nenhum exercício adicionado a esta prescrição.
+                  {tr('trainer:builder.nenhumExercicioAdicionadoA')}
                 </p>
                 <button
                   type="button"
@@ -941,7 +936,7 @@ export default function ProgramBuilderSheet({
                   className="min-h-[40px] px-4 rounded-xl bg-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.5} />
-                  Escolher do catálogo
+                  {tr('trainer:builder.escolherDoCatalogo')}
                 </button>
               </div>
             ) : (
@@ -970,7 +965,7 @@ export default function ProgramBuilderSheet({
                           type="button"
                           onClick={() => { triggerHaptic(6); setRows((prev) => moveExerciseRow(prev, index, -1)); }}
                           disabled={index === 0}
-                          aria-label={`Subir ${row.name}`}
+                          aria-label={tr('trainer:builder.subir', { name: row.name })}
                           className="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center shrink-0"
                         >
                           <ChevronUp className="w-4 h-4" strokeWidth={2} />
@@ -979,7 +974,7 @@ export default function ProgramBuilderSheet({
                           type="button"
                           onClick={() => { triggerHaptic(6); setRows((prev) => moveExerciseRow(prev, index, 1)); }}
                           disabled={index === rows.length - 1}
-                          aria-label={`Descer ${row.name}`}
+                          aria-label={tr('trainer:builder.descer', { name: row.name })}
                           className="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center shrink-0"
                         >
                           <ChevronDown className="w-4 h-4" strokeWidth={2} />
@@ -989,7 +984,7 @@ export default function ProgramBuilderSheet({
                           type="button"
                           onClick={() => toggleSuperset(index)}
                           aria-pressed={linkedToPrev}
-                          aria-label={linkedToPrev ? `Desligar Bi-Set de ${row.name}` : `Ligar ${row.name} em Bi-Set ao exercício anterior`}
+                          aria-label={linkedToPrev ? tr('trainer:builder.desligarBiSetDe', { name: row.name }) : tr('trainer:builder.ligarEmBiSet', { name: row.name })}
                           className={`min-h-[30px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                             linkedToPrev
                               ? 'bg-accent/70 text-white border-accent-hover'
@@ -997,13 +992,13 @@ export default function ProgramBuilderSheet({
                           }`}
                         >
                           <Link2 className="w-3.5 h-3.5" strokeWidth={2} />
-                          Bi-Set
+                          {tr('trainer:builder.biSet')}
                         </button>
                       )}
                       <button
                         type="button"
                         onClick={() => removeRow(row.rowId)}
-                        aria-label={`Remover ${row.name}`}
+                        aria-label={tr('trainer:builder.remover', { name: row.name })}
                         className="tap-44 w-8 h-8 rounded-lg text-zinc-500 hover:text-rose-400 cursor-pointer flex items-center justify-center shrink-0"
                       >
                         <Trash2 className="w-4 h-4" strokeWidth={1.75} />
@@ -1013,7 +1008,7 @@ export default function ProgramBuilderSheet({
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 divide-x divide-white/[0.08] border-y border-white/[0.06]">
                       <label className="px-2 py-1.5 block min-w-0">
-                        <span className="block text-[10px] font-semibold text-zinc-500">Séries</span>
+                        <span className="block text-[10px] font-semibold text-zinc-500">{tr('trainer:builder.series')}</span>
                         <input
                           type="number"
                           min="1"
@@ -1023,7 +1018,7 @@ export default function ProgramBuilderSheet({
                         />
                       </label>
                       <label className="px-2.5 py-1.5 block min-w-0">
-                        <span className="block text-[10px] font-semibold text-zinc-500">Reps</span>
+                        <span className="block text-[10px] font-semibold text-zinc-500">{tr('trainer:builder.reps')}</span>
                         <input
                           type="text"
                           value={row.repsRange}
@@ -1032,24 +1027,24 @@ export default function ProgramBuilderSheet({
                         />
                       </label>
                       <label className="px-2.5 py-1.5 block min-w-0">
-                        <span className="block text-[10px] font-semibold text-zinc-500">Carga (kg)</span>
+                        <span className="block text-[10px] font-semibold text-zinc-500">{tr('trainer:builder.cargaKg')}</span>
                         <input
                           type="number"
                           min="0"
                           step="0.5"
                           value={row.targetWeight ?? ''}
-                          placeholder="Livre"
+                          placeholder={tr('trainer:builder.livre')}
                           onChange={(e) => updateRow(row.rowId, { targetWeight: e.target.value })}
                           className="w-full mt-0.5 bg-transparent font-display font-bold text-white text-[16px] sm:text-[14px] tabular-nums placeholder:text-zinc-600 focus:outline-none"
                         />
                         {!templateOnly && athleteLatestWeights?.[row.exerciseCode] && (
                           <span className="block text-[10px] text-zinc-400 tabular-nums mt-0.5 truncate">
-                            Real: {athleteLatestWeights[row.exerciseCode].weightKg}×{athleteLatestWeights[row.exerciseCode].reps}
+                            {tr('trainer:builder.real', { weightKg: athleteLatestWeights[row.exerciseCode].weightKg, reps: athleteLatestWeights[row.exerciseCode].reps })}
                           </span>
                         )}
                       </label>
                       <label className="px-2.5 py-1.5 block min-w-0">
-                        <span className="block text-[10px] font-semibold text-zinc-500">Descanso (s)</span>
+                        <span className="block text-[10px] font-semibold text-zinc-500">{tr('trainer:builder.descansoS')}</span>
                         <input
                           type="number"
                           min="0"
@@ -1065,7 +1060,7 @@ export default function ProgramBuilderSheet({
                       type="text"
                       value={row.coachNote}
                       onChange={(e) => updateRow(row.rowId, { coachNote: e.target.value })}
-                      placeholder="Nota técnica para este exercício (ex: pausa 1s no peito)"
+                      placeholder={tr('trainer:builder.notaTecnicaParaEste')}
                       className="w-full px-1 py-1 bg-transparent border-b border-white/[0.05] focus:border-accent-hover text-zinc-200 text-base sm:text-[13px] placeholder:text-zinc-500 focus:outline-none"
                     />
                   </div>
@@ -1081,7 +1076,7 @@ export default function ProgramBuilderSheet({
               <div className="grid grid-cols-2 divide-x divide-white/[0.08] border-y border-white/[0.08]">
                 <label className="pr-4 py-2.5 block">
                   <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400">
-                    RPE alvo (1-10)
+                    {tr('trainer:builder.rpeAlvo110')}
                   </span>
                   <input
                     type="number"
@@ -1096,7 +1091,7 @@ export default function ProgramBuilderSheet({
                 </label>
                 <label className="pl-4 py-2.5 block">
                   <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400">
-                    Descanso geral (s)
+                    {tr('trainer:builder.descansoGeralS')}
                   </span>
                   <input
                     type="number"
@@ -1111,13 +1106,13 @@ export default function ProgramBuilderSheet({
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400 mb-1.5">
-                  Instruções gerais para o atleta
+                  {tr('trainer:builder.instrucoesGeraisParaO')}
                 </label>
                 <textarea
                   value={coachNotes}
                   onChange={(e) => setCoachNotes(e.target.value.slice(0, 400))}
                   rows={2}
-                  placeholder="Visível ao atleta antes e durante o treino (opcional)"
+                  placeholder={tr('trainer:builder.visivelAoAtletaAntes')}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base text-white placeholder:text-zinc-500 resize-none focus:outline-none focus:border-accent-hover"
                 />
               </div>
@@ -1125,10 +1120,10 @@ export default function ProgramBuilderSheet({
               <div className="space-y-2 pt-2 border-t border-white/[0.06]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400">
-                    Dias da semana (opcional)
+                    {tr('trainer:builder.diasDaSemanaOpcional')}
                   </span>
                   <span className="text-[11px] text-zinc-500">
-                    {scheduledDays.length > 0 ? 'Integra no calendário do aluno' : 'Cartão avulso na Home'}
+                    {scheduledDays.length > 0 ? tr('trainer:builder.integraNoCalendarioDo') : tr('trainer:builder.cartaoAvulsoNaHome')}
                   </span>
                 </div>
                 <div className="grid grid-cols-7 gap-1.5">
@@ -1156,11 +1151,11 @@ export default function ProgramBuilderSheet({
               <div className="space-y-2 pt-2 border-t border-white/[0.06]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-400">
-                    Validade / revisão da ficha
+                    {tr('trainer:builder.validadeRevisaoDaFicha')}
                   </span>
                   {existingExpiresAt && !clearExpiry && expiryWeeks === 0 && (
                     <span className="text-[11px] text-zinc-300 tabular-nums">
-                      Atual: {getProgramExpiryStatus(existingExpiresAt)?.label}
+                      {tr('trainer:builder.atual', { value: getProgramExpiryStatus(existingExpiresAt)?.label })}
                     </span>
                   )}
                 </div>
@@ -1206,7 +1201,7 @@ export default function ProgramBuilderSheet({
                   className="w-full py-2.5 px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between cursor-pointer"
                 >
                   <span className="text-[13px] font-medium text-zinc-200">
-                    Periodização em bloco
+                    {tr('trainer:builder.periodizacaoEmBloco')}
                   </span>
                   <span
                     className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
@@ -1221,21 +1216,21 @@ export default function ProgramBuilderSheet({
                   <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3">
                     <div>
                       <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
-                        Nome do bloco
+                        {tr('trainer:builder.nomeDoBloco')}
                       </label>
                       <input
                         type="text"
                         value={blockName}
                         onChange={(e) => setBlockName(e.target.value)}
                         maxLength={80}
-                        placeholder="Ex: Hipertrofia Q1"
+                        placeholder={tr('trainer:builder.exHipertrofiaQ1')}
                         className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2.5">
                       <div>
                         <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
-                          Semana atual
+                          {tr('trainer:builder.semanaAtual')}
                         </label>
                         <input
                           type="number"
@@ -1248,7 +1243,7 @@ export default function ProgramBuilderSheet({
                       </div>
                       <div>
                         <label className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">
-                          Total semanas
+                          {tr('trainer:builder.totalSemanas')}
                         </label>
                         <input
                           type="number"
@@ -1262,7 +1257,7 @@ export default function ProgramBuilderSheet({
                     </div>
                     <div>
                       <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
-                        Fase do microciclo
+                        {tr('trainer:builder.faseDoMicrociclo')}
                       </span>
                       <div className="grid grid-cols-4 gap-1.5">
                         {BLOCK_PHASES.map((phase) => {
@@ -1298,7 +1293,7 @@ export default function ProgramBuilderSheet({
               >
                 <span className="inline-flex items-center gap-2 text-[13px] text-zinc-300">
                   <BookmarkPlus className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-                  Guardar também na biblioteca de modelos
+                  {tr('trainer:builder.guardarTambemNaBiblioteca')}
                 </span>
                 <span
                   className={`w-5 h-5 rounded-md border flex items-center justify-center transition-colors ${
@@ -1324,7 +1319,7 @@ export default function ProgramBuilderSheet({
           disabled={!canSave}
           className="w-full min-h-[52px] rounded-2xl bg-primary text-app font-bold text-body cursor-pointer disabled:bg-surface-2 disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
         >
-          {saving ? L('A guardar...', 'Salvando...') : primaryActionLabel}
+          {saving ? tr('trainer:builder.aGuardar') : primaryActionLabel}
         </button>
       </div>
 
@@ -1333,7 +1328,7 @@ export default function ProgramBuilderSheet({
           <header className="shrink-0 border-b border-white/[0.08] pt-[max(env(safe-area-inset-top,0px),12px)] bg-surface/95 backdrop-blur-md">
             <div className="max-w-2xl mx-auto px-5 pt-2 pb-3 flex items-center justify-between gap-3">
               <h3 className="font-heading text-section font-semibold text-white tabular-nums truncate">
-                Escolher exercício ({mergedCatalog.length})
+                {tr('trainer:builder.escolherExercicio', { length: mergedCatalog.length })}
               </h3>
               <div className="flex items-center gap-2 shrink-0">
                 <button
@@ -1346,12 +1341,12 @@ export default function ProgramBuilderSheet({
                   className="glass-btn min-h-[38px] px-3 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" strokeWidth={2} />
-                  <span>Exercício próprio</span>
+                  <span>{tr('trainer:builder.exercicioProprio')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => { setPickerOpen(false); setPreviewExerciseId(null); setShowCustomCreator(false); }}
-                  aria-label="Fechar catálogo"
+                  aria-label={tr('trainer:builder.fecharCatalogo')}
                   className="w-11 h-11 -mr-2 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
                 >
                   <X className="w-5 h-5" strokeWidth={1.75} />
@@ -1367,14 +1362,14 @@ export default function ProgramBuilderSheet({
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[12px] font-bold uppercase tracking-wider text-zinc-300">
-                    Novo exercício próprio
+                    {tr('trainer:builder.novoExercicioProprio')}
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowCustomCreator(false)}
                     className="text-[12px] text-zinc-400 hover:text-white cursor-pointer"
                   >
-                    Cancelar
+                    {tr('trainer:builder.cancelar')}
                   </button>
                 </div>
                 {customError && (
@@ -1385,7 +1380,7 @@ export default function ProgramBuilderSheet({
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
                   maxLength={120}
-                  placeholder="Nome do exercício (ex: Agachamento Zercher)"
+                  placeholder={tr('trainer:builder.nomeDoExercicioEx')}
                   className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <div className="grid grid-cols-2 gap-2">
@@ -1394,7 +1389,7 @@ export default function ProgramBuilderSheet({
                     value={customMuscle}
                     onChange={(e) => setCustomMuscle(e.target.value)}
                     maxLength={60}
-                    placeholder="Grupo muscular"
+                    placeholder={tr('trainer:builder.grupoMuscular')}
                     className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                   />
                   <select
@@ -1402,7 +1397,7 @@ export default function ProgramBuilderSheet({
                     onChange={(e) => setCustomEquipment(e.target.value)}
                     className="w-full min-h-[44px] px-3 rounded-xl bg-surface-2 border border-white/[0.1] text-base sm:text-[13px] text-white focus:outline-none focus:border-white/30"
                   >
-                    <option value="other">Outro / Livre</option>
+                    <option value="other">{tr('trainer:builder.outroLivre')}</option>
                     {EQUIPMENT_FILTERS.map((eq) => (
                       <option key={eq.id} value={eq.id}>
                         {eq.label}
@@ -1415,7 +1410,7 @@ export default function ProgramBuilderSheet({
                   value={customVideoUrl}
                   onChange={(e) => setCustomVideoUrl(e.target.value)}
                   maxLength={500}
-                  placeholder="Link de video (https://... opcional)"
+                  placeholder={tr('trainer:builder.linkDeVideoHttps')}
                   className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <input
@@ -1423,7 +1418,7 @@ export default function ProgramBuilderSheet({
                   value={customCues}
                   onChange={(e) => setCustomCues(e.target.value)}
                   maxLength={1000}
-                  placeholder="Notas tecnicas ou cues (opcional)"
+                  placeholder={tr('trainer:builder.notasTecnicasOuCues')}
                   className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <button
@@ -1431,7 +1426,7 @@ export default function ProgramBuilderSheet({
                   disabled={savingCustom || customName.trim().length < 2}
                   className="glass-btn-primary bg-primary text-app w-full min-h-[44px] rounded-xl text-[13px] font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  {savingCustom ? L('A guardar...', 'Salvando...') : L('Guardar na biblioteca', 'Salvar na biblioteca')}
+                  {savingCustom ? tr('trainer:builder.aGuardar') : tr('trainer:builder.guardarNaBiblioteca')}
                 </button>
               </form>
             )}
@@ -1442,7 +1437,7 @@ export default function ProgramBuilderSheet({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Pesquisar exercício ou músculo..."
+                placeholder={tr('trainer:builder.pesquisarExercicioOuMusculo')}
                 className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[14px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
               />
             </div>
@@ -1454,7 +1449,7 @@ export default function ProgramBuilderSheet({
                   !muscleFilter ? 'bg-primary text-app' : 'bg-white/[0.04] text-zinc-300'
                 }`}
               >
-                Todos
+                {tr('trainer:builder.todos')}
               </button>
               {mergedMuscles.map((g) => (
                 <button
@@ -1477,7 +1472,7 @@ export default function ProgramBuilderSheet({
                   !equipmentFilter ? 'bg-white border-white text-black' : 'bg-transparent border-white/[0.08] text-zinc-400'
                 }`}
               >
-                Todo o equipamento
+                {tr('trainer:builder.todoOEquipamento')}
               </button>
               {EQUIPMENT_FILTERS.map((eq) => (
                 <button
@@ -1496,7 +1491,7 @@ export default function ProgramBuilderSheet({
           <div className="flex-1 overflow-y-auto px-5 py-3 max-w-2xl mx-auto w-full divide-y divide-white/[0.06]">
             {filteredLibrary.length === 0 ? (
               <p className="py-8 text-center text-[13px] text-zinc-500">
-                Nenhum exercício encontrado para estes filtros.
+                {tr('trainer:builder.nenhumExercicioEncontradoPara')}
               </p>
             ) : (
               filteredLibrary.map((ex) => {
@@ -1516,7 +1511,7 @@ export default function ProgramBuilderSheet({
                             <h4 className="text-[14px] font-semibold text-white truncate">{ex.name}</h4>
                             {ex.is_custom && (
                               <span className="px-1.5 py-0.5 rounded bg-white text-black text-[10px] font-bold shrink-0">
-                                Próprio
+                                {tr('trainer:builder.proprio')}
                               </span>
                             )}
                           </div>
@@ -1533,7 +1528,7 @@ export default function ProgramBuilderSheet({
                             e.stopPropagation();
                             handleDeleteCustomExercise(ex.custom_id);
                           }}
-                          aria-label={`Remover ${ex.name}`}
+                          aria-label={tr('trainer:builder.remover', { name: ex.name })}
                           className="w-9 h-9 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:text-rose-400 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" strokeWidth={1.75} />
@@ -1547,7 +1542,7 @@ export default function ProgramBuilderSheet({
                             triggerHaptic(6);
                             setPreviewExerciseId(isPreviewOpen ? null : ex.id);
                           }}
-                          aria-label={`Pré-visualizar ${ex.name}`}
+                          aria-label={tr('trainer:builder.preVisualizar', { name: ex.name })}
                           className={`w-9 h-9 rounded-lg border flex items-center justify-center cursor-pointer shrink-0 transition-colors ${
                             isPreviewOpen
                               ? 'bg-white border-white text-black'
@@ -1580,7 +1575,7 @@ export default function ProgramBuilderSheet({
                               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.08] text-[11px] font-semibold text-white hover:bg-white/[0.14]"
                             >
                               <Video className="w-3.5 h-3.5" />
-                              <span>Abrir video de referencia</span>
+                              <span>{tr('trainer:builder.abrirVideoDeReferencia')}</span>
                             </a>
                           )}
                           {Array.isArray(ex.form_cues) && ex.form_cues.slice(0, 2).map((cue, idx) => (
@@ -1589,7 +1584,7 @@ export default function ProgramBuilderSheet({
                             </p>
                           ))}
                           {(!ex.form_cues || ex.form_cues.length === 0) && !safeCustomVideo && (
-                            <p className="text-[11px] text-zinc-400">Vídeo demonstrativo do catálogo AB Fitness.</p>
+                            <p className="text-[11px] text-zinc-400">{tr('trainer:builder.videoDemonstrativoDoCatalogo')}</p>
                           )}
                         </div>
                       </div>
@@ -1610,7 +1605,7 @@ export default function ProgramBuilderSheet({
           onClose={() => setBulkTemplate(null)}
           onAssigned={(count) => {
             setBulkTemplate(null);
-            setTemplateFlashLabel(`Atribuído a ${count} ${count === 1 ? 'atleta' : 'atletas'}`);
+            setTemplateFlashLabel(tr('trainer:builder.atribuidoA', { count: count, value: count === 1 ? tr('trainer:builder.atleta') : tr('trainer:builder.atletas') }));
             setTimeout(() => setTemplateFlashLabel(''), 2500);
             onBulkAssigned?.();
           }}

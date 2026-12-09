@@ -5,6 +5,7 @@
 import { supabase } from '../lib/supabase.js';
 import { canUseTrainerHub } from './trainerService.js';
 import { normalizeHabitTargets } from '../components/trainer/trainerBillingAndHabits.js';
+import { tr } from '../i18n/tr.js';
 
 const fail = (error) => ({ data: null, error: error?.message || String(error) });
 
@@ -33,7 +34,7 @@ export async function getRosterBillingAndHabits(athleteIds = []) {
 }
 
 export async function updateRosterBilling(athleteId, payload = {}) {
-  if (!canUseTrainerHub() || !athleteId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !athleteId) return fail(tr('trainer:proService.semSessao'));
   const fee = payload.monthlyFeeCents != null && Number.isFinite(Number(payload.monthlyFeeCents))
     ? Math.max(0, Math.round(Number(payload.monthlyFeeCents)))
     : null;
@@ -55,7 +56,7 @@ export async function updateRosterBilling(athleteId, payload = {}) {
 }
 
 export async function markRosterPaid(athleteId, nextDueDate = null) {
-  if (!canUseTrainerHub() || !athleteId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !athleteId) return fail(tr('trainer:proService.semSessao'));
   const { error } = await supabase.rpc('mark_roster_paid', {
     p_athlete_id: athleteId,
     p_next_due_date: nextDueDate || null
@@ -65,7 +66,7 @@ export async function markRosterPaid(athleteId, nextDueDate = null) {
 }
 
 export async function setRosterHabitTargets(athleteId, rawTargets = {}) {
-  if (!canUseTrainerHub() || !athleteId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !athleteId) return fail(tr('trainer:proService.semSessao'));
   const clean = normalizeHabitTargets(rawTargets);
   const { error } = await supabase.rpc('set_roster_habit_targets', {
     p_athlete_id: athleteId,
@@ -134,10 +135,10 @@ export async function listTrainerMessages(trainerId, athleteId, limit = 80) {
 
 export async function sendTrainerMessage({ trainerId, athleteId, senderId, body, videoUrl }) {
   if (!canUseTrainerHub() || !trainerId || !athleteId || !senderId) {
-    return { data: null, error: 'Sessao invalida para enviar mensagem.' };
+    return { data: null, error: tr('trainer:proService.sessaoInvalidaParaEnviar') };
   }
   const cleanBody = typeof body === 'string' ? body.trim().slice(0, 2000) : '';
-  if (!cleanBody) return { data: null, error: 'Escreve uma mensagem antes de enviar.' };
+  if (!cleanBody) return { data: null, error: tr('trainer:proService.escreveUmaMensagemAntes') };
   const cleanVideoUrl = safeHttpUrl(videoUrl);
   try {
     const { data, error } = await supabase
@@ -208,11 +209,11 @@ export async function listTrainerCustomExercises(trainerId) {
 
 export async function createTrainerCustomExercise({ trainerId, name, muscleGroup, equipment, videoUrl, cues }) {
   if (!canUseTrainerHub() || !trainerId) {
-    return { data: null, error: 'Sessao invalida para criar exercicio.' };
+    return { data: null, error: tr('trainer:proService.sessaoInvalidaParaCriar') };
   }
   const cleanName = typeof name === 'string' ? name.trim().slice(0, 120) : '';
   if (cleanName.length < 2) {
-    return { data: null, error: 'O nome do exercicio precisa de pelo menos 2 caracteres.' };
+    return { data: null, error: tr('trainer:proService.oNomeDoExercicio') };
   }
   const cleanMuscle = typeof muscleGroup === 'string' && muscleGroup.trim() ? muscleGroup.trim().slice(0, 60) : 'Geral';
   const cleanEquip = typeof equipment === 'string' && equipment.trim() ? equipment.trim().slice(0, 60) : 'other';
@@ -240,7 +241,7 @@ export async function createTrainerCustomExercise({ trainerId, name, muscleGroup
 
 export async function deleteTrainerCustomExercise(exerciseId, trainerId) {
   if (!canUseTrainerHub() || !exerciseId || !trainerId) {
-    return { error: 'Parametros invalidos.' };
+    return { error: tr('trainer:proService.parametrosInvalidos') };
   }
   try {
     const { error } = await supabase

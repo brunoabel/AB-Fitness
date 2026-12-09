@@ -5,16 +5,16 @@ import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
 import { isBeginnerProfile } from '../onboarding/profileSchema';
 import { useAuth } from '../../context';
 import { triggerHaptic } from '../../utils/audio';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 
 const describeEffort = (rpe) => {
-  if (rpe <= 3.5) return 'Muito leve';
-  if (rpe <= 5.5) return 'Leve a moderado';
-  if (rpe <= 7.5) return 'No ponto';
-  if (rpe <= 8.5) return 'Exigente';
-  return 'No limite';
+  if (rpe <= 3.5) return tr('trainer:checkin.muitoLeve');
+  if (rpe <= 5.5) return tr('trainer:checkin.leveAModerado');
+  if (rpe <= 7.5) return tr('trainer:checkin.noPonto');
+  if (rpe <= 8.5) return tr('trainer:checkin.exigente');
+  return tr('trainer:checkin.noLimite');
 };
 
 /** Check-in rápido (10s) de uma sessão prescrita pelo PT: esforço percebido, dor e nota opcional. */
@@ -50,7 +50,7 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
       className="fixed inset-0 z-[60] bg-app flex flex-col"
       role="dialog"
       aria-modal="true"
-      aria-label={L('Check-in para o teu PT', 'Check-in para o seu PT')}
+      aria-label={tr('trainer:checkin.checkInParaO')}
       initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
@@ -60,21 +60,21 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
         <div className="max-w-md mx-auto w-full px-5 pt-[calc(env(safe-area-inset-top,0px)+28px)] pb-6 space-y-7">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400 block">
-              Check-in do treinador
+              {tr('trainer:checkin.checkInDoTreinador')}
             </span>
-            <h1 className="font-heading text-[28px] font-bold tracking-[-0.03em] text-white mt-1.5">Como foi a sessão?</h1>
+            <h1 className="font-heading text-[28px] font-bold tracking-[-0.03em] text-white mt-1.5">{tr('trainer:checkin.comoFoiASessao')}</h1>
             <p className="mt-1.5 text-[14px] text-zinc-400">
-              {L('O teu PT vê isto no painel dele para ajustar o próximo treino.', 'Seu PT vê isso no painel dele para ajustar o próximo treino.')}
+              {tr('trainer:checkin.oTeuPtVe')}
             </p>
           </div>
 
           <section>
             <div className="flex items-baseline justify-between mb-2">
               <div>
-                <h2 className="font-heading text-section font-semibold text-white">Esforço percebido</h2>
+                <h2 className="font-heading text-section font-semibold text-white">{tr('trainer:checkin.esforcoPercebido')}</h2>
                 <p className="text-[12px] text-zinc-400 mt-0.5">
                   {describeEffort(rpe)}
-                  {!isSimple ? ` · RPE ${rpe}` : ''}
+                  {!isSimple ? tr('trainer:checkin.rpe', { rpe: rpe }) : ''}
                 </p>
               </div>
               <span className="font-display font-bold text-[28px] leading-none tabular-nums text-white">
@@ -89,16 +89,16 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
               value={rpe}
               onChange={(e) => setRpe(Number(e.target.value))}
               className="w-full accent-white cursor-pointer"
-              aria-label="Esforço percebido, de 1 a 10"
+              aria-label={tr('trainer:checkin.esforcoPercebidoDe1')}
             />
             <div className="flex justify-between text-[11px] text-zinc-500 mt-1 tabular-nums">
-              <span>1 · Muito leve</span>
-              <span>10 · Máximo</span>
+              <span>{tr('trainer:checkin.t1MuitoLeve')}</span>
+              <span>{tr('trainer:checkin.t10Maximo')}</span>
             </div>
           </section>
 
           <section>
-            <h2 className="font-heading text-section font-semibold text-white mb-3">Sentiste dor ou desconforto?</h2>
+            <h2 className="font-heading text-section font-semibold text-white mb-3">{tr('trainer:checkin.sentisteDorOuDesconforto')}</h2>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -109,7 +109,7 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
                     : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.07]'
                 }`}
               >
-                Não
+                {tr('trainer:checkin.nao')}
               </button>
               <button
                 type="button"
@@ -120,21 +120,21 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
                     : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.07]'
                 }`}
               >
-                Sim
+                {tr('trainer:checkin.sim')}
               </button>
             </div>
           </section>
 
           <section>
             <label htmlFor="pt-checkin-note" className="block font-heading text-section font-semibold text-white mb-3">
-              {L('Queres dizer mais alguma coisa ao teu PT?', 'Quer dizer mais alguma coisa ao seu PT?')}
+              {tr('trainer:checkin.queresDizerMaisAlguma')}
             </label>
             <textarea
               id="pt-checkin-note"
               value={feedback}
               onChange={(e) => setFeedback(e.target.value.slice(0, 280))}
               rows={3}
-              placeholder="Opcional"
+              placeholder={tr('trainer:checkin.opcional')}
               className="w-full px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] text-base text-white placeholder:text-zinc-400 resize-none focus:outline-none focus:border-white/35 transition-colors"
             />
           </section>
@@ -147,7 +147,7 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
           onClick={onDone}
           className="min-h-[52px] px-4 rounded-full text-[14px] font-medium text-zinc-400 hover:text-white cursor-pointer transition-colors"
         >
-          Agora não
+          {tr('trainer:checkin.agoraNao')}
         </button>
         <motion.button
           type="button"
@@ -156,7 +156,7 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
           disabled={sending}
           className="flex-1 min-h-[52px] rounded-full bg-primary hover:bg-primary-hover text-app font-semibold text-[15px] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
         >
-          {sending ? 'A enviar...' : 'Enviar ao PT'}
+          {sending ? tr('trainer:checkin.aEnviar') : tr('trainer:checkin.enviarAoPt')}
         </motion.button>
       </div>
     </motion.div>

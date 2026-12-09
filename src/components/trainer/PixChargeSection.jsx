@@ -17,9 +17,10 @@ import {
 } from '../../utils/pixBrCode';
 import { computeNextMonthlyDueDate, formatCurrencyCents } from './trainerBillingAndHabits';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 // Pix só existe no Brasil: os textos desta secção são sempre PT-BR.
-const KEY_TYPE_LABEL = { cpf: 'CPF', cnpj: 'CNPJ', phone: 'Celular', email: 'E-mail', evp: 'Aleatória' };
+const KEY_TYPE_LABEL = { cpf: 'CPF', cnpj: 'CNPJ', get phone() { return tr('trainer:pix.celular'); }, email: 'E-mail', get evp() { return tr('trainer:pix.aleatoria'); } };
 const KEY_PLACEHOLDER = {
   cpf: '000.000.000-00',
   cnpj: '00.000.000/0000-00',
@@ -140,7 +141,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
       triggerHaptic(10);
       setSettings(data);
       setEditingKey(false);
-      showFlash('Chave Pix salva');
+      showFlash(tr('trainer:pix.chaveSalva'));
     });
   };
 
@@ -157,7 +158,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
         return;
       }
       setCharges({ athleteId, list: [data, ...list.filter((c) => c.id !== data?.id)] });
-      showFlash('Cobrança criada. O aluno já vê o Pix no app.');
+      showFlash(tr('trainer:pix.cobrancaCriadaOAluno'));
     });
 
   const handleConfirm = () =>
@@ -176,7 +177,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
         list: list.map((c) => (c.id === openCharge.id ? { ...c, status: 'paid', paid_at: new Date().toISOString() } : c))
       });
       onPaid?.(nextDue);
-      showFlash('Recebimento confirmado');
+      showFlash(tr('trainer:pix.recebimentoConfirmado'));
     });
 
   const handleCancel = () =>
@@ -195,9 +196,9 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
     try {
       await navigator.clipboard.writeText(payload);
       triggerHaptic(8);
-      showFlash('Código Pix copiado');
+      showFlash(tr('trainer:pix.codigoPixCopiado'));
     } catch {
-      setError('Não foi possível copiar. Use o envio pelo WhatsApp.');
+      setError(tr('trainer:pix.naoFoiPossivelCopiar'));
     }
   };
 
@@ -218,7 +219,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
       <div className="flex items-center justify-between gap-3">
         <span className="text-[12px] font-semibold text-zinc-200 inline-flex items-center gap-1.5">
           <QrCode className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
-          Pix
+          {tr('trainer:pix.pix')}
         </span>
         {settings && !editingKey && (
           <button
@@ -226,7 +227,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
             onClick={openKeyEditor}
             className="text-[11px] text-zinc-500 hover:text-zinc-300 cursor-pointer truncate max-w-[60%]"
           >
-            {KEY_TYPE_LABEL[settings.key_type]} {maskKey(settings.key_type, settings.pix_key)} · Alterar
+            {tr('trainer:pix.alterar', { value: KEY_TYPE_LABEL[settings.key_type], maskKey: maskKey(settings.key_type, settings.pix_key) })}
           </button>
         )}
       </div>
@@ -243,7 +244,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
         <form onSubmit={handleSaveKey} className="p-4 rounded-2xl bg-[#07090E] border border-white/[0.09] space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="space-y-1">
-              <span className="text-[11px] text-zinc-400 block">Tipo de chave</span>
+              <span className="text-[11px] text-zinc-400 block">{tr('trainer:pix.tipoDeChave')}</span>
               <select value={keyType} onChange={(e) => setKeyType(e.target.value)} className={INPUT_CLASS}>
                 {PIX_KEY_TYPES.map((t) => (
                   <option key={t} value={t} className="bg-zinc-950 text-white">{KEY_TYPE_LABEL[t]}</option>
@@ -251,7 +252,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
               </select>
             </label>
             <label className="space-y-1 sm:col-span-2">
-              <span className="text-[11px] text-zinc-400 block">Chave Pix</span>
+              <span className="text-[11px] text-zinc-400 block">{tr('trainer:pix.chavePix')}</span>
               <input
                 type="text"
                 value={pixKey}
@@ -265,30 +266,30 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="space-y-1 sm:col-span-2">
-              <span className="text-[11px] text-zinc-400 block">Nome de quem recebe</span>
+              <span className="text-[11px] text-zinc-400 block">{tr('trainer:pix.nomeDeQuemRecebe')}</span>
               <input
                 type="text"
                 value={receiverName}
                 onChange={(e) => setReceiverName(e.target.value)}
                 maxLength={40}
-                placeholder="Como aparece no seu banco"
+                placeholder={tr('trainer:pix.comoApareceNoSeu')}
                 className={INPUT_CLASS}
               />
             </label>
             <label className="space-y-1">
-              <span className="text-[11px] text-zinc-400 block">Cidade</span>
+              <span className="text-[11px] text-zinc-400 block">{tr('trainer:pix.cidade')}</span>
               <input
                 type="text"
                 value={receiverCity}
                 onChange={(e) => setReceiverCity(e.target.value)}
                 maxLength={30}
-                placeholder="São Paulo"
+                placeholder={tr('trainer:pix.saoPaulo')}
                 className={INPUT_CLASS}
               />
             </label>
           </div>
           <p className="text-[11px] text-zinc-500 leading-snug">
-            O aluno paga direto para a sua chave. A AB Fitness não recebe nem retém o dinheiro, e não cobra taxa.
+            {tr('trainer:pix.oAlunoPagaDireto')}
           </p>
           <div className="flex gap-2">
             <button
@@ -296,37 +297,37 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
               disabled={busy}
               className="flex-1 min-h-[46px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50"
             >
-              {busy ? 'Salvando...' : 'Salvar chave Pix'}
+              {busy ? tr('trainer:pix.salvando') : tr('trainer:pix.salvarChavePix')}
             </button>
             <button
               type="button"
               onClick={() => setEditingKey(false)}
               className="min-h-[46px] px-4 rounded-full glass-btn text-zinc-200 text-[13px] font-semibold cursor-pointer"
             >
-              Fechar
+              {tr('trainer:pix.fechar')}
             </button>
           </div>
         </form>
       ) : !settings ? (
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[12px] text-zinc-400 leading-snug">Receba a mensalidade direto na sua chave Pix, sem taxa.</p>
+          <p className="text-[12px] text-zinc-400 leading-snug">{tr('trainer:pix.recebaAMensalidadeDireto')}</p>
           <button
             type="button"
             onClick={openKeyEditor}
             className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer shrink-0"
           >
-            Cadastrar chave
+            {tr('trainer:pix.cadastrarChave')}
           </button>
         </div>
       ) : openCharge ? (
         <div className="space-y-2.5">
           <p className="text-[12px] text-zinc-400 tabular-nums flex flex-wrap items-center gap-x-1.5">
             <span className={openCharge.status === 'reported' ? 'font-semibold text-white' : 'font-semibold text-zinc-300'}>
-              {openCharge.status === 'reported' ? 'Aluno informou que pagou' : 'Aguardando pagamento'}
+              {openCharge.status === 'reported' ? tr('trainer:pix.alunoInformouQuePagou') : tr('trainer:pix.aguardandoPagamento')}
             </span>
             <span>· {formatReferenceMonth(String(openCharge.reference_month).slice(0, 10))}</span>
             <span className="text-zinc-200 font-medium">· {amountLabel}</span>
-            <span>· vence {fmtDay(openCharge.due_date)}</span>
+            <span>{tr('trainer:pix.vence', { day: fmtDay(openCharge.due_date) })}</span>
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -335,7 +336,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
               disabled={busy}
               className="min-h-[38px] px-3.5 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
             >
-              Confirmar recebimento
+              {tr('trainer:pix.confirmarRecebimento')}
             </button>
             {whatsappUrl && (
               <a
@@ -345,25 +346,25 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
                 className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5"
               >
                 <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} />
-                <span>Enviar Pix</span>
+                <span>{tr('trainer:pix.enviarPix')}</span>
               </a>
             )}
           </div>
           <div className="flex items-center gap-3 text-[11px] text-zinc-500">
             {payload && (
               <button type="button" onClick={handleCopy} className="hover:text-zinc-300 cursor-pointer">
-                Copiar código
+                {tr('trainer:pix.copiarCodigo')}
               </button>
             )}
             <button type="button" onClick={handleCancel} disabled={busy} className="hover:text-rose-300 cursor-pointer disabled:opacity-50">
-              Cancelar cobrança
+              {tr('trainer:pix.cancelarCobranca')}
             </button>
           </div>
         </div>
       ) : (
         <div className="flex items-center justify-between gap-3">
           <p className="text-[12px] text-zinc-500 tabular-nums">
-            {lastPaid?.paid_at ? `Último Pix confirmado em ${fmtDay(lastPaid.paid_at)}` : 'Nenhuma cobrança em aberto.'}
+            {lastPaid?.paid_at ? tr('trainer:pix.ultimoPixConfirmadoEm', { day: fmtDay(lastPaid.paid_at) }) : tr('trainer:pix.nenhumaCobrancaEmAberto')}
           </p>
           <button
             type="button"
@@ -371,7 +372,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
             disabled={busy}
             className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer shrink-0 disabled:opacity-50"
           >
-            Gerar cobrança
+            {tr('trainer:pix.gerarCobranca')}
           </button>
         </div>
       )}

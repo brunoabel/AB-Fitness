@@ -5,7 +5,7 @@ import { X, Link2, Check, UserMinus } from 'lucide-react';
 import { useAuth } from '../../context';
 import { redeemInviteCode, getMyTrainer, unlinkMyTrainer } from '../../services/trainerService';
 import { triggerHaptic } from '../../utils/audio';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
 
@@ -49,7 +49,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
     const { data, error: err } = await redeemInviteCode(trimmed, user?.id);
     if (err || !data) {
       setStatus('error');
-      setError(err || 'Código de convite inválido.');
+      setError(err || tr('trainer:link.codigoDeConviteInvalido'));
       return;
     }
     triggerHaptic([12, 40, 12]);
@@ -88,7 +88,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
   };
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Personal trainer">
+    <div className="fixed inset-0 z-[90] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={tr('trainer:link.personalTrainer')}>
       <motion.div
         className="absolute inset-0 bg-black/70"
         initial={{ opacity: 0 }}
@@ -107,11 +107,11 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
         <span className="block mx-auto mt-2 w-9 h-1 rounded-full bg-white/15" aria-hidden />
 
         <div className="flex items-center justify-between px-5 pt-4 pb-2">
-          <h2 className="font-heading text-section font-semibold text-white">Personal Trainer</h2>
+          <h2 className="font-heading text-section font-semibold text-white">{tr('trainer:link.personalTrainer2')}</h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar"
+            aria-label={tr('trainer:link.fechar')}
             className="w-11 h-11 -mr-1 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
@@ -125,21 +125,21 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                 <Check className="w-6 h-6 text-white" strokeWidth={2.5} />
               </span>
               <p className="text-body text-white font-semibold">
-                Vinculado{trainerName ? ` a ${trainerName}` : ''}.
+                {tr('trainer:link.vinculado', { value: trainerName ? ` a ${trainerName}` : '' })}
               </p>
               <p className="text-[13px] text-zinc-400">
-                {L('O teu PT já pode acompanhar o teu progresso e prescrever treinos.', 'Seu PT já pode acompanhar seu progresso e prescrever treinos.')}
+                {tr('trainer:link.oTeuPtJa')}
               </p>
               {trialAlreadyUsed ? (
                 // O trial B2B2C é concedido uma vez por conta (trial_granted_at)
-                <p className="mt-3 text-[12px] text-zinc-500">O período de teste PRO já foi usado nesta conta.</p>
+                <p className="mt-3 text-[12px] text-zinc-500">{tr('trainer:link.oPeriodoDeTeste')}</p>
               ) : (
                 <div className="mt-3 bg-surface-2 border-l-2 border-accent-hover rounded-r-xl px-3.5 py-2.5 text-left">
-                  <p className="text-[13px] font-semibold text-white">14 dias de AB Fitness PRO ativados</p>
+                  <p className="text-[13px] font-semibold text-white">{tr('trainer:link.t14DiasDeAb')}</p>
                   <p className="text-[12px] text-zinc-400 tabular-nums">
                     {trialEndsAt && !Number.isNaN(new Date(trialEndsAt).getTime())
-                      ? `Acesso PRO até ${new Date(trialEndsAt).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' })}.`
-                      : L('Oferta do vínculo com o teu PT: mesociclos, coach ilimitado e análise avançada.', 'Bônus do vínculo com seu PT: mesociclos, coach ilimitado e análise avançada.')}
+                      ? tr('trainer:link.acessoProAte', { value: new Date(trialEndsAt).toLocaleDateString(tr('common:localeTag'), { day: 'numeric', month: 'long', year: 'numeric' }) })
+                      : tr('trainer:link.ofertaDoVinculoCom')}
                   </p>
                 </div>
               )}
@@ -148,21 +148,21 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                 onClick={onClose}
                 className="mt-3 w-full min-h-[48px] rounded-2xl bg-primary text-app font-bold text-body cursor-pointer"
               >
-                Concluir
+                {tr('trainer:link.concluir')}
               </button>
             </div>
           ) : status === 'unlinked' ? (
             <div className="py-4 text-center space-y-2">
-              <p className="text-body text-white font-semibold">Vínculo terminado</p>
+              <p className="text-body text-white font-semibold">{tr('trainer:link.vinculoTerminado')}</p>
               <p className="text-[13px] text-zinc-400">
-                {L('O treinador deixou de ter acesso ao teu histórico e prescrições.', 'O treinador perdeu o acesso ao seu histórico e prescrições.')}
+                {tr('trainer:link.oTreinadorDeixouDe')}
               </p>
               <button
                 type="button"
                 onClick={onClose}
                 className="mt-3 w-full min-h-[48px] rounded-2xl bg-primary text-app font-bold text-body cursor-pointer"
               >
-                Fechar
+                {tr('trainer:link.fechar')}
               </button>
             </div>
           ) : (
@@ -171,10 +171,10 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                 <div className="py-3.5 border-y border-white/[0.08] flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-                      Vínculo ativo
+                      {tr('trainer:link.vinculoAtivo')}
                     </span>
                     <p className="text-[15px] font-semibold text-white truncate mt-0.5">
-                      {currentTrainer.full_name || 'Personal Trainer'}
+                      {currentTrainer.full_name || tr('trainer:link.personalTrainer2')}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -184,7 +184,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                         onClick={() => setConfirmUnlink(false)}
                         className="min-h-[36px] px-2 text-[12px] text-zinc-400 hover:text-white cursor-pointer"
                       >
-                        Cancelar
+                        {tr('trainer:link.cancelar')}
                       </button>
                     )}
                     <button
@@ -198,7 +198,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                       }`}
                     >
                       <UserMinus className="w-3.5 h-3.5" strokeWidth={1.75} />
-                      {confirmUnlink ? 'Confirmar' : 'Desvincular'}
+                      {confirmUnlink ? tr('trainer:link.confirmar') : tr('trainer:link.desvincular')}
                     </button>
                   </div>
                 </div>
@@ -207,8 +207,8 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
               <div>
                 <p className="text-[13px] text-zinc-400 mb-3">
                   {currentTrainer
-                    ? 'Queres mudar de Personal Trainer? Insere o novo código de 6 dígitos abaixo.'
-                    : L('Pede ao teu PT o código de 6 dígitos e insere-o abaixo.', 'Peça ao seu PT o código de 6 dígitos e digite abaixo.')}
+                    ? tr('trainer:link.queresMudarDePersonal')
+                    : tr('trainer:link.pedeAoTeuPt')}
                 </p>
                 <div className="flex items-center gap-2.5 px-4 min-h-[52px] rounded-2xl bg-surface-2 border border-white/[0.08] focus-within:border-accent-hover">
                   <Link2 className="w-4 h-4 text-zinc-400 shrink-0" strokeWidth={1.75} />
@@ -216,7 +216,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                     type="text"
                     value={code}
                     onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 6))}
-                    placeholder="AB12CD"
+                    placeholder={tr('trainer:link.ab12cd')}
                     autoCapitalize="characters"
                     autoCorrect="off"
                     className="flex-1 bg-transparent text-white tracking-[0.22em] font-display font-bold tabular-nums text-base placeholder:text-zinc-500 focus:outline-none"
@@ -229,7 +229,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                   disabled={code.trim().length < 6 || status === 'sending'}
                   className="mt-4 w-full min-h-[52px] rounded-2xl bg-primary text-app font-bold text-body cursor-pointer disabled:bg-surface-2 disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
                 >
-                  {status === 'sending' ? 'A vincular...' : 'Vincular'}
+                  {status === 'sending' ? tr('trainer:link.aVincular') : tr('trainer:link.vincular')}
                 </button>
               </div>
             </>

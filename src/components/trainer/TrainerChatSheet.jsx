@@ -7,7 +7,7 @@ import {
   markTrainerMessagesRead,
 } from '../../services/trainerProService';
 import { sanitizeVideoUrl } from './trainerPeriodization';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 
 const formatMsgTime = (iso) => {
   if (!iso) return '';
@@ -29,7 +29,7 @@ export default function TrainerChatSheet({
   athleteId,
   currentUserId,
   peerName,
-  roleLabel = 'Canal clinico direto',
+  roleLabel = tr('trainer:chat.canalDireto'),
   onClose,
   onRead,
 }) {
@@ -105,7 +105,7 @@ export default function TrainerChatSheet({
     const rawVideo = videoUrl.trim();
     const safeVideo = rawVideo ? sanitizeVideoUrl(rawVideo) : null;
     if (rawVideo && !safeVideo) {
-      setErrorMsg(L('Usa um link de vídeo válido começado por https:// ou http://.', 'Use um link de vídeo válido começando por https:// ou http://.'));
+      setErrorMsg(tr('trainer:chat.usaUmLinkDe'));
       return;
     }
 
@@ -138,7 +138,7 @@ export default function TrainerChatSheet({
       className="fixed inset-0 z-[105] bg-app flex flex-col"
       role="dialog"
       aria-modal="true"
-      aria-label={`Conversa direta com ${peerName || 'contacto'}`}
+      aria-label={tr('trainer:chat.conversaDiretaCom', { value: peerName || 'contacto' })}
     >
       <header className="sticky top-0 z-10 backdrop-blur-2xl bg-black/80 border-b border-white/[0.08] px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] flex items-center justify-between gap-3">
         <div className="min-w-0">
@@ -146,13 +146,13 @@ export default function TrainerChatSheet({
             {roleLabel}
           </p>
           <h2 className="text-[17px] font-bold tracking-tight text-white truncate">
-            {peerName || 'Canal Direto'}
+            {peerName || tr('trainer:chat.canalDireto')}
           </h2>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Fechar conversa"
+          aria-label={tr('trainer:chat.fecharConversa')}
           className="glass-btn w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-white cursor-pointer"
         >
           <X className="w-5 h-5" />
@@ -163,16 +163,16 @@ export default function TrainerChatSheet({
         {loading ? (
           <div className="py-16 flex flex-col items-center justify-center gap-2 text-zinc-400 text-[13px]">
             <Loader2 className="w-5 h-5 animate-spin text-white" />
-            <span>A carregar conversa...</span>
+            <span>{tr('trainer:chat.aCarregarConversa')}</span>
           </div>
         ) : messages.length === 0 ? (
           <div className="py-16 px-6 text-center rounded-2xl border border-white/[0.08] bg-white/[0.02] max-w-md mx-auto">
             <div className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center mx-auto mb-3">
               <MessageSquare className="w-4 h-4 text-zinc-300" />
             </div>
-            <p className="text-[14px] font-semibold text-white">Sem mensagens ainda</p>
+            <p className="text-[14px] font-semibold text-white">{tr('trainer:chat.semMensagensAinda')}</p>
             <p className="text-[12px] text-zinc-400 mt-1">
-              {L('Envia feedback técnico, ajustes de carga ou um link de vídeo para alinhar a semana.', 'Envie feedback técnico, ajustes de carga ou um link de vídeo para alinhar a semana.')}
+              {tr('trainer:chat.enviaFeedbackTecnicoAjustes')}
             </p>
           </div>
         ) : (
@@ -204,7 +204,7 @@ export default function TrainerChatSheet({
                       }`}
                     >
                       <Video className="w-3.5 h-3.5 shrink-0" />
-                      <span>Video tecnico</span>
+                      <span>{tr('trainer:chat.videoTecnico')}</span>
                       <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
                     </a>
                   )}
@@ -233,7 +233,7 @@ export default function TrainerChatSheet({
               type="url"
               value={videoUrl}
               onChange={(e) => setVideoUrl(e.target.value)}
-              placeholder="Link de video (https://...)"
+              placeholder={tr('trainer:chat.linkDeVideoHttps')}
               maxLength={500}
               className="flex-1 min-h-[44px] px-3 rounded-xl bg-white/[0.05] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
             />
@@ -243,7 +243,7 @@ export default function TrainerChatSheet({
                 onClick={() => setVideoUrl('')}
                 className="glass-btn px-3 min-h-[40px] rounded-xl text-[12px] text-white cursor-pointer"
               >
-                Limpar
+                {tr('trainer:chat.limpar')}
               </button>
             )}
           </div>
@@ -253,7 +253,7 @@ export default function TrainerChatSheet({
           <button
             type="button"
             onClick={() => setShowVideoInput((v) => !v)}
-            aria-label="Anexar link de video"
+            aria-label={tr('trainer:chat.anexarLinkDeVideo')}
             aria-pressed={showVideoInput}
             className={`glass-btn min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 cursor-pointer ${
               showVideoInput || videoUrl.trim() ? 'text-white border-white/40' : 'text-zinc-300'
@@ -272,7 +272,7 @@ export default function TrainerChatSheet({
                 handleSend(e);
               }
             }}
-            placeholder={L('Escreve uma mensagem...', 'Escreva uma mensagem...')}
+            placeholder={tr('trainer:chat.escreveUmaMensagem')}
             maxLength={2000}
             className="flex-1 min-h-[44px] max-h-28 py-2.5 px-3.5 rounded-2xl bg-white/[0.05] border border-white/[0.1] text-base sm:text-[14px] text-white placeholder:text-zinc-500 resize-none focus:outline-none focus:border-white/30"
           />
@@ -280,7 +280,7 @@ export default function TrainerChatSheet({
           <button
             type="submit"
             disabled={sending || !text.trim()}
-            aria-label="Enviar mensagem"
+            aria-label={tr('trainer:chat.enviarMensagem')}
             className="glass-btn-primary bg-primary text-app min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {sending ? (

@@ -1,17 +1,18 @@
 import React, { useState } from 'react';
+import { Trans } from 'react-i18next';
 import { MessageSquareText, AlertTriangle, ChevronDown, CheckCircle2, CornerDownRight, Send } from 'lucide-react';
 import { listAthleteSessionLogs, replyToAthleteSession } from '../../services/trainerService';
 import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
 import { groupSessionLogsForReview } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 
 const timeAgo = (iso) => {
   if (!iso) return '';
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
-  if (days <= 0) return 'Hoje';
-  if (days === 1) return 'Ontem';
-  return `há ${days}d`;
+  if (days <= 0) return tr('profile:dashboard.hoje');
+  if (days === 1) return tr('profile:dashboard.ontem');
+  return tr('trainer:feedback.haD', { days: days });
 };
 
 const rpeBadgeClass = (rpe) => {
@@ -50,7 +51,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
   if (!sessions.length) {
     return (
       <div className="py-5 border-y border-white/[0.06] text-[13px] text-zinc-500">
-        Ainda sem sessões concluídas por este atleta.
+        {tr('trainer:feedback.aindaSemSessoesConcluidas')}
       </div>
     );
   }
@@ -77,7 +78,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
       const clean = replyDraft.trim();
       const { error } = await replyToAthleteSession(sessionId, clean);
       if (error) {
-        setReplyError('Não foi possível enviar a resposta.');
+        setReplyError(tr('trainer:feedback.naoFoiPossivelEnviar'));
         return;
       }
       triggerHaptic(10);
@@ -85,7 +86,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
       setReplyDraft('');
       onReplySaved?.(sessionId, clean);
     } catch {
-      setReplyError('Não foi possível enviar a resposta.');
+      setReplyError(tr('trainer:feedback.naoFoiPossivelEnviar'));
     } finally {
       setSavingReply(false);
     }
@@ -106,12 +107,12 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
     try {
       const { data, error } = await listAthleteSessionLogs(athleteId, session.id);
       if (error) {
-        setErrorBySession((prev) => ({ ...prev, [session.id]: 'Não foi possível carregar as séries.' }));
+        setErrorBySession((prev) => ({ ...prev, [session.id]: tr('trainer:feedback.naoFoiPossivelCarregar') }));
       } else {
         setLogsBySession((prev) => ({ ...prev, [session.id]: data || [] }));
       }
     } catch {
-      setErrorBySession((prev) => ({ ...prev, [session.id]: 'Não foi possível carregar as séries.' }));
+      setErrorBySession((prev) => ({ ...prev, [session.id]: tr('trainer:feedback.naoFoiPossivelCarregar') }));
     } finally {
       setLoadingId((prev) => (prev === session.id ? null : prev));
     }
@@ -159,20 +160,20 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
               </div>
 
               <div className="mt-1 flex items-center gap-2 flex-wrap text-[12px] tabular-nums">
-                {mins && <span className="text-zinc-400">{mins} min</span>}
+                {mins && <span className="text-zinc-400">{tr('trainer:feedback.min', { mins })}</span>}
                 {s.actual_rpe != null && (
                   <span className={`font-semibold ${rpeBadgeClass(s.actual_rpe)}`}>
-                    RPE {s.actual_rpe}
+                    {tr('trainer:feedback.rpe', { actual_rpe: s.actual_rpe })}
                   </span>
                 )}
                 {s.pain_flag && (
                   <span className="font-semibold text-rose-400 inline-flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3" strokeWidth={2} />
-                    Dor reportada
+                    {tr('trainer:feedback.dorReportada')}
                   </span>
                 )}
                 {s.assigned_program_id && (
-                  <span className="text-zinc-300 font-medium">Prescrito pelo PT</span>
+                  <span className="text-zinc-300 font-medium">{tr('trainer:feedback.prescritoPeloPt')}</span>
                 )}
               </div>
             </button>
@@ -188,7 +189,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
               <p className="mt-1.5 pl-2.5 border-l-2 border-accent-hover text-[12px] text-zinc-200 leading-relaxed flex items-start gap-1.5">
                 <CornerDownRight className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" strokeWidth={1.75} />
                 <span>
-                  <strong className="text-white">Tua resposta:</strong> "{s.coach_reply}"
+                  <strong className="text-white">{tr('trainer:feedback.tuaResposta')}</strong> "{s.coach_reply}"
                 </span>
               </p>
             )}
@@ -202,7 +203,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                         type="text"
                         value={replyDraft}
                         onChange={(e) => setReplyDraft(e.target.value.slice(0, 500))}
-                        placeholder={L('Escreve uma nota rápida para o próximo treino...', 'Escreva uma nota rápida para o próximo treino...')}
+                        placeholder={tr('trainer:feedback.escreveUmaNotaRapida')}
                         className="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[12px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
                       />
                       <button
@@ -211,14 +212,14 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                         className="min-h-[36px] px-3 rounded-xl bg-primary text-app text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 shrink-0"
                       >
                         <Send className="w-3 h-3" strokeWidth={2.2} />
-                        <span>{savingReply ? '...' : 'Enviar'}</span>
+                        <span>{savingReply ? '...' : tr('trainer:feedback.enviar')}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => openReply(s)}
                         className="min-h-[36px] px-2 text-[11px] font-medium text-zinc-400 hover:text-white cursor-pointer shrink-0"
                       >
-                        Cancelar
+                        {tr('trainer:feedback.cancelar')}
                       </button>
                     </div>
                     {replyError && <p className="text-[11px] text-rose-400">{replyError}</p>}
@@ -230,7 +231,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                     className="text-[11px] font-semibold text-zinc-400 hover:text-white inline-flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <CornerDownRight className="w-3 h-3" strokeWidth={1.9} />
-                    <span>{s.coach_reply ? 'Editar resposta' : 'Responder'}</span>
+                    <span>{s.coach_reply ? tr('trainer:feedback.editarResposta') : tr('trainer:feedback.responder')}</span>
                   </button>
                 )}
               </div>
@@ -239,13 +240,13 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
             {isExpanded && (
               <div className="mt-2.5 pt-2.5 border-t border-white/[0.06] space-y-2.5">
                 {isLoading && (
-                  <p className="text-[12px] text-zinc-500">A carregar séries executadas...</p>
+                  <p className="text-[12px] text-zinc-500">{tr('trainer:feedback.aCarregarSeriesExecutadas')}</p>
                 )}
                 {!isLoading && sessionErr && (
                   <p className="text-[12px] text-rose-400">{sessionErr}</p>
                 )}
                 {!isLoading && !sessionErr && review && review.exercises.length === 0 && (
-                  <p className="text-[12px] text-zinc-500">Sem séries detalhadas registadas nesta sessão.</p>
+                  <p className="text-[12px] text-zinc-500">{tr('trainer:feedback.semSeriesDetalhadasRegistadas')}</p>
                 )}
                 {!isLoading && !sessionErr && review && review.exercises.length > 0 && (
                   <>
@@ -257,18 +258,17 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                             <div className="flex items-center gap-2 text-[11px] tabular-nums">
                               {ex.prescribed && (
                                 <span className="text-zinc-400">
-                                  Prescrito: {ex.prescribed.sets}×{ex.prescribed.repsRange || 'alvo'}
-                                  {ex.prescribed.targetWeight ? ` · ${ex.prescribed.targetWeight} kg` : ''}
+                                  {tr('trainer:feedback.prescrito', { sets: ex.prescribed.sets, value: ex.prescribed.repsRange || 'alvo', value2: ex.prescribed.targetWeight ? tr('trainer:feedback.kg', { targetWeight: ex.prescribed.targetWeight }) : '' })}
                                 </span>
                               )}
                               {ex.adherenceStatus === 'hit' && (
                                 <span className="inline-flex items-center gap-0.5 text-emerald-400 font-semibold">
                                   <CheckCircle2 className="w-3 h-3" strokeWidth={2.2} />
-                                  Cumprido
+                                  {tr('trainer:feedback.cumprido')}
                                 </span>
                               )}
                               {ex.adherenceStatus === 'under' && (
-                                <span className="text-zinc-300 font-semibold">Abaixo do alvo</span>
+                                <span className="text-zinc-300 font-semibold">{tr('trainer:feedback.abaixoDoAlvo')}</span>
                               )}
                             </div>
                           </div>
@@ -292,8 +292,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                       ))}
                     </div>
                     <p className="text-[11px] text-zinc-400 tabular-nums pt-1 border-t border-white/[0.04]">
-                      Total: <strong className="text-white">{review.totalCompletedSets}</strong> séries válidas ·{' '}
-                      <strong className="text-white">{review.totalVolumeKg.toLocaleString('pt-PT')} kg</strong>
+                      <Trans i18nKey="trainer:feedback.totalC0C0Series" values={{ totalCompletedSets: review.totalCompletedSets, value: review.totalVolumeKg.toLocaleString(tr('common:localeTag')) }} components={{ c0: <strong className="text-white" />, c1: <strong className="text-white" /> }} />
                     </p>
                   </>
                 )}

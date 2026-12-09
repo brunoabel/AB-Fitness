@@ -5,6 +5,7 @@
 import { supabase } from '../lib/supabase.js';
 import { canUseTrainerHub } from './trainerService.js';
 import { normalizeAnamnesisAnswers, sanitizeExtraQuestions } from '../data/anamnesisQuestions.js';
+import { tr } from '../i18n/tr.js';
 
 const fail = (error) => ({ data: null, error: error?.message || String(error) });
 const PHOTO_BUCKET = 'assessment-photos';
@@ -35,7 +36,7 @@ export async function listAssessments(athleteId) {
 }
 
 export async function createAssessment(trainerId, athleteId, a) {
-  if (!canUseTrainerHub(trainerId) || !athleteId) return fail('Sem sessão');
+  if (!canUseTrainerHub(trainerId) || !athleteId) return fail(tr('trainer:assessmentService.semSessao'));
   const { data, error } = await supabase
     .from('body_assessments')
     .insert({
@@ -59,7 +60,7 @@ export async function createAssessment(trainerId, athleteId, a) {
 }
 
 export async function deleteAssessment(assessment) {
-  if (!canUseTrainerHub() || !assessment?.id) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !assessment?.id) return fail(tr('trainer:assessmentService.semSessao'));
   const paths = Object.values(assessment.photos || {}).filter(Boolean);
   if (paths.length) await supabase.storage.from(PHOTO_BUCKET).remove(paths).catch(() => {});
   const { error } = await supabase.from('body_assessments').delete().eq('id', assessment.id);
@@ -69,7 +70,7 @@ export async function deleteAssessment(assessment) {
 
 /** Comprime e envia a foto de uma vista (frente/lado/costas) e grava o caminho na avaliação. */
 export async function uploadAssessmentPhoto(assessment, view, file) {
-  if (!canUseTrainerHub() || !assessment?.id || !PHOTO_VIEWS.includes(view) || !file) return fail('Foto inválida');
+  if (!canUseTrainerHub() || !assessment?.id || !PHOTO_VIEWS.includes(view) || !file) return fail(tr('trainer:assessmentService.fotoInvalida'));
   try {
     // Import dinâmico: o compressor vive no serviço social e só é preciso quando há foto
     const { compressPostPhoto } = await import('./socialService.js');
@@ -121,7 +122,7 @@ export async function getLatestAnamnesis(athleteId) {
 }
 
 export async function requestAnamnesis(athleteId) {
-  if (!canUseTrainerHub() || !athleteId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !athleteId) return fail(tr('trainer:assessmentService.semSessao'));
   const { error } = await supabase.rpc('request_athlete_anamnesis', { p_athlete_id: athleteId });
   if (error) return fail(error);
   return { data: true, error: null };
@@ -137,9 +138,9 @@ export async function getMyAnamnesisRequest(userId) {
 }
 
 export async function submitAnamnesis(userId, rawAnswers, extraQuestions = []) {
-  if (!canUseTrainerHub(userId)) return fail('Sem sessão');
+  if (!canUseTrainerHub(userId)) return fail(tr('trainer:assessmentService.semSessao'));
   const { answers, missing } = normalizeAnamnesisAnswers(rawAnswers, extraQuestions);
-  if (missing.length) return { data: null, error: 'Responda a todas as perguntas de saúde (sim ou não).', missing };
+  if (missing.length) return { data: null, error: tr('trainer:assessmentService.respondaATodasAs'), missing };
   const { data, error } = await supabase
     .from('athlete_anamnesis')
     .insert({ athlete_id: userId, answers })
@@ -161,7 +162,7 @@ export async function getTrainerAnamnesisForm(trainerId) {
 }
 
 export async function saveTrainerAnamnesisForm(trainerId, questions) {
-  if (!canUseTrainerHub(trainerId)) return fail('Sem sessão');
+  if (!canUseTrainerHub(trainerId)) return fail(tr('trainer:assessmentService.semSessao'));
   const clean = sanitizeExtraQuestions(questions);
   const { error } = await supabase
     .from('trainer_anamnesis_forms')

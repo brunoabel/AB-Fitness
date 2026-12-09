@@ -1,21 +1,21 @@
 import { normalizeSearchText } from './trainerBuilderHelpers.js';
-import { L } from '../../utils/hubLocale.js';
+import { localizedMap, tr } from '../../i18n/tr.js';
 
 export const WEEKDAY_OPTIONS = [
-  { id: 1, short: 'Seg' },
-  { id: 2, short: 'Ter' },
-  { id: 3, short: 'Qua' },
-  { id: 4, short: 'Qui' },
-  { id: 5, short: 'Sex' },
-  { id: 6, short: 'Sáb' },
-  { id: 0, short: 'Dom' }
+  { id: 1, short: tr('trainer:analytics.seg') },
+  { id: 2, short: tr('trainer:analytics.ter') },
+  { id: 3, short: tr('trainer:analytics.qua') },
+  { id: 4, short: tr('trainer:analytics.qui') },
+  { id: 5, short: tr('trainer:analytics.sex') },
+  { id: 6, short: tr('trainer:analytics.sab') },
+  { id: 0, short: tr('trainer:analytics.dom') }
 ];
 
 export const EXPIRY_WEEKS_OPTIONS = [
-  { weeks: 0, label: 'Sem prazo' },
-  { weeks: 4, label: '4 sem.' },
-  { weeks: 6, label: '6 sem.' },
-  { weeks: 8, label: '8 sem.' }
+  { weeks: 0, label: tr('trainer:analytics.semPrazo') },
+  { weeks: 4, label: tr('trainer:analytics.t4Sem') },
+  { weeks: 6, label: tr('trainer:analytics.t6Sem') },
+  { weeks: 8, label: tr('trainer:analytics.t8Sem') }
 ];
 
 const WEEKDAY_ORDER = new Map(WEEKDAY_OPTIONS.map((d, idx) => [d.id, idx]));
@@ -57,25 +57,25 @@ export function getProgramExpiryStatus(expiresAt, now = new Date()) {
   const expMs = expDate.getTime();
   if (!Number.isFinite(expMs)) return null;
   if (expMs <= now.getTime()) {
-    return { daysLeft: 0, expired: true, expiringSoon: false, label: 'Ficha vencida' };
+    return { daysLeft: 0, expired: true, expiringSoon: false, label: tr('trainer:analytics.fichaVencida') };
   }
   // Dias de calendário (locais) e não horas arredondadas: a ficha que vence hoje às 23:59 é "hoje", não "amanhã"
   const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   const daysLeft = Math.round((startOfDay(expDate) - startOfDay(now)) / DAY_MS);
   if (daysLeft <= 0) {
-    return { daysLeft: 0, expired: false, expiringSoon: true, label: 'Vence hoje' };
+    return { daysLeft: 0, expired: false, expiringSoon: true, label: tr('trainer:analytics.venceHoje') };
   }
   if (daysLeft === 1) {
-    return { daysLeft, expired: false, expiringSoon: true, label: 'Vence amanhã' };
+    return { daysLeft, expired: false, expiringSoon: true, label: tr('trainer:analytics.venceAmanha') };
   }
   if (daysLeft <= 7) {
-    return { daysLeft, expired: false, expiringSoon: true, label: `Vence em ${daysLeft}d` };
+    return { daysLeft, expired: false, expiringSoon: true, label: tr('trainer:analytics.venceEmD', { daysLeft: daysLeft }) };
   }
   return {
     daysLeft,
     expired: false,
     expiringSoon: false,
-    label: `Até ${expDate.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })}`
+    label: tr('trainer:analytics.ate', { value: expDate.toLocaleDateString(tr('common:localeTag'), { day: '2-digit', month: '2-digit' }) })
   };
 }
 
@@ -83,31 +83,28 @@ export function getProgramExpiryStatus(expiresAt, now = new Date()) {
 export function buildTrainerWhatsAppUrl(code, link) {
   const safeCode = String(code || '').trim();
   const safeLink = String(link || '').trim();
-  const message = L(
-    `Olá! Usa o meu código ${safeCode} na AB Fitness para te vinculares ao meu acompanhamento: ${safeLink}`,
-    `Olá! Use meu código ${safeCode} no AB Fitness para se vincular ao meu acompanhamento: ${safeLink}`
-  );
+  const message = tr('trainer:analytics.whatsappConvite', { code: safeCode, link: safeLink });
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
 
-const EXPERIENCE_LABELS = {
+const EXPERIENCE_LABELS = localizedMap('trainer:labels.experience', {
   beginner: 'Iniciante',
   intermediate: 'Intermédio',
   advanced: 'Avançado'
-};
+});
 
-const GOAL_LABELS = {
+const GOAL_LABELS = localizedMap('trainer:labels.goal', {
   hypertrophy: 'Hipertrofia',
   fat_loss: 'Definição',
   strength: 'Força',
   conditioning: 'Condicionamento'
-};
+});
 
-const LOCATION_LABELS = {
+const LOCATION_LABELS = localizedMap('trainer:labels.location', {
   gym: 'Ginásio',
   home_gym: 'Casa c/ equipamento',
   bodyweight: 'Peso corporal'
-};
+});
 
 const DAY_MS = 86_400_000;
 
@@ -165,9 +162,9 @@ export function formatFitnessLabels(fitness) {
 /** Converte um slug técnico (ex: supino-reto-barra) num rótulo legível de resguardo. */
 export function prettifyExerciseCode(code) {
   const raw = String(code || '').trim();
-  if (!raw) return 'Exercício';
+  if (!raw) return tr('trainer:labels.exercicio');
   const cleaned = raw.replace(/^assigned_[^_]+_\d+$/, '').replace(/[_-]+/g, ' ').trim();
-  if (!cleaned) return 'Exercício';
+  if (!cleaned) return tr('trainer:labels.exercicio');
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }
 
@@ -283,7 +280,7 @@ export function groupSessionLogsForReview(logs = [], assignedProgram = null, cat
 /** Calcula volume e frequência em 4 janelas de 7 dias até hoje (Sem -3 .. Esta sem.). */
 export function computeFourWeekVolumeTrend(sessions = [], logs = [], now = new Date()) {
   const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
-  const labels = ['Sem -3', 'Sem -2', 'Sem -1', 'Esta sem.'];
+  const labels = [tr('trainer:analytics.sem3'), tr('trainer:analytics.sem2'), tr('trainer:analytics.sem1'), tr('trainer:analytics.estaSem')];
   const buckets = labels.map((label) => ({ label, sessionsCount: 0, volumeKg: 0 }));
 
   const bucketIndexForTime = (iso) => {

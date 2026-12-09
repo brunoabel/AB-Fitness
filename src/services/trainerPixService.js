@@ -5,6 +5,7 @@
 import { supabase } from '../lib/supabase.js';
 import { canUseTrainerHub } from './trainerService.js';
 import { normalizeMerchantText, normalizePixKey } from '../utils/pixBrCode.js';
+import { tr } from '../i18n/tr.js';
 
 const fail = (error) => ({ data: null, error: error?.message || String(error) });
 
@@ -24,13 +25,13 @@ export async function getMyPixSettings(trainerId) {
 }
 
 export async function savePixSettings({ trainerId, keyType, pixKey, receiverName, receiverCity }) {
-  if (!canUseTrainerHub(trainerId) || !trainerId) return fail('Sem sessão');
+  if (!canUseTrainerHub(trainerId) || !trainerId) return fail(tr('trainer:pixService.semSessao'));
   const norm = normalizePixKey(keyType, pixKey);
   if (norm.error) return fail(norm.error);
   const name = normalizeMerchantText(receiverName, 25);
   const city = normalizeMerchantText(receiverCity, 15);
-  if (!name) return fail('Informe o nome de quem recebe.');
-  if (!city) return fail('Informe a cidade.');
+  if (!name) return fail(tr('trainer:pixService.informeONomeDe'));
+  if (!city) return fail(tr('trainer:pixService.informeACidade'));
 
   const row = {
     trainer_id: trainerId,
@@ -69,7 +70,7 @@ export async function listAthleteCharges(trainerId, athleteId, limit = 6) {
 }
 
 export async function createCharge({ athleteId, amountCents, dueDate }) {
-  if (!canUseTrainerHub() || !athleteId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !athleteId) return fail(tr('trainer:pixService.semSessao'));
   const { data, error } = await supabase.rpc('create_trainer_charge', {
     p_athlete_id: athleteId,
     p_amount_cents: Math.round(Number(amountCents)),
@@ -92,7 +93,7 @@ export async function ensureMonthlyCharges() {
 }
 
 export async function confirmChargePaid(chargeId, nextDueDate = null) {
-  if (!canUseTrainerHub() || !chargeId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !chargeId) return fail(tr('trainer:pixService.semSessao'));
   const { error } = await supabase.rpc('confirm_trainer_charge_paid', {
     p_charge_id: chargeId,
     p_next_due_date: nextDueDate || null
@@ -102,7 +103,7 @@ export async function confirmChargePaid(chargeId, nextDueDate = null) {
 }
 
 export async function cancelCharge(chargeId) {
-  if (!canUseTrainerHub() || !chargeId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !chargeId) return fail(tr('trainer:pixService.semSessao'));
   const { error } = await supabase.rpc('cancel_trainer_charge', { p_charge_id: chargeId });
   if (error) return fail(error);
   return { data: true, error: null };
@@ -121,7 +122,7 @@ export async function getMyOpenCharges(userId) {
 }
 
 export async function reportChargePaid(chargeId) {
-  if (!canUseTrainerHub() || !chargeId) return fail('Sem sessão');
+  if (!canUseTrainerHub() || !chargeId) return fail(tr('trainer:pixService.semSessao'));
   const { error } = await supabase.rpc('report_trainer_charge_paid', { p_charge_id: chargeId });
   if (error) return fail(error);
   return { data: true, error: null };

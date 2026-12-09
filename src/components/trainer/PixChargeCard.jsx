@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { Check, Copy, QrCode } from 'lucide-react';
 import { reportChargePaid } from '../../services/trainerPixService';
 import { buildPixPayload, formatReferenceMonth } from '../../utils/pixBrCode';
 import { formatCurrencyCents } from './trainerBillingAndHabits';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 // Pix só existe no Brasil: os textos deste cartão são sempre PT-BR.
 const fmtDay = (iso) => {
@@ -18,9 +20,9 @@ function dueLabel(dueIso) {
   const now = new Date();
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const days = Math.round((due - today) / 86400000);
-  if (days === 0) return 'Vence hoje';
+  if (days === 0) return tr('trainer:pixCard.venceHoje');
   if (days > 0) return `Vence ${fmtDay(dueIso)}`;
-  return days === -1 ? 'Venceu ontem' : `Venceu há ${Math.abs(days)} dias`;
+  return days === -1 ? tr('trainer:pixCard.venceuOntem') : tr('trainer:pixCard.venceuHaDias', { value: Math.abs(days) });
 }
 
 /**
@@ -55,7 +57,7 @@ export default function PixChargeCard({ charge, onReported }) {
     import('qrcode')
       .then((mod) => (mod.default || mod).toDataURL(payload, { margin: 1, width: 240, errorCorrectionLevel: 'M' }))
       .then((url) => { if (alive) setQrUrl(url); })
-      .catch(() => { if (alive) setError('Não foi possível gerar o QR. Use o copia e cola.'); });
+      .catch(() => { if (alive) setError(tr('trainer:pixCard.naoFoiPossivelGerar')); });
     return () => { alive = false; };
   }, [showQr, payload]);
 
@@ -85,7 +87,7 @@ export default function PixChargeCard({ charge, onReported }) {
     const { error: err } = await reportChargePaid(charge.id);
     setBusy(false);
     if (err) {
-      setError('Não foi possível avisar agora. Tente de novo.');
+      setError(tr('trainer:pixCard.naoFoiPossivelAvisar'));
       return;
     }
     onReported?.(charge.id);
@@ -96,11 +98,11 @@ export default function PixChargeCard({ charge, onReported }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-micro uppercase tracking-wider text-zinc-400 truncate">
-            Mensalidade de {formatReferenceMonth(String(charge.reference_month).slice(0, 10))}
+            {tr('trainer:pixCard.mensalidadeDe', { referenceMonth: formatReferenceMonth(String(charge.reference_month).slice(0, 10)) })}
           </p>
           <p className="text-[22px] font-semibold text-white tabular-nums leading-tight mt-1">{amount}</p>
           <p className="text-[12px] text-zinc-400 mt-0.5 tabular-nums">
-            {charge.trainer_name || 'Seu PT'} · {dueLabel(charge.due_date)}
+            {charge.trainer_name || tr('trainer:pixCard.seuPt')} · {dueLabel(charge.due_date)}
           </p>
         </div>
         <QrCode className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" strokeWidth={1.75} />
@@ -110,11 +112,10 @@ export default function PixChargeCard({ charge, onReported }) {
 
       {reported ? (
         <p className="text-[12px] text-zinc-300 inline-flex items-center gap-1.5">
-          <Check className="w-3.5 h-3.5 text-emerald-400" strokeWidth={2.25} />
-          Pagamento informado. {trainerFirst} vai confirmar o recebimento.
+          <Trans i18nKey="trainer:pixCard.c0PagamentoInformadoVai" values={{ trainerFirst }} components={{ c0: <Check className="w-3.5 h-3.5 text-emerald-400" strokeWidth={2.25} /> }} />
         </p>
       ) : !payload ? (
-        <p className="text-[12px] text-zinc-400">{trainerFirst} ainda não cadastrou a chave Pix.</p>
+        <p className="text-[12px] text-zinc-400">{tr('trainer:pixCard.aindaNaoCadastrouA', { trainerFirst })}</p>
       ) : (
         <>
           {showQr && (
@@ -122,7 +123,7 @@ export default function PixChargeCard({ charge, onReported }) {
               {qrUrl ? (
                 <img
                   src={qrUrl}
-                  alt="QR Code Pix"
+                  alt={tr('trainer:pixCard.qrCodePix')}
                   width={200}
                   height={200}
                   className="w-[200px] h-[200px] rounded-2xl bg-white p-2"
@@ -139,14 +140,14 @@ export default function PixChargeCard({ charge, onReported }) {
               className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               {copied ? <Check className="w-4 h-4" strokeWidth={2.25} /> : <Copy className="w-4 h-4" strokeWidth={2} />}
-              {copied ? 'Código copiado' : 'Copiar código Pix'}
+              {copied ? tr('trainer:pixCard.codigoCopiado') : tr('trainer:pixCard.copiarCodigoPix')}
             </button>
             <button
               type="button"
               onClick={() => { triggerHaptic(8); setShowQr((v) => !v); }}
               className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer"
             >
-              {showQr ? 'Esconder QR' : 'Ver QR'}
+              {showQr ? tr('trainer:pixCard.esconderQr') : tr('trainer:pixCard.verQr')}
             </button>
             <button
               type="button"
@@ -154,11 +155,11 @@ export default function PixChargeCard({ charge, onReported }) {
               disabled={busy}
               className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer disabled:opacity-50"
             >
-              Já paguei
+              {tr('trainer:pixCard.jaPaguei')}
             </button>
           </div>
           {copied && (
-            <p className="text-[11px] text-zinc-500">Abra o app do seu banco e escolha Pix copia e cola.</p>
+            <p className="text-[11px] text-zinc-500">{tr('trainer:pixCard.abraOAppDo')}</p>
           )}
         </>
       )}

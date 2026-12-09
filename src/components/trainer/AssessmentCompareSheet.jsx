@@ -3,18 +3,18 @@ import { useOverlay } from '../../hooks/useOverlay';
 import { X } from 'lucide-react';
 import { compareAssessments, formatSignedDelta } from './assessmentCompare';
 import { triggerHaptic } from '../../utils/audio';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 
 const VIEW_LABELS = {
-  front: 'Frente',
-  side: 'Lado',
-  back: 'Costas'
+  get front() { return tr('profile:bodyData.frente'); },
+  get side() { return tr('profile:bodyData.lado'); },
+  get back() { return tr('profile:bodyData.costas'); }
 };
 
 const fmtDate = (iso) => {
   if (!iso) return '';
   try {
-    return new Date(iso).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '');
+    return new Date(iso).toLocaleDateString(tr('common:localeTag'), { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', '');
   } catch {
     return '';
   }
@@ -52,28 +52,28 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
 
   const deltaCards = [
     {
-      label: 'Peso',
+      label: tr('trainer:compare.peso'),
       pair: diff.weightKg,
       unit: ' kg',
       digits: 1,
       goodWhen: 'any'
     },
     {
-      label: '% Gordura',
+      label: tr('trainer:compare.gordura'),
       pair: diff.bodyFatPct,
       unit: '%',
       digits: 1,
       goodWhen: 'down'
     },
     {
-      label: 'Massa magra',
+      label: tr('trainer:compare.massaMagra'),
       pair: diff.leanMassKg,
       unit: ' kg',
       digits: 1,
       goodWhen: 'up'
     },
     {
-      label: 'Massa gorda',
+      label: tr('trainer:compare.massaGorda'),
       pair: diff.fatMassKg,
       unit: ' kg',
       digits: 1,
@@ -86,17 +86,17 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
       className="fixed inset-0 z-[105] bg-app flex flex-col"
       role="dialog"
       aria-modal="true"
-      aria-label="Comparar evolução física"
+      aria-label={tr('trainer:compare.compararEvolucaoFisica')}
     >
       <header className="shrink-0 bg-black/85 backdrop-blur-2xl border-b border-white/[0.06] pt-[max(env(safe-area-inset-top,0px),12px)]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-2 pb-3 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-heading text-[20px] font-bold tracking-[-0.02em] text-white truncate">
-              Comparar evolução
+              {tr('trainer:compare.compararEvolucao')}
             </h2>
             <p className="text-[12px] text-zinc-400 tabular-nums truncate mt-0.5">
               {athleteName ? `${athleteName} · ` : ''}
-              {diff.daysBetween > 0 ? `${diff.daysBetween} dias de intervalo` : L('Seleciona duas datas', 'Selecione duas datas')}
+              {diff.daysBetween > 0 ? tr('trainer:compare.diasDeIntervalo', { daysBetween: diff.daysBetween }) : tr('trainer:compare.selecionaDuasDatas')}
             </p>
           </div>
           <button
@@ -105,7 +105,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
               triggerHaptic(8);
               onClose();
             }}
-            aria-label="Fechar comparador"
+            aria-label={tr('trainer:compare.fecharComparador')}
             className="w-11 h-11 rounded-full glass-btn text-white flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" strokeWidth={1.75} />
@@ -119,7 +119,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1">
               <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400 block">
-                Antes
+                {tr('trainer:compare.antes')}
               </span>
               <select
                 value={beforeRow?.id || ''}
@@ -131,7 +131,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
               >
                 {ordered.map((row) => (
                   <option key={row.id} value={row.id} className="bg-zinc-950 text-white">
-                    {fmtDate(row.assessed_at)}{row.weight_kg ? ` · ${fmtNum(row.weight_kg)} kg` : ''}
+                    {fmtDate(row.assessed_at)}{row.weight_kg ? tr('trainer:compare.kg', { num: fmtNum(row.weight_kg) }) : ''}
                   </option>
                 ))}
               </select>
@@ -139,7 +139,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
 
             <label className="space-y-1">
               <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400 block">
-                Depois
+                {tr('trainer:compare.depois')}
               </span>
               <select
                 value={afterRow?.id || ''}
@@ -151,7 +151,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
               >
                 {ordered.map((row) => (
                   <option key={row.id} value={row.id} className="bg-zinc-950 text-white">
-                    {fmtDate(row.assessed_at)}{row.weight_kg ? ` · ${fmtNum(row.weight_kg)} kg` : ''}
+                    {fmtDate(row.assessed_at)}{row.weight_kg ? tr('trainer:compare.kg', { num: fmtNum(row.weight_kg) }) : ''}
                   </option>
                 ))}
               </select>
@@ -193,7 +193,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-heading text-section font-semibold text-white">
-                  Comparação visual
+                  {tr('trainer:compare.comparacaoVisual')}
                 </h3>
                 <div className="flex items-center gap-1.5">
                   {diff.photoViews.map((view) => {
@@ -221,8 +221,8 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
 
               <div className="grid grid-cols-2 gap-3">
                 {[
-                  { tag: 'Antes', row: beforeRow, url: beforePhotoUrl },
-                  { tag: 'Depois', row: afterRow, url: afterPhotoUrl }
+                  { tag: tr('profile:body.antes'), row: beforeRow, url: beforePhotoUrl },
+                  { tag: tr('profile:body.depois'), row: afterRow, url: afterPhotoUrl }
                 ].map((slot) => (
                   <div key={slot.tag} className="space-y-1.5">
                     <div className="flex items-center justify-between text-[11px] text-zinc-400 tabular-nums px-0.5">
@@ -239,7 +239,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
                       </button>
                     ) : (
                       <div className="w-full aspect-[3/4] rounded-2xl bg-white/[0.02] border border-dashed border-white/[0.08] flex items-center justify-center text-[12px] text-zinc-500">
-                        Sem foto ({VIEW_LABELS[activeView]})
+                        {tr('trainer:compare.semFoto', { value: VIEW_LABELS[activeView] })}
                       </div>
                     )}
                   </div>
@@ -252,7 +252,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
           {diff.circumferences.length > 0 && (
             <section className="space-y-2.5">
               <h3 className="font-heading text-section font-semibold text-white">
-                Perímetros comparados
+                {tr('trainer:compare.perimetrosComparados')}
               </h3>
               <div className="divide-y divide-white/[0.06] border-y border-white/[0.08]">
                 {diff.circumferences.map((c) => {
@@ -283,7 +283,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Foto ampliada"
+          aria-label={tr('trainer:compare.fotoAmpliada')}
           onClick={() => setZoomPhoto(null)}
           className="fixed inset-0 z-[120] bg-black/92 backdrop-blur-md flex items-center justify-center px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)] overflow-y-auto"
         >
@@ -293,7 +293,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
               <button
                 type="button"
                 onClick={() => setZoomPhoto(null)}
-                aria-label="Fechar foto"
+                aria-label={tr('trainer:compare.fecharFoto')}
                 className="min-w-[44px] min-h-[44px] rounded-full hover:bg-white/[0.1] text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />

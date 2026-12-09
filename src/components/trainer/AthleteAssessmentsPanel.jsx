@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Trans } from 'react-i18next';
 import {
   Activity,
   ArrowLeftRight,
@@ -43,12 +44,12 @@ import {
   uploadAssessmentPhoto
 } from '../../services/assessmentService';
 import { triggerHaptic } from '../../utils/audio';
-import { L } from '../../utils/hubLocale';
+import { tr } from '../../i18n/tr.js';
 
 const PHOTO_SLOT_LABELS = {
-  front: 'Frente',
-  side: 'Lado',
-  back: 'Costas'
+  get front() { return tr('profile:bodyData.frente'); },
+  get side() { return tr('profile:bodyData.lado'); },
+  get back() { return tr('profile:bodyData.costas'); }
 };
 
 const INPUT_CLASS =
@@ -57,7 +58,7 @@ const INPUT_CLASS =
 const fmtDate = (iso) => {
   if (!iso) return '';
   try {
-    return new Date(iso).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    return new Date(iso).toLocaleDateString(tr('common:localeTag'), { day: '2-digit', month: '2-digit', year: 'numeric' });
   } catch {
     return '';
   }
@@ -77,8 +78,8 @@ const leanMassFromRow = (row) => {
 };
 
 const formatAnswerValue = (q, value) => {
-  if (value === true) return 'Sim';
-  if (value === false) return 'Não';
+  if (value === true) return tr('common:words.sim');
+  if (value === false) return tr('common:words.nao');
   if (q.id === 'sono_horas') return `${value} h`;
   if (q.id === 'stress') return `${value}/5`;
   return String(value);
@@ -192,7 +193,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
         setExtraDrafts(qList);
 
         if (assRes.error && anamRes.error) {
-          setLoadNotice('Não foi possível carregar os registos clínicos.');
+          setLoadNotice(tr('trainer:assessments.naoFoiPossivelCarregar'));
         }
 
         if (rows.length > 0) {
@@ -206,7 +207,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
       })
       .catch(() => {
         if (alive) {
-          setLoadNotice('Não foi possível carregar os registos clínicos.');
+          setLoadNotice(tr('trainer:assessments.naoFoiPossivelCarregar'));
         }
       })
       .finally(() => {
@@ -321,7 +322,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
       Object.values(pendingPhotos).some(Boolean)
     );
     if (!hasAnyInput) {
-      setPanelError(L('Preenche pelo menos o peso, uma medida ou foto antes de guardar.', 'Preencha pelo menos o peso, uma medida ou foto antes de salvar.'));
+      setPanelError(tr('trainer:assessments.preenchePeloMenosO'));
       return;
     }
 
@@ -341,7 +342,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
 
     if (error || !created) {
       setSavingAssessment(false);
-      setPanelError(error || L('Não foi possível guardar a avaliação.', 'Não foi possível salvar a avaliação.'));
+      setPanelError(error || tr('trainer:assessments.naoFoiPossivelGuardar'));
       return;
     }
 
@@ -412,25 +413,25 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
           <div className="min-w-0">
             <h3 className="font-heading text-section font-semibold text-white flex items-center gap-2">
               <ClipboardCheck className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-              <span>Anamnese clínica</span>
+              <span>{tr('trainer:assessments.anamneseClinica')}</span>
             </h3>
             <p className="text-[12px] text-zinc-400 mt-0.5 flex items-center gap-2 flex-wrap">
               {loading ? (
-                <span>A carregar...</span>
+                <span>{tr('trainer:assessments.aCarregar')}</span>
               ) : anamnesis ? (
                 <>
-                  <span className="tabular-nums">Preenchida a {fmtDate(anamnesis.submitted_at)}</span>
+                  <span className="tabular-nums">{tr('trainer:assessments.preenchidaA', { date: fmtDate(anamnesis.submitted_at) })}</span>
                   {anamnesisNeedsClearance ? (
                     <span className="inline-flex items-center gap-1 text-rose-300 font-semibold">
                       <ShieldAlert className="w-3.5 h-3.5" strokeWidth={1.9} />
-                      <span>Requer atenção médica ({parqPositive.length} PAR-Q)</span>
+                      <span>{tr('trainer:assessments.requerAtencaoMedicaPar', { length: parqPositive.length })}</span>
                     </span>
                   ) : (
-                    <span className="text-emerald-400 font-medium">PAR-Q apto</span>
+                    <span className="text-emerald-400 font-medium">{tr('trainer:assessments.parQApto')}</span>
                   )}
                 </>
               ) : (
-                <span>Ainda sem anamnese preenchida</span>
+                <span>{tr('trainer:assessments.aindaSemAnamnesePreenchida')}</span>
               )}
             </p>
           </div>
@@ -439,7 +440,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
             {requestSentFlash ? (
               <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-400 px-2">
                 <Check className="w-3.5 h-3.5" strokeWidth={2.25} />
-                Pedido enviado
+                {tr('trainer:assessments.pedidoEnviado')}
               </span>
             ) : (
               <button
@@ -449,7 +450,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 className="min-h-[38px] px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
               >
                 <Send className="w-3.5 h-3.5" strokeWidth={1.75} />
-                <span>{anamnesis ? 'Pedir atualização' : 'Pedir anamnese'}</span>
+                <span>{anamnesis ? tr('trainer:assessments.pedirAtualizacao') : tr('trainer:assessments.pedirAnamnese')}</span>
               </button>
             )}
           </div>
@@ -465,7 +466,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
               }}
               className="text-zinc-300 hover:text-white font-medium inline-flex items-center gap-1 cursor-pointer py-1"
             >
-              <span>{showAnswers ? 'Ocultar respostas' : 'Ver respostas'}</span>
+              <span>{showAnswers ? tr('trainer:assessments.ocultarRespostas') : tr('trainer:assessments.verRespostas')}</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform ${showAnswers ? 'rotate-180' : ''}`}
                 strokeWidth={2}
@@ -481,7 +482,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
             }}
             className="text-zinc-400 hover:text-white font-medium cursor-pointer py-1 tabular-nums"
           >
-            {showExtraEditor ? 'Fechar perguntas extra' : `Perguntas extra (${extraQuestions.length})`}
+            {showExtraEditor ? tr('trainer:assessments.fecharPerguntasExtra') : tr('trainer:assessments.perguntasExtra', { length: extraQuestions.length })}
           </button>
         </div>
 
@@ -489,7 +490,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
           <div className="border-l-2 border-white/[0.14] pl-3.5 py-1 space-y-3 text-[12px]">
             {parqPositive.length > 0 ? (
               <div className="space-y-1">
-                <p className="font-semibold text-rose-300">Alertas de prontidão (PAR-Q):</p>
+                <p className="font-semibold text-rose-300">{tr('trainer:assessments.alertasDeProntidaoPar')}</p>
                 {parqPositive.map((q) => (
                   <p key={q.id} className="text-zinc-200 leading-snug">
                     · {q.text}
@@ -498,7 +499,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
               </div>
             ) : (
               <p className="text-emerald-300 font-medium">
-                Todas as 7 perguntas de prontidão (PAR-Q) respondidas com Não.
+                {tr('trainer:assessments.todasAs7Perguntas')}
               </p>
             )}
 
@@ -526,7 +527,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
         {showExtraEditor && (
           <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-3">
             <p className="text-[12px] text-zinc-400 leading-snug">
-              {L(`Adiciona até ${MAX_EXTRA_QUESTIONS} perguntas próprias ao pedido de anamnese dos teus atletas.`, `Adicione até ${MAX_EXTRA_QUESTIONS} perguntas próprias ao pedido de anamnese dos seus atletas.`)}
+              {tr('trainer:assessments.perguntasProprias', { max: MAX_EXTRA_QUESTIONS })}
             </p>
             {extraDrafts.length > 0 && (
               <ul className="space-y-1.5">
@@ -536,7 +537,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                     <button
                       type="button"
                       onClick={() => setExtraDrafts((prev) => prev.filter((_, i) => i !== idx))}
-                      aria-label={`Remover pergunta ${q}`}
+                      aria-label={tr('trainer:assessments.removerPergunta', { q: q })}
                       className="w-7 h-7 rounded-full text-zinc-500 hover:text-rose-400 flex items-center justify-center shrink-0 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -557,7 +558,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                       handleAddExtraQuestion();
                     }
                   }}
-                  placeholder="Ex: Quantas refeições fazes por dia?"
+                  placeholder={tr('trainer:assessments.exQuantasRefeicoesFazes')}
                   className={`${INPUT_CLASS} flex-1`}
                 />
                 <button
@@ -565,7 +566,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                   onClick={handleAddExtraQuestion}
                   className="min-h-[42px] px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] text-white text-[12px] font-semibold cursor-pointer shrink-0"
                 >
-                  Adicionar
+                  {tr('trainer:assessments.adicionar')}
                 </button>
               </div>
             )}
@@ -576,7 +577,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 disabled={savingExtras}
                 className="min-h-[38px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
               >
-                {savingExtras ? L('A guardar...', 'Salvando...') : L('Guardar perguntas', 'Salvar perguntas')}
+                {savingExtras ? tr('trainer:assessments.aGuardar') : tr('trainer:assessments.guardarPerguntas')}
               </button>
             </div>
           </div>
@@ -589,10 +590,10 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
           <div>
             <h3 className="font-heading text-section font-semibold text-white flex items-center gap-2">
               <Ruler className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
-              <span>Avaliação física</span>
+              <span>{tr('trainer:assessments.avaliacaoFisica')}</span>
             </h3>
             <p className="text-[12px] text-zinc-500 tabular-nums mt-0.5">
-              {assessments.length} {assessments.length === 1 ? L('registo', 'registro') : L('registos', 'registros')}
+              {assessments.length} {assessments.length === 1 ? tr('trainer:assessments.registo') : tr('trainer:assessments.registos')}
             </p>
           </div>
 
@@ -607,7 +608,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" strokeWidth={1.75} />
-                <span>Comparar</span>
+                <span>{tr('trainer:assessments.comparar')}</span>
               </button>
             )}
             <button
@@ -628,7 +629,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
               }`}
             >
               {creating ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />}
-              <span>{creating ? 'Cancelar' : 'Nova'}</span>
+              <span>{creating ? tr('trainer:assessments.cancelar') : tr('trainer:assessments.nova')}</span>
             </button>
           </div>
         </div>
@@ -637,12 +638,12 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
           <form onSubmit={handleSaveAssessment} className="p-4 rounded-2xl bg-[#07090E] border border-white/[0.09] space-y-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
-                Equação biológica
+                {tr('trainer:assessments.equacaoBiologica')}
               </span>
               <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
                 {[
-                  { id: 'male', label: 'Masculino' },
-                  { id: 'female', label: 'Feminino' }
+                  { id: 'male', label: tr('trainer:assessments.masculino') },
+                  { id: 'female', label: tr('trainer:assessments.feminino') }
                 ].map((opt) => (
                   <button
                     key={opt.id}
@@ -660,7 +661,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
 
             <div className="grid grid-cols-3 gap-2.5">
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Peso (kg)</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.pesoKg')}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -671,7 +672,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Altura (cm)</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.alturaCm')}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -682,7 +683,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">Idade</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.idade')}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -695,7 +696,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] text-zinc-400 block">Protocolo de composição corporal</span>
+              <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.protocoloDeComposicaoCorporal')}</span>
               <select
                 value={protocol}
                 onChange={(e) => setProtocol(e.target.value)}
@@ -707,14 +708,14 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                   </option>
                 ))}
                 <option value="none" className="bg-zinc-950 text-white">
-                  Apenas peso e perímetros
+                  {tr('trainer:assessments.apenasPesoEPerimetros')}
                 </option>
               </select>
             </div>
 
             {protocol === 'manual' && (
               <label className="block space-y-1 max-w-[180px]">
-                <span className="text-[11px] text-zinc-400 block">% de gordura manual</span>
+                <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.deGorduraManual')}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -729,7 +730,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
             {activeSites.length > 0 && (
               <div className="space-y-2">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400 block">
-                  Dobras cutâneas (mm)
+                  {tr('trainer:assessments.dobrasCutaneasMm')}
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {activeSites.map((site) => (
@@ -755,7 +756,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
               <div className="py-3 border-y border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 {liveComposition?.bodyFatPct != null && (
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">% Gordura</span>
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">{tr('trainer:assessments.gordura')}</span>
                     <span className="font-display text-[18px] font-bold text-white tabular-nums">
                       {fmtNum(liveComposition.bodyFatPct)}%
                     </span>
@@ -763,15 +764,15 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 )}
                 {liveComposition?.leanMassKg != null && (
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">Massa magra</span>
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">{tr('trainer:assessments.massaMagra')}</span>
                     <span className="font-display text-[18px] font-bold text-white tabular-nums">
-                      {fmtNum(liveComposition.leanMassKg)} kg
+                      {tr('trainer:assessments.kg', { num: fmtNum(liveComposition.leanMassKg) })}
                     </span>
                   </div>
                 )}
                 {liveBmi != null && (
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">IMC</span>
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">{tr('trainer:assessments.imc')}</span>
                     <span className="font-display text-[18px] font-bold text-white tabular-nums">
                       {fmtNum(liveBmi)}
                     </span>
@@ -779,7 +780,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 )}
                 {liveWhr != null && (
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">RCQ</span>
+                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">{tr('trainer:assessments.rcq')}</span>
                     <span className="font-display text-[18px] font-bold text-white tabular-nums">
                       {fmtNum(liveWhr, 2)}
                     </span>
@@ -797,7 +798,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 }}
                 className="text-[12px] font-semibold text-zinc-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
               >
-                <span>Perímetros (cm)</span>
+                <span>{tr('trainer:assessments.perimetrosCm')}</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform ${showCircumferences ? 'rotate-180' : ''}`}
                   strokeWidth={2}
@@ -825,7 +826,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
 
             <div className="space-y-2">
               <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400 block">
-                Fotos privadas de evolução
+                {tr('trainer:assessments.fotosPrivadasDeEvolucao')}
               </span>
               <div className="grid grid-cols-3 gap-2">
                 {(['front', 'side', 'back']).map((view) => {
@@ -838,7 +839,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                           <button
                             type="button"
                             onClick={() => clearPhotoSlot(view)}
-                            aria-label={`Remover foto ${PHOTO_SLOT_LABELS[view]}`}
+                            aria-label={tr('trainer:assessments.removerFoto', { value: PHOTO_SLOT_LABELS[view] })}
                             className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/75 text-white flex items-center justify-center cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -867,13 +868,13 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
             </div>
 
             <label className="block space-y-1">
-              <span className="text-[11px] text-zinc-400 block">Observações clínicas</span>
+              <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.observacoesClinicas')}</span>
               <textarea
                 rows={2}
                 maxLength={1000}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Postura, simetria, objetivos para o próximo ciclo..."
+                placeholder={tr('trainer:assessments.posturaSimetriaObjetivosPara')}
                 className={`${INPUT_CLASS} py-2.5 resize-none`}
               />
             </label>
@@ -883,14 +884,14 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
               disabled={savingAssessment}
               className="w-full min-h-[48px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
             >
-              {savingAssessment ? L('A guardar avaliação...', 'Salvando avaliação...') : L('Guardar avaliação', 'Salvar avaliação')}
+              {savingAssessment ? tr('trainer:assessments.aGuardarAvaliacao') : tr('trainer:assessments.guardarAvaliacao')}
             </button>
           </form>
         )}
 
         {assessments.length === 0 ? (
           <p className="py-4 border-y border-white/[0.06] text-[13px] text-zinc-400">
-            Sem avaliações físicas registadas.
+            {tr('trainer:assessments.semAvaliacoesFisicasRegistadas')}
           </p>
         ) : (
           <div className="divide-y divide-white/[0.06] border-y border-white/[0.08]">
@@ -927,14 +928,14 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                       <p className="text-[14px] font-semibold text-white tabular-nums flex items-center gap-2 flex-wrap">
                         <span>{fmtDate(row.assessed_at)}</span>
                         {row.weight_kg != null && (
-                          <span className="text-zinc-300">{fmtNum(row.weight_kg)} kg</span>
+                          <span className="text-zinc-300">{tr('trainer:assessments.kg', { num: fmtNum(row.weight_kg) })}</span>
                         )}
                         {row.body_fat_pct != null && (
                           <span className="text-white">{fmtNum(row.body_fat_pct)}% G</span>
                         )}
                         {leanMass != null && (
                           <span className="text-zinc-400 font-normal text-[12px]">
-                            {fmtNum(leanMass)} kg magra
+                            {tr('trainer:assessments.kgMagra', { num: fmtNum(leanMass) })}
                           </span>
                         )}
                       </p>
@@ -947,7 +948,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                           )}
                           {weightDelta != null && (
                             <span>
-                              {weightDelta > 0 ? `+${fmtNum(weightDelta)}` : fmtNum(weightDelta)} kg peso
+                              {tr('trainer:assessments.kgPeso', { value: weightDelta > 0 ? `+${fmtNum(weightDelta)}` : fmtNum(weightDelta) })}
                             </span>
                           )}
                         </p>
@@ -964,19 +965,19 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                       <div className="flex flex-wrap items-center gap-3 text-zinc-400 tabular-nums">
                         <span className="inline-flex items-center gap-1 text-zinc-200 font-medium">
                           <Activity className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
-                          {PROTOCOLS[row.protocol]?.label || 'Peso e perímetros'}
+                          {PROTOCOLS[row.protocol]?.label || tr('trainer:assessments.pesoEPerimetros')}
                         </span>
-                        {bmi != null && <span>IMC {fmtNum(bmi)}</span>}
-                        {whr != null && <span>RCQ {fmtNum(whr, 2)}</span>}
+                        {bmi != null && <span>{tr('trainer:assessments.imc2', { num: fmtNum(bmi) })}</span>}
+                        {whr != null && <span>{tr('trainer:assessments.rcq2', { num: fmtNum(whr, 2) })}</span>}
                       </div>
 
                       {skinfoldEntries.length > 0 && (
                         <div className="space-y-1">
-                          <span className="text-[11px] text-zinc-500 block">Dobras cutâneas</span>
+                          <span className="text-[11px] text-zinc-500 block">{tr('trainer:assessments.dobrasCutaneas')}</span>
                           <div className="flex flex-wrap gap-x-4 gap-y-1 text-zinc-200 tabular-nums">
                             {skinfoldEntries.map(([k, v]) => (
                               <span key={k}>
-                                <span className="text-zinc-400">{SKINFOLD_SITES[k] || k}:</span> {fmtNum(v)} mm
+                                <Trans i18nKey="trainer:assessments.c0C0Mm" values={{ value: SKINFOLD_SITES[k] || k, num: fmtNum(v) }} components={{ c0: <span className="text-zinc-400" /> }} />
                               </span>
                             ))}
                           </div>
@@ -985,11 +986,11 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
 
                       {circEntries.length > 0 && (
                         <div className="space-y-1">
-                          <span className="text-[11px] text-zinc-500 block">Perímetros</span>
+                          <span className="text-[11px] text-zinc-500 block">{tr('trainer:assessments.perimetros')}</span>
                           <div className="flex flex-wrap gap-x-4 gap-y-1 text-zinc-200 tabular-nums">
                             {circEntries.map(([k, v]) => (
                               <span key={k}>
-                                <span className="text-zinc-400">{CIRCUMFERENCE_SITES[k] || k}:</span> {fmtNum(v)} cm
+                                <Trans i18nKey="trainer:assessments.c0C0Cm" values={{ value: CIRCUMFERENCE_SITES[k] || k, num: fmtNum(v) }} components={{ c0: <span className="text-zinc-400" /> }} />
                               </span>
                             ))}
                           </div>
@@ -1032,7 +1033,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                           }`}
                         >
                           <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
-                          <span>{confirmDeleteId === row.id ? 'Confirmar eliminação' : 'Eliminar'}</span>
+                          <span>{confirmDeleteId === row.id ? tr('trainer:assessments.confirmarEliminacao') : tr('trainer:assessments.eliminar')}</span>
                         </button>
                       </div>
                     </div>
@@ -1056,7 +1057,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Foto da avaliação física"
+          aria-label={tr('trainer:assessments.fotoDaAvaliacaoFisica')}
           onClick={() => setLightboxPhoto(null)}
           className="fixed inset-0 z-[110] bg-black/92 backdrop-blur-md flex items-center justify-center px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)] overflow-y-auto"
         >
@@ -1066,7 +1067,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
               <button
                 type="button"
                 onClick={() => setLightboxPhoto(null)}
-                aria-label="Fechar foto"
+                aria-label={tr('trainer:assessments.fecharFoto')}
                 className="min-w-[44px] min-h-[44px] rounded-full hover:bg-white/[0.1] text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
