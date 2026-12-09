@@ -147,6 +147,10 @@ export async function initNativeApp() {
   StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
   StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
   Keyboard.setAccessoryBarVisible({ isVisible: false }).catch(() => {});
+  // Ao fechar o teclado o WKWebView às vezes deixa os elementos fixos desalinhados até ao próximo scroll
+  Keyboard.addListener('keyboardDidHide', () => {
+    window.scrollTo(window.scrollX, window.scrollY);
+  }).catch(() => {});
 
   App.addListener('appUrlOpen', ({ url }) => {
     rememberHandledLink(url);

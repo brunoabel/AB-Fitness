@@ -118,9 +118,12 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
     }
     const res = await purchaseNativePlan(chosenKey, user?.id);
     setStatus('idle');
-    if (res.purchased && res.isPro) {
+    // Pagou: conta no funil e agenda o aviso do fim do teste, com ou sem o direito já ativo
+    if (res.purchased) {
       trackFunnel(trialDays > 0 ? 'trial_start' : 'purchase', { reason, plan: chosenKey });
       if (trialDays > 0) scheduleTrialReminder({ trialDays, priceString: chosen?.priceString });
+    }
+    if (res.purchased && res.isPro) {
       // Confirma já no servidor (não depende do webhook); o polling abaixo fica como segunda via
       await syncNativePurchase();
       refreshProfile?.();
@@ -130,6 +133,14 @@ export default function ProPlanPicker({ offer, plan = 'pro', reason = 'default',
         celebrate(user?.user_metadata?.full_name);
         return;
       }
+      setActivating(true);
+      return;
+    }
+    // Pago, mas a App Store ainda não devolveu o direito ativo: espera pelo servidor e celebra quando chegar
+    if (res.purchased) {
+      await syncNativePurchase();
+      refreshProfile?.();
+      celebrateOnActivate.current = !isTrainerPlan;
       setActivating(true);
       return;
     }
