@@ -63,4 +63,22 @@ export function installGlobalErrorReporting() {
   window.addEventListener('unhandledrejection', (event) => {
     reportClientError(event?.reason, { scope: 'promise' });
   });
+  if (platform() !== 'web') {
+    import('./crashSentinel.js')
+      .then(({ installCrashSentinel }) =>
+        installCrashSentinel({
+          storage: window.localStorage,
+          report: reportClientError,
+          onPauseResume: (onPause, onResume) => {
+            import('@capacitor/app')
+              .then(({ App }) => {
+                App.addListener('pause', onPause);
+                App.addListener('resume', onResume);
+              })
+              .catch(() => {});
+          }
+        })
+      )
+      .catch(() => {});
+  }
 }

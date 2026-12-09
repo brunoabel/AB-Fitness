@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
+import { execSync } from 'node:child_process'
 
 /**
  * Como src/main.jsx importa App.jsx dinamicamente para manter /termos, /privacidade e
@@ -32,7 +33,25 @@ function preloadMainAppChunks() {
   };
 }
 
+/**
+ * Versão gravada no bundle para ligar cada erro em client_errors ao commit que o produziu.
+ * Ordem: VITE_APP_VERSION explícita, commit da Vercel, commit local, 'dev'.
+ */
+function resolveAppVersion() {
+  if (process.env.VITE_APP_VERSION) return process.env.VITE_APP_VERSION;
+  const sha = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA;
+  if (sha) return sha.slice(0, 7);
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || 'dev';
+  } catch {
+    return 'dev';
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), preloadMainAppChunks()],
+  define: {
+    'import.meta.env.VITE_APP_VERSION': JSON.stringify(resolveAppVersion())
+  }
 })

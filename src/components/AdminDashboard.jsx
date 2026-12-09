@@ -30,6 +30,7 @@ import AdminCredentialsPanel from './AdminCredentialsPanel';
 const EngineMetricsPanel = lazy(() => import('./admin/EngineMetricsPanel'));
 const ModerationPanel = lazy(() => import('./admin/ModerationPanel'));
 const AdminVipPassesPanel = lazy(() => import('./admin/AdminVipPassesPanel'));
+const ClientErrorsPanel = lazy(() => import('./admin/ClientErrorsPanel'));
 
 export default function AdminDashboard({ onBackToWorkout }) {
   const { isCeo } = useAuth();
@@ -39,7 +40,7 @@ export default function AdminDashboard({ onBackToWorkout }) {
   const [sessions, setSessions] = useState([]);
   const [stats, setStats] = useState({ totalLogs: 0, totalVolume: 0, totals: null });
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState('athletes'); // 'athletes' | 'sessions' | 'waitlist' | 'engine' | 'moderation'
+  const [activeTab, setActiveTab] = useState('athletes'); // 'athletes' | 'sessions' | 'waitlist' | 'engine' | 'moderation' | 'errors'
   const [waitlistLeads, setWaitlistLeads] = useState(() => getLocalWaitlist());
   const [selectedAthlete, setSelectedAthlete] = useState(null);
   const [athleteDetailsLoading, setAthleteDetailsLoading] = useState(false);
@@ -413,6 +414,20 @@ export default function AdminDashboard({ onBackToWorkout }) {
             >
               Moderação
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('errors');
+                triggerHaptic(10);
+              }}
+              className={`shrink-0 px-3 min-h-[40px] py-2 rounded-lg transition-colors cursor-pointer ${
+                activeTab === 'errors'
+                  ? 'bg-zinc-800 text-white shadow-xs'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              Erros
+            </button>
           </div>
 
           {activeTab === 'vip-passes' && (
@@ -424,6 +439,12 @@ export default function AdminDashboard({ onBackToWorkout }) {
           {activeTab === 'moderation' && (
             <Suspense fallback={<SkeletonList />}>
               <ModerationPanel />
+            </Suspense>
+          )}
+
+          {activeTab === 'errors' && (
+            <Suspense fallback={<SkeletonList />}>
+              <ClientErrorsPanel />
             </Suspense>
           )}
 
