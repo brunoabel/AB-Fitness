@@ -1,0 +1,24 @@
+{{/* Confirmar registo. Idioma pela conta (user_metadata.locale, gravado pela app no registo): en, pt-BR ou, sem ele, PT-PT. printf evita erro quando a chave não existe. */}}
+{{ $l := printf "%v" .Data.locale }}
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;background:#000000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e4e4e7">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#000000"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+<tr><td style="font-size:11px;font-weight:700;letter-spacing:3px;color:#71717a;padding-bottom:24px">AB FITNESS</td></tr>
+<tr><td style="font-size:24px;font-weight:700;color:#ffffff;padding-bottom:12px">
+{{ if eq $l "en" }}Confirm your email{{ else if eq $l "pt-BR" }}Confirme seu e-mail{{ else }}Confirma o teu e-mail{{ end }}
+</td></tr>
+<tr><td style="font-size:15px;color:#a1a1aa;line-height:1.5;padding-bottom:20px">
+{{ if eq $l "en" }}Enter this code in the app to finish creating your account:{{ else if eq $l "pt-BR" }}Digite este código no app para concluir o cadastro:{{ else }}Introduz este código na app para terminar o registo:{{ end }}
+</td></tr>
+<tr><td style="background:#0b1120;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px;text-align:center;font-size:32px;font-weight:700;letter-spacing:8px;color:#ffffff">{{ .Token }}</td></tr>
+<tr><td style="font-size:14px;color:#a1a1aa;line-height:1.5;padding-top:24px">
+{{ if eq $l "en" }}Or confirm with one tap:{{ else if eq $l "pt-BR" }}Ou confirme com um toque:{{ else }}Ou confirma com um toque:{{ end }}
+</td></tr>
+<tr><td style="padding-top:12px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ffffff;color:#000000;text-decoration:none;font-weight:600;font-size:14px;padding:13px 22px;border-radius:999px">
+{{ if eq $l "en" }}Confirm email{{ else if eq $l "pt-BR" }}Confirmar e-mail{{ else }}Confirmar e-mail{{ end }}</a></td></tr>
+<tr><td style="font-size:11px;color:#52525b;padding-top:36px;line-height:1.6">
+{{ if eq $l "en" }}If you didn't create an AB Fitness account, you can ignore this email.{{ else if eq $l "pt-BR" }}Se você não criou uma conta no AB Fitness, pode ignorar este e-mail.{{ else }}Se não criaste uma conta na AB Fitness, podes ignorar este e-mail.{{ end }}
+</td></tr>
+</table></td></tr></table></body></html>

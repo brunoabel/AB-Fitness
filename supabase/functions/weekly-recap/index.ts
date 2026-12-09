@@ -58,36 +58,115 @@ function safeEqual(a: string, b: string) {
 const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
-const fmtInt = (n: number) => Math.round(n).toLocaleString("pt-PT");
-const fmtDay = (iso: string) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString("pt-PT", { day: "numeric", month: "short", timeZone: "UTC" }).replace(".", "");
-const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+// Idioma do e-mail: o da app, guardado pela app em user_metadata.locale (sem ele, PT-PT)
+type Locale = "pt-PT" | "pt-BR" | "en";
+function normalizeLocale(value: unknown): Locale {
+  const tag = String(value ?? "").trim().toLowerCase().replace("_", "-");
+  if (tag === "pt-br" || tag.startsWith("pt-br-")) return "pt-BR";
+  if (tag.startsWith("en")) return "en";
+  return "pt-PT";
+}
+const INTL: Record<Locale, string> = { "pt-PT": "pt-PT", "pt-BR": "pt-BR", en: "en-GB" };
 
-function acwrLine(acwr: number | null) {
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+const COPY = {
+  "pt-PT": {
+    weekdays: ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"],
+    stats: { sessions: "Treinos", volume: "Volume", minutes: "Minutos", km: "Km corridos", prs: "Recordes" },
+    acwrHigh: (x: string) => `Carga ${x}× a média recente: semana pesada. Dá prioridade ao sono e não subas mais a carga.`,
+    acwrLow: (x: string) => `Carga ${x}× a média recente: semana leve. Há margem para voltar ao ritmo.`,
+    acwrOk: (x: string) => `Carga ${x}× a média recente: dentro da zona ideal.`,
+    headline: (n: number, s: string) => `${s} ${plural(n, "treino", "treinos")} na semana passada`,
+    headlineNone: "Semana sem treinos registados",
+    subject: (name: string, n: number, s: string, prs: number) =>
+      `${name ? `${name}, ` : ""}a tua semana: ${s} ${plural(n, "treino", "treinos")}${prs > 0 ? ` e ${prs} ${plural(prs, "recorde", "recordes")}` : ""}`,
+    subjectNone: (name: string) => (name ? `${name}, esta semana é para voltar` : "Esta semana é para voltar"),
+    range: (a: string, b: string) => `${a} a ${b}`,
+    streak: "Sequência atual:",
+    days: (n: number) => plural(n, "dia", "dias"),
+    next: "Próximo treino:",
+    cta: "Abrir a AB Fitness",
+    why: "Recebes este e-mail porque ativaste o resumo semanal na AB Fitness.",
+    unsubscribe: "Deixar de receber",
+    unsubscribed: "Já não vais receber o resumo semanal. Podes voltar a ativá-lo no menu da app.",
+    invalidLink: "Este link não é válido."
+  },
+  "pt-BR": {
+    weekdays: ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"],
+    stats: { sessions: "Treinos", volume: "Volume", minutes: "Minutos", km: "Km corridos", prs: "Recordes" },
+    acwrHigh: (x: string) => `Carga ${x}× a média recente: semana pesada. Priorize o sono e não aumente mais a carga.`,
+    acwrLow: (x: string) => `Carga ${x}× a média recente: semana leve. Tem margem para voltar ao ritmo.`,
+    acwrOk: (x: string) => `Carga ${x}× a média recente: dentro da zona ideal.`,
+    headline: (n: number, s: string) => `${s} ${plural(n, "treino", "treinos")} na semana passada`,
+    headlineNone: "Semana sem treinos registrados",
+    subject: (name: string, n: number, s: string, prs: number) =>
+      `${name ? `${name}, ` : ""}sua semana: ${s} ${plural(n, "treino", "treinos")}${prs > 0 ? ` e ${prs} ${plural(prs, "recorde", "recordes")}` : ""}`,
+    subjectNone: (name: string) => (name ? `${name}, esta semana é para voltar` : "Esta semana é para voltar"),
+    range: (a: string, b: string) => `${a} a ${b}`,
+    streak: "Sequência atual:",
+    days: (n: number) => plural(n, "dia", "dias"),
+    next: "Próximo treino:",
+    cta: "Abrir o AB Fitness",
+    why: "Você recebe este e-mail porque ativou o resumo semanal no AB Fitness.",
+    unsubscribe: "Cancelar inscrição",
+    unsubscribed: "Você não vai mais receber o resumo semanal. Pode ativá-lo de novo no menu do app.",
+    invalidLink: "Este link não é válido."
+  },
+  en: {
+    weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    stats: { sessions: "Workouts", volume: "Volume", minutes: "Minutes", km: "Km run", prs: "Records" },
+    acwrHigh: (x: string) => `Load ${x}× your recent average: a heavy week. Prioritize sleep and don't push the load any higher.`,
+    acwrLow: (x: string) => `Load ${x}× your recent average: a light week. There's room to get back on track.`,
+    acwrOk: (x: string) => `Load ${x}× your recent average: right in the ideal zone.`,
+    headline: (n: number, s: string) => `${s} ${plural(n, "workout", "workouts")} last week`,
+    headlineNone: "No workouts logged last week",
+    subject: (name: string, n: number, s: string, prs: number) =>
+      `${name ? `${name}, ` : ""}your week: ${s} ${plural(n, "workout", "workouts")}${prs > 0 ? ` and ${prs} ${plural(prs, "record", "records")}` : ""}`,
+    subjectNone: (name: string) => (name ? `${name}, this is the week to get back to it` : "This is the week to get back to it"),
+    range: (a: string, b: string) => `${a} to ${b}`,
+    streak: "Current streak:",
+    days: (n: number) => plural(n, "day", "days"),
+    next: "Next workout:",
+    cta: "Open AB Fitness",
+    why: "You're getting this email because you turned on the weekly recap in AB Fitness.",
+    unsubscribe: "Unsubscribe",
+    unsubscribed: "You won't get the weekly recap anymore. You can turn it back on in the app menu.",
+    invalidLink: "This link isn't valid."
+  }
+} as const;
+
+const fmtInt = (n: number, locale: Locale = "pt-PT") => Math.round(n).toLocaleString(INTL[locale]);
+const fmtDec = (n: number, locale: Locale) => n.toLocaleString(INTL[locale], { maximumFractionDigits: 1 });
+const fmtDay = (iso: string, locale: Locale = "pt-PT") =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString(INTL[locale], { day: "numeric", month: "short", timeZone: "UTC" }).replace(".", "");
+
+function acwrLine(acwr: number | null, locale: Locale = "pt-PT") {
   if (acwr === null) return "";
-  if (acwr > 1.5) return `Carga ${acwr.toFixed(2)}× a média recente: semana pesada. Dá prioridade ao sono e não subas mais a carga.`;
-  if (acwr < 0.8) return `Carga ${acwr.toFixed(2)}× a média recente: semana leve. Há margem para voltar ao ritmo.`;
-  return `Carga ${acwr.toFixed(2)}× a média recente: dentro da zona ideal.`;
+  const c = COPY[locale];
+  const x = acwr.toLocaleString(INTL[locale], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (acwr > 1.5) return c.acwrHigh(x);
+  if (acwr < 0.8) return c.acwrLow(x);
+  return c.acwrOk(x);
 }
 
-function buildEmail(firstName: string, p: Payload, unsubscribeUrl: string) {
+function buildEmail(firstName: string, p: Payload, unsubscribeUrl: string, locale: Locale = "pt-PT") {
+  const c = COPY[locale];
   const stats: [string, string][] = [
-    ["Treinos", fmtInt(p.sessions)],
-    ["Volume", p.volume_kg >= 1000 ? `${(p.volume_kg / 1000).toFixed(1).replace(".", ",")} t` : `${fmtInt(p.volume_kg)} kg`],
-    ["Minutos", fmtInt(p.minutes)]
+    [c.stats.sessions, fmtInt(p.sessions, locale)],
+    [c.stats.volume, p.volume_kg >= 1000 ? `${fmtDec(p.volume_kg / 1000, locale)} t` : `${fmtInt(p.volume_kg, locale)} kg`],
+    [c.stats.minutes, fmtInt(p.minutes, locale)]
   ];
-  if (p.runs_km > 0) stats.push(["Km corridos", String(p.runs_km).replace(".", ",")]);
-  if (p.prs > 0) stats.push(["Recordes", fmtInt(p.prs)]);
+  if (p.runs_km > 0) stats.push([c.stats.km, fmtDec(p.runs_km, locale)]);
+  if (p.prs > 0) stats.push([c.stats.prs, fmtInt(p.prs, locale)]);
 
   const next = p.next_workout?.title
-    ? `${p.next_workout.title}${typeof p.next_workout.day_number === "number" ? ` · ${WEEKDAYS[p.next_workout.day_number] ?? ""}` : ""}`
+    ? `${p.next_workout.title}${typeof p.next_workout.day_number === "number" ? ` · ${c.weekdays[p.next_workout.day_number] ?? ""}` : ""}`
     : "";
-  const headline = p.sessions > 0
-    ? `${fmtInt(p.sessions)} ${p.sessions === 1 ? "treino" : "treinos"} na semana passada`
-    : "Semana sem treinos registados";
-  const subject = p.sessions > 0
-    ? `${firstName ? `${firstName}, ` : ""}a tua semana: ${fmtInt(p.sessions)} ${p.sessions === 1 ? "treino" : "treinos"}${p.prs > 0 ? ` e ${p.prs} ${p.prs === 1 ? "recorde" : "recordes"}` : ""}`
-    : `${firstName ? `${firstName}, ` : ""}esta semana é para voltar`;
+  const sessions = fmtInt(p.sessions, locale);
+  const headline = p.sessions > 0 ? c.headline(p.sessions, sessions) : c.headlineNone;
+  const subject = p.sessions > 0 ? c.subject(firstName, p.sessions, sessions, p.prs) : c.subjectNone(firstName);
+  const range = c.range(fmtDay(p.week_start, locale), fmtDay(p.week_end, locale));
 
   const cells = stats
     .map(([label, value]) => `<td style="padding:14px 10px;text-align:left;vertical-align:top">
@@ -95,33 +174,33 @@ function buildEmail(firstName: string, p: Payload, unsubscribeUrl: string) {
         <div style="font-size:12px;color:#a1a1aa;margin-top:2px">${esc(label)}</div></td>`)
     .join("");
 
-  const html = `<!doctype html><html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(subject)}</title></head>
+  const html = `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(subject)}</title></head>
 <body style="margin:0;background:#000000;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e4e4e7">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#000000"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
 <tr><td style="font-size:11px;font-weight:700;letter-spacing:3px;color:#71717a;padding-bottom:24px">AB FITNESS</td></tr>
-<tr><td style="font-size:13px;color:#a1a1aa">${esc(fmtDay(p.week_start))} a ${esc(fmtDay(p.week_end))}</td></tr>
+<tr><td style="font-size:13px;color:#a1a1aa">${esc(range)}</td></tr>
 <tr><td style="font-size:26px;font-weight:700;color:#ffffff;letter-spacing:-0.5px;padding:6px 0 20px">${esc(headline)}</td></tr>
 <tr><td style="background:#0b1120;border:1px solid rgba(255,255,255,0.08);border-radius:16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cells}</tr></table></td></tr>
-${p.streak > 0 ? `<tr><td style="font-size:14px;color:#e4e4e7;padding-top:20px">Sequência atual: <strong style="color:#ffffff">${fmtInt(p.streak)} ${p.streak === 1 ? "dia" : "dias"}</strong></td></tr>` : ""}
-${acwrLine(p.acwr) ? `<tr><td style="font-size:14px;color:#a1a1aa;padding-top:8px;line-height:1.5">${esc(acwrLine(p.acwr))}</td></tr>` : ""}
-${next ? `<tr><td style="font-size:14px;color:#e4e4e7;padding-top:8px">Próximo treino: <strong style="color:#ffffff">${esc(next)}</strong></td></tr>` : ""}
-<tr><td style="padding-top:28px"><a href="${APP_URL}" style="display:inline-block;background:#ffffff;color:#000000;text-decoration:none;font-weight:600;font-size:14px;padding:13px 22px;border-radius:999px">Abrir a AB Fitness</a></td></tr>
-<tr><td style="font-size:11px;color:#52525b;padding-top:36px;line-height:1.6">Recebes este e-mail porque ativaste o resumo semanal na AB Fitness.<br>
-<a href="${unsubscribeUrl}" style="color:#a1a1aa">Deixar de receber</a></td></tr>
+${p.streak > 0 ? `<tr><td style="font-size:14px;color:#e4e4e7;padding-top:20px">${esc(c.streak)} <strong style="color:#ffffff">${fmtInt(p.streak, locale)} ${c.days(p.streak)}</strong></td></tr>` : ""}
+${acwrLine(p.acwr, locale) ? `<tr><td style="font-size:14px;color:#a1a1aa;padding-top:8px;line-height:1.5">${esc(acwrLine(p.acwr, locale))}</td></tr>` : ""}
+${next ? `<tr><td style="font-size:14px;color:#e4e4e7;padding-top:8px">${esc(c.next)} <strong style="color:#ffffff">${esc(next)}</strong></td></tr>` : ""}
+<tr><td style="padding-top:28px"><a href="${APP_URL}" style="display:inline-block;background:#ffffff;color:#000000;text-decoration:none;font-weight:600;font-size:14px;padding:13px 22px;border-radius:999px">${esc(c.cta)}</a></td></tr>
+<tr><td style="font-size:11px;color:#52525b;padding-top:36px;line-height:1.6">${esc(c.why)}<br>
+<a href="${unsubscribeUrl}" style="color:#a1a1aa">${esc(c.unsubscribe)}</a></td></tr>
 </table></td></tr></table></body></html>`;
 
   const text = [
     headline,
-    `${fmtDay(p.week_start)} a ${fmtDay(p.week_end)}`,
+    range,
     ...stats.map(([l, v]) => `${l}: ${v}`),
-    p.streak > 0 ? `Sequência atual: ${p.streak} dias` : "",
-    acwrLine(p.acwr),
-    next ? `Próximo treino: ${next}` : "",
+    p.streak > 0 ? `${c.streak} ${p.streak} ${c.days(p.streak)}` : "",
+    acwrLine(p.acwr, locale),
+    next ? `${c.next} ${next}` : "",
     "",
     APP_URL,
-    `Deixar de receber: ${unsubscribeUrl}`
+    `${c.unsubscribe}: ${unsubscribeUrl}`
   ].filter(Boolean).join("\n");
 
   return { subject, html, text };
@@ -134,9 +213,10 @@ async function unsubscribe(url: URL) {
   if (ok) {
     await rest(`/rest/v1/profiles?id=eq.${uid}`, { method: "PATCH", body: JSON.stringify({ weekly_recap_opt_in: false }) });
   }
-  const msg = ok ? "Já não vais receber o resumo semanal. Podes voltar a ativá-lo no menu da app." : "Este link não é válido.";
+  const locale = normalizeLocale(url.searchParams.get("l"));
+  const msg = ok ? COPY[locale].unsubscribed : COPY[locale].invalidLink;
   return new Response(
-    `<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>AB Fitness</title>
+    `<!doctype html><html lang="${locale}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>AB Fitness</title>
 <body style="margin:0;background:#000;color:#fff;font-family:-apple-system,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px">
 <p style="max-width:360px;font-size:16px;line-height:1.5;text-align:center">${esc(msg)}</p></body></html>`,
     { status: ok ? 200 : 400, headers: { "Content-Type": "text/html; charset=utf-8" } }
@@ -156,8 +236,10 @@ async function sendOne(profile: { id: string; full_name?: string | null }, dryRu
   if (!email) return { id: profile.id, status: "no_email" };
 
   const firstName = String(profile.full_name ?? "").trim().split(/\s+/)[0] ?? "";
-  const unsubscribeUrl = `${SUPABASE_URL}/functions/v1/weekly-recap?unsubscribe=${profile.id}&t=${await hmac(profile.id)}`;
-  const mail = buildEmail(firstName, p, unsubscribeUrl);
+  const locale = normalizeLocale(user?.user_metadata?.locale);
+  // `l` só escolhe a língua da página de confirmação; o token continua a cobrir apenas o id
+  const unsubscribeUrl = `${SUPABASE_URL}/functions/v1/weekly-recap?unsubscribe=${profile.id}&t=${await hmac(profile.id)}&l=${locale}`;
+  const mail = buildEmail(firstName, p, unsubscribeUrl, locale);
   if (dryRun) return { id: profile.id, status: "dry_run", subject: mail.subject, html: mail.html };
 
   const sendRes = await fetch("https://api.resend.com/emails", {
