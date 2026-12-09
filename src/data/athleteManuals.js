@@ -1,7 +1,9 @@
 // Manuais Científicos Personalizados por Objetivo do Usuário • AB Fitness
 // Baseado em evidências de fisiologia esportiva, nutrição e biomecânica
 
-export const ATHLETE_MANUALS = {
+import { localizedTree } from '../i18n/tr.js';
+
+export const ATHLETE_MANUALS = localizedTree('manual:data', {
   // 1. MANUAL DO ATLETA (FUTEBOL & PERFORMANCE ESPORTIVA)
   athlete: {
     id: 'athlete',
@@ -376,4 +378,4 @@ export const ATHLETE_MANUALS = {
       'Consistência acima de intensidade extrema: o melhor treino é aquele que consegues manter durante décadas.'
     ]
   }
-};
+}, ['id', 'icon', 'accent', 'badgeColor']);

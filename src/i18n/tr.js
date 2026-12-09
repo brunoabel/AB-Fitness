@@ -33,3 +33,20 @@ export function localizedMap(prefix, map) {
   }
   return map;
 }
+
+/**
+ * O mesmo para uma árvore de dados (objetos e listas): cada texto vira um getter `<prefix>.<caminho>`,
+ * com o caminho feito das chaves e índices (ex.: `athlete.weeklySplit.0.day`). `skip` lista chaves técnicas.
+ */
+export function localizedTree(prefix, node, skip = [], path = '') {
+  for (const key of Object.keys(node)) {
+    const value = node[key];
+    const p = path ? `${path}.${key}` : key;
+    if (typeof value === 'string') {
+      if (!skip.includes(key)) Object.defineProperty(node, key, { get: lazy(`${prefix}.${p}`, value), enumerable: true, configurable: true });
+    } else if (value && typeof value === 'object') {
+      localizedTree(prefix, value, skip, p);
+    }
+  }
+  return node;
+}

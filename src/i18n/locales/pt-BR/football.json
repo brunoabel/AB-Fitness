@@ -1,0 +1,38 @@
+{
+  "card": {
+    "prevencao": "Prevenção",
+    "prevencaoFutebol": "Prevenção Futebol",
+    "posterioresAdutoresGemeosE": "Posteriores, adutores, panturrilhas e glúteos",
+    "futebol": "Futebol",
+    "semanaDeJogo": "Semana de jogo",
+    "jogoHoje": "Jogo hoje",
+    "jogoAmanha": "Jogo amanhã",
+    "jogoEmDias": "Jogo {{value}}, em {{daysToMatch}} dias",
+    "diasRelativosAoJogo": "Dias relativos ao jogo",
+    "sessaoRegistada": ", sessão registrada",
+    "prevencao15Min": "Prevenção (15 min)",
+    "nordicCopenhagenEGemeos": "Nordic, Copenhagen e panturrilhas. Ideal em MD+2 ou MD-3, 1 a 2 vezes por semana.",
+    "minRpeC0C0": "{{kindLabel}} · {{minutes}} min · RPE {{rpe}}<c0> · {{value}}</c0>",
+    "apagarDe": "Excluir {{kindLabel}} de {{date}}",
+    "guardar": "Salvar",
+    "quando": "Quando",
+    "hoje": "Hoje",
+    "ontem": "Ontem",
+    "minutos": "Minutos",
+    "menos5Minutos": "Menos 5 minutos",
+    "mais5Minutos": "Mais 5 minutos",
+    "esforcoRpe": "Esforço (RPE)",
+    "t1MuitoLeve10": "1 muito leve · 10 máximo",
+    "esforcoDe1A": "Esforço de 1 a 10",
+    "cargaDestaSessaoC0": "Carga desta sessão: <c0>{{value}}</c0> (minutos × RPE). Entra na sua carga semanal e na fadiga das pernas.",
+    "sessao": "Sessão"
+  },
+  "kinds": {
+    "team_training": {
+      "label": "Treino do time"
+    },
+    "match": {
+      "label": "Jogo"
+    }
+  }
+}

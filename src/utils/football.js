@@ -22,10 +22,10 @@ export const FOOTBALL_POSITIONS = localized('onboarding:footballPositions', [
   { id: 'fwd', label: 'Avançado' }
 ]);
 
-export const SESSION_KINDS = [
+export const SESSION_KINDS = localized('football:kinds', [
   { id: 'team_training', label: 'Treino de equipa', defaultMinutes: 75, defaultRpe: 6 },
   { id: 'match', label: 'Jogo', defaultMinutes: 90, defaultRpe: 8 }
-];
+]);
 
 /** Regiões musculares carregadas pelo futebol (sprints, mudanças de direção, remates). */
 export const FOOTBALL_FATIGUE_TARGETS = [

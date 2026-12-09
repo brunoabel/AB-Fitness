@@ -1,0 +1,385 @@
+{
+  "data": {
+    "athlete": {
+      "title": "Manual do Atleta: Futebol & Performance",
+      "tag": "Futebol & Atletas",
+      "subtitle": "Potência, arranque veloz, força unilateral e prevenção de lesões no relvado.",
+      "philosophy": "O atleta de futebol não procura apenas hipertrofia estética; precisa de potência elástica, resistência a impactos, equilíbrio unilateral e aceleração sem perder agilidade.",
+      "weeklySplit": {
+        "0": {
+          "day": "Dias Longe do Jogo (Seg / Ter)",
+          "focus": "Sobrecarga Máxima & Força Unilateral",
+          "detail": "Agachamento Búlgaro, RDL e Supino com halteres. Foco em construir base neuromuscular sólida."
+        },
+        "1": {
+          "day": "Meio de Semana (Qua / Qui)",
+          "focus": "Potência, Core & Prevenção",
+          "detail": "Prancha Copenhaga (blindagem da virilha/adutores), mobilidade 90/90 e fortalecimento dos gémeos."
+        },
+        "2": {
+          "day": "Véspera do Jogo (Matchday -1)",
+          "focus": "Ativação & Prontidão Neural",
+          "detail": "Apenas mobilidade ativa e pliometria leve. ZERO séries até à falha para não acumular fadiga."
+        },
+        "3": {
+          "day": "Pós-Jogo (Matchday +1)",
+          "focus": "Regeneração Muscular",
+          "detail": "Caminhada leve, hidratação profunda, pernas elevadas e libertação miofascial suave."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "Manutenção alta ou ligeiro excedente calórico (+200 a +300 kcal) nos dias de jogo e treinos intensos.",
+        "protein": "1,8 g a 2,0 g por kg de peso corporal (ex.: 70 kg = 126 g a 140 g de proteína/dia).",
+        "carbs": "Combustível essencial: 6 g a 8 g/kg em dias de jogo para armazenar glicogénio hepático e muscular.",
+        "hydration": "3 a 4 litros de água com adição de eletrólitos (sódio e magnésio) antes e no intervalo dos jogos para blindar contra cãibras.",
+        "matchMeal": "Refeição pré-jogo 3 horas antes: hidratos de carbono de digestão média (arroz, batata ou aveia) + proteína magra (frango ou ovos). Pouca gordura."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Prevenção de Distensão nos Isquiotibiais (Posteriores)",
+          "solution": "RDL e flexões excêntricas lentas (3 s). O posterior precisa de ser forte enquanto está esticado."
+        },
+        "1": {
+          "name": "Blindagem do Joelho & Ligamento Cruzado Anterior (LCA)",
+          "solution": "Agachamento Búlgaro para equilibrar a força entre quadríceps e posteriores, eliminando valgo dinâmico."
+        },
+        "2": {
+          "name": "Prevenção de Pubalgia & Dores na Virilha",
+          "solution": "Prancha Copenhaga 2 a 3 vezes por semana para fortalecer os adutores contra mudanças bruscas de direção."
+        },
+        "3": {
+          "name": "Rigidez Elástica do Tornozelo & Gémeos",
+          "solution": "Elevação de gémeos em pé no degrau com pausa de 1 segundo no topo para absorver impactos de saltos e arranques."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "Sono de 8 a 9 horas: a hormona GH e a regeneração das microlesões do jogo acontecem no sono profundo.",
+        "1": "Imersão em água fria ou banho com contraste após jogos intensos para atenuar a inflamação tecidual aguda.",
+        "2": "Mobilidade diária de tornozelo e anca para evitar sobrecarga compensatória na coluna lombar."
+      }
+    },
+    "hypertrophy": {
+      "title": "Manual de Ganho de Peso & Hipertrofia",
+      "tag": "Ganhar Peso & Volume",
+      "subtitle": "Construção muscular densa, progressão de sobrecarga e excedente calórico limpo.",
+      "philosophy": "Para construir massa muscular magra e ganhar peso de verdade, é obrigatório fornecer dois estímulos: sobrecarga progressiva mecânica e excedente energético com proteína suficiente.",
+      "weeklySplit": {
+        "0": {
+          "day": "Volume Semanal Ótimo",
+          "focus": "12 a 20 séries por grupo muscular/semana",
+          "detail": "Distribuídas em 2 estímulos semanais para manter a síntese proteica continuamente elevada."
+        },
+        "1": {
+          "day": "Intervalo de Repetições Eficaz",
+          "focus": "8 a 12 repetições nos compostos",
+          "detail": "10 a 15 no isolamento e 6 a 10 nos básicos pesados, parando 1 a 3 repetições antes da falha conforme o teu nível."
+        },
+        "2": {
+          "day": "Tempo sob Tensão (TUT)",
+          "focus": "Cadência 2-0-3",
+          "detail": "2 segundos na fase concêntrica, sem pausa no topo, e 3 segundos a resistir à descida excêntrica."
+        },
+        "3": {
+          "day": "Descanso entre Séries",
+          "focus": "75 a 150 segundos",
+          "detail": "120 s nos compostos, 75 s no isolamento e 150 s nos básicos pesados. Descansar pouco demais reduz a carga utilizável."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "Excedente Calórico Limpo: consome +300 a +500 kcal acima do teu gasto energético diário.",
+        "protein": "2,0 g a 2,2 g por kg de peso corporal para máxima sinalização da via anabólica mTOR.",
+        "carbs": "Abundantes (4 g a 6 g/kg): repõem o glicogénio muscular, dão energia para treinar pesado e evitam o catabolismo.",
+        "hydration": "35 a 45 ml de água por kg de peso corporal ao dia. Músculos bem hidratados têm maior volume celular.",
+        "creatine": "3 g a 5 g de Creatina Monohidratada todos os dias (incluindo nos dias de descanso) para saturar as reservas de fosfocreatina."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Sobrecarga de Peso sem Perder a Postura",
+          "solution": "Adiciona 1 kg ou 2 kg apenas quando conseguires fazer todas as séries no topo do intervalo de repetições (ex.: 3x12)."
+        },
+        "1": {
+          "name": "Amplitude Articular Completa",
+          "solution": "Treinar em encurtamento parcial desenvolve menos massa muscular e gera desequilíbrios tendíneos."
+        },
+        "2": {
+          "name": "Aquecimento Específico com Carga Progressiva",
+          "solution": "Faz 2 séries de aquecimento com 50% e 70% do peso de trabalho antes da primeira série pesada do dia."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "Sono inegociável de 8 horas: sem descanso adequado, o cortisol sobe e bloqueia o anabolismo muscular.",
+        "1": "Refeição noturna com proteína de absorção gradual (ovos, queijo fresco ou iogurte natural) para sustentar a síntese noturna.",
+        "2": "Deload na 5.ª semana de cada mesociclo: menos carga e mais repetições de reserva para recuperar articulações e tendões."
+      }
+    },
+    "fat_loss": {
+      "title": "Manual de Emagrecimento & Definição",
+      "tag": "Perder Peso & Queimar Gordura",
+      "subtitle": "Preservação da massa magra em défice calórico, queima de gordura e definição.",
+      "philosophy": "O maior erro de quem quer perder peso é fazer treinos leves com muitas repetições. Tens de treinar pesado para sinalizar ao corpo que os músculos são fundamentais, forçando o organismo a oxidar gordura como fonte de energia.",
+      "weeklySplit": {
+        "0": {
+          "day": "Musculação com Carga Alta",
+          "focus": "Manter a força nos exercícios básicos",
+          "detail": "Supino, Agachamento, Puxadas e RDL com 8 a 12 repetições (6 a 10 nos básicos pesados). O músculo preservado mantém o metabolismo acelerado."
+        },
+        "1": {
+          "day": "Intervalos Moderados",
+          "focus": "60 a 120 segundos de descanso",
+          "detail": "Mantém a densidade do treino e estimula um maior gasto energético intra e pós-treino (efeito EPOC)."
+        },
+        "2": {
+          "day": "Cardio Estratégico (LISS)",
+          "focus": "20 a 30 min de caminhada inclinada",
+          "detail": "Realizado após o treino de força ou em horário oposto para aumentar o gasto calórico sem cansar as articulações."
+        },
+        "3": {
+          "day": "Passos Diários (NEAT)",
+          "focus": "Meta de 8.000 a 10.000 passos/dia",
+          "detail": "O gasto energético da atividade espontânea (andar mais) é mais determinante para emagrecer do que o próprio treino."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "Défice Calórico Moderado: -400 a -500 kcal do gasto diário (perda segura de 0,5 kg a 0,8 kg de gordura por semana).",
+        "protein": "Alta: 2,2 g a 2,4 g por kg de peso corporal. A proteína dá muita saciedade e tem um efeito térmico digestivo elevado.",
+        "fiber": "Mínimo de 30 g a 40 g de fibra por dia (vegetais verdes, maçã, aveia, sementes) para saciedade gástrica.",
+        "hydration": "40 a 50 ml de água por kg de peso corporal ao dia. Frequentemente o cérebro confunde desidratação leve com fome.",
+        "caution": "Evita calorias líquidas (refrigerantes, sumos adoçados, bebidas energéticas carregadas de açúcar)."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Não Saltes as Refeições Pré-Treino",
+          "solution": "Come uma pequena porção de hidratos fáceis (ex.: 1 banana ou 30 g de aveia) 45 min antes para não te sentires mal."
+        },
+        "1": {
+          "name": "Não Treines em Jejum Extremo se Fores Puxar Pesado",
+          "solution": "Glicemia baixa reduz o rendimento de força e pode causar tonturas no agachamento."
+        },
+        "2": {
+          "name": "Ajuste de Cargas em Dias de Cansaço",
+          "solution": "Se estiveres num défice agressivo, mantém a técnica impecável e usa repetições na reserva (RIR 2)."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "Dormir 7 a 8 horas com o quarto escuro: a privação de sono eleva a hormona grelina (fome) e reduz a leptina (saciedade).",
+        "1": "Refeições com grande volume de folhas e legumes cozidos para preencher o estômago sem calorias extras.",
+        "2": "Gestão do stress para evitar picos crónicos de cortisol que aumentam a retenção de líquidos."
+      }
+    },
+    "conditioning": {
+      "title": "Manual de Condicionamento",
+      "tag": "Fôlego & Resistência",
+      "subtitle": "Treino denso, pausas curtas e capacidade de repetir esforços sem perder técnica.",
+      "philosophy": "Condicionamento é conseguir fazer mais trabalho no mesmo tempo e recuperar depressa entre esforços. Por isso o plano usa mais repetições e pausas curtas, sem abdicar da técnica nem da carga.",
+      "weeklySplit": {
+        "0": {
+          "day": "Repetições por série",
+          "focus": "10 a 15 nos compostos",
+          "detail": "12 a 20 no isolamento e 8 a 12 nos básicos pesados."
+        },
+        "1": {
+          "day": "Pausas curtas",
+          "focus": "45 a 90 segundos",
+          "detail": "75 s nos compostos, 45 s no isolamento e 90 s nos básicos: a densidade é o estímulo."
+        },
+        "2": {
+          "day": "Corrida e cardio",
+          "focus": "Zona 2 nos dias leves",
+          "detail": "Ritmo em que consegues falar. Constrói a base aeróbia sem roubar recuperação à musculação."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "Manutenção: o objetivo é rendimento, não mudar o peso.",
+        "protein": "1,6 g a 2,0 g por kg de peso corporal para recuperar entre sessões densas.",
+        "carbs": "Moderados a altos nos dias de treino (3 g a 5 g/kg): são o combustível dos esforços repetidos.",
+        "hydration": "35 a 45 ml de água por kg de peso corporal ao dia, mais nos dias de calor ou de corrida."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Técnica antes da velocidade",
+          "solution": "Com pausas curtas a fadiga chega cedo: se a técnica falhar, para a série antes do fim."
+        },
+        "1": {
+          "name": "Progressão de volume gradual",
+          "solution": "A app vigia a carga semanal (ACWR): evita saltos grandes de uma semana para a outra."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "Sono de 7 a 9 horas: é quando o corpo consolida a adaptação aeróbia e muscular.",
+        "1": "Um dia leve ou de descanso entre sessões densas da mesma zona do corpo."
+      }
+    },
+    "strength": {
+      "title": "Manual de Força Pura & Cargas Pesadas",
+      "tag": "Força & Cargas Pesadas",
+      "subtitle": "Eficiência neural, recrutamento motor de alto limiar e progressão em multiarticulares.",
+      "philosophy": "A força máxima depende da coordenação neuromuscular, do recrutamento síncrono de unidades motoras e de uma rigidez articular estável sob cargas desafiantes.",
+      "weeklySplit": {
+        "0": {
+          "day": "Exercícios Compostos Principais",
+          "focus": "5 a 8 repetições nos básicos",
+          "detail": "Foco total no Supino, Agachamento, RDL/Terra e Puxadas pesadas com amplitude rigorosa."
+        },
+        "1": {
+          "day": "Descanso Longo entre Séries",
+          "focus": "Até 3 minutos de pausa",
+          "detail": "Tempo biológico necessário para repor 98% das reservas intracelulares de fosfocreatina (PCr)."
+        },
+        "2": {
+          "day": "Controlo de RPE / RIR",
+          "focus": "1 a 3 repetições de reserva",
+          "detail": "Nunca treines até à falha concêntrica absoluta em todas as séries; preserva o sistema nervoso central."
+        },
+        "3": {
+          "day": "Acessórios de Suporte",
+          "focus": "10 a 15 reps nos isolados",
+          "detail": "Tríceps, coifa dos rotadores, gémeos e abdómen para blindar os pontos de vulnerabilidade mecânica."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "Calorias em manutenção ou ligeiro excedente (+200 kcal) para manter o sistema nervoso e os tecidos conjuntivos nutridos.",
+        "protein": "1,8 g a 2,0 g/kg distribuídos ao longo do dia.",
+        "hydration": "3 a 4 litros diários para garantir a hidratação dos discos intervertebrais e cartilagens.",
+        "sodium": "Ingestão equilibrada de sal de cozinha nos alimentos; o sódio é cofator chave para a condução do impulso nervoso nas sinapses."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Manobra de Valsalva & Bracing Abdominal",
+          "solution": "Inspira expandindo o abdómen a 360° e trava a pressão intra-abdominal antes de iniciar a descida."
+        },
+        "1": {
+          "name": "Trajetória Impecável da Barra / Halteres",
+          "solution": "Manter a carga alinhada ao centro de gravidade das articulações envolvidas reduz torque lesivo."
+        },
+        "2": {
+          "name": "Aquecimento Piramidal",
+          "solution": "Progressão gradual de cargas (barra vazia -> 50% -> 70% -> 85% -> carga de trabalho do dia)."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "Descanso de 48h a 72h entre sessões pesadas que recrutam o mesmo grupo muscular.",
+        "1": "Suplementação de ómega-3 e colagénio para apoiar a saúde das cartilagens e tendões sobrecarregados.",
+        "2": "Libertação miofascial com rolo nas bandas iliotibiais e dorsais."
+      }
+    },
+    "health": {
+      "title": "Manual de Saúde, Postura & Longevidade",
+      "tag": "Saúde & Longevidade",
+      "subtitle": "Fortalecimento articular, equilíbrio da cadeia posterior, flexibilidade e vitalidade.",
+      "philosophy": "A musculação é o remédio mais potente contra o envelhecimento precoce, sarcopenia e dores posturais. O foco é equilíbrio biomecânico, mobilidade e independência física para a vida toda.",
+      "weeklySplit": {
+        "0": {
+          "day": "Treino de Força Funcional",
+          "focus": "10 a 15 repetições controladas",
+          "detail": "Estímulo articular seguro sem sobrecarga compressiva excessiva na coluna vertebral."
+        },
+        "1": {
+          "day": "Ênfase em Cadeia Posterior",
+          "focus": "Puxadas, Remadas e Glúteos",
+          "detail": "Combate os efeitos da vida sentada e do uso constante do telemóvel, realinhando omoplatas e pescoço."
+        },
+        "2": {
+          "day": "Mobilidade & Flexibilidade",
+          "focus": "10 min diários de mobilidade",
+          "detail": "Cápsula da anca (90/90), dorsiflexão do tornozelo e rotação torácica para aliviar a lombar."
+        },
+        "3": {
+          "day": "Estabilidade do Core",
+          "focus": "Pranchas estáticas e Dead Bug",
+          "detail": "Fortalece o transverso abdominal como uma cinta natural de proteção das vértebras."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "Alimentação baseada em comida de verdade e densidade de micronutrientes.",
+        "protein": "1,6 g a 1,8 g por kg de peso corporal para combater a perda de massa muscular ao longo dos anos.",
+        "antiInflammatory": "Rica em azeite virgem extra, peixe, frutos vermelhos, frutos secos e curcuma.",
+        "hydration": "35 ml por kg de peso corporal ao dia para lubrificação das cápsulas sinoviais e funcionamento renal."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Zero Treino com Dor Articular Aguda",
+          "solution": "Dor no músculo é bem-vinda; dor pontual na articulação ou tendão é sinal para ajustar a amplitude."
+        },
+        "1": {
+          "name": "Respiração Rítmica Fluida",
+          "solution": "Nunca prendas a respiração se tiveres historial de tensão arterial alta; expira no esforço."
+        },
+        "2": {
+          "name": "Postura Neutra em Todos os Movimentos",
+          "solution": "Olhar à frente, queixo recolhido e peito aberto durante todo o exercício."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "Caminhadas ao ar livre sob a luz da manhã para regular o ciclo circadiano e a vitamina D.",
+        "1": "Alongamentos leves antes de dormir para aliviar a tensão da fáscia muscular.",
+        "2": "Consistência acima de intensidade extrema: o melhor treino é aquele que consegues manter durante décadas."
+      }
+    }
+  },
+  "modal": {
+    "hipertrofia": "Hipertrofia",
+    "forca": "Força",
+    "cargasMaximas": "Cargas máximas",
+    "recomposicao": "Recomposição",
+    "perderGorduraManterMusculo": "Perder gordura, manter músculo",
+    "condicionamento": "Condicionamento",
+    "folegoEResistencia": "Fôlego e resistência",
+    "modoFutebol": "Modo Futebol",
+    "manuaisDoAtleta": "Manuais do atleta",
+    "voltar": "Voltar",
+    "voltarParaAAplicacao": "Voltar para a aplicação",
+    "de": "{{value}} de {{length}}",
+    "verTodosOsManuais": "Ver Todos os Manuais",
+    "indice": "Índice ({{length}})",
+    "fechar": "Fechar",
+    "manualAnterior": "Manual Anterior",
+    "oTeuObjetivo": "O teu objetivo",
+    "proximoManual": "Próximo Manual",
+    "filosofia": "Filosofia",
+    "calculadora": "Calculadora",
+    "volumeDivisao": "Volume & Divisão",
+    "nutricao": "Nutrição",
+    "prevencaoDeLesoes": "Prevenção de Lesões",
+    "dicaDeslizeParaA": "Dica: desliza para a esquerda ou para a direita para mudar de manual",
+    "calculadoraPersonalizadaDeMetas": "Calculadora Personalizada de Metas",
+    "peso": "Peso:",
+    "kg": "kg",
+    "proteinaRecomendada": "Proteína Recomendada",
+    "gDia": "g/dia",
+    "paraReconstrucaoMuscular": "Para reconstrução muscular",
+    "hidratacaoMinima": "Hidratação Mínima",
+    "lDia": "L/dia",
+    "aguaParaCelulasE": "Água para células e tendões",
+    "comoOTeuPlano": "Como o teu plano treina",
+    "aRepeticoesPausaS": "{{min}} a {{max}} repetições · pausa {{rest}} s",
+    "reservaESeries": "Reserva e séries",
+    "repsDeReservaSeries": "{{value}} reps de reserva · {{sets}} séries nos pesados",
+    "mesociclo": "Mesociclo",
+    "t4SemanasASubir": "4 semanas a subir, a 5.ª de deload",
+    "valoresParaONivel": "Valores para o nível {{value}}, os mesmos que o gerador usa no teu plano.",
+    "diretrizesDeVolumeCarga": "Diretrizes de Volume & Carga",
+    "planoNutricionalHidratacao": "Plano Nutricional & Hidratação",
+    "energiaCalorias": "Energia & Calorias:",
+    "proteinasAminoacidos": "Proteínas & Aminoácidos:",
+    "hidratosDeCarbonoGlicogenio": "Hidratos de Carbono & Glicogénio:",
+    "refeicaoPrePartidaMatchday": "Refeição Pré-Partida (Matchday):",
+    "prevencaoDeLesoesBlindagem": "Prevenção de Lesões & Blindagem Articular",
+    "regeneracaoSono": "Regeneração & Sono",
+    "manualAnterior2": "Manual anterior",
+    "anterior": "Anterior",
+    "mudasOObjetivoEm": "Mudas o objetivo em Ajustar plano",
+    "proximoManual2": "Próximo manual",
+    "proximo": "Próximo",
+    "indiceDeManuaisDo": "Índice de Manuais do Atleta",
+    "indiceDeManuaisDo2": "Índice de Manuais do Atleta ({{length}})",
+    "fecharIndice": "Fechar índice",
+    "meuPerfil": "O meu perfil",
+    "massaMuscular": "Massa muscular",
+    "futebol": "Futebol",
+    "futebolEAltaPerformance": "Futebol e alta performance",
+    "pesados": "Pesados",
+    "principais": "Principais",
+    "detalhe": "Detalhe",
+    "intervalo": "{{min}} a {{max}}"
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "modal": {
+    "hipertrofia": "Hypertrophy",
+    "forca": "Strength",
+    "cargasMaximas": "Max loads",
+    "recomposicao": "Recomposition",
+    "perderGorduraManterMusculo": "Lose fat, keep muscle",
+    "condicionamento": "Conditioning",
+    "folegoEResistencia": "Stamina and endurance",
+    "modoFutebol": "Football Mode",
+    "manuaisDoAtleta": "Athlete manuals",
+    "voltar": "Back",
+    "voltarParaAAplicacao": "Back to the app",
+    "de": "{{value}} of {{length}}",
+    "verTodosOsManuais": "See All Manuals",
+    "indice": "Index ({{length}})",
+    "fechar": "Close",
+    "manualAnterior": "Previous Manual",
+    "oTeuObjetivo": "Your goal",
+    "proximoManual": "Next Manual",
+    "filosofia": "Philosophy",
+    "calculadora": "Calculator",
+    "volumeDivisao": "Volume & Split",
+    "nutricao": "Nutrition",
+    "prevencaoDeLesoes": "Injury Prevention",
+    "dicaDeslizeParaA": "Tip: swipe left or right to switch manuals",
+    "calculadoraPersonalizadaDeMetas": "Personal Goal Calculator",
+    "peso": "Weight:",
+    "kg": "kg",
+    "proteinaRecomendada": "Recommended Protein",
+    "gDia": "g/day",
+    "paraReconstrucaoMuscular": "For muscle repair",
+    "hidratacaoMinima": "Minimum Hydration",
+    "lDia": "L/day",
+    "aguaParaCelulasE": "Water for cells and tendons",
+    "comoOTeuPlano": "How your plan trains",
+    "aRepeticoesPausaS": "{{min}} to {{max}} reps · {{rest}} s rest",
+    "reservaESeries": "Reserve and sets",
+    "repsDeReservaSeries": "{{value}} reps in reserve · {{sets}} sets on heavy lifts",
+    "mesociclo": "Mesocycle",
+    "t4SemanasASubir": "4 weeks building, the 5th a deload",
+    "valoresParaONivel": "Values for the {{value}} level, the same ones the generator uses in your plan.",
+    "diretrizesDeVolumeCarga": "Volume & Load Guidelines",
+    "planoNutricionalHidratacao": "Nutrition & Hydration Plan",
+    "energiaCalorias": "Energy & Calories:",
+    "proteinasAminoacidos": "Protein & Amino Acids:",
+    "hidratosDeCarbonoGlicogenio": "Carbs & Glycogen:",
+    "refeicaoPrePartidaMatchday": "Pre-Match Meal (Matchday):",
+    "prevencaoDeLesoesBlindagem": "Injury Prevention & Joint Armor",
+    "regeneracaoSono": "Recovery & Sleep",
+    "manualAnterior2": "Previous manual",
+    "anterior": "Previous",
+    "mudasOObjetivoEm": "Change your goal in Adjust plan",
+    "proximoManual2": "Next manual",
+    "proximo": "Next",
+    "indiceDeManuaisDo": "Athlete Manuals Index",
+    "indiceDeManuaisDo2": "Athlete Manuals Index ({{length}})",
+    "fecharIndice": "Close index",
+    "meuPerfil": "My profile",
+    "massaMuscular": "Muscle mass",
+    "futebol": "Football",
+    "futebolEAltaPerformance": "Football and high performance",
+    "pesados": "Heavy",
+    "principais": "Main",
+    "detalhe": "Detail",
+    "intervalo": "{{min}} to {{max}}"
+  },
+  "data": {
+    "athlete": {
+      "title": "Athlete Manual: Football & Performance",
+      "tag": "Football & Athletes",
+      "subtitle": "Power, explosive acceleration, single-leg strength and injury prevention on the pitch.",
+      "philosophy": "A football player isn't chasing cosmetic hypertrophy alone; they need elastic power, impact resistance, single-leg balance and acceleration without losing agility.",
+      "weeklySplit": {
+        "0": {
+          "day": "Days Far From the Match (Mon / Tue)",
+          "focus": "Maximum Overload & Single-Leg Strength",
+          "detail": "Bulgarian Split Squat, RDL and Dumbbell Bench Press. Focus on building a solid neuromuscular base."
+        },
+        "1": {
+          "day": "Midweek (Wed / Thu)",
+          "focus": "Power, Core & Prevention",
+          "detail": "Copenhagen Plank (groin/adductor armor), 90/90 mobility and calf strengthening."
+        },
+        "2": {
+          "day": "Day Before the Match (Matchday -1)",
+          "focus": "Activation & Neural Readiness",
+          "detail": "Only active mobility and light plyometrics. ZERO sets to failure so fatigue doesn't build up."
+        },
+        "3": {
+          "day": "Post-Match (Matchday +1)",
+          "focus": "Muscle Regeneration",
+          "detail": "Light walking, deep hydration, legs elevated and gentle myofascial release."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "High maintenance or a slight surplus (+200 to +300 kcal) on match days and intense training days.",
+        "protein": "1.8 g to 2.0 g per kg of bodyweight (e.g. 70 kg = 126 g to 140 g of protein/day).",
+        "carbs": "Essential fuel: 6 g to 8 g/kg on match days to store liver and muscle glycogen.",
+        "hydration": "3 to 4 liters of water with added electrolytes (sodium and magnesium) before and at half-time to guard against cramps.",
+        "matchMeal": "Pre-match meal 3 hours before: medium-digesting carbs (rice, potato or oats) + lean protein (chicken or eggs). Low fat."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Hamstring Strain Prevention",
+          "solution": "RDL and slow eccentric curls (3 s). The hamstrings need to be strong while stretched."
+        },
+        "1": {
+          "name": "Knee & ACL Armor",
+          "solution": "Bulgarian Split Squat to balance strength between quads and hamstrings, eliminating dynamic valgus."
+        },
+        "2": {
+          "name": "Preventing Groin Pain & Pubalgia",
+          "solution": "Copenhagen Plank 2 to 3 times a week to strengthen the adductors against sharp changes of direction."
+        },
+        "3": {
+          "name": "Elastic Stiffness of the Ankle & Calves",
+          "solution": "Standing calf raise on a step with a 1-second pause at the top to absorb the impact of jumps and sprints."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "8 to 9 hours of sleep: growth hormone and the repair of match micro-injuries happen in deep sleep.",
+        "1": "Cold-water immersion or contrast showers after intense matches to ease acute tissue inflammation.",
+        "2": "Daily ankle and hip mobility to avoid compensatory overload on the lower back."
+      }
+    },
+    "hypertrophy": {
+      "title": "Weight Gain & Hypertrophy Manual",
+      "tag": "Gain Weight & Size",
+      "subtitle": "Dense muscle building, progressive overload and a clean calorie surplus.",
+      "philosophy": "To build lean muscle and truly gain weight you need two stimuli: progressive mechanical overload and an energy surplus with enough protein.",
+      "weeklySplit": {
+        "0": {
+          "day": "Optimal Weekly Volume",
+          "focus": "12 to 20 sets per muscle group/week",
+          "detail": "Spread across 2 weekly sessions to keep protein synthesis continuously elevated."
+        },
+        "1": {
+          "day": "Effective Rep Range",
+          "focus": "8 to 12 reps on compounds",
+          "detail": "10 to 15 on isolation and 6 to 10 on heavy staples, stopping 1 to 3 reps short of failure depending on your level."
+        },
+        "2": {
+          "day": "Time Under Tension (TUT)",
+          "focus": "2-0-3 tempo",
+          "detail": "2 seconds on the concentric phase, no pause at the top, and 3 seconds resisting the eccentric descent."
+        },
+        "3": {
+          "day": "Rest Between Sets",
+          "focus": "75 to 150 seconds",
+          "detail": "120 s on compounds, 75 s on isolation and 150 s on heavy staples. Resting too little reduces the load you can use."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "Clean Calorie Surplus: eat +300 to +500 kcal above your daily energy expenditure.",
+        "protein": "2.0 g to 2.2 g per kg of bodyweight for maximum signaling of the anabolic mTOR pathway.",
+        "carbs": "Plenty (4 g to 6 g/kg): they refill muscle glycogen, fuel heavy training and prevent catabolism.",
+        "hydration": "35 to 45 ml of water per kg of bodyweight per day. Well-hydrated muscles have greater cell volume.",
+        "creatine": "3 g to 5 g of Creatine Monohydrate every day (rest days included) to saturate phosphocreatine stores."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Add Load Without Losing Form",
+          "solution": "Add 1 kg or 2 kg only when you can complete every set at the top of the rep range (e.g. 3x12)."
+        },
+        "1": {
+          "name": "Full Range of Motion",
+          "solution": "Training with partial range builds less muscle and creates tendon imbalances."
+        },
+        "2": {
+          "name": "Specific Warm-Up with Progressive Load",
+          "solution": "Do 2 warm-up sets at 50% and 70% of your working weight before the first heavy set of the day."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "Non-negotiable 8 hours of sleep: without proper rest, cortisol rises and blocks muscle anabolism.",
+        "1": "An evening meal with slow-digesting protein (eggs, cottage cheese or plain yogurt) to support overnight synthesis.",
+        "2": "Deload in week 5 of each mesocycle: less load and more reps in reserve to let joints and tendons recover."
+      }
+    },
+    "fat_loss": {
+      "title": "Weight Loss & Definition Manual",
+      "tag": "Lose Weight & Burn Fat",
+      "subtitle": "Preserving lean mass in a calorie deficit, burning fat and getting defined.",
+      "philosophy": "The biggest mistake people make when trying to lose weight is training light with lots of reps. You need to train heavy to tell your body your muscles matter, forcing it to burn fat for energy.",
+      "weeklySplit": {
+        "0": {
+          "day": "Heavy Strength Training",
+          "focus": "Keep your strength on the staple lifts",
+          "detail": "Bench Press, Squat, Pulldowns and RDL for 8 to 12 reps (6 to 10 on heavy staples). Preserved muscle keeps your metabolism high."
+        },
+        "1": {
+          "day": "Moderate Rest",
+          "focus": "60 to 120 seconds of rest",
+          "detail": "Keeps the session dense and drives higher energy expenditure during and after training (EPOC effect)."
+        },
+        "2": {
+          "day": "Strategic Cardio (LISS)",
+          "focus": "20 to 30 min of incline walking",
+          "detail": "Done after strength training or at the opposite time of day to burn more calories without taxing the joints."
+        },
+        "3": {
+          "day": "Daily Steps (NEAT)",
+          "focus": "Goal of 8,000 to 10,000 steps/day",
+          "detail": "The energy spent on everyday activity (walking more) matters more for weight loss than the workout itself."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "Moderate Calorie Deficit: -400 to -500 kcal from daily expenditure (a safe loss of 0.5 kg to 0.8 kg of fat per week).",
+        "protein": "High: 2.2 g to 2.4 g per kg of bodyweight. Protein is very filling and has a high thermic effect.",
+        "fiber": "At least 30 g to 40 g of fiber a day (green vegetables, apples, oats, seeds) to stay full.",
+        "hydration": "40 to 50 ml of water per kg of bodyweight per day. The brain often mistakes mild dehydration for hunger.",
+        "caution": "Avoid liquid calories (regular soda, sweetened juices, sugar-loaded energy drinks)."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Don't Skip Pre-Workout Meals",
+          "solution": "Have a small serving of easy carbs (e.g. 1 banana or 30 g of oats) 45 min before so you don't feel unwell."
+        },
+        "1": {
+          "name": "Don't Train Fully Fasted if You're Lifting Heavy",
+          "solution": "Low blood sugar cuts strength output and can cause dizziness during squats."
+        },
+        "2": {
+          "name": "Adjust Loads on Tired Days",
+          "solution": "If you're in an aggressive deficit, keep technique spotless and leave reps in reserve (RIR 2)."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "Sleep 7 to 8 hours in a dark room: sleep deprivation raises ghrelin (hunger) and lowers leptin (fullness).",
+        "1": "Meals with plenty of leafy greens and cooked vegetables to fill your stomach without extra calories.",
+        "2": "Manage stress to avoid chronic cortisol spikes that increase water retention."
+      }
+    },
+    "conditioning": {
+      "title": "Conditioning Manual",
+      "tag": "Stamina & Endurance",
+      "subtitle": "Dense training, short rests and the ability to repeat efforts without losing technique.",
+      "philosophy": "Conditioning means doing more work in the same time and recovering quickly between efforts. That's why the plan uses more reps and short rests, without giving up technique or load.",
+      "weeklySplit": {
+        "0": {
+          "day": "Reps per set",
+          "focus": "10 to 15 on compounds",
+          "detail": "12 to 20 on isolation and 8 to 12 on heavy staples."
+        },
+        "1": {
+          "day": "Short rests",
+          "focus": "45 to 90 seconds",
+          "detail": "75 s on compounds, 45 s on isolation and 90 s on staples: density is the stimulus."
+        },
+        "2": {
+          "day": "Running and cardio",
+          "focus": "Zone 2 on easy days",
+          "detail": "A pace at which you can talk. Builds your aerobic base without stealing recovery from lifting."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "Maintenance: the goal is performance, not changing your weight.",
+        "protein": "1.6 g to 2.0 g per kg of bodyweight to recover between dense sessions.",
+        "carbs": "Moderate to high on training days (3 g to 5 g/kg): they fuel repeated efforts.",
+        "hydration": "35 to 45 ml of water per kg of bodyweight per day, more on hot days or running days."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Technique before speed",
+          "solution": "With short rests fatigue arrives early: if your technique breaks down, stop the set before the end."
+        },
+        "1": {
+          "name": "Gradual volume progression",
+          "solution": "The app tracks your weekly load (ACWR): avoid big jumps from one week to the next."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "7 to 9 hours of sleep: that's when your body locks in aerobic and muscular adaptation.",
+        "1": "An easy day or a rest day between dense sessions for the same area of the body."
+      }
+    },
+    "strength": {
+      "title": "Pure Strength & Heavy Loads Manual",
+      "tag": "Strength & Heavy Loads",
+      "subtitle": "Neural efficiency, high-threshold motor recruitment and progression on compound lifts.",
+      "philosophy": "Maximum strength depends on neuromuscular coordination, synchronous motor unit recruitment and stable joint stiffness under challenging loads.",
+      "weeklySplit": {
+        "0": {
+          "day": "Main Compound Lifts",
+          "focus": "5 to 8 reps on the staples",
+          "detail": "Full focus on Bench Press, Squat, RDL/Deadlift and heavy Pulldowns with strict range of motion."
+        },
+        "1": {
+          "day": "Long Rest Between Sets",
+          "focus": "Up to 3 minutes of rest",
+          "detail": "The time your body needs to restore 98% of intracellular phosphocreatine (PCr) stores."
+        },
+        "2": {
+          "day": "RPE / RIR Control",
+          "focus": "1 to 3 reps in reserve",
+          "detail": "Never train to absolute concentric failure on every set; protect your central nervous system."
+        },
+        "3": {
+          "day": "Supporting Accessories",
+          "focus": "10 to 15 reps on isolation",
+          "detail": "Triceps, rotator cuff, calves and abs to armor your mechanical weak points."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "Calories at maintenance or a slight surplus (+200 kcal) to keep the nervous system and connective tissue well fed.",
+        "protein": "1.8 g to 2.0 g/kg spread throughout the day.",
+        "hydration": "3 to 4 liters a day to keep intervertebral discs and cartilage hydrated.",
+        "sodium": "Balanced table-salt intake in your food; sodium is a key cofactor for nerve impulse conduction at the synapses."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Valsalva Maneuver & Abdominal Bracing",
+          "solution": "Breathe in expanding your abdomen 360° and lock in intra-abdominal pressure before starting the descent."
+        },
+        "1": {
+          "name": "Flawless Bar / Dumbbell Path",
+          "solution": "Keeping the load aligned with the center of gravity of the joints involved reduces harmful torque."
+        },
+        "2": {
+          "name": "Pyramid Warm-Up",
+          "solution": "Gradual load progression (empty bar -> 50% -> 70% -> 85% -> working load of the day)."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "48h to 72h of rest between sessions that hit the same muscle group heavy.",
+        "1": "Omega-3 and collagen supplements to support overloaded cartilage and tendons.",
+        "2": "Foam rolling the IT bands and lats."
+      }
+    },
+    "health": {
+      "title": "Health, Posture & Longevity Manual",
+      "tag": "Health & Longevity",
+      "subtitle": "Joint strengthening, posterior chain balance, flexibility and vitality.",
+      "philosophy": "Strength training is the most powerful medicine against premature aging, sarcopenia and postural pain. The focus is biomechanical balance, mobility and physical independence for life.",
+      "weeklySplit": {
+        "0": {
+          "day": "Functional Strength Training",
+          "focus": "10 to 15 controlled reps",
+          "detail": "Safe joint stimulus without excessive compressive load on the spine."
+        },
+        "1": {
+          "day": "Posterior Chain Emphasis",
+          "focus": "Pulldowns, Rows and Glutes",
+          "detail": "Counters the effects of sitting all day and constant phone use, realigning shoulder blades and neck."
+        },
+        "2": {
+          "day": "Mobility & Flexibility",
+          "focus": "10 min of daily mobility",
+          "detail": "Hip capsule (90/90), ankle dorsiflexion and thoracic rotation to relieve the lower back."
+        },
+        "3": {
+          "day": "Core Stability",
+          "focus": "Static planks and Dead Bug",
+          "detail": "Strengthens the transverse abdominis as a natural belt that protects the vertebrae."
+        }
+      },
+      "nutritionStrategy": {
+        "calories": "Eating based on real food and micronutrient density.",
+        "protein": "1.6 g to 1.8 g per kg of bodyweight to fight muscle loss over the years.",
+        "antiInflammatory": "Rich in extra-virgin olive oil, fish, berries, nuts and turmeric.",
+        "hydration": "35 ml per kg of bodyweight per day to lubricate the synovial capsules and support kidney function."
+      },
+      "injuryPrevention": {
+        "0": {
+          "name": "Zero Training Through Acute Joint Pain",
+          "solution": "Muscle soreness is welcome; sharp pain in a joint or tendon is a signal to adjust your range of motion."
+        },
+        "1": {
+          "name": "Smooth, Rhythmic Breathing",
+          "solution": "Never hold your breath if you have a history of high blood pressure; breathe out on the effort."
+        },
+        "2": {
+          "name": "Neutral Posture in Every Movement",
+          "solution": "Eyes forward, chin tucked and chest open throughout the exercise."
+        }
+      },
+      "recoveryRoutine": {
+        "0": "Outdoor walks in the morning light to regulate your circadian rhythm and vitamin D.",
+        "1": "Light stretching before bed to release tension in the muscle fascia.",
+        "2": "Consistency over extreme intensity: the best workout is the one you can keep up for decades."
+      }
+    }
+  }
+}

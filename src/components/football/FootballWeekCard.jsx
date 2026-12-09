@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useMemo, useState } from 'react';
+import { Trans } from 'react-i18next';
 import { AnimatePresence } from 'motion/react';
 import { ShieldPlus, Plus, Trash2, Minus } from 'lucide-react';
 import { useAuth } from '../../context';
@@ -15,11 +16,12 @@ import { pushFootballSession, deleteFootballSessionRemote } from '../../services
 import { WEEKDAY_NAMES } from '../../utils/weekReschedule';
 import { cancelStreakReminders } from '../../platform/nativeNotifications.js';
 import { endStreakLiveActivity } from '../../platform/nativeLiveActivity.js';
+import { tr } from '../../i18n/tr.js';
 
 const Sheet = lazy(() => import('../social/ui').then((m) => ({ default: m.Sheet })));
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0]; // segunda a domingo
-const LETTERS = { 1: 'S', 2: 'T', 3: 'Q', 4: 'Q', 5: 'S', 6: 'S', 0: 'D' };
+const letterOf = (dayId) => tr(`common:weekdaysShort.${dayId}`).charAt(0);
 
 /** Treino de prevenção para futebolistas (15 min, peso corporal): posteriores, adutores, gémeos e glúteos. */
 const PREVENTION = [
@@ -48,10 +50,10 @@ async function buildPreventionWorkout() {
   return {
     id: 'football_prevention',
     dayId: 'football_prevention',
-    name: 'Prevenção',
-    title: 'Prevenção Futebol',
-    focus: 'Posteriores, adutores, gémeos e glúteos',
-    badge: 'Futebol',
+    name: tr('football:card.prevencao'),
+    title: tr('football:card.prevencaoFutebol'),
+    focus: tr('football:card.posterioresAdutoresGemeosE'),
+    badge: tr('football:card.futebol'),
     duration: '15 min',
     isRestDay: false,
     exercises
@@ -131,18 +133,18 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout, now: nowP
   };
 
   const recent = sessions.slice(0, 4);
-  const kindLabel = (k) => SESSION_KINDS.find((x) => x.id === k)?.label || 'Sessão';
+  const kindLabel = (k) => SESSION_KINDS.find((x) => x.id === k)?.label || tr('football:card.sessao');
 
   return (
-    <section aria-label="Semana de jogo" className="rounded-2xl bg-surface-2/70 border border-white/[0.08] p-4 space-y-4">
+    <section aria-label={tr('football:card.semanaDeJogo')} className="rounded-2xl bg-surface-2/70 border border-white/[0.08] p-4 space-y-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-semibold text-white">Semana de jogo</h3>
+        <h3 className="text-sm font-semibold text-white">{tr('football:card.semanaDeJogo')}</h3>
         <span className="text-xs text-zinc-400">
-          {daysToMatch === 0 ? 'Jogo hoje' : daysToMatch === 1 ? 'Jogo amanhã' : `Jogo ${WEEKDAY_NAMES[matchDayId]}, em ${daysToMatch} dias`}
+          {daysToMatch === 0 ? tr('football:card.jogoHoje') : daysToMatch === 1 ? tr('football:card.jogoAmanha') : tr('football:card.jogoEmDias', { value: WEEKDAY_NAMES[matchDayId], daysToMatch: daysToMatch })}
         </span>
       </div>
 
-      <div className="grid grid-cols-7 gap-1" role="list" aria-label="Dias relativos ao jogo">
+      <div className="grid grid-cols-7 gap-1" role="list" aria-label={tr('football:card.diasRelativosAoJogo')}>
         {ORDER.map((dayId) => {
           const label = mdLabel(dayId, matchDayId);
           const isMatch = label === 'MD';
@@ -152,12 +154,12 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout, now: nowP
             <div
               key={dayId}
               role="listitem"
-              aria-label={`${WEEKDAY_NAMES[dayId]}: ${label}${logged ? ', sessão registada' : ''}`}
+              aria-label={`${WEEKDAY_NAMES[dayId]}: ${label}${logged ? tr('football:card.sessaoRegistada') : ''}`}
               className={`relative rounded-xl py-2 flex flex-col items-center gap-0.5 border ${
                 isMatch ? 'bg-primary text-app border-white' : isToday ? 'bg-accent/50 border-accent-hover text-white' : 'border-white/[0.06] text-zinc-400'
               }`}
             >
-              <span className="text-[11px] font-semibold">{LETTERS[dayId]}</span>
+              <span className="text-[11px] font-semibold">{letterOf(dayId)}</span>
               <span className={`text-[10px] font-bold tabular-nums ${isMatch ? 'text-app' : ''}`}>{label}</span>
               {logged && <span className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${isMatch ? 'bg-app' : 'bg-white'}`} aria-hidden />}
             </div>
@@ -187,8 +189,8 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout, now: nowP
       >
         <ShieldPlus className="w-5 h-5 text-white shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="flex-1 min-w-0">
-          <span className="block text-[13px] font-semibold text-white">Prevenção (15 min)</span>
-          <span className="block text-[12px] text-zinc-400">Nordic, Copenhagen e gémeos. Ideal em MD+2 ou MD-3, 1 a 2 vezes por semana.</span>
+          <span className="block text-[13px] font-semibold text-white">{tr('football:card.prevencao15Min')}</span>
+          <span className="block text-[12px] text-zinc-400">{tr('football:card.nordicCopenhagenEGemeos')}</span>
         </span>
       </button>
 
@@ -197,13 +199,12 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout, now: nowP
           {recent.map((s) => (
             <li key={s.id} className="flex items-center justify-between gap-3 py-2">
               <span className="text-[12px] text-zinc-300 tabular-nums">
-                {kindLabel(s.kind)} · {s.minutes} min · RPE {s.rpe}
-                <span className="text-zinc-400"> · {new Date(`${s.date}T12:00:00`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '')}</span>
+                <Trans i18nKey="football:card.minRpeC0C0" values={{ kindLabel: kindLabel(s.kind), minutes: s.minutes, rpe: s.rpe, value: new Date(`${s.date}T12:00:00`).toLocaleDateString(tr('common:localeTag'), { day: 'numeric', month: 'short' }).replace('.', '') }} components={{ c0: <span className="text-zinc-400" /> }} />
               </span>
               <button
                 type="button"
                 onClick={() => remove(s.id)}
-                aria-label={`Apagar ${kindLabel(s.kind)} de ${s.date}`}
+                aria-label={tr('football:card.apagarDe', { kindLabel: kindLabel(s.kind), date: s.date })}
                 className="w-11 h-11 -mr-2 flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -225,13 +226,13 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout, now: nowP
                   onClick={saveLog}
                   className="w-full min-h-[50px] rounded-full bg-primary text-app font-semibold text-sm cursor-pointer active:scale-[0.98] transition-transform"
                 >
-                  Guardar
+                  {tr('football:card.guardar')}
                 </button>
               }
             >
               <div className="space-y-6 pt-2">
-                <div role="radiogroup" aria-label="Quando" className="grid grid-cols-2 gap-2">
-                  {[{ id: 'today', label: 'Hoje' }, { id: 'yesterday', label: 'Ontem' }].map((o) => (
+                <div role="radiogroup" aria-label={tr('football:card.quando')} className="grid grid-cols-2 gap-2">
+                  {[{ id: 'today', label: tr('football:card.hoje') }, { id: 'yesterday', label: tr('football:card.ontem') }].map((o) => (
                     <button
                       key={o.id}
                       type="button"
@@ -248,13 +249,13 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout, now: nowP
                 </div>
 
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Minutos</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">{tr('football:card.minutos')}</p>
                   <div className="flex items-center justify-between gap-3">
-                    <button type="button" aria-label="Menos 5 minutos" onClick={() => setMinutes((m) => Math.max(5, m - 5))} className="w-12 h-12 rounded-full bg-white/[0.06] text-white flex items-center justify-center cursor-pointer">
+                    <button type="button" aria-label={tr('football:card.menos5Minutos')} onClick={() => setMinutes((m) => Math.max(5, m - 5))} className="w-12 h-12 rounded-full bg-white/[0.06] text-white flex items-center justify-center cursor-pointer">
                       <Minus className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <span className="font-display text-4xl font-bold text-white tabular-nums">{minutes}</span>
-                    <button type="button" aria-label="Mais 5 minutos" onClick={() => setMinutes((m) => Math.min(180, m + 5))} className="w-12 h-12 rounded-full bg-white/[0.06] text-white flex items-center justify-center cursor-pointer">
+                    <button type="button" aria-label={tr('football:card.mais5Minutos')} onClick={() => setMinutes((m) => Math.min(180, m + 5))} className="w-12 h-12 rounded-full bg-white/[0.06] text-white flex items-center justify-center cursor-pointer">
                       <Plus className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
@@ -262,10 +263,10 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout, now: nowP
 
                 <div className="space-y-2">
                   <div className="flex items-baseline justify-between">
-                    <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Esforço (RPE)</p>
-                    <span className="text-[12px] text-zinc-400">1 muito leve · 10 máximo</span>
+                    <p className="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">{tr('football:card.esforcoRpe')}</p>
+                    <span className="text-[12px] text-zinc-400">{tr('football:card.t1MuitoLeve10')}</span>
                   </div>
-                  <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label="Esforço de 1 a 10">
+                  <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={tr('football:card.esforcoDe1A')}>
                     {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
                       <button
                         key={n}
@@ -287,8 +288,7 @@ export default function FootballWeekCard({ matchDayId, onStartWorkout, now: nowP
                 </div>
 
                 <p className="text-[12px] text-zinc-400 leading-relaxed">
-                  Carga desta sessão: <strong className="text-white tabular-nums">{minutes * rpe}</strong> (minutos × RPE). Entra na tua carga semanal e na
-                  fadiga das pernas.
+                  <Trans i18nKey="football:card.cargaDestaSessaoC0" values={{ value: minutes * rpe }} components={{ c0: <strong className="text-white tabular-nums" /> }} />
                 </p>
               </div>
             </Sheet>

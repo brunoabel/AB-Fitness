@@ -1,0 +1,38 @@
+{
+  "card": {
+    "prevencao": "Prevention",
+    "prevencaoFutebol": "Football Prevention",
+    "posterioresAdutoresGemeosE": "Hamstrings, adductors, calves and glutes",
+    "futebol": "Football",
+    "semanaDeJogo": "Match week",
+    "jogoHoje": "Match today",
+    "jogoAmanha": "Match tomorrow",
+    "jogoEmDias": "Match on {{value}}, in {{daysToMatch}} days",
+    "diasRelativosAoJogo": "Days relative to the match",
+    "sessaoRegistada": ", session logged",
+    "prevencao15Min": "Prevention (15 min)",
+    "nordicCopenhagenEGemeos": "Nordic, Copenhagen and calves. Best on MD+2 or MD-3, 1 to 2 times a week.",
+    "minRpeC0C0": "{{kindLabel}} · {{minutes}} min · RPE {{rpe}}<c0> · {{value}}</c0>",
+    "apagarDe": "Delete {{kindLabel}} from {{date}}",
+    "guardar": "Save",
+    "quando": "When",
+    "hoje": "Today",
+    "ontem": "Yesterday",
+    "minutos": "Minutes",
+    "menos5Minutos": "5 minutes less",
+    "mais5Minutos": "5 minutes more",
+    "esforcoRpe": "Effort (RPE)",
+    "t1MuitoLeve10": "1 very easy · 10 max",
+    "esforcoDe1A": "Effort from 1 to 10",
+    "cargaDestaSessaoC0": "Load for this session: <c0>{{value}}</c0> (minutes × RPE). It counts toward your weekly load and leg fatigue.",
+    "sessao": "Session"
+  },
+  "kinds": {
+    "team_training": {
+      "label": "Team training"
+    },
+    "match": {
+      "label": "Match"
+    }
+  }
+}

@@ -23,6 +23,7 @@ import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { sound, triggerHaptic } from '../utils/audio';
 import { goalSignature, levelGrid } from './onboarding/stageMath';
 import { LEVELS, labelOf } from './onboarding/profileSchema';
+import { tr } from '../i18n/tr.js';
 
 export default function AthleteManualModal({ onClose }) {
   useOverlay(onClose);
@@ -44,11 +45,11 @@ export default function AthleteManualModal({ onClose }) {
 
   // Lista ordenada de manuais
   const tabOptions = [
-    { key: 'hypertrophy', label: 'Hipertrofia', shortLabel: 'Hipertrofia', icon: Dumbbell, tag: 'Massa muscular' },
-    { key: 'strength', label: 'Força', shortLabel: 'Força', icon: Activity, tag: 'Cargas máximas' },
-    { key: 'fat_loss', label: 'Recomposição', shortLabel: 'Recomposição', icon: Flame, tag: 'Perder gordura, manter músculo' },
-    { key: 'conditioning', label: 'Condicionamento', shortLabel: 'Condicionamento', icon: HeartPulse, tag: 'Fôlego e resistência' },
-    { key: 'athlete', label: 'Modo Futebol', shortLabel: 'Futebol', icon: Zap, tag: 'Futebol e alta performance' }
+    { key: 'hypertrophy', label: tr('manual:modal.hipertrofia'), shortLabel: tr('manual:modal.hipertrofia'), icon: Dumbbell, tag: tr('manual:modal.massaMuscular') },
+    { key: 'strength', label: tr('manual:modal.forca'), shortLabel: tr('manual:modal.forca'), icon: Activity, tag: tr('manual:modal.cargasMaximas') },
+    { key: 'fat_loss', label: tr('manual:modal.recomposicao'), shortLabel: tr('manual:modal.recomposicao'), icon: Flame, tag: tr('manual:modal.perderGorduraManterMusculo') },
+    { key: 'conditioning', label: tr('manual:modal.condicionamento'), shortLabel: tr('manual:modal.condicionamento'), icon: HeartPulse, tag: tr('manual:modal.folegoEResistencia') },
+    { key: 'athlete', label: tr('manual:modal.modoFutebol'), shortLabel: tr('manual:modal.futebol'), icon: Zap, tag: tr('manual:modal.futebolEAltaPerformance') }
   ];
 
 
@@ -167,7 +168,7 @@ export default function AthleteManualModal({ onClose }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Manuais do atleta"
+        aria-label={tr('manual:modal.manuaisDoAtleta')}
         className="w-full h-full sm:h-auto sm:max-h-[94dvh] sm:max-w-2xl bg-app text-zinc-100 sm:rounded-2xl flex flex-col overflow-hidden border border-white/[0.08] animate-slideUp select-none"
         onClick={(e) => e.stopPropagation()}
         style={{
@@ -184,16 +185,16 @@ export default function AthleteManualModal({ onClose }) {
               type="button"
               onClick={onClose}
               className="min-h-[44px] min-w-[44px] px-3 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 hover:text-white flex items-center justify-center gap-1.5 text-xs font-semibold active:scale-95 transition-colors cursor-pointer border border-white/[0.08]"
-              title="Voltar"
-              aria-label="Voltar para a aplicação"
+              title={tr('manual:modal.voltar')}
+              aria-label={tr('manual:modal.voltarParaAAplicacao')}
             >
               <ArrowLeft className="w-4 h-4 stroke-[2]" aria-hidden="true" />
-              <span className="hidden xs:inline">Voltar</span>
+              <span className="hidden xs:inline">{tr('manual:modal.voltar')}</span>
             </button>
 
             <div className="flex items-center gap-2 pl-1">
               <span className="px-2.5 py-0.5 rounded-full bg-accent/70 text-white text-[11px] font-bold uppercase tracking-wider border border-accent-hover">
-                {currentIndex + 1} de {tabOptions.length}
+                {tr('manual:modal.de', { value: currentIndex + 1, length: tabOptions.length })}
               </span>
               <span className="font-bold text-xs text-zinc-200 hidden sm:inline truncate max-w-[200px]">
                 {manual.tag}
@@ -210,18 +211,18 @@ export default function AthleteManualModal({ onClose }) {
                 triggerHaptic(10);
               }}
               className="min-h-[44px] px-3.5 rounded-full bg-surface hover:bg-surface-2 text-zinc-200 hover:text-white flex items-center gap-1.5 text-xs font-bold active:scale-95 transition-colors cursor-pointer border border-white/[0.08]"
-              title="Ver Todos os Manuais"
+              title={tr('manual:modal.verTodosOsManuais')}
             >
               <ListFilter className="w-3.5 h-3.5 text-white" aria-hidden="true" />
-              <span>Índice ({tabOptions.length})</span>
+              <span>{tr('manual:modal.indice', { length: tabOptions.length })}</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
               className="min-w-[44px] min-h-[44px] rounded-full bg-surface hover:bg-surface-2 text-zinc-400 hover:text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer border border-white/[0.08]"
-              title="Fechar"
-              aria-label="Fechar"
+              title={tr('manual:modal.fechar')}
+              aria-label={tr('manual:modal.fechar')}
             >
               <X className="w-4 h-4 stroke-[2.2]" aria-hidden="true" />
             </button>
@@ -236,8 +237,8 @@ export default function AthleteManualModal({ onClose }) {
             onClick={goToPrevManual}
             disabled={currentIndex === 0}
             className="tap-44 w-8 h-8 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 disabled:opacity-20 disabled:pointer-events-none flex items-center justify-center shrink-0 active:scale-95 transition-colors cursor-pointer"
-            title="Manual Anterior"
-            aria-label="Manual Anterior"
+            title={tr('manual:modal.manualAnterior')}
+            aria-label={tr('manual:modal.manualAnterior')}
           >
             <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
           </button>
@@ -268,7 +269,7 @@ export default function AthleteManualModal({ onClose }) {
                   {isUserCurrentGoal && (
                     <span 
                       className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-white' : 'bg-emerald-400'}`} 
-                      title="O teu objetivo"
+                      title={tr('manual:modal.oTeuObjetivo')}
                     />
                   )}
                 </button>
@@ -280,8 +281,8 @@ export default function AthleteManualModal({ onClose }) {
             onClick={goToNextManual}
             disabled={currentIndex === tabOptions.length - 1}
             className="tap-44 w-8 h-8 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 disabled:opacity-20 disabled:pointer-events-none flex items-center justify-center shrink-0 active:scale-95 transition-colors cursor-pointer"
-            title="Próximo Manual"
-            aria-label="Próximo Manual"
+            title={tr('manual:modal.proximoManual')}
+            aria-label={tr('manual:modal.proximoManual')}
           >
             <ChevronRight className="w-4 h-4 stroke-[2.5]" />
           </button>
@@ -295,35 +296,35 @@ export default function AthleteManualModal({ onClose }) {
             onClick={() => scrollToSection('sec-philosophy')}
             className="px-2 py-0.5 rounded-md hover:bg-white/[0.08] hover:text-zinc-200 shrink-0 transition-colors cursor-pointer"
           >
-            Filosofia
+            {tr('manual:modal.filosofia')}
           </button>
           <span className="text-zinc-700">•</span>
           <button 
             onClick={() => scrollToSection('sec-calc')}
             className="px-2 py-0.5 rounded-md hover:bg-white/[0.08] hover:text-zinc-200 shrink-0 transition-colors cursor-pointer"
           >
-            Calculadora
+            {tr('manual:modal.calculadora')}
           </button>
           <span className="text-zinc-700">•</span>
           <button 
             onClick={() => scrollToSection('sec-split')}
             className="px-2 py-0.5 rounded-md hover:bg-white/[0.08] hover:text-zinc-200 shrink-0 transition-colors cursor-pointer"
           >
-            Volume & Divisão
+            {tr('manual:modal.volumeDivisao')}
           </button>
           <span className="text-zinc-700">•</span>
           <button 
             onClick={() => scrollToSection('sec-nutrition')}
             className="px-2 py-0.5 rounded-md hover:bg-white/[0.08] hover:text-zinc-200 shrink-0 transition-colors cursor-pointer"
           >
-            Nutrição
+            {tr('manual:modal.nutricao')}
           </button>
           <span className="text-zinc-700">•</span>
           <button 
             onClick={() => scrollToSection('sec-injuries')}
             className="px-2 py-0.5 rounded-md hover:bg-white/[0.08] hover:text-zinc-200 shrink-0 transition-colors cursor-pointer"
           >
-            Prevenção de Lesões
+            {tr('manual:modal.prevencaoDeLesoes')}
           </button>
         </div>
 
@@ -346,7 +347,7 @@ export default function AthleteManualModal({ onClose }) {
               {isCurrentGoal && (
                 <span className="text-[11px] text-emerald-400 font-bold flex items-center gap-1 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
                   <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                  O teu objetivo
+                  {tr('manual:modal.oTeuObjetivo')}
                 </span>
               )}
             </div>
@@ -360,7 +361,7 @@ export default function AthleteManualModal({ onClose }) {
             </p>
 
             <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
-              <span>Dica: Deslize para a esquerda ou direita para alternar manuais</span>
+              <span>{tr('manual:modal.dicaDeslizeParaA')}</span>
               <span className="font-mono">{currentIndex + 1}/{tabOptions.length}</span>
             </div>
           </div>
@@ -370,10 +371,10 @@ export default function AthleteManualModal({ onClose }) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider">
                 <Calculator className="w-4 h-4 text-white" aria-hidden="true" />
-                <span>Calculadora Personalizada de Metas</span>
+                <span>{tr('manual:modal.calculadoraPersonalizadaDeMetas')}</span>
               </div>
               <div className="flex items-center gap-1.5 font-mono tabular-nums">
-                <label htmlFor="manual-calc-weight" className="text-[11px] text-zinc-400 font-sans font-medium">Peso:</label>
+                <label htmlFor="manual-calc-weight" className="text-[11px] text-zinc-400 font-sans font-medium">{tr('manual:modal.peso')}</label>
                 <input
                   id="manual-calc-weight"
                   type="number"
@@ -383,32 +384,32 @@ export default function AthleteManualModal({ onClose }) {
                   onChange={(e) => setCalcWeight(Number(e.target.value) || 60)}
                   className="w-16 text-center font-bold text-base sm:text-xs py-1.5 px-2 rounded-xl bg-surface border border-white/[0.08] text-white font-mono tabular-nums focus:border-accent-hover focus:outline-none"
                 />
-                <span className="text-xs text-zinc-400 font-semibold font-sans">kg</span>
+                <span className="text-xs text-zinc-400 font-semibold font-sans">{tr('manual:modal.kg')}</span>
               </div>
             </div>
 
             <div className="grid grid-cols-2 divide-x divide-white/[0.08] border-y border-white/[0.08] py-3 text-center text-xs">
               <div className="px-3">
                 <span className="text-[11px] text-zinc-400 font-semibold uppercase block">
-                  Proteína Recomendada
+                  {tr('manual:modal.proteinaRecomendada')}
                 </span>
                 <span className="font-display text-lg font-semibold text-white block mt-0.5 tabular-nums tracking-[-0.02em]">
-                  {getProteinTarget()} <span className="text-xs font-medium text-zinc-400">g/dia</span>
+                  {getProteinTarget()} <span className="text-xs font-medium text-zinc-400">{tr('manual:modal.gDia')}</span>
                 </span>
                 <span className="text-[11px] text-zinc-400 mt-0.5 block">
-                  Para reconstrução muscular
+                  {tr('manual:modal.paraReconstrucaoMuscular')}
                 </span>
               </div>
 
               <div className="px-3">
                 <span className="text-[11px] text-zinc-400 font-semibold uppercase block">
-                  Hidratação Mínima
+                  {tr('manual:modal.hidratacaoMinima')}
                 </span>
                 <span className="font-display text-lg font-semibold text-accent-hover block mt-0.5 tabular-nums tracking-[-0.02em]">
-                  {getWaterTarget()} <span className="text-xs font-medium text-zinc-400">L/dia</span>
+                  {getWaterTarget()} <span className="text-xs font-medium text-zinc-400">{tr('manual:modal.lDia')}</span>
                 </span>
                 <span className="text-[11px] text-zinc-400 mt-0.5 block">
-                  Água para células e tendões
+                  {tr('manual:modal.aguaParaCelulasE')}
                 </span>
               </div>
             </div>
@@ -418,38 +419,38 @@ export default function AthleteManualModal({ onClose }) {
           <div id="sec-plan" className="py-5 space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider">
               <Dumbbell className="w-4 h-4 text-pro" aria-hidden="true" />
-              <span>Como o teu plano treina</span>
+              <span>{tr('manual:modal.comoOTeuPlano')}</span>
             </div>
             <div className="divide-y divide-white/[0.06] text-xs">
               {[
-                ['Pesados', sig.heavy],
-                ['Principais', sig.compound],
-                ['Detalhe', sig.isolation]
+                [tr('manual:modal.pesados'), sig.heavy],
+                [tr('manual:modal.principais'), sig.compound],
+                [tr('manual:modal.detalhe'), sig.isolation]
               ].map(([label, r]) => (
                 <div key={label} className="py-2.5 first:pt-0 flex items-baseline justify-between gap-3">
                   <strong className="text-white font-bold">{label}</strong>
-                  <span className="text-zinc-300 tabular-nums">{r.min} a {r.max} repetições · pausa {r.rest} s</span>
+                  <span className="text-zinc-300 tabular-nums">{tr('manual:modal.aRepeticoesPausaS', { min: r.min, max: r.max, rest: r.rest })}</span>
                 </div>
               ))}
               {grid && (
                 <div className="py-2.5 flex items-baseline justify-between gap-3">
-                  <strong className="text-white font-bold">Reserva e séries</strong>
-                  <span className="text-zinc-300 tabular-nums">{grid.compoundRir === grid.rir ? grid.rir : `${Math.min(grid.compoundRir, grid.rir)} a ${Math.max(grid.compoundRir, grid.rir)}`} reps de reserva · {grid.sets} séries nos pesados</span>
+                  <strong className="text-white font-bold">{tr('manual:modal.reservaESeries')}</strong>
+                  <span className="text-zinc-300 tabular-nums">{tr('manual:modal.repsDeReservaSeries', { value: grid.compoundRir === grid.rir ? grid.rir : tr('manual:modal.intervalo', { min: Math.min(grid.compoundRir, grid.rir), max: Math.max(grid.compoundRir, grid.rir) }), sets: grid.sets })}</span>
                 </div>
               )}
               <div className="py-2.5 flex items-baseline justify-between gap-3">
-                <strong className="text-white font-bold">Mesociclo</strong>
-                <span className="text-zinc-300">4 semanas a subir, a 5.ª de deload</span>
+                <strong className="text-white font-bold">{tr('manual:modal.mesociclo')}</strong>
+                <span className="text-zinc-300">{tr('manual:modal.t4SemanasASubir')}</span>
               </div>
             </div>
-            <p className="text-[11px] text-zinc-400">Valores para o nível {labelOf(LEVELS, level).toLowerCase()}, os mesmos que o gerador usa no teu plano.</p>
+            <p className="text-[11px] text-zinc-400">{tr('manual:modal.valoresParaONivel', { value: labelOf(LEVELS, level).toLowerCase() })}</p>
           </div>
 
           {/* Estrutura & Divisão do Treino */}
           <div id="sec-split" className="py-5 space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider">
               <Layers className="w-4 h-4 text-white" />
-              <span>Diretrizes de Volume & Carga</span>
+              <span>{tr('manual:modal.diretrizesDeVolumeCarga')}</span>
             </div>
 
             <div className="divide-y divide-white/[0.06] text-xs">
@@ -471,27 +472,27 @@ export default function AthleteManualModal({ onClose }) {
           <div id="sec-nutrition" className="py-5 space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider">
               <Droplets className="w-4 h-4 text-accent-hover" />
-              <span>Plano Nutricional & Hidratação</span>
+              <span>{tr('manual:modal.planoNutricionalHidratacao')}</span>
             </div>
 
             <div className="divide-y divide-white/[0.06] text-xs text-zinc-300">
               <div className="py-2.5 first:pt-0">
-                <strong className="text-white block font-semibold mb-0.5">Energia & Calorias:</strong>
+                <strong className="text-white block font-semibold mb-0.5">{tr('manual:modal.energiaCalorias')}</strong>
                 <span className="text-zinc-400">{manual.nutritionStrategy.calories}</span>
               </div>
               <div className="py-2.5">
-                <strong className="text-white block font-semibold mb-0.5">Proteínas & Aminoácidos:</strong>
+                <strong className="text-white block font-semibold mb-0.5">{tr('manual:modal.proteinasAminoacidos')}</strong>
                 <span className="text-zinc-400">{manual.nutritionStrategy.protein}</span>
               </div>
               {manual.nutritionStrategy.carbs && (
                 <div className="py-2.5">
-                  <strong className="text-white block font-semibold mb-0.5">Hidratos de Carbono & Glicogénio:</strong>
+                  <strong className="text-white block font-semibold mb-0.5">{tr('manual:modal.hidratosDeCarbonoGlicogenio')}</strong>
                   <span className="text-zinc-400">{manual.nutritionStrategy.carbs}</span>
                 </div>
               )}
               {manual.nutritionStrategy.matchMeal && (
                 <div className="py-2.5 last:pb-0">
-                  <strong className="text-white block font-semibold mb-0.5">Refeição Pré-Partida (Matchday):</strong>
+                  <strong className="text-white block font-semibold mb-0.5">{tr('manual:modal.refeicaoPrePartidaMatchday')}</strong>
                   <span className="text-zinc-400">{manual.nutritionStrategy.matchMeal}</span>
                 </div>
               )}
@@ -502,7 +503,7 @@ export default function AthleteManualModal({ onClose }) {
           <div id="sec-injuries" className="py-5 space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider">
               <HeartPulse className="w-4 h-4 text-rose-500" />
-              <span>Prevenção de Lesões & Blindagem Articular</span>
+              <span>{tr('manual:modal.prevencaoDeLesoesBlindagem')}</span>
             </div>
 
             <div className="divide-y divide-white/[0.06] text-xs">
@@ -519,7 +520,7 @@ export default function AthleteManualModal({ onClose }) {
           <div className="pt-5 space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-bold text-white uppercase tracking-wider">
               <Moon className="w-4 h-4 text-zinc-300" />
-              <span>Regeneração & Sono</span>
+              <span>{tr('manual:modal.regeneracaoSono')}</span>
             </div>
 
             <ul className="space-y-1.5 text-xs text-zinc-300">
@@ -541,22 +542,22 @@ export default function AthleteManualModal({ onClose }) {
             type="button"
             onClick={goToPrevManual}
             disabled={currentIndex === 0}
-            aria-label="Manual anterior"
+            aria-label={tr('manual:modal.manualAnterior2')}
             className="min-h-[44px] py-2.5 px-3.5 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 disabled:opacity-20 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-semibold cursor-pointer active:scale-95 transition-colors border border-white/[0.08] shrink-0"
-            title="Manual Anterior"
+            title={tr('manual:modal.manualAnterior')}
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden xs:inline">Anterior</span>
+            <span className="hidden xs:inline">{tr('manual:modal.anterior')}</span>
           </button>
 
           <p className="flex-1 min-h-[44px] px-2 flex items-center justify-center gap-1.5 text-center text-[12px] font-semibold text-zinc-400">
             {isCurrentGoal ? (
               <>
                 <CheckCircle2 className="w-4 h-4 text-pro shrink-0" strokeWidth={2.5} aria-hidden="true" />
-                <span className="text-white">O teu objetivo</span>
+                <span className="text-white">{tr('manual:modal.oTeuObjetivo')}</span>
               </>
             ) : (
-              <span>Mudas o objetivo em Ajustar plano</span>
+              <span>{tr('manual:modal.mudasOObjetivoEm')}</span>
             )}
           </p>
 
@@ -564,11 +565,11 @@ export default function AthleteManualModal({ onClose }) {
             type="button"
             onClick={goToNextManual}
             disabled={currentIndex === tabOptions.length - 1}
-            aria-label="Próximo manual"
+            aria-label={tr('manual:modal.proximoManual2')}
             className="min-h-[44px] py-2.5 px-3.5 rounded-full bg-surface hover:bg-surface-2 text-zinc-300 disabled:opacity-20 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-semibold cursor-pointer active:scale-95 transition-colors border border-white/[0.08] shrink-0"
-            title="Próximo Manual"
+            title={tr('manual:modal.proximoManual')}
           >
-            <span className="hidden xs:inline">Próximo</span>
+            <span className="hidden xs:inline">{tr('manual:modal.proximo')}</span>
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -581,7 +582,7 @@ export default function AthleteManualModal({ onClose }) {
             <div
               role="dialog"
               aria-modal="true"
-              aria-label="Índice de Manuais do Atleta"
+              aria-label={tr('manual:modal.indiceDeManuaisDo')}
               className="bg-app text-zinc-100 rounded-t-3xl sm:rounded-2xl border border-white/[0.08] max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] sm:max-h-[85dvh] flex flex-col overflow-hidden animate-slideUp"
               onClick={(e) => e.stopPropagation()}
             >
@@ -589,12 +590,12 @@ export default function AthleteManualModal({ onClose }) {
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-white" aria-hidden="true" />
                   <h4 className="font-bold text-sm text-white">
-                    Índice de Manuais do Atleta ({tabOptions.length})
+                    {tr('manual:modal.indiceDeManuaisDo2', { length: tabOptions.length })}
                   </h4>
                 </div>
                 <button
                   type="button"
-                  aria-label="Fechar índice"
+                  aria-label={tr('manual:modal.fecharIndice')}
                   onClick={() => setShowIndexSheet(false)}
                   className="tap-44 min-w-[44px] min-h-[44px] rounded-full bg-surface hover:bg-surface-2 text-zinc-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
                 >
@@ -638,7 +639,7 @@ export default function AthleteManualModal({ onClose }) {
                           </span>
                           {isUserCurrent && (
                             <span className="px-1.5 py-0.2 rounded text-[8px] font-bold uppercase bg-emerald-500/20 text-emerald-400">
-                              Meu Perfil
+                              {tr('manual:modal.meuPerfil')}
                             </span>
                           )}
                         </div>
