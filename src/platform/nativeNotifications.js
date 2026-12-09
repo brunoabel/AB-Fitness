@@ -10,6 +10,7 @@ import {
   HYDRATION_NOTIFICATION_MAX_SLOTS
 } from '../utils/hydrationNotifications.js';
 import { STREAK_NOTIFICATION_IDS } from '../utils/streakNotifications.js';
+import { ALL_REMINDER_NOTIFICATION_IDS, buildReminderNotifications } from '../utils/dailyReminders.js';
 
 export const REST_TIMER_NOTIFICATION_ID = 1001;
 export { HYDRATION_NOTIFICATION_ID_BASE, HYDRATION_NOTIFICATION_MAX_SLOTS, STREAK_NOTIFICATION_IDS };
@@ -254,4 +255,27 @@ export async function requestNotificationPermissionAfterFirstWorkout() {
     localStorage.setItem(POST_WORKOUT_PERM_REQUESTED_KEY, 'true');
   } catch {}
   return ensureNativeNotificationPermission();
+}
+
+/**
+ * Lembretes diários com texto livre (PRO). Cancela sempre os antigos; sem PRO ou sem permissão não agenda nada,
+ * mas os lembretes continuam guardados para quando o PRO voltar.
+ */
+export async function syncNativeDailyReminders({ reminders = [], hasPro = false, body = '' } = {}) {
+  if (!isNativeApp()) return 0;
+  try {
+    const { LocalNotifications } = await loadLocalNotifications();
+    await LocalNotifications.cancel({
+      notifications: ALL_REMINDER_NOTIFICATION_IDS.map((id) => ({ id }))
+    }).catch(() => {});
+    if (!hasPro || !reminders.length) return 0;
+    const perm = mapCapPermission((await LocalNotifications.checkPermissions())?.display);
+    if (perm !== 'granted') return 0;
+    const notifications = buildReminderNotifications(reminders, { body });
+    if (!notifications.length) return 0;
+    await LocalNotifications.schedule({ notifications });
+    return notifications.length;
+  } catch {
+    return 0;
+  }
 }

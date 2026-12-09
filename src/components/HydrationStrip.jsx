@@ -5,6 +5,7 @@ import {
   computeDailyWaterTargetMl,
   formatLiters,
   getHydrationToday,
+  HYDRATION_UPDATED_EVENT,
   addWaterToday,
   undoLastWaterToday,
   getHydrationPrefs,
@@ -46,6 +47,11 @@ export default function HydrationStrip() {
   const [permMessage, setPermMessage] = useState(null);
 
   useEffect(() => subscribeFitnessProfile(setProfile), []);
+  useEffect(() => {
+    const onUpdated = () => setLog(getHydrationToday());
+    window.addEventListener(HYDRATION_UPDATED_EVENT, onUpdated);
+    return () => window.removeEventListener(HYDRATION_UPDATED_EVENT, onUpdated);
+  }, []);
 
   const targetMl = useMemo(() => {
     if (Number.isFinite(prefs.customTargetMl) && prefs.customTargetMl >= 1000) {

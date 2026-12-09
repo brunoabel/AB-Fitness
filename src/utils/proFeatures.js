@@ -36,6 +36,7 @@ export const PRO_FEATURES = Object.freeze([
   'animated_card',
   'private_challenges',
   'streak_shield',
+  'daily_reminders',
   'coach_daily',
   'narrative_ai'
 ]);

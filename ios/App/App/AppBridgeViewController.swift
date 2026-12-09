@@ -10,6 +10,7 @@ final class AppBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(BackgroundLocationPlugin())
         bridge?.registerPluginInstance(ScreenAwakePlugin())
         bridge?.registerPluginInstance(SocialAuthPlugin())
+        bridge?.registerPluginInstance(HomeWidgetsPlugin())
     }
 }
 

@@ -142,6 +142,7 @@ export const REASON_TITLES = {
   forecast: tr('pro:copy.veAteOndeChegas'),
   race_plan: tr('pro:copy.estasProntoParaA'),
   streak_shield: tr('pro:copy.protegeATuaChama'),
+  daily_reminders: tr('pro:copy.lembretesDiarios'),
   coach_limit: tr('pro:copy.falaComOAb'),
   custom_workouts: tr('pro:copy.criaTodosOsTreinos'),
   extra_workouts: tr('pro:copy.geraTreinosSempreQue'),
@@ -165,7 +166,7 @@ export const REASON_PILLAR = {
   forecast: 'progress', history: 'progress', weekly_report: 'progress', body_compare: 'progress',
   race_plan: 'running', structured_voice: 'running',
   readiness: 'recovery', recovery: 'recovery',
-  streak_shield: 'status', coach_limit: 'status', card_themes: 'status', private_challenges: 'status'
+  streak_shield: 'status', daily_reminders: 'status', coach_limit: 'status', card_themes: 'status', private_challenges: 'status'
 };
 
 export function pillarsFor(reason) {

@@ -13,6 +13,8 @@ export { formatLiters };
 
 const LOG_KEY_PREFIX = 'ab_hydration_log_v1_';
 const PREFS_KEY = 'ab_hydration_prefs_v1';
+/** Disparado quando a água muda fora do cartão de hidratação (ex.: copos registados no widget do iOS). */
+export const HYDRATION_UPDATED_EVENT = 'ab:hydration-updated';
 
 export const DEFAULT_HYDRATION_PREFS = {
   enabled: false,
