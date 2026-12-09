@@ -124,7 +124,9 @@
     "formatoDoCartao": "Card format",
     "aPreparar": "Preparing...",
     "partilharAgora": "Share now",
-    "oProAjustaIsto": "PRO adjusts this to your mesocycle week and your day, and tells you when you plateau. <c0> {{tr}} </c0>"
+    "oProAjustaIsto": "PRO adjusts this to your mesocycle week and your day, and tells you when you plateau. <c0> {{tr}} </c0>",
+    "exercicio": "Exercise",
+    "oneRmEst": "est. 1RM"
   },
   "plate": {
     "calculadoraDeAnilhas": "Plate calculator",
@@ -380,5 +382,323 @@
     "cargaKg": "Weight (kg)",
     "descansoS": "Rest (s)",
     "nomeDoExercicioC0": "Exercise name <c0>*</c0>"
+  },
+  "nextSet": {
+    "warmupShort": "Warm-up",
+    "setOf": "Set {{n}} of {{total}}",
+    "warmupSet": "warm-up set",
+    "set": "set {{n}}",
+    "reps": "{{reps}} reps"
+  },
+  "resultCard": {
+    "eyebrowPr": "AB FITNESS · NEW RECORD",
+    "eyebrowDone": "AB FITNESS · WORKOUT COMPLETE",
+    "done": "Workout Complete",
+    "onePr": "New Personal Record",
+    "manyPrs": "{{count}} New Personal Records",
+    "session": "Training Session",
+    "exercise": "Exercise",
+    "bestTime": "Best time",
+    "est1rm": "Estimated 1RM",
+    "timeCaps": "TIME",
+    "setsCaps": "SETS",
+    "volumeCaps": "VOLUME",
+    "prCaps": "NEW PERSONAL RECORD",
+    "doneCaps": "WORKOUT COMPLETE",
+    "time": "Time",
+    "sets": "Sets",
+    "volume": "Volume",
+    "volumeLifted": "Volume lifted"
+  },
+  "adjusted": {
+    "pain": {
+      "shoulder": "Shoulder pain",
+      "knee": "Knee pain",
+      "lower_back": "Lower back pain",
+      "wrist_elbow": "Wrist or elbow pain",
+      "hip": "Hip pain"
+    },
+    "and": "and",
+    "summary_one": "{{count}} adjustment today{{why}}.",
+    "summary_other": "{{count}} adjustments today{{why}}.",
+    "matchTomorrow": "match tomorrow",
+    "matchYesterday": "match yesterday",
+    "intervalsYesterday": "intervals yesterday",
+    "longRunYesterday": "long run yesterday",
+    "readiness": "readiness {{value}}",
+    "highLoad": "weekly load well above usual",
+    "swappedFor": "swapped for {{name}}",
+    "recovering": "muscle still recovering",
+    "lessLoad": "{{pct}}% less load",
+    "fewerSets": "{{reduced}} sets instead of {{sets}}",
+    "exercise": "Exercise"
+  },
+  "engineMuscle": {
+    "chest": "Chest",
+    "back": "Back",
+    "front_delt": "Front delts",
+    "side_delt": "Side delts",
+    "rear_delt": "Rear delts",
+    "biceps": "Biceps",
+    "triceps": "Triceps",
+    "forearms": "Forearms",
+    "quads": "Quads",
+    "hamstrings": "Hamstrings",
+    "glutes": "Glutes",
+    "adductors": "Adductors",
+    "calves": "Calves",
+    "abs": "Abs",
+    "lower_back": "Lower back",
+    "traps": "Traps"
+  },
+  "recovery": {
+    "drills": {
+      "pec-wall": {
+        "dose": "2 × 30 s per side",
+        "cue": "Elbow at shoulder height; turn your torso away until you feel your chest open."
+      },
+      "biceps-wall": {
+        "dose": "2 × 30 s per side",
+        "cue": "Arm straight, palm on the wall; turn your torso the other way."
+      },
+      "thoracic-rot": {
+        "dose": "2 × 8 per side",
+        "cue": "Hand behind your head; open the elbow to the ceiling and follow it with your eyes."
+      },
+      "shoulder-dislocate": {
+        "dose": "2 × 10",
+        "cue": "Wide grip, arms straight; keep your lower back from arching."
+      },
+      "scap-pushup": {
+        "dose": "2 × 12",
+        "cue": "Arms locked; only your shoulder blades move together and apart."
+      },
+      "band-er": {
+        "dose": "2 × 15 per side",
+        "cue": "Elbow pinned to your side; rotate only the forearm, slowly."
+      },
+      "shoulder-cars": {
+        "dose": "5 each direction",
+        "cue": "The biggest circle you can, slowly; your torso stays still."
+      },
+      "cross-body": {
+        "dose": "2 × 30 s per side",
+        "cue": "Pull the arm across your chest below the elbow, shoulder away from your ear."
+      },
+      "childs-pose": {
+        "dose": "2 × 40 s",
+        "cue": "Hips on your heels, arms reaching far; breathe into your ribs."
+      },
+      "cat-cow": {
+        "dose": "2 × 8",
+        "cue": "One vertebra at a time, in time with your breath."
+      },
+      "dead-hang": {
+        "dose": "2 × 25 s",
+        "cue": "Shoulders relaxed; let your body weight stretch your lats."
+      },
+      "upper-trap": {
+        "dose": "2 × 30 s per side",
+        "cue": "Ear to shoulder and drop the opposite shoulder."
+      },
+      "chin-tuck": {
+        "dose": "2 × 10",
+        "cue": "Pull your chin straight back without tilting your head."
+      },
+      "triceps-overhead": {
+        "dose": "2 × 30 s per side",
+        "cue": "Elbow by your ear; the other hand pushes it back."
+      },
+      "wrist-stretch": {
+        "dose": "2 × 30 s each",
+        "cue": "Arm straight; pull your fingers toward you palm up, then palm down."
+      },
+      "forearm-rotation": {
+        "dose": "2 × 15",
+        "cue": "Elbow supported; rotate the dumbbell slowly both ways."
+      },
+      "cobra": {
+        "dose": "2 × 30 s",
+        "cue": "Hips on the floor, shoulders away from your ears; rise only as far as is comfortable."
+      },
+      "dead-bug": {
+        "dose": "2 × 8 per side",
+        "cue": "Lower back pressed to the floor while you extend the opposite arm and leg."
+      },
+      "side-plank": {
+        "dose": "2 × 30 s per side",
+        "cue": "Straight line from head to feet; don't let your hips drop."
+      },
+      "hip-flexor": {
+        "dose": "2 × 40 s per side",
+        "cue": "Squeeze the back leg's glute and push your hips forward."
+      },
+      "foam-quads": {
+        "dose": "60 to 90 s per leg",
+        "cue": "Roll slowly; pause 10 s on the tightest spots."
+      },
+      "quad-stretch": {
+        "dose": "2 × 30 s per side",
+        "cue": "Knees together, hips forward; don't arch your lower back."
+      },
+      "wall-sit": {
+        "dose": "3 × 30 s",
+        "cue": "Knees at 90° and in line with your feet."
+      },
+      "leg-swing": {
+        "dose": "2 × 12 per leg",
+        "cue": "Torso upright; increase the range little by little."
+      },
+      "butterfly": {
+        "dose": "2 × 40 s",
+        "cue": "Soles of your feet together; lean forward with a straight back."
+      },
+      "deep-squat": {
+        "dose": "2 × 40 s",
+        "cue": "Heels down; use your elbows to gently push your knees apart."
+      },
+      "copenhagen": {
+        "dose": "2 × 20 s per side",
+        "cue": "Top leg on the bench; lift your hips and keep them in line."
+      },
+      "hip-9090": {
+        "dose": "2 × 6 per side",
+        "cue": "Knees at 90°; switch sides without using your hands if you can."
+      },
+      "figure-four": {
+        "dose": "2 × 40 s per side",
+        "cue": "Ankle over the opposite knee; pull the bottom leg toward your chest."
+      },
+      "single-bridge": {
+        "dose": "2 × 10 per side",
+        "cue": "Drive through your heel and pause 1 s at the top; hips stay level."
+      },
+      "band-walk": {
+        "dose": "2 × 12 steps per side",
+        "cue": "Half squat; don't let your knees cave in."
+      },
+      "hamstring-dynamic": {
+        "dose": "2 × 10",
+        "cue": "Heel forward, hips back, without rounding your back."
+      },
+      "hamstring-strap": {
+        "dose": "2 × 40 s per leg",
+        "cue": "Lying down; one leg straight up, the other on the floor."
+      },
+      "nordic": {
+        "dose": "3 × 5 slow",
+        "cue": "Lower as slowly as you can with your hips extended."
+      },
+      "calf-stretch": {
+        "dose": "2 × 30 s per leg",
+        "cue": "Heel down; first with the knee straight, then bent."
+      },
+      "foam-calves": {
+        "dose": "60 s per leg",
+        "cue": "Cross the other leg on top to add pressure."
+      },
+      "eccentric-calf": {
+        "dose": "3 × 10",
+        "cue": "Rise on both legs and lower on one over 3 s."
+      },
+      "ankle-wall": {
+        "dose": "2 × 10 per side",
+        "cue": "Knee to the wall without lifting your heel."
+      },
+      "worlds-greatest": {
+        "dose": "2 × 5 per side",
+        "cue": "Lunge, elbow to the front foot, then rotate your arm to the ceiling."
+      }
+    },
+    "kind": {
+      "dinamico": "Dynamic",
+      "estatico": "Static",
+      "libertacao": "Release",
+      "forca": "Strength"
+    },
+    "advice": {
+      "fatigued": "Skip heavy loading on this group today. Stretching and release work help circulation without slowing recovery.",
+      "recovering": "Fine for light or technique work. Save the heavy sets for when it's fresh.",
+      "fresh": "Ready for load. These drills keep your mobility up and lower injury risk."
+    },
+    "status": {
+      "fresh": "Ready to train",
+      "recovering": "Recovering",
+      "fatigued": "Critical"
+    },
+    "since": {
+      "lessThanHour": "less than 1 h ago",
+      "hours": "{{h}} h ago",
+      "day": "1 day ago",
+      "days": "{{d}} days ago"
+    },
+    "videoSoon": "Video coming soon",
+    "sheetLabel": "Recovery: {{label}}",
+    "readyToTrain": "Ready to train",
+    "freshIn": "Fresh in about {{hours}} h",
+    "whenFresh": "When will it be fresh?",
+    "fatigueSince": "fatigue, last trained {{since}}",
+    "fatigueNone": "fatigue, no load in the last 72 h",
+    "planRecover": "Recovery plan",
+    "planPrevent": "Injury prevention",
+    "title": "Muscle recovery",
+    "groupsRecovering_one": "{{count}} group recovering",
+    "groupsRecovering_other": "{{count}} groups recovering",
+    "allReady": "All groups ready to train",
+    "viewLabel": "Muscle map view",
+    "view": {
+      "both": {
+        "label": "Both"
+      },
+      "front": {
+        "label": "Front"
+      },
+      "back": {
+        "label": "Back"
+      }
+    },
+    "readiness": "readiness",
+    "tapHint": "Tap a muscle to see fatigue, mobility and a recovery plan.",
+    "regions": {
+      "peito": {
+        "label": "Chest"
+      },
+      "ombros": {
+        "label": "Shoulders"
+      },
+      "biceps": {
+        "label": "Biceps"
+      },
+      "antebracos": {
+        "label": "Forearms"
+      },
+      "abdomen": {
+        "label": "Abs"
+      },
+      "quadriceps": {
+        "label": "Quads"
+      },
+      "adutores": {
+        "label": "Adductors"
+      },
+      "trapezio": {
+        "label": "Traps"
+      },
+      "costas": {
+        "label": "Back"
+      },
+      "triceps": {
+        "label": "Triceps"
+      },
+      "gluteos": {
+        "label": "Glutes"
+      },
+      "posteriores": {
+        "label": "Hamstrings"
+      },
+      "gemeos": {
+        "label": "Calves"
+      }
+    }
   }
 }

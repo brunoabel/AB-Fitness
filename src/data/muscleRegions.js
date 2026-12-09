@@ -2,7 +2,9 @@
  * Regiões do mapa de recuperação. Fonte única para o mapa SVG, o cálculo local e o seed SQL
  * (scripts/build_muscle_targets_sql.mjs). `halfLifeH`: horas para dissipar metade da fadiga.
  */
-export const MUSCLE_REGIONS = [
+
+import { localized } from '../i18n/tr.js';
+export const MUSCLE_REGIONS = localized('workout:recovery.regions', [
   { id: 'peito', label: 'Peito', view: 'front', halfLifeH: 24 },
   { id: 'ombros', label: 'Ombros', view: 'both', halfLifeH: 22 },
   { id: 'biceps', label: 'Bíceps', view: 'front', halfLifeH: 18 },
@@ -16,7 +18,7 @@ export const MUSCLE_REGIONS = [
   { id: 'gluteos', label: 'Glúteos', view: 'back', halfLifeH: 30 },
   { id: 'posteriores', label: 'Isquiotibiais', view: 'back', halfLifeH: 30 },
   { id: 'gemeos', label: 'Gémeos', view: 'both', halfLifeH: 16 }
-];
+]);
 
 export const REGION_BY_ID = Object.fromEntries(MUSCLE_REGIONS.map((r) => [r.id, r]));
 

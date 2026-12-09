@@ -7,6 +7,7 @@ import { triggerHaptic } from '../../../utils/audio';
 import { DEMO_SCENARIOS, scenarioSignals } from './demoSession';
 import { EASE } from './motionSpec';
 import { tr } from '../../../i18n/tr.js';
+import { exerciseName } from '../../../i18n/exerciseNames.js';
 
 /** Cena 2: a curva do mesociclo real a desenhar-se e o treino de exemplo a mudar com o motor real. */
 export default function SceneAdaptivePlan({ points, session }) {
@@ -59,7 +60,7 @@ export default function SceneAdaptivePlan({ points, session }) {
             return (
               <li key={session.exercises[i].id} className="px-4 py-3">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-[14px] font-medium text-white truncate">{ex.name}</span>
+                  <span className="text-[14px] font-medium text-white truncate">{exerciseName(ex.name)}</span>
                   <span className="text-[13px] text-zinc-400 tabular-nums shrink-0">{tr('pro:sceneAdaptive.series', { defaultSets: ex.defaultSets })}</span>
                 </div>
                 <AnimatePresence initial={false}>

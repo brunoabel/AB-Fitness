@@ -14,6 +14,7 @@ import {
 import { getBiomechanicalSubstitutes } from '../../services/abCoach/catalog';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName, muscleName } from '../../i18n/exerciseNames.js';
 
 const WEEKDAYS = [
   { day: 1, label: tr('coach:prescribedWorkoutCard.seg') },
@@ -115,14 +116,14 @@ export default function PrescribedWorkoutCard({
                       {exIdx + 1}
                     </span>
                     <span className="text-xs font-semibold text-zinc-100 truncate">
-                      {ex.nome}
+                      {exerciseName(ex.nome)}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
                     {ex.porcao && (
                       <span className="text-[11px] text-zinc-400 font-medium">
-                        {ex.porcao}
+                        {muscleName(ex.porcao)}
                       </span>
                     )}
 
@@ -182,10 +183,10 @@ export default function PrescribedWorkoutCard({
                           <div key={sub.id} className="py-2 flex items-center justify-between gap-2">
                             <div>
                               <h5 className="text-xs font-semibold text-zinc-100">
-                                {sub.nome}
+                                {exerciseName(sub.nome)}
                               </h5>
                               <p className="text-[11px] text-zinc-400">
-                                {sub.porcao || sub.grupo} · {sub.mecanica || tr('coach:prescribedWorkoutCard.isolado')}
+                                {muscleName(sub.porcao || sub.grupo)} · {sub.mecanica || tr('coach:prescribedWorkoutCard.isolado')}
                               </p>
                             </div>
 

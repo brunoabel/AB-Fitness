@@ -44,6 +44,7 @@ import { isBeginnerProfile } from '../onboarding/profileSchema';
 import { displayLabel } from '../../utils/displayLabel.js';
 import { useOverlay } from '../../hooks/useOverlay';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 const HUMAN_HINT_LABEL = {
   OVERLOAD: tr('workout:focus.metaDeHojeSubir'),
   REP_BUMP: tr('workout:focus.metaDeHoje1'),
@@ -464,7 +465,7 @@ export default function FocusExerciseCard({
           )}
 
           <h2 className="text-[26px] sm:text-3xl font-heading font-bold text-white tracking-tight leading-[1.12]">
-            {exercise.name}
+            {exerciseName(exercise.name)}
           </h2>
         </div>
 
@@ -993,7 +994,7 @@ export default function FocusExerciseCard({
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label={tr('workout:focus.ferramentasPara', { name: exercise.name })}
+              aria-label={tr('workout:focus.ferramentasPara', { name: exerciseName(exercise.name) })}
               initial={{ y: reducedMotion ? 0 : 28, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: reducedMotion ? 0 : 20, opacity: 0 }}
@@ -1006,7 +1007,7 @@ export default function FocusExerciseCard({
                   <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
                     {tr('workout:focus.ferramentas')}
                   </span>
-                  <h3 className="text-base font-bold text-white truncate">{exercise.name}</h3>
+                  <h3 className="text-base font-bold text-white truncate">{exerciseName(exercise.name)}</h3>
                 </div>
                 <button
                   type="button"

@@ -6,6 +6,7 @@ import { triggerHaptic } from '../../utils/audio';
 import { buildBlockReportCard, shareBlockReportCard } from '../../utils/blockReportCard';
 import { parseKey } from '../../utils/mesocycleState';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 // Mês por extenso curto ("2 nov"): o toLocaleDateString varia entre motores e às vezes devolve "2/11"
@@ -29,7 +30,7 @@ export default function MesocycleReportSheet({ report, onClose }) {
     import('../../data/exerciseMedia')
       .then((m) => ({
         ...report,
-        topProgressions: report.topProgressions.map((p) => ({ ...p, exerciseName: m.getCatalogEntry(p.exerciseName)?.name || p.exerciseName }))
+        topProgressions: report.topProgressions.map((p) => ({ ...p, exerciseName: exerciseName(m.getCatalogEntry(p.exerciseName)?.name || p.exerciseName) }))
       }))
       .catch(() => report)
       .then((named) => buildBlockReportCard(named, 'card'))

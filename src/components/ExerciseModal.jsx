@@ -28,6 +28,7 @@ import { pushExercisePreferences } from '../services/athleteSyncService';
 
 import { displayLabel } from '../utils/displayLabel.js';
 import { tr } from '../i18n/tr.js';
+import { exerciseName, equipmentName } from '../i18n/exerciseNames.js';
 const prefIdOf = (exercise) => findExerciseIn100(exercise?.id || exercise?.name || exercise?.nome)?.slug || exercise?.id;
 
 export default function ExerciseModal({ exercise, onClose }) {
@@ -89,7 +90,7 @@ export default function ExerciseModal({ exercise, onClose }) {
     <ModalBackdrop className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4">
       <ModalPanel 
         onClose={onClose}
-        ariaLabel={tr('workout:exercise.guiaTecnico', { value: bio?.nome || official100?.nome || exercise.name })}
+        ariaLabel={tr('workout:exercise.guiaTecnico', { value: exerciseName(bio?.nome || official100?.nome || exercise.name) })}
         className="w-full sm:max-w-lg bg-app rounded-t-3xl sm:rounded-2xl overflow-hidden border border-white/[0.08] flex flex-col max-h-[calc(100dvh-env(safe-area-inset-top,0px)-16px)] sm:max-h-[90dvh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -104,7 +105,7 @@ export default function ExerciseModal({ exercise, onClose }) {
                 {tr('workout:exercise.guiaTecnico2', { displayLabel: displayLabel(bio?.grupo || official100?.grupo || exercise.target || visual?.targetGroup) })}
               </p>
               <h2 className="text-base sm:text-lg font-bold text-white leading-tight">
-                {bio?.nome || official100?.nome || exercise.name}
+                {exerciseName(bio?.nome || official100?.nome || exercise.name)}
               </h2>
             </div>
           </div>
@@ -207,7 +208,7 @@ export default function ExerciseModal({ exercise, onClose }) {
                 <div className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/[0.06] text-xs">
                   <div>
                     <span className="text-[11px] uppercase font-bold text-zinc-400 block">{tr('workout:exercise.equipamento')}</span>
-                    <span className="font-bold text-zinc-200 text-xs">{bio?.equipamento || visual?.equipment || tr('workout:exercise.livreMaquina')}</span>
+                    <span className="font-bold text-zinc-200 text-xs">{equipmentName(bio?.equipamento || visual?.equipment) || tr('workout:exercise.livreMaquina')}</span>
                   </div>
                   <div>
                     <span className="text-[11px] uppercase font-bold text-zinc-400 block">{tr('workout:exercise.sinergistas')}</span>

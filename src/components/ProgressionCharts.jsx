@@ -26,6 +26,7 @@ import { useProPaywall } from '../hooks/useProPaywall';
 import { FREE_LIMITS } from '../utils/proFeatures';
 import { project1RM } from '../utils/forecasts';
 import { tr } from '../i18n/tr.js';
+import { exerciseName } from '../i18n/exerciseNames.js';
 
 const HISTORY_WINDOW_MS = FREE_LIMITS.historyDays * 86400000;
 /**
@@ -68,7 +69,7 @@ export function buildRealProgression(history = []) {
       const calc1RM = e1RM(weight, reps) || (reps > 0 ? Math.round(weight * (1 + reps / 30) * 10) / 10 : weight);
       const catalogEntry = getCatalogEntry(rawExId);
       const exKey = catalogEntry?.id || rawExId;
-      const exName = catalogEntry?.name || rawExId.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      const exName = catalogEntry?.name ? exerciseName(catalogEntry.name) : rawExId.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
       const splitGroup = catalogEntry?.primary_muscle || session.targetGroup || 'Geral';
 
       if (!map[exKey]) {
@@ -219,7 +220,7 @@ export default function ProgressionCharts() {
               ? (s.weight > acc.weight || (s.weight === acc.weight && s.reps > acc.reps) ? s : acc)
               : (s.estimated1RM > acc.estimated1RM ? s : acc);
           }, null);
-          return best ? { key, name: ex.name, best } : null;
+          return best ? { key, name: exerciseName(ex.name), best } : null;
         })
         .filter(Boolean)
         .sort((a, b) => (b.best.ts || 0) - (a.best.ts || 0)),
@@ -328,7 +329,7 @@ export default function ProgressionCharts() {
             <span className="block text-xs font-medium text-zinc-400 truncate">{currentEx?.splitGroup || tr('profile:charts.geral')}</span>
             <span className="mt-0.5 flex items-center gap-1.5 min-w-0">
               <span className="font-heading text-[22px] font-bold text-white tracking-tight leading-tight truncate">
-                {currentEx?.name}
+                {exerciseName(currentEx?.name)}
               </span>
               <ChevronDown className="w-5 h-5 shrink-0 text-zinc-400 group-hover:text-white transition-colors" strokeWidth={2} aria-hidden="true" />
             </span>
@@ -381,7 +382,7 @@ export default function ProgressionCharts() {
                 className="w-full h-44 overflow-visible touch-pan-y select-none"
                 viewBox={`0 0 ${chartWidth} ${chartHeight}`}
                 role="img"
-                aria-label={tr('profile:charts.evolucaoDeDePara', { name: currentEx.name, kg: kg(currentEx.initialWeight), kg2: kg(currentEx.currentWeight), length: sessions.length })}
+                aria-label={tr('profile:charts.evolucaoDeDePara', { name: exerciseName(currentEx.name), kg: kg(currentEx.initialWeight), kg2: kg(currentEx.currentWeight), length: sessions.length })}
                 onPointerDown={(e) => pickPointAt(e.clientX)}
                 onPointerMove={(e) => {
                   if (e.buttons || e.pointerType === 'touch') pickPointAt(e.clientX);
@@ -548,7 +549,7 @@ export default function ProgressionCharts() {
                         className="w-full min-h-[52px] py-2 flex items-center justify-between gap-3 text-left cursor-pointer"
                       >
                         <span className="min-w-0">
-                          <span className={`block text-[15px] truncate ${isActive ? 'text-white font-semibold' : 'text-zinc-200'}`}>{ex.name}</span>
+                          <span className={`block text-[15px] truncate ${isActive ? 'text-white font-semibold' : 'text-zinc-200'}`}>{exerciseName(ex.name)}</span>
                           <span className="block text-[11px] text-zinc-500 tabular-nums">
                             {ex.sessions.length} {ex.sessions.length === 1 ? tr('profile:charts.sessao') : tr('profile:charts.sessoes2')} · {kg(ex.currentWeight)}
                           </span>

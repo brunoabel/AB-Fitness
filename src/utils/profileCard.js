@@ -4,6 +4,7 @@
  * Os mesmos valores de tema servem o ecrã (CSS) e a exportação em Canvas, para o print ficar igual.
  */
 import { localized, tr } from '../i18n/tr.js';
+import { exerciseName } from '../i18n/exerciseNames.js';
 
 /**
  * Temas mostrados no seletor. Ids aceites em profiles.cover_style (constraint da base de dados).
@@ -140,7 +141,7 @@ export function buildCardMetrics(ids, stats = {}, extra = {}) {
       case 'top_lift': {
         const lift = extra?.topLift;
         if (!lift?.e1RM) return { id, label: meta.label, value: '–', unit: '' };
-        return { id, label: lift.name ? String(lift.name).slice(0, 18) : meta.label, value: String(Math.round(lift.e1RM)), unit: 'kg' };
+        return { id, label: lift.name ? String(exerciseName(lift.name)).slice(0, 18) : meta.label, value: String(Math.round(lift.e1RM)), unit: 'kg' };
       }
       case 'run_km': {
         const km = Math.max(0, Number(extra?.runKm) || 0);

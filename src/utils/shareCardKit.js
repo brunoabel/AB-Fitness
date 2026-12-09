@@ -5,6 +5,8 @@
  * Formatos: Story 1080x1920 e Feed 1080x1080.
  */
 
+import { tr } from '../i18n/tr.js';
+
 export const CARD_W = 1080;
 export const CARD_H = 1920;
 export const CARD_FEED_H = 1080;
@@ -15,7 +17,6 @@ export const MUTED = 'rgba(255,255,255,0.62)';
 export const FAINT = 'rgba(255,255,255,0.42)';
 /** Rodapé de marca dos cartões partilhados: site + Instagram oficial, para quem vê o Story encontrar a conta. */
 export const BRAND_FOOTER = 'abfitness.app  ·  @abfitness_app';
-const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 /** Devolve as dimensões do cartão para `'story'` (9:16) ou `'feed'`/`'post'` (1:1). */
 export function getCardDimensions(aspectRatio = 'story') {
@@ -27,16 +28,16 @@ export function getCardDimensions(aspectRatio = 'story') {
   };
 }
 
-/** "1 dez 2026" */
+/** "1 dez 2026" (mês curto no idioma da app) */
 export function shortDatePt(date = new Date()) {
   const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return `${d.getDate()} ${tr(`common:monthsShort.${d.getMonth()}`)} ${d.getFullYear()}`;
 }
 
-/** 6840 kg -> "6,8 t"; abaixo de 1000 kg fica em kg ("840 kg"). */
+/** 6840 kg -> "6,8 t" ("6.8 t" em inglês); abaixo de 1000 kg fica em kg ("840 kg"). */
 export function formatVolume(kg) {
   const n = Math.max(0, Number(kg) || 0);
-  if (n >= 1000) return { value: (n / 1000).toFixed(1).replace('.', ','), unit: 't' };
+  if (n >= 1000) return { value: (n / 1000).toLocaleString(tr('common:localeTag'), { minimumFractionDigits: 1, maximumFractionDigits: 1 }), unit: 't' };
   return { value: String(Math.round(n)), unit: 'kg' };
 }
 

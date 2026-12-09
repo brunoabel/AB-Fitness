@@ -22,6 +22,7 @@ import {
   shareImageBlob,
   shortDatePt
 } from './shareCardKit.js';
+import { tr } from '../i18n/tr.js';
 
 function loadBlobImage(blob) {
   if (!blob) return Promise.resolve(null);
@@ -53,6 +54,8 @@ function drawCover(ctx, img, x, y, w, h, r) {
   ctx.restore();
 }
 
+const decimal = (n) => n.toLocaleString(tr('common:localeTag'), { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false });
+
 function shortIsoDate(iso) {
   if (typeof iso !== 'string') return '';
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -60,18 +63,18 @@ function shortIsoDate(iso) {
   return shortDatePt(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
 }
 
-/** Formata um valor numérico em pt-PT (vírgula decimal, sem ",0" quando inteiro). */
+/** Formata um valor numérico no idioma da app (vírgula decimal em PT, ponto em EN; sem ",0" quando inteiro). */
 export function formatValuePt(value) {
   const n = Math.round((Number(value) || 0) * 10) / 10;
   if (Object.is(n, -0) || n === 0) return '0';
-  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+  return Number.isInteger(n) ? String(n) : decimal(n);
 }
 
 /** Formata uma variação com sinal (+ / -) em pt-PT, sem ",0" quando inteiro. */
 export function formatSignedDelta(value) {
   const n = Math.round((Number(value) || 0) * 10) / 10;
   if (Object.is(n, -0) || n === 0) return '0';
-  const abs = Number.isInteger(n) ? String(Math.abs(n)) : Math.abs(n).toFixed(1).replace('.', ',');
+  const abs = Number.isInteger(n) ? String(Math.abs(n)) : decimal(Math.abs(n));
   return n > 0 ? `+${abs}` : `-${abs}`;
 }
 
@@ -113,8 +116,8 @@ export function buildMilestoneCardContent({ deltas = [], lifts = [], days = 0, h
       liftIndex: -1,
       value: formatSignedDelta(diff),
       unit: d.unit || '',
-      label: d.label || 'Evolução',
-      detail: `De ${formatValuePt(d.first)} para ${formatValuePt(d.last)} ${d.unit || ''}`.trim()
+      label: d.label || tr('profile:milestoneCard.evolution'),
+      detail: tr('profile:milestoneCard.fromTo', { from: formatValuePt(d.first), to: formatValuePt(d.last), unit: d.unit || '' }).trim()
     };
   } else if (safeLifts.length > 0) {
     let bestGainIdx = -1;
@@ -135,8 +138,8 @@ export function buildMilestoneCardContent({ deltas = [], lifts = [], days = 0, h
         liftIndex: bestGainIdx,
         value: `+${Math.round(bestGainPct)}`,
         unit: '%',
-        label: l.name || 'Força máxima',
-        detail: `${formatValuePt(l.e1RM)} kg · 1RM estimado`
+        label: l.name || tr('profile:milestoneCard.maxStrength'),
+        detail: `${formatValuePt(l.e1RM)} kg · ${tr('profile:milestoneCard.est1rm')}`
       };
     } else {
       const l = safeLifts[0];
@@ -147,8 +150,8 @@ export function buildMilestoneCardContent({ deltas = [], lifts = [], days = 0, h
         liftIndex: 0,
         value: formatValuePt(l.e1RM),
         unit: 'kg',
-        label: l.name || 'Melhor marca',
-        detail: `${formatValuePt(l.weight)} kg x ${Number(l.reps) || 0} · 1RM estimado`
+        label: l.name || tr('profile:milestoneCard.bestMark'),
+        detail: `${formatValuePt(l.weight)} kg x ${Number(l.reps) || 0} · ${tr('profile:milestoneCard.est1rm')}`
       };
     }
   } else if (roundedDays > 0) {
@@ -157,8 +160,8 @@ export function buildMilestoneCardContent({ deltas = [], lifts = [], days = 0, h
       deltaIndex: -1,
       liftIndex: -1,
       value: String(roundedDays),
-      unit: roundedDays === 1 ? 'dia' : 'dias',
-      label: 'Evolução registada',
+      unit: roundedDays === 1 ? tr('profile:milestoneCard.day') : tr('profile:milestoneCard.days'),
+      label: tr('profile:milestoneCard.recorded'),
       detail: ''
     };
   } else {
@@ -168,15 +171,15 @@ export function buildMilestoneCardContent({ deltas = [], lifts = [], days = 0, h
       liftIndex: -1,
       value: '0',
       unit: 'kg',
-      label: 'Evolução registada',
+      label: tr('profile:milestoneCard.recorded'),
       detail: ''
     };
   }
 
   const title =
     hero.kind === 'days' || roundedDays <= 0
-      ? 'A minha evolução'
-      : `${roundedDays} ${roundedDays === 1 ? 'dia' : 'dias'} de evolução`;
+      ? tr('profile:milestoneCard.myProgress')
+      : tr('profile:milestoneCard.daysOf', { n: roundedDays, unit: roundedDays === 1 ? tr('profile:milestoneCard.day') : tr('profile:milestoneCard.days') });
 
   const maxSecondaryDeltas = hasPhotos ? 2 : 3;
   const secondaryDeltas = safeDeltas
@@ -189,7 +192,7 @@ export function buildMilestoneCardContent({ deltas = [], lifts = [], days = 0, h
     .filter((_, idx) => idx !== heroLiftIndex)
     .slice(0, maxLifts)
     .map((l) => ({
-      name: l.name || 'Exercício',
+      name: l.name || tr('profile:milestoneCard.exercise'),
       detail: `${formatValuePt(l.weight)} kg x ${Number(l.reps) || 0}`,
       value: `${formatValuePt(l.e1RM)} kg`
     }));
@@ -218,7 +221,7 @@ export async function buildMilestoneCard({ before, after, deltas = [], lifts = [
   paintBackground(ctx, { glowY: hasPhotos ? 620 : 760 });
   drawHeader(ctx, logo);
 
-  text(ctx, 'PORTFÓLIO CORPORAL', PAD, 276, { size: 28, weight: 700, color: MUTED, spacing: 3 });
+  text(ctx, tr('profile:milestoneCard.portfolioCaps'), PAD, 276, { size: 28, weight: 700, color: MUTED, spacing: 3 });
   text(ctx, content.title, PAD, 346, { size: 54, weight: 700 });
 
   // Herói
@@ -264,8 +267,8 @@ export async function buildMilestoneCard({ before, after, deltas = [], lifts = [
     ctx.stroke();
 
     const labelY = photoY + ph + 44;
-    const beforeLabel = before.date ? `Antes · ${shortIsoDate(before.date)}` : 'Antes';
-    const afterLabel = after.date ? `Depois · ${shortIsoDate(after.date)}` : 'Depois';
+    const beforeLabel = before.date ? `${tr('profile:milestoneCard.before')} · ${shortIsoDate(before.date)}` : tr('profile:milestoneCard.before');
+    const afterLabel = after.date ? `${tr('profile:milestoneCard.after')} · ${shortIsoDate(after.date)}` : tr('profile:milestoneCard.after');
     text(ctx, beforeLabel, PAD, labelY, { size: 28, weight: 600, color: MUTED });
     text(ctx, afterLabel, PAD + pw + gap, labelY, { size: 28, weight: 700, color: WHITE });
 
@@ -273,7 +276,7 @@ export async function buildMilestoneCard({ before, after, deltas = [], lifts = [
       drawStatRow(ctx, content.secondaryDeltas, 1404, { labelSize: 28, valueSize: 56, gap: 64 });
       ctx.fillStyle = 'rgba(255,255,255,0.08)';
       ctx.fillRect(PAD, 1516, CARD_W - PAD * 2, 2);
-      text(ctx, 'MELHORES MARCAS', PAD, 1568, { size: 24, weight: 700, color: MUTED, spacing: 2.5 });
+      text(ctx, tr('profile:milestoneCard.bestCaps'), PAD, 1568, { size: 24, weight: 700, color: MUTED, spacing: 2.5 });
       content.topLifts.slice(0, 2).forEach((lift, i) => {
         const y = 1630 + i * 70;
         const name = wrapText(ctx, lift.name, CARD_W - PAD * 2 - 220, 1, `600 34px ${FONT}`)[0] || lift.name;
@@ -281,7 +284,7 @@ export async function buildMilestoneCard({ before, after, deltas = [], lifts = [
         text(ctx, lift.value, CARD_W - PAD, y, { size: 36, weight: 700, align: 'right' });
       });
     } else if (content.topLifts.length > 0) {
-      text(ctx, 'MELHORES MARCAS', PAD, 1424, { size: 26, weight: 700, color: MUTED, spacing: 2.5 });
+      text(ctx, tr('profile:milestoneCard.bestCaps'), PAD, 1424, { size: 26, weight: 700, color: MUTED, spacing: 2.5 });
       content.topLifts.slice(0, 3).forEach((lift, i) => {
         const y = 1492 + i * 86;
         const name = wrapText(ctx, lift.name, CARD_W - PAD * 2 - 220, 1, `600 38px ${FONT}`)[0] || lift.name;
@@ -301,7 +304,7 @@ export async function buildMilestoneCard({ before, after, deltas = [], lifts = [
         ctx.fillStyle = 'rgba(255,255,255,0.08)';
         ctx.fillRect(PAD, liftStartY - 62, CARD_W - PAD * 2, 2);
       }
-      text(ctx, 'MELHORES MARCAS (1RM EST.)', PAD, liftStartY, { size: 28, weight: 700, color: MUTED, spacing: 2.5 });
+      text(ctx, tr('profile:milestoneCard.best1rmCaps'), PAD, liftStartY, { size: 28, weight: 700, color: MUTED, spacing: 2.5 });
       content.topLifts.slice(0, 3).forEach((lift, i) => {
         const y = liftStartY + 84 + i * 136;
         const name = wrapText(ctx, lift.name, CARD_W - PAD * 2 - 240, 1, `600 40px ${FONT}`)[0] || lift.name;

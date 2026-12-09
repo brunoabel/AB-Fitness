@@ -69,6 +69,7 @@ import { applyPlateauToHint, detectPlateau } from '../utils/plateauDetection';
 import { currentMesoParams } from '../utils/mesocycleState';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { tr } from '../i18n/tr.js';
+import { exerciseName } from '../i18n/exerciseNames.js';
 
 export default function ActiveWorkout({ workout, onBackToDashboard }) {
   const { user, isPro, isTrialActive, trialEndsAt } = useAuth();
@@ -855,7 +856,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
         <RestTimer
           initialTime={currentRestDefault}
           autoStartTrigger={restTimerTrigger}
-          exerciseName={restNextUp.exerciseName || activeExercise?.name}
+          exerciseName={restNextUp.exerciseName || exerciseName(activeExercise?.name)}
           nextSetInfo={nextSetInfo}
           nextSetShort={restNextUp.nextSetShort}
           voiceCue={restNextUp.voice || null}

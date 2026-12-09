@@ -26,6 +26,8 @@ import {
   shareImageBlob,
   shortDatePt
 } from './shareCardKit.js';
+import { tr } from '../i18n/tr.js';
+import { exerciseName } from '../i18n/exerciseNames.js';
 
 const VARIANTS = {
   card: { transparent: false, ink: WHITE, sub: MUTED, faint: FAINT },
@@ -56,29 +58,29 @@ export function buildWorkoutCardContent({
   newPRs = []
 } = {}) {
   const hasPRs = Array.isArray(newPRs) && newPRs.length > 0;
-  const eyebrow = hasPRs ? 'AB FITNESS · NOVO RECORDE' : 'AB FITNESS · TREINO CONCLUÍDO';
+  const eyebrow = hasPRs ? tr('workout:resultCard.eyebrowPr') : tr('workout:resultCard.eyebrowDone');
   const headline = !hasPRs
-    ? 'Treino Concluído'
+    ? tr('workout:resultCard.done')
     : newPRs.length === 1
-      ? 'Novo Recorde Pessoal'
-      : `${newPRs.length} Novos Recordes Pessoais`;
-  const title = (workoutName || '').trim() || 'Sessão de Treino';
+      ? tr('workout:resultCard.onePr')
+      : tr('workout:resultCard.manyPrs', { count: newPRs.length });
+  const title = (workoutName || '').trim() || tr('workout:resultCard.session');
 
   const prLines = hasPRs
     ? newPRs.slice(0, 3).map((p) => {
-        const rawName = p?.exerciseName || 'Exercício';
+        const rawName = exerciseName(p?.exerciseName) || tr('workout:resultCard.exercise');
         return {
           name: rawName.length > 28 ? `${rawName.slice(0, 26)}…` : rawName,
           value: p?.isTimed ? `${p.duration}s` : `${p?.e1RM ?? 0} kg`,
-          sub: p?.isTimed ? 'Melhor tempo' : '1RM estimado'
+          sub: p?.isTimed ? tr('workout:resultCard.bestTime') : tr('workout:resultCard.est1rm')
         };
       })
     : [];
 
   const stats = [
-    { label: 'TEMPO', value: `${durationMinutes}`, unit: 'min' },
-    { label: 'SÉRIES', value: `${totalSetsCompleted}`, unit: '' },
-    { label: 'VOLUME', value: `${totalVolumeKg}`, unit: 'kg' }
+    { label: tr('workout:resultCard.timeCaps'), value: `${durationMinutes}`, unit: 'min' },
+    { label: tr('workout:resultCard.setsCaps'), value: `${totalSetsCompleted}`, unit: '' },
+    { label: tr('workout:resultCard.volumeCaps'), value: `${totalVolumeKg}`, unit: 'kg' }
   ];
 
   return { hasPRs, eyebrow, headline, title, prLines, stats };
@@ -95,13 +97,13 @@ function drawWorkoutHierarchy(ctx, content, totalVolumeKg, { width, height, isSt
     text(ctx, shortDatePt(new Date()), width - PAD, topY, { size: brandSize, weight: 600, color: sub, align: 'right' });
   }
 
-  const eyebrowText = content.hasPRs ? 'NOVO RECORDE PESSOAL' : 'TREINO CONCLUÍDO';
+  const eyebrowText = content.hasPRs ? tr('workout:resultCard.prCaps') : tr('workout:resultCard.doneCaps');
   const statsVol = formatVolume(totalVolumeKg);
   const statCols = [
-    ['Tempo', `${content.stats[0].value} min`],
-    ['Séries', content.stats[1].value],
+    [tr('workout:resultCard.time'), `${content.stats[0].value} min`],
+    [tr('workout:resultCard.sets'), content.stats[1].value],
     // Sem recorde o volume já é o herói: não o repetir em baixo
-    ...(content.hasPRs ? [['Volume', `${statsVol.value} ${statsVol.unit}`]] : [])
+    ...(content.hasPRs ? [[tr('workout:resultCard.volume'), `${statsVol.value} ${statsVol.unit}`]] : [])
   ];
 
   if (isStory) {
@@ -125,7 +127,7 @@ function drawWorkoutHierarchy(ctx, content, totalVolumeKg, { width, height, isSt
         text(ctx, pr.value, width - PAD, y, { size: 38, weight: 700, color: ink, align: 'right' });
       });
     } else {
-      text(ctx, 'Volume levantado', PAD, heroTop, { size: 40, weight: 600, color: sub });
+      text(ctx, tr('workout:resultCard.volumeLifted'), PAD, heroTop, { size: 40, weight: 600, color: sub });
       text(ctx, statsVol.value, PAD, heroTop + 250, { size: 280, weight: 800, color: ink });
       ctx.font = `800 280px ${FONT}`;
       const w = ctx.measureText(statsVol.value).width;
@@ -155,7 +157,7 @@ function drawWorkoutHierarchy(ctx, content, totalVolumeKg, { width, height, isSt
         text(ctx, pr.value, width - PAD, y, { size: 32, weight: 700, color: ink, align: 'right' });
       });
     } else {
-      text(ctx, 'Volume levantado', PAD, heroTop, { size: 34, weight: 600, color: sub });
+      text(ctx, tr('workout:resultCard.volumeLifted'), PAD, heroTop, { size: 34, weight: 600, color: sub });
       text(ctx, statsVol.value, PAD, heroTop + 168, { size: 196, weight: 800, color: ink });
       ctx.font = `800 196px ${FONT}`;
       const w = ctx.measureText(statsVol.value).width;

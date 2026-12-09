@@ -7,12 +7,13 @@ import { BODY } from './recovery/bodyPaths';
 import { HEAT_GRADIENT, STATUS_LABEL, heatColor, statusTextColor } from './recovery/heat';
 import RecoverySheet from './recovery/RecoverySheet';
 import { triggerHaptic } from '../utils/audio';
+import { localized, tr } from '../i18n/tr.js';
 
-const VIEW_MODES = [
+const VIEW_MODES = localized('workout:recovery.view', [
   { id: 'both', label: 'Ambos' },
   { id: 'front', label: 'Frente' },
   { id: 'back', label: 'Costas' }
-];
+]);
 
 /** Silhueta anatómica detalhada com degradê de pronto (verde) a crítico (vermelho) e pulsação por estado. */
 function BodyFigure({ view, muscles, highlighted, onHover, onSelect, reduce }) {
@@ -164,16 +165,16 @@ export default function MuscleRecoveryMap() {
         <div className="min-w-0 space-y-2">
           <div>
             <h3 id="recovery-title" className="font-heading text-section font-semibold text-white">
-              Recuperação muscular
+              {tr('workout:recovery.title')}
             </h3>
             <p className="text-[13px] text-zinc-400">
               {ranked.length
-                ? `${ranked.length} ${ranked.length === 1 ? 'grupo em recuperação' : 'grupos em recuperação'}`
-                : 'Todos os grupos prontos a treinar'}
+                ? tr('workout:recovery.groupsRecovering', { count: ranked.length })
+                : tr('workout:recovery.allReady')}
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1" role="group" aria-label="Vista do mapa muscular">
+          <div className="inline-flex items-center gap-1" role="group" aria-label={tr('workout:recovery.viewLabel')}>
             {VIEW_MODES.map((mode) => {
               const active = viewMode === mode.id;
               return (
@@ -203,7 +204,7 @@ export default function MuscleRecoveryMap() {
             {state.readiness}
             <span className="text-[16px] font-medium text-zinc-400 ml-0.5">%</span>
           </span>
-          <span className="block text-[12px] text-zinc-400">prontidão</span>
+          <span className="block text-[12px] text-zinc-400">{tr('workout:recovery.readiness')}</span>
         </p>
       </header>
 
@@ -227,7 +228,7 @@ export default function MuscleRecoveryMap() {
               reduce={reduce}
             />
             <figcaption className="mt-1 text-center text-[12px] text-zinc-400">
-              {view === 'front' ? 'Frente' : 'Costas'}
+              {view === 'front' ? tr('workout:recovery.view.front.label') : tr('workout:recovery.view.back.label')}
             </figcaption>
           </figure>
         ))}
@@ -247,7 +248,7 @@ export default function MuscleRecoveryMap() {
           </>
         ) : (
           <span className="text-zinc-400">
-            Toca num músculo para ver fadiga, mobilidade e plano de recuperação.
+            {tr('workout:recovery.tapHint')}
           </span>
         )}
       </div>
@@ -256,9 +257,9 @@ export default function MuscleRecoveryMap() {
       <div className="space-y-1.5 px-1" aria-hidden="true">
         <div className="h-1.5 rounded-full" style={{ background: HEAT_GRADIENT }} />
         <div className="flex items-center justify-between text-[11px] font-medium">
-          <span className="text-emerald-400">Pronto a treinar</span>
-          <span className="text-amber-400">Em recuperação</span>
-          <span className="text-red-400">Crítico</span>
+          <span className="text-emerald-400">{STATUS_LABEL.fresh}</span>
+          <span className="text-amber-400">{STATUS_LABEL.recovering}</span>
+          <span className="text-red-400">{STATUS_LABEL.fatigued}</span>
         </div>
       </div>
 

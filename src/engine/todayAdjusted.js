@@ -14,7 +14,9 @@ import { getExerciseMeta } from './exerciseMeta.js';
 
 const LEG_MUSCLES = new Set(['quads', 'hamstrings', 'glutes', 'adductors', 'calves']);
 
-import { PAIN_LABEL } from './todayAdjustedText.js';
+import { PAIN_LABEL, joinAnd } from './todayAdjustedText.js';
+import { tr } from '../i18n/tr.js';
+import { exerciseName } from '../i18n/exerciseNames.js';
 export { PAIN_LABEL };
 
 const roundLoad = (kg) => Math.round(kg * 2) / 2;
@@ -45,20 +47,20 @@ export function adjustTodaySession(session, signals = {}, opts = {}) {
   const hardRun = Boolean(run && (run.kind === 'long' || run.kind === 'intervals' || Number(run.distanceKm) >= 14));
   const legGuard = hardRun || Boolean(signals.matchYesterday || signals.matchTomorrow);
   const legReason = signals.matchTomorrow
-    ? 'jogo amanhã'
+    ? tr('workout:adjusted.matchTomorrow')
     : signals.matchYesterday
-      ? 'jogo ontem'
+      ? tr('workout:adjusted.matchYesterday')
       : run?.kind === 'intervals'
-        ? 'intervalados ontem'
-        : 'longão ontem';
+        ? tr('workout:adjusted.intervalsYesterday')
+        : tr('workout:adjusted.longRunYesterday');
   const highLoad = signals.acwrStatus === 'high_risk';
   const pain = new Set(Array.isArray(signals.painAreas) ? signals.painAreas : []);
   const tired = new Set(Array.isArray(signals.freshMuscles) ? signals.freshMuscles : []);
 
   const reasons = [];
-  if (readiness !== null && readiness < 65) reasons.push(`prontidão ${readiness}`);
+  if (readiness !== null && readiness < 65) reasons.push(tr('workout:adjusted.readiness', { value: readiness }));
   if (legGuard) reasons.push(legReason);
-  if (highLoad) reasons.push('carga semanal muito acima do habitual');
+  if (highLoad) reasons.push(tr('workout:adjusted.highLoad'));
   for (const p of pain) if (PAIN_LABEL[p]) reasons.push(PAIN_LABEL[p].toLowerCase());
 
   const changes = [];
@@ -76,7 +78,7 @@ export function adjustTodaySession(session, signals = {}, opts = {}) {
       const sub = typeof opts.substitute === 'function' ? opts.substitute(ex, joint) : null;
       if (sub && sub.id !== ex.id) {
         next = { ...next, id: sub.id, name: sub.name || sub.nome || next.name, swappedFrom: ex.id };
-        parts.push(`trocado por ${sub.name || sub.nome}`);
+        parts.push(tr('workout:adjusted.swappedFor', { name: exerciseName(sub.name || sub.nome) }));
       } else {
         setCut = Math.max(setCut, 1);
         loadCut = Math.max(loadCut, 0.15);
@@ -88,7 +90,7 @@ export function adjustTodaySession(session, signals = {}, opts = {}) {
     if (readiness !== null && readiness < 65 && isCompound(meta)) {
       loadCut = Math.max(loadCut, readiness < 50 ? 0.1 : 0.05);
       if (readiness < 50) setCut = Math.max(setCut, 1);
-      why.push(`prontidão ${readiness}`);
+      why.push(tr('workout:adjusted.readiness', { value: readiness }));
     }
 
     // 3. Pernas protegidas de corrida dura ou jogo
@@ -101,13 +103,13 @@ export function adjustTodaySession(session, signals = {}, opts = {}) {
     // 4. Músculo ainda fatigado no mapa de recuperação
     if (!legGuard && primaryMuscles(meta).some((mu) => tired.has(mu))) {
       setCut = Math.max(setCut, 1);
-      why.push('músculo ainda em recuperação');
+      why.push(tr('workout:adjusted.recovering'));
     }
 
     // 5. Carga semanal muito alta: uma série a menos em tudo
     if (highLoad) {
       setCut = Math.max(setCut, 1);
-      why.push('carga semanal muito acima do habitual');
+      why.push(tr('workout:adjusted.highLoad'));
     }
 
     if (loadCut > 0) {
@@ -115,23 +117,23 @@ export function adjustTodaySession(session, signals = {}, opts = {}) {
       const weight = Number(ex.weight);
       if (Number.isFinite(weight) && weight > 0) next.weight = roundLoad(weight * (1 - loadCut));
       next.todayLoadFactor = Number((1 - loadCut).toFixed(3));
-      parts.push(`menos ${pct}% de carga`);
+      parts.push(tr('workout:adjusted.lessLoad', { pct }));
     }
     if (setCut > 0) {
       const sets = Number(ex.defaultSets) || 3;
       const reduced = Math.max(2, sets - setCut);
       if (reduced < sets) {
         next.defaultSets = reduced;
-        parts.push(`${reduced} séries em vez de ${sets}`);
+        parts.push(tr('workout:adjusted.fewerSets', { reduced, sets }));
       }
     }
 
     if (parts.length) {
       const uniqueWhy = [...new Set(why)];
       const detail = parts.join(', ');
-      const reason = uniqueWhy.join(' e ');
+      const reason = joinAnd(uniqueWhy);
       next.adjustment = { detail, reason };
-      changes.push({ exerciseId: ex.id, name: ex.name || ex.nome || 'Exercício', detail, reason });
+      changes.push({ exerciseId: ex.id, name: ex.name || ex.nome || tr('workout:adjusted.exercise'), detail, reason });
     }
     return next;
   });

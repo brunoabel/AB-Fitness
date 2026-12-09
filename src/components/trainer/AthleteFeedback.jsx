@@ -6,6 +6,7 @@ import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
 import { groupSessionLogsForReview } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 
 const timeAgo = (iso) => {
   if (!iso) return '';
@@ -254,7 +255,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                       {review.exercises.map((ex) => (
                         <div key={ex.exerciseCode} className="space-y-1">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <span className="text-[12px] font-semibold text-white">{ex.name}</span>
+                            <span className="text-[12px] font-semibold text-white">{exerciseName(ex.name)}</span>
                             <div className="flex items-center gap-2 text-[11px] tabular-nums">
                               {ex.prescribed && (
                                 <span className="text-zinc-400">

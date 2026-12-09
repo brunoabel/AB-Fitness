@@ -6,6 +6,7 @@ import { triggerHaptic } from '../../utils/audio';
 
 import { displayLabel } from '../../utils/displayLabel.js';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 /** Números das séries de trabalho; aquecimentos aparecem como "W". */
 export function workingSetLabels(sets) {
   let n = 0;
@@ -56,7 +57,7 @@ export default function ExerciseListView({
                       </span>
                     )}
                   </div>
-                  <h2 className="text-sm font-semibold text-white leading-tight truncate">{exercise.name}</h2>
+                  <h2 className="text-sm font-semibold text-white leading-tight truncate">{exerciseName(exercise.name)}</h2>
                 </div>
               </div>
 

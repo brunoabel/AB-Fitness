@@ -124,7 +124,9 @@
     "formatoDoCartao": "Formato do cartão",
     "aPreparar": "A preparar...",
     "partilharAgora": "Partilhar agora",
-    "oProAjustaIsto": "O PRO ajusta isto à semana do mesociclo e ao teu dia, e avisa quando estagnas. <c0> {{tr}} </c0>"
+    "oProAjustaIsto": "O PRO ajusta isto à semana do mesociclo e ao teu dia, e avisa quando estagnas. <c0> {{tr}} </c0>",
+    "exercicio": "Exercício",
+    "oneRmEst": "1RM est."
   },
   "plate": {
     "calculadoraDeAnilhas": "Calculadora de Anilhas",
@@ -380,5 +382,323 @@
     "cargaKg": "Carga (kg)",
     "descansoS": "Descanso (s)",
     "nomeDoExercicioC0": "Nome do Exercício <c0>*</c0>"
+  },
+  "nextSet": {
+    "warmupShort": "Aquec.",
+    "setOf": "Série {{n}} de {{total}}",
+    "warmupSet": "série de aquecimento",
+    "set": "série {{n}}",
+    "reps": "{{reps}} reps"
+  },
+  "resultCard": {
+    "eyebrowPr": "AB FITNESS · NOVO RECORDE",
+    "eyebrowDone": "AB FITNESS · TREINO CONCLUÍDO",
+    "done": "Treino Concluído",
+    "onePr": "Novo Recorde Pessoal",
+    "manyPrs": "{{count}} Novos Recordes Pessoais",
+    "session": "Sessão de Treino",
+    "exercise": "Exercício",
+    "bestTime": "Melhor tempo",
+    "est1rm": "1RM estimado",
+    "timeCaps": "TEMPO",
+    "setsCaps": "SÉRIES",
+    "volumeCaps": "VOLUME",
+    "prCaps": "NOVO RECORDE PESSOAL",
+    "doneCaps": "TREINO CONCLUÍDO",
+    "time": "Tempo",
+    "sets": "Séries",
+    "volume": "Volume",
+    "volumeLifted": "Volume levantado"
+  },
+  "adjusted": {
+    "pain": {
+      "shoulder": "Dor no ombro",
+      "knee": "Dor no joelho",
+      "lower_back": "Dor lombar",
+      "wrist_elbow": "Dor no pulso ou cotovelo",
+      "hip": "Dor na anca"
+    },
+    "and": "e",
+    "summary_one": "{{count}} ajuste hoje{{why}}.",
+    "summary_other": "{{count}} ajustes hoje{{why}}.",
+    "matchTomorrow": "jogo amanhã",
+    "matchYesterday": "jogo ontem",
+    "intervalsYesterday": "intervalados ontem",
+    "longRunYesterday": "longão ontem",
+    "readiness": "prontidão {{value}}",
+    "highLoad": "carga semanal muito acima do habitual",
+    "swappedFor": "trocado por {{name}}",
+    "recovering": "músculo ainda em recuperação",
+    "lessLoad": "menos {{pct}}% de carga",
+    "fewerSets": "{{reduced}} séries em vez de {{sets}}",
+    "exercise": "Exercício"
+  },
+  "engineMuscle": {
+    "chest": "Peito",
+    "back": "Costas",
+    "front_delt": "Deltoide anterior",
+    "side_delt": "Deltoide lateral",
+    "rear_delt": "Deltoide posterior",
+    "biceps": "Bíceps",
+    "triceps": "Tríceps",
+    "forearms": "Antebraços",
+    "quads": "Quadríceps",
+    "hamstrings": "Posteriores",
+    "glutes": "Glúteos",
+    "adductors": "Adutores",
+    "calves": "Gémeos",
+    "abs": "Abdómen",
+    "lower_back": "Lombar",
+    "traps": "Trapézio"
+  },
+  "recovery": {
+    "drills": {
+      "pec-wall": {
+        "dose": "2 × 30 s por lado",
+        "cue": "Cotovelo à altura do ombro; roda o tronco para fora até sentir o peito abrir."
+      },
+      "biceps-wall": {
+        "dose": "2 × 30 s por lado",
+        "cue": "Braço esticado e palma na parede; roda o tronco para o lado oposto."
+      },
+      "thoracic-rot": {
+        "dose": "2 × 8 por lado",
+        "cue": "Mão atrás da cabeça; abre o cotovelo para o teto e segue-o com o olhar."
+      },
+      "shoulder-dislocate": {
+        "dose": "2 × 10",
+        "cue": "Pega larga e braços esticados; a lombar não arqueia."
+      },
+      "scap-pushup": {
+        "dose": "2 × 12",
+        "cue": "Braços fixos; só as omoplatas se aproximam e afastam."
+      },
+      "band-er": {
+        "dose": "2 × 15 por lado",
+        "cue": "Cotovelo colado ao tronco; roda só o antebraço, devagar."
+      },
+      "shoulder-cars": {
+        "dose": "5 por sentido",
+        "cue": "O maior círculo possível, lento; o tronco não mexe."
+      },
+      "cross-body": {
+        "dose": "2 × 30 s por lado",
+        "cue": "Puxa o braço pelo peito abaixo do cotovelo, ombro longe da orelha."
+      },
+      "childs-pose": {
+        "dose": "2 × 40 s",
+        "cue": "Glúteos nos calcanhares, braços longe; respira para as costelas."
+      },
+      "cat-cow": {
+        "dose": "2 × 8",
+        "cue": "Uma vértebra de cada vez, a acompanhar a respiração."
+      },
+      "dead-hang": {
+        "dose": "2 × 25 s",
+        "cue": "Ombros soltos; deixa o peso do corpo esticar os dorsais."
+      },
+      "upper-trap": {
+        "dose": "2 × 30 s por lado",
+        "cue": "Orelha ao ombro e baixa o ombro do lado oposto."
+      },
+      "chin-tuck": {
+        "dose": "2 × 10",
+        "cue": "Recolhe o queixo para trás sem inclinar a cabeça."
+      },
+      "triceps-overhead": {
+        "dose": "2 × 30 s por lado",
+        "cue": "Cotovelo junto à orelha; a outra mão empurra-o para trás."
+      },
+      "wrist-stretch": {
+        "dose": "2 × 30 s cada",
+        "cue": "Braço esticado; puxa os dedos para ti com a palma para cima e depois para baixo."
+      },
+      "forearm-rotation": {
+        "dose": "2 × 15",
+        "cue": "Cotovelo apoiado; roda o halter devagar nos dois sentidos."
+      },
+      "cobra": {
+        "dose": "2 × 30 s",
+        "cue": "Púbis no chão e ombros longe das orelhas; sobe só até ser confortável."
+      },
+      "dead-bug": {
+        "dose": "2 × 8 por lado",
+        "cue": "Lombar colada ao chão enquanto estendes braço e perna opostos."
+      },
+      "side-plank": {
+        "dose": "2 × 30 s por lado",
+        "cue": "Linha reta da cabeça aos pés; a anca não cai."
+      },
+      "hip-flexor": {
+        "dose": "2 × 40 s por lado",
+        "cue": "Contrai o glúteo da perna de trás e leva a anca para a frente."
+      },
+      "foam-quads": {
+        "dose": "60 a 90 s por perna",
+        "cue": "Rola devagar; pára 10 s nos pontos mais tensos."
+      },
+      "quad-stretch": {
+        "dose": "2 × 30 s por lado",
+        "cue": "Joelhos juntos e anca para a frente; não arqueies a lombar."
+      },
+      "wall-sit": {
+        "dose": "3 × 30 s",
+        "cue": "Joelhos a 90° e alinhados com os pés."
+      },
+      "leg-swing": {
+        "dose": "2 × 12 por perna",
+        "cue": "Tronco direito; aumenta a amplitude aos poucos."
+      },
+      "butterfly": {
+        "dose": "2 × 40 s",
+        "cue": "Plantas dos pés juntas; inclina o tronco à frente com as costas direitas."
+      },
+      "deep-squat": {
+        "dose": "2 × 40 s",
+        "cue": "Calcanhares no chão; cotovelos afastam os joelhos com suavidade."
+      },
+      "copenhagen": {
+        "dose": "2 × 20 s por lado",
+        "cue": "Perna de cima no banco; a anca sobe e fica alinhada."
+      },
+      "hip-9090": {
+        "dose": "2 × 6 por lado",
+        "cue": "Joelhos a 90°; troca de lado sem usar as mãos se conseguires."
+      },
+      "figure-four": {
+        "dose": "2 × 40 s por lado",
+        "cue": "Tornozelo sobre o joelho oposto; puxa a perna de baixo para o peito."
+      },
+      "single-bridge": {
+        "dose": "2 × 10 por lado",
+        "cue": "Empurra pelo calcanhar e pára 1 s em cima; a anca não roda."
+      },
+      "band-walk": {
+        "dose": "2 × 12 passos por lado",
+        "cue": "Meio agachamento; os joelhos não colapsam para dentro."
+      },
+      "hamstring-dynamic": {
+        "dose": "2 × 10",
+        "cue": "Calcanhar à frente e anca para trás, sem curvar as costas."
+      },
+      "hamstring-strap": {
+        "dose": "2 × 40 s por perna",
+        "cue": "Deitado; perna esticada e a outra no chão."
+      },
+      "nordic": {
+        "dose": "3 × 5 lentas",
+        "cue": "Desce o mais devagar que conseguires com a anca estendida."
+      },
+      "calf-stretch": {
+        "dose": "2 × 30 s por perna",
+        "cue": "Calcanhar no chão; primeiro joelho esticado, depois fletido."
+      },
+      "foam-calves": {
+        "dose": "60 s por perna",
+        "cue": "Cruza a outra perna por cima para aumentar a pressão."
+      },
+      "eccentric-calf": {
+        "dose": "3 × 10",
+        "cue": "Sobe com as duas pernas e desce com uma em 3 s."
+      },
+      "ankle-wall": {
+        "dose": "2 × 10 por lado",
+        "cue": "Joelho à parede sem levantar o calcanhar."
+      },
+      "worlds-greatest": {
+        "dose": "2 × 5 por lado",
+        "cue": "Afundo, cotovelo ao pé da frente e roda o braço para o teto."
+      }
+    },
+    "kind": {
+      "dinamico": "Dinâmico",
+      "estatico": "Estático",
+      "libertacao": "Libertação",
+      "forca": "Reforço"
+    },
+    "advice": {
+      "fatigued": "Evita carga pesada neste grupo hoje. Alongar e libertar ajuda a circulação sem atrasar a recuperação.",
+      "recovering": "Aguenta trabalho leve ou técnico. Guarda as séries pesadas para quando estiver fresco.",
+      "fresh": "Pronto para carga. Estes exercícios mantêm a mobilidade e reduzem o risco de lesão."
+    },
+    "status": {
+      "fresh": "Pronto a treinar",
+      "recovering": "Em recuperação",
+      "fatigued": "Crítico"
+    },
+    "since": {
+      "lessThanHour": "há menos de 1 h",
+      "hours": "há {{h}} h",
+      "day": "há 1 dia",
+      "days": "há {{d}} dias"
+    },
+    "videoSoon": "Vídeo em breve",
+    "sheetLabel": "Recuperação: {{label}}",
+    "readyToTrain": "Pronto para treinar",
+    "freshIn": "Fresco em cerca de {{hours}} h",
+    "whenFresh": "Quando fica fresco?",
+    "fatigueSince": "de fadiga, último estímulo {{since}}",
+    "fatigueNone": "de fadiga, sem carga nas últimas 72 h",
+    "planRecover": "Plano de recuperação",
+    "planPrevent": "Prevenção de lesões",
+    "title": "Recuperação muscular",
+    "groupsRecovering_one": "{{count}} grupo em recuperação",
+    "groupsRecovering_other": "{{count}} grupos em recuperação",
+    "allReady": "Todos os grupos prontos a treinar",
+    "viewLabel": "Vista do mapa muscular",
+    "view": {
+      "both": {
+        "label": "Ambos"
+      },
+      "front": {
+        "label": "Frente"
+      },
+      "back": {
+        "label": "Costas"
+      }
+    },
+    "readiness": "prontidão",
+    "tapHint": "Toca num músculo para ver fadiga, mobilidade e plano de recuperação.",
+    "regions": {
+      "peito": {
+        "label": "Peito"
+      },
+      "ombros": {
+        "label": "Ombros"
+      },
+      "biceps": {
+        "label": "Bíceps"
+      },
+      "antebracos": {
+        "label": "Antebraços"
+      },
+      "abdomen": {
+        "label": "Abdómen"
+      },
+      "quadriceps": {
+        "label": "Quadríceps"
+      },
+      "adutores": {
+        "label": "Adutores"
+      },
+      "trapezio": {
+        "label": "Trapézio"
+      },
+      "costas": {
+        "label": "Costas"
+      },
+      "triceps": {
+        "label": "Tríceps"
+      },
+      "gluteos": {
+        "label": "Glúteos"
+      },
+      "posteriores": {
+        "label": "Isquiotibiais"
+      },
+      "gemeos": {
+        "label": "Gémeos"
+      }
+    }
   }
 }

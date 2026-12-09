@@ -21,6 +21,7 @@ import { triggerHaptic } from '../utils/audio';
 import { useAuth } from '../context';
 import { useProPaywall } from '../hooks/useProPaywall';
 import { tr } from '../i18n/tr.js';
+import { exerciseName as localExerciseName } from '../i18n/exerciseNames.js';
 
 const card = 'py-5 border-b border-white/[0.06] first:pt-1 last:border-b-0 space-y-4';
 const eyebrow = 'flex items-center gap-2 text-zinc-400 text-xs font-semibold uppercase tracking-wider';
@@ -39,7 +40,7 @@ const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString(tr('common:localeTag
 
 function exerciseName(id) {
   const found = findExerciseIn100(id);
-  if (found?.nome || found?.name) return found.nome || found.name;
+  if (found?.nome || found?.name) return localExerciseName(found.nome || found.name);
   return String(id).replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 

@@ -53,6 +53,7 @@ import { planExtrasFromStorage, planSignature, isPlanUpdateDismissed, dismissPla
 import { getFootballSessions, matchDayIdOf } from '../utils/football';
 import { Trans } from 'react-i18next';
 import { tr } from '../i18n/tr.js';
+import { exerciseName, equipmentName, muscleName } from '../i18n/exerciseNames.js';
 // Lazy: evita arrastar o catálogo de 348 exercícios (227KB) para o chunk inicial —
 // DailyBriefing usa useMuscleRecovery, que também depende do catálogo (getCatalogEntry).
 const MESO_REPORT_SEEN_KEY = 'ab_meso_report_seen_v1';
@@ -705,14 +706,14 @@ export default function WeeklyDashboard({
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
                                   <h3 className="text-[13px] font-semibold text-zinc-100 group-hover:text-white transition-colors truncate">
-                                    {ex.name}
+                                    {exerciseName(ex.name)}
                                   </h3>
                                   {hasVideo && (
                                     <Play className="w-2.5 h-2.5 fill-current text-zinc-400 shrink-0" aria-hidden="true" />
                                   )}
                                 </div>
                                 <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
-                                  {ex.badge || ex.target || tr('home:weekly.geral')} · {ex.equipment || tr('home:weekly.livre')}
+                                  {ex.badge || muscleName(ex.target) || tr('home:weekly.geral')} · {equipmentName(ex.equipment) || tr('home:weekly.livre')}
                                 </p>
                               </div>
                             </div>

@@ -18,6 +18,7 @@ import { hasAiConsent, setAiConsent, AI_CONSENT_PROVIDER } from '../utils/aiCons
 const STORAGE_CHAT_KEY = 'ab_fitness_coach_chat_v1';
 import { trackFunnel } from '../services/funnelEvents';
 import { tr } from '../i18n/tr.js';
+import { exerciseName } from '../i18n/exerciseNames.js';
 const ProUpgradeSheet = lazy(() => import('./pro/ProUpgradeSheet'));
 
 export default function AICoachModal({
@@ -270,7 +271,7 @@ export default function AICoachModal({
     });
 
     setActiveSwap(null);
-    showToast(tr('coach:modal.exercicioSubstituidoPor', { nome: newEx.nome }));
+    showToast(tr('coach:modal.exercicioSubstituidoPor', { nome: exerciseName(newEx.nome) }));
   };
 
   const handleShareCard = async (treinoIA) => {

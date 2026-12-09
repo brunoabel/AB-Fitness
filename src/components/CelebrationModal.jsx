@@ -11,6 +11,7 @@ import { useAuth } from '../context';
 import { useProPaywall } from '../hooks/useProPaywall';
 import { PRO_INTRO_KEY, hasSeenOnce, markSeenOnce } from '../utils/paywallCadence';
 import { tr } from '../i18n/tr.js';
+import { exerciseName } from '../i18n/exerciseNames.js';
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 
@@ -73,7 +74,7 @@ export default function CelebrationModal({
         target: Math.max(0, Math.round(val)),
         unit: pr.isTimed ? 's' : 'kg',
         formatPt: !pr.isTimed,
-        sublabel: `${pr.exerciseName || 'Exercício'}${pr.isTimed ? '' : (isSimpleMode ? '' : ' · 1RM est.')}`
+        sublabel: `${exerciseName(pr.exerciseName) || tr('workout:celebration.exercicio')}${pr.isTimed ? '' : (isSimpleMode ? '' : ` · ${tr('workout:celebration.oneRmEst')}`)}`
       };
     }
     if (Number(totalVolumeKg) > 0) {
@@ -334,10 +335,10 @@ export default function CelebrationModal({
                   {newPRs
                     .map((p) =>
                       p.isTimed
-                        ? `${p.exerciseName} (${p.duration}s)`
+                        ? `${exerciseName(p.exerciseName)} (${p.duration}s)`
                         : isSimpleMode
-                          ? tr('workout:celebration.kg2', { exerciseName: p.exerciseName, weight: p.weight, reps: p.reps })
-                          : `${p.exerciseName} (${p.e1RM}kg 1RM)`
+                          ? tr('workout:celebration.kg2', { exerciseName: exerciseName(p.exerciseName), weight: p.weight, reps: p.reps })
+                          : `${exerciseName(p.exerciseName)} (${p.e1RM}kg 1RM)`
                     )
                     .join(' · ')}
                 </p>
@@ -373,7 +374,7 @@ export default function CelebrationModal({
                 </span>
                 {nextSession.map((n) => (
                   <p key={n.id} className="flex items-baseline justify-between gap-3 text-[13px] leading-snug">
-                    <span className="text-zinc-200 truncate">{n.name}</span>
+                    <span className="text-zinc-200 truncate">{exerciseName(n.name)}</span>
                     <span className="shrink-0 tabular-nums text-white font-medium">
                       {n.label}
                       <span className="ml-1.5 text-zinc-400 font-normal">{n.delta}</span>

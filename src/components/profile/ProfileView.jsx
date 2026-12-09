@@ -19,6 +19,7 @@ import NewPostModal from '../social/NewPostModal';
 import ProfileDashboard from './ProfileDashboard';
 import { buildAthletePassContent, shareAthletePassStory } from '../../utils/athletePassCard';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 
 const EditProfileSheet = lazy(() => import('../social/EditProfileSheet'));
 const StrengthEvolution = lazy(() => import('./StrengthEvolution'));
@@ -147,7 +148,7 @@ export default function ProfileView() {
     if (!topLift) return undefined;
     let alive = true;
     import('../../data/exerciseMedia').then((m) => {
-      const name = m.getCatalogEntry(topLift.exerciseId)?.name;
+      const name = exerciseName(m.getCatalogEntry(topLift.exerciseId)?.name);
       if (alive && name) setTopLiftName(name.split(/\s+/).slice(0, 2).join(' '));
     }).catch(() => {});
     return () => {

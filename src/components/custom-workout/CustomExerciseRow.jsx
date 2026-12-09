@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { REST_OPTIONS } from './options';
 
 import { displayLabel } from '../../utils/displayLabel.js';
+import { exerciseName, equipmentName } from '../../i18n/exerciseNames.js';
 /** Item editável de exercício dentro do construtor de treino personalizado. */
 export default function CustomExerciseRow({
   exercise,
@@ -22,10 +23,10 @@ export default function CustomExerciseRow({
           </span>
           <div>
             <h4 className="text-xs font-bold text-white leading-tight">
-              {exercise.name}
+              {exerciseName(exercise.name)}
             </h4>
             <span className="text-[11px] text-zinc-400 font-medium">
-              {displayLabel(exercise.target)} · {exercise.equipment}
+              {displayLabel(exercise.target)} · {equipmentName(exercise.equipment)}
             </span>
           </div>
         </div>

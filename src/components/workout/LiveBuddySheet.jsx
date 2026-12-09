@@ -5,6 +5,7 @@ import { Users, Copy, Check, LogOut, X, Radio } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 import { ROOM_CODE_LENGTH, cleanRoomCodeInput, isValidRoomCode, randomRoomCode } from '../../utils/roomCode.js';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 
 /**
  * Sheet de Sessão Partilhada em Tempo Real (Supabase Realtime Presence + Broadcast).
@@ -181,7 +182,7 @@ export default function LiveBuddySheet({
                       key={`${ev.sentAt}_${i}`}
                       className="text-xs text-zinc-200 py-2 border-b border-white/[0.06] last:border-b-0 tabular-nums"
                     >
-                      <Trans i18nKey="workout:buddy.c0C0ConcluiuC1" values={{ displayName: ev.displayName, exerciseName: ev.exerciseName, value: ev.weight > 0 ? tr('workout:buddy.kg', { weight: ev.weight, reps: ev.reps }) : ev.reps ? tr('workout:buddy.reps', { reps: ev.reps }) : '' }} components={{ c0: <strong className="text-white font-semibold" />, c1: <span className="text-zinc-300" /> }} />
+                      <Trans i18nKey="workout:buddy.c0C0ConcluiuC1" values={{ displayName: ev.displayName, exerciseName: exerciseName(ev.exerciseName), value: ev.weight > 0 ? tr('workout:buddy.kg', { weight: ev.weight, reps: ev.reps }) : ev.reps ? tr('workout:buddy.reps', { reps: ev.reps }) : '' }} components={{ c0: <strong className="text-white font-semibold" />, c1: <span className="text-zinc-300" /> }} />
                     </div>
                   ))}
                 </div>

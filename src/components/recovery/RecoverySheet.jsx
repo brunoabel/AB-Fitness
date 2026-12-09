@@ -11,12 +11,14 @@ import { triggerHaptic } from '../../utils/audio';
 import { isNativeApp } from '../../platform/native.js';
 import { useAuth } from '../../context';
 import { useProPaywall } from '../../hooks/useProPaywall';
+import { localizedMap, tr } from '../../i18n/tr.js';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 
-const ADVICE = {
+const ADVICE = localizedMap('workout:recovery.advice', {
   fatigued: 'Evita carga pesada neste grupo hoje. Alongar e libertar ajuda a circulação sem atrasar a recuperação.',
   recovering: 'Aguenta trabalho leve ou técnico. Guarda as séries pesadas para quando estiver fresco.',
   fresh: 'Pronto para carga. Estes exercícios mantêm a mobilidade e reduzem o risco de lesão.'
-};
+});
 
 function Drill({ drill, open, onToggle }) {
   const media = getDrillMedia(drill);
@@ -43,11 +45,11 @@ function Drill({ drill, open, onToggle }) {
           </span>
         )}
         <span className="flex-1 min-w-0">
-          <span className="block text-body font-semibold text-white leading-snug">{drill.name}</span>
+          <span className="block text-body font-semibold text-white leading-snug">{exerciseName(drill.name)}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
             <span className="px-2 py-0.5 rounded-md bg-accent/70 border border-accent-hover text-white font-semibold">{KIND_LABEL[drill.kind]}</span>
             <span className="text-zinc-300 tabular-nums">{drill.dose}</span>
-            {!hasVideo && !nativeApp && <span className="text-zinc-400">Vídeo em breve</span>}
+            {!hasVideo && !nativeApp && <span className="text-zinc-400">{tr('workout:recovery.videoSoon')}</span>}
           </span>
           <span className="mt-1.5 block text-[13px] text-zinc-400 leading-relaxed">{drill.cue}</span>
         </span>
@@ -73,7 +75,7 @@ export default function RecoverySheet({ muscle, onClose }) {
   const since = sinceLabel(muscle.lastTrainedAt);
 
   return (
-    <Sheet title={muscle.label} label={`Recuperação: ${muscle.label}`} onClose={onClose}>
+    <Sheet title={muscle.label} label={tr('workout:recovery.sheetLabel', { label: muscle.label })} onClose={onClose}>
       <div className="pt-1">
         <div className="flex items-end justify-between gap-3">
           <p className="font-display font-semibold text-[44px] leading-none tracking-[-0.03em] text-white tabular-nums">
@@ -83,17 +85,17 @@ export default function RecoverySheet({ muscle, onClose }) {
           <p className="pb-1 text-right text-[13px] text-zinc-400">
             <span className="block text-body font-semibold text-white">{STATUS_LABEL[muscle.status]}</span>
             {muscle.hoursToRecovered <= 0 ? (
-              'Pronto para treinar'
+              tr('workout:recovery.readyToTrain')
             ) : hasProAccess ? (
-              `Fresco em cerca de ${muscle.hoursToRecovered} h`
+              tr('workout:recovery.freshIn', { hours: muscle.hoursToRecovered })
             ) : (
               <button type="button" onClick={() => openSheet('recovery')} className="min-h-[44px] -my-3 text-[13px] text-zinc-300 underline underline-offset-2 cursor-pointer">
-                Quando fica fresco?
+                {tr('workout:recovery.whenFresh')}
               </button>
             )}
           </p>
         </div>
-        <p className="mt-1 text-[13px] text-zinc-400">de fadiga{since ? `, último estímulo ${since}` : ', sem carga nas últimas 72 h'}</p>
+        <p className="mt-1 text-[13px] text-zinc-400">{since ? tr('workout:recovery.fatigueSince', { since }) : tr('workout:recovery.fatigueNone')}</p>
 
         {/* Medidor: rampa completa revelada até ao valor atual (só transform) */}
         <div className="relative mt-4 h-2 rounded-full overflow-hidden" style={{ background: HEAT_GRADIENT }} aria-hidden>
@@ -107,7 +109,7 @@ export default function RecoverySheet({ muscle, onClose }) {
 
         <p className="mt-4 text-body text-zinc-300 leading-relaxed">{ADVICE[muscle.status]}</p>
 
-        <h3 className="mt-6 mb-2.5 font-heading text-section font-semibold text-white">{mode === 'recover' ? 'Plano de recuperação' : 'Prevenção de lesões'}</h3>
+        <h3 className="mt-6 mb-2.5 font-heading text-section font-semibold text-white">{mode === 'recover' ? tr('workout:recovery.planRecover') : tr('workout:recovery.planPrevent')}</h3>
         <ol className="space-y-2">
           {drills.map((d) => (
             <Drill

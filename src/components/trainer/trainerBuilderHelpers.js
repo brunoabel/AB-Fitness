@@ -1,4 +1,5 @@
 import { localizedMap, tr } from '../../i18n/tr.js';
+import { exerciseName, muscleName } from '../../i18n/exerciseNames.js';
 export const EQUIPMENT_LABELS = localizedMap('trainer:labels.equipment', {
   barbell: 'Barra',
   dumbbell: 'Halteres',
@@ -61,7 +62,9 @@ export function filterExerciseCatalog(catalogList, { search = '', muscle = null,
       if (!q) return true;
       return (
         normalizeSearchText(ex.name).includes(q) ||
-        normalizeSearchText(ex.primary_muscle).includes(q)
+        normalizeSearchText(exerciseName(ex.name)).includes(q) ||
+        normalizeSearchText(ex.primary_muscle).includes(q) ||
+        normalizeSearchText(muscleName(ex.primary_muscle)).includes(q)
       );
     })
     .slice(0, limit);

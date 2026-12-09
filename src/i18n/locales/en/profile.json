@@ -449,5 +449,23 @@
     "veteran": "Veteran",
     "consistent": "Consistent",
     "starter": "Starter"
+  },
+  "milestoneCard": {
+    "evolution": "Progress",
+    "fromTo": "From {{from}} to {{to}} {{unit}}",
+    "maxStrength": "Max strength",
+    "est1rm": "estimated 1RM",
+    "bestMark": "Best lift",
+    "day": "day",
+    "days": "days",
+    "recorded": "Progress logged",
+    "myProgress": "My progress",
+    "daysOf": "{{n}} {{unit}} of progress",
+    "exercise": "Exercise",
+    "portfolioCaps": "BODY PORTFOLIO",
+    "before": "Before",
+    "after": "After",
+    "bestCaps": "BEST LIFTS",
+    "best1rmCaps": "BEST LIFTS (EST. 1RM)"
   }
 }

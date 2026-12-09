@@ -3,11 +3,14 @@
  * `prevent` quando está fresco (mobilidade e reforço que previnem lesões).
  * `catalogId` liga ao vídeo do catálogo quando existe.
  */
-export const KIND_LABEL = { dinamico: 'Dinâmico', estatico: 'Estático', libertacao: 'Libertação', forca: 'Reforço' };
+
+import { localizedMap, localizedTree } from '../i18n/tr.js';
+export const KIND_LABEL = localizedMap('workout:recovery.kind', { dinamico: 'Dinâmico', estatico: 'Estático', libertacao: 'Libertação', forca: 'Reforço' });
 
 const D = (name, kind, dose, cue, catalogId) => ({ name, kind, dose, cue, catalogId });
 
-export const DRILLS = {
+// Dose e dica seguem o idioma da app; o nome traduz-se ao mostrar (exerciseName), como os outros exercícios
+export const DRILLS = localizedTree('workout:recovery.drills', {
   'pec-wall': D('Alongamento de peitoral na parede', 'estatico', '2 × 30 s por lado', 'Cotovelo à altura do ombro; roda o tronco para fora até sentir o peito abrir.', 'alongamento-peitoral-biceps-parede'),
   'biceps-wall': D('Alongamento de bíceps na parede', 'estatico', '2 × 30 s por lado', 'Braço esticado e palma na parede; roda o tronco para o lado oposto.', 'alongamento-peitoral-biceps-parede'),
   'thoracic-rot': D('Rotação torácica em 4 apoios', 'dinamico', '2 × 8 por lado', 'Mão atrás da cabeça; abre o cotovelo para o teto e segue-o com o olhar.', 'rotacao-toracica-4-apoios'),
@@ -47,7 +50,7 @@ export const DRILLS = {
   'eccentric-calf': D('Elevação de gémeos excêntrica', 'forca', '3 × 10', 'Sobe com as duas pernas e desce com uma em 3 s.'),
   'ankle-wall': D('Mobilidade de tornozelo na parede', 'dinamico', '2 × 10 por lado', 'Joelho à parede sem levantar o calcanhar.', 'mobilidade-tornozelo-parede-dorsiflexao'),
   'worlds-greatest': D("World's greatest stretch", 'dinamico', '2 × 5 por lado', 'Afundo, cotovelo ao pé da frente e roda o braço para o teto.', 'worlds-greatest-stretch-mobilidade')
-};
+}, ['name', 'kind', 'catalogId']);
 
 export const REGION_PLANS = {
   peito: { recover: ['pec-wall', 'thoracic-rot'], prevent: ['shoulder-dislocate', 'scap-pushup'] },

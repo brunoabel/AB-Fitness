@@ -6,6 +6,7 @@ import AnimationCredit from './AnimationCredit';
 import useStickyMini from './useStickyMini';
 import { getExerciseMedia } from '../../data/exerciseMedia';
 import { triggerHaptic } from '../../utils/audio';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 
 const pill = 'h-9 px-3 rounded-full text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-md border transition-colors cursor-pointer select-none';
 
@@ -111,7 +112,7 @@ export default function ExerciseVideoPlayer({ exercise, sticky = false, stickyTo
   
           {isMini ? (
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-white truncate">{name}</p>
+              <p className="text-sm font-bold text-white truncate">{exerciseName(name)}</p>
               <p className="text-xs text-white truncate">{displayCues[0]}</p>
             </div>
           ) : (

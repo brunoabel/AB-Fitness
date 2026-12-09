@@ -2,6 +2,7 @@ import React from 'react';
 import { Check, Plus } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 
 /** Seleção numérica limpa entre exercícios sem repetir o nome exibido logo abaixo. */
 export default function ExercisePillsBar({
@@ -29,9 +30,9 @@ export default function ExercisePillsBar({
               onSelectExercise(ex.id);
               triggerHaptic(8);
             }}
-            aria-label={tr('workout:pills.series', { name: ex.name, doneCount: doneCount, length: sets.length })}
+            aria-label={tr('workout:pills.series', { name: exerciseName(ex.name), doneCount: doneCount, length: sets.length })}
             aria-current={isCurrent ? 'step' : undefined}
-            title={tr('workout:pills.series2', { name: ex.name, doneCount: doneCount, length: sets.length })}
+            title={tr('workout:pills.series2', { name: exerciseName(ex.name), doneCount: doneCount, length: sets.length })}
             className={`tap-44 w-9 h-9 rounded-full border text-xs font-display font-semibold tabular-nums transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.95] shrink-0 flex items-center justify-center cursor-pointer touch-manipulation ${
               isCurrent
                 ? 'bg-accent text-white border-accent-hover'

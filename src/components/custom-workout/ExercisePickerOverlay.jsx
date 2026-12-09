@@ -7,6 +7,7 @@ import { triggerHaptic } from '../../utils/audio';
 
 import { displayLabel } from '../../utils/displayLabel.js';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName, muscleName } from '../../i18n/exerciseNames.js';
 /** Sub-modal para escolher exercícios da biblioteca oficial ou registar um exercício avulso. */
 export default function ExercisePickerOverlay({ createTempId, onAddExercise, onClose }) {
   useOverlay(onClose);
@@ -28,7 +29,9 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
       const matchesGroup = selectedMuscleFilter === 'Todos' || ex.grupo === selectedMuscleFilter;
       const matchesSearch = !query ||
         ex.nome.toLowerCase().includes(query) ||
-        ex.grupo.toLowerCase().includes(query);
+        exerciseName(ex.nome).toLowerCase().includes(query) ||
+        ex.grupo.toLowerCase().includes(query) ||
+        muscleName(ex.grupo).toLowerCase().includes(query);
       return matchesGroup && matchesSearch;
     });
   }, [searchTerm, selectedMuscleFilter]);
@@ -193,7 +196,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
                 >
                   <div>
                     <h4 className="text-xs font-bold text-white transition-colors">
-                      {ex.nome}
+                      {exerciseName(ex.nome)}
                     </h4>
                     <div className="flex items-center gap-1.5 text-[11px] text-zinc-400 mt-0.5 tabular-nums">
                       <span className="font-semibold text-zinc-300">{displayLabel(ex.grupo)}</span>

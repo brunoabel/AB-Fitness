@@ -60,6 +60,7 @@ import {
   getProgramExpiryStatus
 } from './trainerAnalytics';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName, equipmentName } from '../../i18n/exerciseNames.js';
 
 const CATALOG_LIST = Object.values(EXERCISE_CATALOG).sort(
   (a, b) => (a.legacy_id ?? 9999) - (b.legacy_id ?? 9999) || (a.name || '').localeCompare(b.name || '', 'pt')
@@ -953,7 +954,7 @@ export default function ProgramBuilderSheet({
                         <span className="font-display text-[12px] font-bold text-zinc-500 tabular-nums shrink-0">
                           {String(index + 1).padStart(2, '0')}
                         </span>
-                        <span className="text-[15px] font-semibold text-white truncate">{row.name}</span>
+                        <span className="text-[15px] font-semibold text-white truncate">{exerciseName(row.name)}</span>
                         {(row.targetMuscle || row.equipment) && (
                           <span className="text-[11px] text-zinc-500 shrink-0 hidden sm:inline">
                             {[displayLabel(row.targetMuscle), EQUIPMENT_LABELS[row.equipment]].filter(Boolean).join(' · ')}
@@ -965,7 +966,7 @@ export default function ProgramBuilderSheet({
                           type="button"
                           onClick={() => { triggerHaptic(6); setRows((prev) => moveExerciseRow(prev, index, -1)); }}
                           disabled={index === 0}
-                          aria-label={tr('trainer:builder.subir', { name: row.name })}
+                          aria-label={tr('trainer:builder.subir', { name: exerciseName(row.name) })}
                           className="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center shrink-0"
                         >
                           <ChevronUp className="w-4 h-4" strokeWidth={2} />
@@ -974,7 +975,7 @@ export default function ProgramBuilderSheet({
                           type="button"
                           onClick={() => { triggerHaptic(6); setRows((prev) => moveExerciseRow(prev, index, 1)); }}
                           disabled={index === rows.length - 1}
-                          aria-label={tr('trainer:builder.descer', { name: row.name })}
+                          aria-label={tr('trainer:builder.descer', { name: exerciseName(row.name) })}
                           className="w-8 h-8 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] disabled:opacity-25 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center shrink-0"
                         >
                           <ChevronDown className="w-4 h-4" strokeWidth={2} />
@@ -984,7 +985,7 @@ export default function ProgramBuilderSheet({
                           type="button"
                           onClick={() => toggleSuperset(index)}
                           aria-pressed={linkedToPrev}
-                          aria-label={linkedToPrev ? tr('trainer:builder.desligarBiSetDe', { name: row.name }) : tr('trainer:builder.ligarEmBiSet', { name: row.name })}
+                          aria-label={linkedToPrev ? tr('trainer:builder.desligarBiSetDe', { name: exerciseName(row.name) }) : tr('trainer:builder.ligarEmBiSet', { name: exerciseName(row.name) })}
                           className={`min-h-[30px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                             linkedToPrev
                               ? 'bg-accent/70 text-white border-accent-hover'
@@ -998,7 +999,7 @@ export default function ProgramBuilderSheet({
                       <button
                         type="button"
                         onClick={() => removeRow(row.rowId)}
-                        aria-label={tr('trainer:builder.remover', { name: row.name })}
+                        aria-label={tr('trainer:builder.remover', { name: exerciseName(row.name) })}
                         className="tap-44 w-8 h-8 rounded-lg text-zinc-500 hover:text-rose-400 cursor-pointer flex items-center justify-center shrink-0"
                       >
                         <Trash2 className="w-4 h-4" strokeWidth={1.75} />
@@ -1508,7 +1509,7 @@ export default function ProgramBuilderSheet({
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <h4 className="text-[14px] font-semibold text-white truncate">{ex.name}</h4>
+                            <h4 className="text-[14px] font-semibold text-white truncate">{exerciseName(ex.name)}</h4>
                             {ex.is_custom && (
                               <span className="px-1.5 py-0.5 rounded bg-white text-black text-[10px] font-bold shrink-0">
                                 {tr('trainer:builder.proprio')}
@@ -1516,7 +1517,7 @@ export default function ProgramBuilderSheet({
                             )}
                           </div>
                           <p className="text-[12px] text-zinc-400 tabular-nums truncate">
-                            {[displayLabel(ex.primary_muscle), EQUIPMENT_LABELS[ex.equipment] || ex.equipment].filter(Boolean).join(' · ')}
+                            {[displayLabel(ex.primary_muscle), EQUIPMENT_LABELS[ex.equipment] || equipmentName(ex.equipment)].filter(Boolean).join(' · ')}
                           </p>
                         </div>
                         <Plus className="w-4 h-4 text-zinc-400 shrink-0" strokeWidth={2} />
@@ -1528,7 +1529,7 @@ export default function ProgramBuilderSheet({
                             e.stopPropagation();
                             handleDeleteCustomExercise(ex.custom_id);
                           }}
-                          aria-label={tr('trainer:builder.remover', { name: ex.name })}
+                          aria-label={tr('trainer:builder.remover', { name: exerciseName(ex.name) })}
                           className="w-9 h-9 rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:text-rose-400 flex items-center justify-center cursor-pointer shrink-0 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" strokeWidth={1.75} />
@@ -1542,7 +1543,7 @@ export default function ProgramBuilderSheet({
                             triggerHaptic(6);
                             setPreviewExerciseId(isPreviewOpen ? null : ex.id);
                           }}
-                          aria-label={tr('trainer:builder.preVisualizar', { name: ex.name })}
+                          aria-label={tr('trainer:builder.preVisualizar', { name: exerciseName(ex.name) })}
                           className={`w-9 h-9 rounded-lg border flex items-center justify-center cursor-pointer shrink-0 transition-colors ${
                             isPreviewOpen
                               ? 'bg-white border-white text-black'

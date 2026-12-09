@@ -6,6 +6,8 @@ import { exerciseTargetsRegion } from '../data/muscleRegions.js';
 import { getSubjectiveReadinessToday, combineReadinessScores } from './subjectiveReadiness.js';
 import { computeWorkloadACWR } from './workloadAcwr.js';
 import { getFootballSessions } from './football.js';
+import { tr } from '../i18n/tr.js';
+import { exerciseName as localName } from '../i18n/exerciseNames.js';
 import {
   e1RM,
   formatDurationSeconds,
@@ -297,7 +299,7 @@ export function computeNextUpForRest(
   if (!targetEx || targetSetIdx < 0) {
     const fallbackEx = list[startIdx] || list[0];
     return {
-      exerciseName: fallbackEx?.name || fallbackEx?.nome || '',
+      exerciseName: localName(fallbackEx?.name || fallbackEx?.nome || ''),
       nextSetInfo: '',
       nextSetShort: ''
     };
@@ -316,15 +318,15 @@ export function computeNextUpForRest(
     }
   });
   const totalLabel = totalWorkingSets > 0 ? totalWorkingSets : sets.length;
-  const setOrder = isWarmup ? 'Aquec.' : `Série ${Math.max(1, workingCountBefore)} de ${totalLabel}`;
-  const nextSetShort = isWarmup ? 'série de aquecimento' : `série ${Math.max(1, workingCountBefore)}`;
+  const setOrder = isWarmup ? tr('workout:nextSet.warmupShort') : tr('workout:nextSet.setOf', { n: Math.max(1, workingCountBefore), total: totalLabel });
+  const nextSetShort = isWarmup ? tr('workout:nextSet.warmupSet') : tr('workout:nextSet.set', { n: Math.max(1, workingCountBefore) });
 
   const prevSets = prevIndex instanceof Map ? prevIndex.get(targetEx.id) : prevIndex?.[targetEx.id];
   const prevSet = prevSets?.[targetSetIdx] || (targetSetIdx === 0 ? pastWeights?.[targetEx.id]?.[0] : null);
 
   let metric = '';
   const voice = {
-    exerciseName: targetEx.name || targetEx.nome || '',
+    exerciseName: localName(targetEx.name || targetEx.nome || ''),
     changedExercise: !sets.some((s) => s?.completed || s?.done),
     isWarmup,
     setNumber: isWarmup ? 0 : Math.max(1, workingCountBefore),
@@ -363,11 +365,11 @@ export function computeNextUpForRest(
 
     if (hasWeight && repsStr) metric = `${rawWeight} kg × ${repsStr}`;
     else if (hasWeight) metric = `${rawWeight} kg`;
-    else if (repsStr) metric = `${repsStr} reps`;
+    else if (repsStr) metric = tr('workout:nextSet.reps', { reps: repsStr });
   }
 
   return {
-    exerciseName: targetEx.name || targetEx.nome || '',
+    exerciseName: localName(targetEx.name || targetEx.nome || ''),
     nextSetInfo: metric ? `${setOrder} · ${metric}` : setOrder,
     nextSetShort,
     voice

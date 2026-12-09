@@ -6,6 +6,7 @@ import { buildPlanFromProfile } from '../../../data/planFromProfile';
 import { triggerHaptic } from '../../../utils/audio';
 import AnimatedCount from './AnimatedCount';
 import { tr } from '../../../i18n/tr.js';
+import { exerciseName } from '../../../i18n/exerciseNames.js';
 
 const SPRING = { type: 'spring', stiffness: 320, damping: 32 };
 const SCALE_MAX = 75;
@@ -173,7 +174,7 @@ export default function SessionTrimmer({ value, onChange, preview }) {
                   className="flex items-baseline gap-3 text-[13px]"
                 >
                   <span className="w-5 shrink-0 text-right text-[11px] font-bold tabular-nums text-zinc-500">{i + 1}</span>
-                  <span className="flex-1 min-w-0 truncate text-zinc-200">{e.name}</span>
+                  <span className="flex-1 min-w-0 truncate text-zinc-200">{exerciseName(e.name)}</span>
                   <span className="shrink-0 tabular-nums text-pro font-semibold">{e.sets}×{e.reps}</span>
                 </motion.li>
               ))}

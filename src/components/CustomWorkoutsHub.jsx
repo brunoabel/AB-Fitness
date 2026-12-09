@@ -26,6 +26,7 @@ import { useAuth } from '../context';
 import { useProPaywall } from '../hooks/useProPaywall';
 import { freeLimitState } from '../utils/proFeatures';
 import { trackFunnel } from '../services/funnelEvents';
+import { exerciseName } from '../i18n/exerciseNames.js';
 
 const TEMPLATE_IDS = new Set(DEFAULT_CUSTOM_WORKOUTS.map((w) => w.id));
 
@@ -135,7 +136,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
       (w.title && w.title.toLowerCase().includes(term)) ||
       (w.focus && w.focus.toLowerCase().includes(term)) ||
       (w.trainerNotes && w.trainerNotes.toLowerCase().includes(term)) ||
-      (Array.isArray(w.exercises) && w.exercises.some((ex) => ex?.name && ex.name.toLowerCase().includes(term)));
+      (Array.isArray(w.exercises) && w.exercises.some((ex) => ex?.name && (ex.name.toLowerCase().includes(term) || exerciseName(ex.name).toLowerCase().includes(term))));
 
     return matchesLevel && matchesSearch;
   });
@@ -387,7 +388,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-semibold text-zinc-200 group-hover:text-white truncate transition-colors">
                             <span className="text-zinc-400 mr-2 tabular-nums">{idx + 1}.</span>
-                            {ex.name}
+                            {exerciseName(ex.name)}
                           </p>
                           {ex.suggestedWeight > 0 && (
                             <span className="text-[11px] text-zinc-400 pl-5 tabular-nums">

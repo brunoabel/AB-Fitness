@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 import { findExerciseIn100 } from '../../data/exercises100';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 
 export const SPRING = { type: 'spring', stiffness: 520, damping: 40 }; // assenta < 250 ms
 export const TAP = { scale: 0.96 };
@@ -25,11 +26,11 @@ export const timeAgo = (iso) => {
   if (diff < 3600) return tr('common:time.haMin', { value: Math.max(1, Math.round(diff / 60)) });
   if (diff < 86400) return tr('common:time.haH', { value: Math.round(diff / 3600) });
   const d = Math.round(diff / 86400);
-  return d === 1 ? 'ontem' : tr('common:time.haDias', { d: d });
+  return d === 1 ? tr('common:time.ontem') : tr('common:time.haDias', { d: d });
 };
 export const exerciseLabel = (code) => {
   const ex = findExerciseIn100(code);
-  if (ex?.name) return ex.name;
+  if (ex?.name) return exerciseName(ex.name);
   return String(code || '').replace(/[-_]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 };
 

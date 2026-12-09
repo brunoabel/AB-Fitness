@@ -1,4 +1,5 @@
 import { calculateNextSessionPrescription } from './strengthMetrics.js';
+import { tr } from '../i18n/tr.js';
 
 const fmt = (n) => String(Math.round(Number(n) * 100) / 100).replace('.', ',');
 
@@ -22,7 +23,7 @@ export function nextSessionPreview(exercises, exercisesData, configFor = null, l
       : '+1 rep';
     out.push({
       id: ex.id,
-      name: ex.name || ex.title || 'Exercício',
+      name: ex.name || ex.title || tr('workout:resultCard.exercise'),
       label: `${fmt(hint.suggestedWeight)} kg × ${hint.suggestedReps}`,
       delta,
       type: hint.type

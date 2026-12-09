@@ -15,6 +15,7 @@ import { useAuth } from '../../context';
 import { useProPaywall } from '../../hooks/useProPaywall';
 import { getWorkoutHistory, getRunsHistory } from '../../utils/storage';
 import { sound, triggerHaptic } from '../../utils/audio';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 
 const VARIANTS = [
   { id: 'card', label: 'Cartão' },
@@ -260,7 +261,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                   <div className={`divide-y divide-white/[0.06] ${hasProAccess ? '' : 'blur-[4px] select-none'}`} aria-hidden={!hasProAccess}>
                     {report.topProgressions.map((p) => (
                       <div key={p.exerciseName} className="py-2 flex items-center justify-between gap-2 text-xs">
-                        <span className="text-zinc-200 font-medium truncate">{p.exerciseName}</span>
+                        <span className="text-zinc-200 font-medium truncate">{exerciseName(p.exerciseName)}</span>
                         <span className="font-display font-semibold text-emerald-400 tabular-nums shrink-0">
                           +{String(p.deltaKg).replace('.', ',')} kg (+{p.deltaPct}%)
                         </span>

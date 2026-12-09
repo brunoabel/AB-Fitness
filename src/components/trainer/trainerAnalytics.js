@@ -1,5 +1,6 @@
 import { normalizeSearchText } from './trainerBuilderHelpers.js';
 import { localizedMap, tr } from '../../i18n/tr.js';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 
 export const WEEKDAY_OPTIONS = [
   { id: 1, short: tr('trainer:analytics.seg') },
@@ -194,7 +195,7 @@ export function groupSessionLogsForReview(logs = [], assignedProgram = null, cat
 
       group = {
         exerciseCode: code,
-        name: prescribed?.name || cat?.name || prettifyExerciseCode(code),
+        name: exerciseName(prescribed?.name || cat?.name) || prettifyExerciseCode(code),
         prescribed: prescribed
           ? {
               sets: Number(prescribed.sets) || 3,
@@ -349,7 +350,7 @@ export function extractTopPrsAndLatestWeights(logs = [], catalogMap = {}, limit 
     const createdMs = l?.created_at ? new Date(l.created_at).getTime() : 0;
     const safeMs = Number.isFinite(createdMs) ? createdMs : 0;
     const e1rm = estimateE1rm(weightKg, reps);
-    const name = catalogMap?.[code]?.name || prettifyExerciseCode(code);
+    const name = exerciseName(catalogMap?.[code]?.name) || prettifyExerciseCode(code);
 
     const prevBest = bestByCode.get(code);
     if (

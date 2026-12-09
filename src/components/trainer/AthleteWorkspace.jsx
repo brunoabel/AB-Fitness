@@ -56,6 +56,7 @@ import {
   getProgramExpiryStatus
 } from './trainerAnalytics';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName } from '../../i18n/exerciseNames.js';
 
 /**
  * Dossiê do atleta em fluxo OLED sem blocos: telemetria de 7 dias, restrições articulares,
@@ -616,7 +617,7 @@ export default function AthleteWorkspace({
                           key={pr.exerciseCode}
                           className="px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.06] flex items-center justify-between gap-2"
                         >
-                          <span className="text-[12px] text-zinc-200 truncate">{pr.name}</span>
+                          <span className="text-[12px] text-zinc-200 truncate">{exerciseName(pr.name)}</span>
                           <span className="text-[11px] font-semibold text-white tabular-nums shrink-0">
                             {tr('trainer:workspace.e1rmKg', { weightKg: pr.weightKg, reps: pr.reps, e1rm: pr.e1rm })}
                           </span>

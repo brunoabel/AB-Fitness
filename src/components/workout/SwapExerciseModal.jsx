@@ -7,6 +7,7 @@ import { getBiomechanicalSubstitutes } from '../../services/abCoach/catalog';
 import { findExerciseIn100 } from '../../data/exercises100';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
+import { exerciseName, equipmentName, muscleName } from '../../i18n/exerciseNames.js';
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 36 };
 
@@ -88,7 +89,7 @@ export default function SwapExerciseModal({
           <div className="space-y-1 min-w-0">
             <h2 className="text-lg font-bold text-white tracking-[-0.02em]">{tr('workout:swap.trocarExercicio')}</h2>
             <p className="text-xs text-zinc-400 truncate">
-              <Trans i18nKey="workout:swap.emVezDeC0" values={{ name: exercise.name }} components={{ c0: <span className="text-zinc-200" /> }} />
+              <Trans i18nKey="workout:swap.emVezDeC0" values={{ name: exerciseName(exercise.name) }} components={{ c0: <span className="text-zinc-200" /> }} />
             </p>
           </div>
           <button
@@ -127,12 +128,12 @@ export default function SwapExerciseModal({
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-400">
                       {recommended && <span className="text-white">{tr('workout:swap.recomendado')}</span>}
-                      <span className="truncate">{sub.equipment}</span>
+                      <span className="truncate">{equipmentName(sub.equipment)}</span>
                       <span>·</span>
-                      <span className="truncate">{sub.porcao || sub.target}</span>
+                      <span className="truncate">{muscleName(sub.porcao || sub.target)}</span>
                     </div>
                     <h3 className="text-sm font-bold text-white truncate">
-                      {sub.name}
+                      {exerciseName(sub.name)}
                     </h3>
                     {sub.lastWorkingSet && (
                       <p className="text-[11px] text-zinc-400 tabular-nums">

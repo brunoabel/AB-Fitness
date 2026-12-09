@@ -9,6 +9,7 @@
  */
 import { getCatalogEntry } from '../data/exerciseMedia.js';
 import { findExerciseIn100 } from '../data/exercises100.js';
+import { localizedMap } from '../i18n/tr.js';
 
 /** @typedef {'heavy'|'compound'|'isolation'|'timed'} RepClass */
 /** @typedef {'barbell'|'dumbbell'|'machine'|'cable'|'bodyweight'|'bands'} LoadType */
@@ -31,11 +32,12 @@ import { findExerciseIn100 } from '../data/exercises100.js';
 /** Músculos usados no orçamento de volume. */
 export const MUSCLES = ['chest', 'back', 'front_delt', 'side_delt', 'rear_delt', 'biceps', 'triceps', 'forearms', 'quads', 'hamstrings', 'glutes', 'adductors', 'calves', 'abs', 'lower_back', 'traps'];
 
-export const MUSCLE_LABEL = {
+/** Nome de cada músculo do orçamento de volume, no idioma da app. */
+export const MUSCLE_LABEL = localizedMap('workout:engineMuscle', {
   chest: 'Peito', back: 'Costas', front_delt: 'Deltoide anterior', side_delt: 'Deltoide lateral', rear_delt: 'Deltoide posterior',
   biceps: 'Bíceps', triceps: 'Tríceps', forearms: 'Antebraços', quads: 'Quadríceps', hamstrings: 'Posteriores', glutes: 'Glúteos',
-  adductors: 'Adutores', calves: 'Gêmeos', abs: 'Abdômen', lower_back: 'Lombar', traps: 'Trapézio'
-};
+  adductors: 'Adutores', calves: 'Gémeos', abs: 'Abdómen', lower_back: 'Lombar', traps: 'Trapézio'
+});
 
 /** Itens de equipamento do inventário (onboarding "Casa com equipamento"). */
 export const EQUIPMENT_ITEMS = ['dumbbell', 'kettlebell', 'bench', 'pull_up_bar', 'bands', 'barbell', 'box', 'stability_ball', 'medicine_ball', 'foam_roller', 'rings', 'ab_wheel', 'jump_rope'];

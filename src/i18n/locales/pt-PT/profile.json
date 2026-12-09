@@ -449,5 +449,23 @@
     "veteran": "Veterano",
     "consistent": "Consistente",
     "starter": "Starter"
+  },
+  "milestoneCard": {
+    "evolution": "Evolução",
+    "fromTo": "De {{from}} para {{to}} {{unit}}",
+    "maxStrength": "Força máxima",
+    "est1rm": "1RM estimado",
+    "bestMark": "Melhor marca",
+    "day": "dia",
+    "days": "dias",
+    "recorded": "Evolução registada",
+    "myProgress": "A minha evolução",
+    "daysOf": "{{n}} {{unit}} de evolução",
+    "exercise": "Exercício",
+    "portfolioCaps": "PORTFÓLIO CORPORAL",
+    "before": "Antes",
+    "after": "Depois",
+    "bestCaps": "MELHORES MARCAS",
+    "best1rmCaps": "MELHORES MARCAS (1RM EST.)"
   }
 }
