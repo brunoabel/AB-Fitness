@@ -17,7 +17,8 @@ import { WEEKLY_SCHEDULE } from '../../data/workouts';
 import { exerciseTargetsRegion } from '../../data/muscleRegions';
 import { GUIDED_SESSION_ORDER, buildGuidedTarget, describeGuidedTarget, guidedTypeFromTargetId } from '../../utils/runSessions';
 import { useAuth } from '../../context';
-import { paceZones, paceLineFor } from '../../utils/paceRecalibration';
+import { paceZones, paceLineFor, parseTimeInput, normalizeManualRef } from '../../utils/paceRecalibration';
+import { readPaceRef, savePaceRef } from './runPrefs';
 import { predictRaces } from '../../utils/forecasts';
 import { canShowTrigger, markTriggerShown, snoozeTrigger } from '../../utils/paywallCadence';
 import { FREE_RACE_DISTANCES } from '../../utils/proFeatures';
@@ -56,7 +57,26 @@ export default function RunHome({
   const { openSheet } = useProPaywall();
   // Voz estruturada (limiar, intervalados, longão) é PRO; Z2 e as sessões dos planos 5K/10K ficam grátis
   // Ritmos que recalibram (PRO): zonas pelo melhor 5/10 km recente
-  const zones = useMemo(() => (hasProAccess ? paceZones(runsHistory) : null), [hasProAccess, runsHistory]);
+  // Sem 5/10 km recente, as zonas podem vir de um tempo de referência escrito pelo atleta
+  const [paceRef, setPaceRef] = useState(() => readPaceRef());
+  const [refOpen, setRefOpen] = useState(false);
+  const [refKm, setRefKm] = useState(() => readPaceRef()?.km || 5);
+  const [refText, setRefText] = useState('');
+  const [refError, setRefError] = useState(false);
+  const zones = useMemo(() => (hasProAccess ? paceZones(runsHistory, { manual: paceRef }) : null), [hasProAccess, runsHistory, paceRef]);
+  const saveRef = () => {
+    const ref = normalizeManualRef({ km: refKm, seconds: parseTimeInput(refText) });
+    if (!ref) {
+      setRefError(true);
+      triggerHaptic([8, 40, 8]);
+      return;
+    }
+    triggerHaptic(10);
+    savePaceRef(ref);
+    setPaceRef(ref);
+    setRefOpen(false);
+    setRefError(false);
+  };
   const paceLine = selectedTarget?.guided ? paceLineFor(selectedTarget.guided, zones) : '';
   const [teaserSnoozed, setTeaserSnoozed] = useState(false);
   const raceTeaser = useMemo(() => {
@@ -300,6 +320,57 @@ export default function RunHome({
           )}
           {selectedTarget?.guided && hasProAccess && paceLine && (
             <p className="text-xs text-zinc-200 leading-relaxed tabular-nums">{paceLine}</p>
+          )}
+          {selectedTarget?.guided && hasProAccess && (!zones || zones.manual) && !refOpen && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(6);
+                setRefOpen(true);
+              }}
+              className="min-h-[44px] text-xs font-semibold text-zinc-300 hover:text-white cursor-pointer"
+            >
+              {tr('running:recal.definirTempo')}
+            </button>
+          )}
+          {refOpen && (
+            <div className="space-y-2 border-y border-white/[0.06] py-3">
+              <span className="text-xs font-medium text-zinc-400 block">{tr('running:recal.tempoDeReferencia')}</span>
+              <div className="flex items-center gap-1.5">
+                {[5, 10].map((km) => (
+                  <button
+                    key={km}
+                    type="button"
+                    aria-pressed={refKm === km}
+                    onClick={() => setRefKm(km)}
+                    className={`min-h-[44px] px-4 rounded-full border text-xs font-semibold cursor-pointer ${
+                      refKm === km ? 'bg-white border-white text-black' : 'border-white/[0.08] text-zinc-300'
+                    }`}
+                  >
+                    {km} {tr('running:home.km')}
+                  </button>
+                ))}
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={refText}
+                  placeholder={refKm === 5 ? '25:30' : '52:00'}
+                  aria-label={tr('running:recal.tempoDeReferencia')}
+                  aria-invalid={refError}
+                  onChange={(e) => {
+                    setRefText(e.target.value);
+                    setRefError(false);
+                  }}
+                  className="flex-1 min-w-0 min-h-[44px] px-4 rounded-full bg-surface-2 border border-white/[0.08] text-white text-base sm:text-sm tabular-nums"
+                />
+                <button type="button" onClick={saveRef} className="min-h-[44px] px-4 rounded-full bg-primary text-app text-xs font-semibold cursor-pointer">
+                  {tr('running:recal.guardar')}
+                </button>
+              </div>
+              <p className={`text-xs ${refError ? 'text-rose-300' : 'text-zinc-400'}`}>
+                {refError ? tr('running:recal.tempoInvalido') : tr('running:recal.tempoDeReferenciaDica')}
+              </p>
+            </div>
           )}
           {!isSimulation && <LiveShareRow />}
         </div>

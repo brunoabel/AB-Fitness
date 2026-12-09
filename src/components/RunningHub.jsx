@@ -49,9 +49,11 @@ import { useWakeLock } from '../hooks/useWakeLock';
 import useRunPreferences from '../hooks/useRunPreferences';
 import useRunGpsWatch from '../hooks/useRunGpsWatch';
 import useLiveShareUpdates from '../hooks/useLiveShareUpdates';
-import { PERMISSION_EXPLAINED_KEY } from './running/runPrefs';
+import { PERMISSION_EXPLAINED_KEY, readPaceRef } from './running/runPrefs';
 import { computeTargetProgress } from '../utils/runGoals';
 import { buildStepCue, isTimeGuided, longRunMilestoneCue, resolveGuidedStep } from '../utils/runSessions';
+import { livePaceCue, paceTargetCue, paceZones, zoneForStep, zoneLine } from '../utils/paceRecalibration';
+import { RACES } from '../utils/runPlan';
 import { detectNewRecords } from '../utils/runRecords';
 import { cancelStreakReminders } from '../platform/nativeNotifications.js';
 import { endStreakLiveActivity } from '../platform/nativeLiveActivity.js';
@@ -69,7 +71,7 @@ import RunHome from './running/RunHome';
 import { tr } from '../i18n/tr.js';
 
 export default function RunningHub({ isDark = true, onActiveChange }) {
-  const { user } = useAuth();
+  const { user, hasProAccess } = useAuth();
   const userId = user?.id;
   const reduceMotion = useReducedMotion();
 
@@ -99,6 +101,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
   const targetReachedNotifiedRef = useRef(false);
   const guidedStepIndexRef = useRef(null);
   const longRunPrevKmRef = useRef(0);
+  const lastPaceCueAtRef = useRef(-9999);
+  const mpStartElapsedRef = useRef(null);
 
   const initialDraft = useMemo(() => getActiveRunDraft(), []);
 
@@ -509,6 +513,14 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     [selectedTarget, elapsedSeconds]
   );
 
+  // Ritmos-alvo (PRO): zonas pelo melhor 5/10 km recente ou pelo tempo de referência; recalculadas ao mudar de estado
+  const liveZones = useMemo(
+    () => (hasProAccess ? paceZones(runsHistory, { manual: readPaceRef() }) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hasProAccess, runsHistory, sessionStatus]
+  );
+  const planRaceKm = racePlanConfig ? RACES[racePlanConfig.raceId]?.km || null : null;
+
   useEffect(() => {
     if (sessionStatus !== 'running' || !guidedStep) return;
     if (guidedStepIndexRef.current === guidedStep.index) return;
@@ -521,18 +533,55 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
       try { sound.playSuccess(); } catch {}
     }
     if (voiceEnabledRef.current) {
-      try { speakText(buildStepCue(guidedStep.step)); } catch {}
+      // PRO: o ritmo-alvo do passo vem logo a seguir à fala do passo
+      const target = paceTargetCue(zoneForStep(guidedStep.step, liveZones, planRaceKm));
+      try { speakText(target ? `${buildStepCue(guidedStep.step)} ${target}` : buildStepCue(guidedStep.step)); } catch {}
     }
-  }, [sessionStatus, guidedStep, elapsedSeconds, voiceEnabledRef]);
+  }, [sessionStatus, guidedStep, elapsedSeconds, voiceEnabledRef, liveZones, planRaceKm]);
 
   useEffect(() => {
     if (sessionStatus !== 'running' || selectedTarget?.guided !== 'long_run') return;
-    const cue = longRunMilestoneCue(selectedTarget, longRunPrevKmRef.current, distanceKm);
+    const prevKm = longRunPrevKmRef.current;
+    const cue = longRunMilestoneCue(selectedTarget, prevKm, distanceKm);
     longRunPrevKmRef.current = distanceKm;
+    const mpStartKm = selectedTarget.mp ? selectedTarget.value - selectedTarget.mp : null;
+    const enteringMp = mpStartKm !== null && prevKm < mpStartKm && distanceKm >= mpStartKm;
+    if (enteringMp) mpStartElapsedRef.current = elapsedSeconds;
     if (cue && voiceEnabledRef.current) {
+      const target = enteringMp ? paceTargetCue(zoneForStep({ kind: 'race_pace' }, liveZones, planRaceKm)) : '';
+      try { speakText(target ? `${cue} ${target}` : cue); } catch {}
+    }
+  }, [sessionStatus, selectedTarget, distanceKm, elapsedSeconds, voiceEnabledRef, liveZones, planRaceKm]);
+
+  // PRO: passo atual com a sua zona de ritmo (sessões por tempo e longão, com o final no ritmo de prova)
+  const paceStep = useMemo(() => {
+    if (!liveZones) return null;
+    if (guidedStep && !guidedStep.done) {
+      return { step: guidedStep.step, secondsInStep: (guidedStep.step.seconds || 0) - guidedStep.remainingSec };
+    }
+    if (selectedTarget?.guided !== 'long_run') return null;
+    const mp = Number(selectedTarget.mp) || 0;
+    const inMp = mp > 0 && distanceKm >= selectedTarget.value - mp;
+    return { step: { kind: inMp ? 'race_pace' : 'long' }, secondsInStep: inMp ? elapsedSeconds - (mpStartElapsedRef.current ?? elapsedSeconds) : elapsedSeconds };
+  }, [liveZones, guidedStep, selectedTarget, distanceKm, elapsedSeconds]);
+  const paceZone = paceStep ? zoneForStep(paceStep.step, liveZones, planRaceKm) : null;
+
+  // Aviso de ritmo fora da zona, depois de estabilizar no passo e no máximo a cada 90 s
+  useEffect(() => {
+    if (sessionStatus !== 'running' || isAutoPaused || !paceStep || !paceZone) return;
+    const cue = livePaceCue({
+      step: paceStep.step,
+      zone: paceZone,
+      paceSec: currentPaceRef.current,
+      secondsInStep: paceStep.secondsInStep,
+      secondsSinceLastCue: elapsedSeconds - lastPaceCueAtRef.current
+    });
+    if (!cue) return;
+    lastPaceCueAtRef.current = elapsedSeconds;
+    if (voiceEnabledRef.current) {
       try { speakText(cue); } catch {}
     }
-  }, [sessionStatus, selectedTarget, distanceKm, voiceEnabledRef]);
+  }, [sessionStatus, isAutoPaused, paceStep, paceZone, elapsedSeconds, voiceEnabledRef]);
 
   useEffect(() => {
     timeGuidedRef.current = isTimeGuided(selectedTarget);
@@ -702,6 +751,8 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
     targetReachedNotifiedRef.current = false;
     guidedStepIndexRef.current = null;
     longRunPrevKmRef.current = 0;
+    lastPaceCueAtRef.current = -9999;
+    mpStartElapsedRef.current = null;
     setDistanceKm(0);
     distanceKmRef.current = 0;
     setElapsedSeconds(0);
@@ -992,6 +1043,7 @@ export default function RunningHub({ isDark = true, onActiveChange }) {
           elevationGainM,
           ghostStatus,
           guidedStep,
+          paceZoneText: zoneLine(paceZone),
           gpsError,
           gpsErrorCode,
           handleFinishRun,

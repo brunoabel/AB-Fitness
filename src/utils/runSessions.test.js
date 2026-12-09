@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   buildGuidedTarget,
   buildStepCue,
+  describeGuidedTarget,
+  guidedTypeFromTargetId,
   getLongRunKm,
   isTimeGuided,
   longRunMilestoneCue,
@@ -74,5 +76,57 @@ describe('runSessions — parâmetros do plano', () => {
     assert.equal(parseGuidedTargetId('guided_z2_easy_45').label, 'Z2 45 min');
     assert.equal(parseGuidedTargetId('guided_long_run'), null);
     assert.equal(buildGuidedTarget('intervals', { param: 99 }).param, 12);
+  });
+});
+
+describe('runSessions — variantes dos planos', () => {
+  it('Z2 com acelerações: 6 × 20 s no fim, continua grátis como Z2', () => {
+    const t = buildGuidedTarget('z2_easy', { param: 40, variant: 's' });
+    assert.equal(t.id, 'guided_z2_easy_40_s');
+    assert.equal(t.label, 'Z2 40 min + 6 acelerações');
+    assert.equal(t.steps.filter((s) => s.kind === 'stride').length, 6);
+    assert.equal(t.value, 40 * 60 + 6 * 20 + 5 * 60);
+    assert.equal(guidedTypeFromTargetId(t.id), 'z2_easy');
+    assert.equal(parseGuidedTargetId('guided_z2_easy_30_s').strides, true);
+    assert.match(buildStepCue(t.steps[1]), /^Aceleração 1 de 6/);
+    assert.match(describeGuidedTarget(t), /6 acelerações de 20 s/);
+  });
+
+  it('limiar em blocos arredonda para blocos inteiros e fala o bloco', () => {
+    const t = buildGuidedTarget('tempo', { param: 25, variant: 'b10' });
+    assert.equal(t.id, 'guided_tempo_30_b10');
+    assert.equal(t.label, 'Limiar 3×10 min');
+    assert.equal(t.steps.filter((s) => s.kind === 'tempo').length, 3);
+    assert.equal(t.value, (10 + 30 + 2 * 2 + 10) * 60);
+    assert.match(buildStepCue(t.steps[1]), /^Bloco 1 de 3 de limiar/);
+    assert.equal(parseGuidedTargetId('guided_tempo_30_b10').id, 'guided_tempo_30_b10');
+  });
+
+  it('tiros de outra duração; a variante de 2 min volta ao id antigo', () => {
+    const t = buildGuidedTarget('intervals', { param: 5, variant: 'm3' });
+    assert.equal(t.id, 'guided_intervals_5_m3');
+    assert.equal(t.label, 'Tiros 5×3 min');
+    assert.equal(t.value, (10 + 5 * 3 + 4 * 2 + 5) * 60);
+    assert.equal(buildGuidedTarget('intervals', { param: 8, variant: 'm1' }).steps.find((s) => s.kind === 'recover').seconds, 60);
+    assert.equal(buildGuidedTarget('intervals', { param: 8, variant: 'm2' }).id, 'guided_intervals_8');
+  });
+
+  it('longão com final no ritmo de prova: id, marcos e fala', () => {
+    const t = buildGuidedTarget('long_run', { longRunKm: 24, variant: 'mp6' });
+    assert.equal(t.id, 'guided_long_run_24_mp6');
+    assert.equal(t.label, 'Longão 24 km · 6 no ritmo de prova');
+    assert.equal(parseGuidedTargetId(t.id).mp, 6);
+    assert.equal(guidedTypeFromTargetId(t.id), 'long_run');
+    assert.match(longRunMilestoneCue(t, 11.9, 12.05), /Metade/);
+    assert.match(longRunMilestoneCue(t, 17.95, 18.02), /últimos 6 quilómetros/);
+    assert.match(longRunMilestoneCue(t, 21.95, 22.02), /Mantém o ritmo da prova/);
+    assert.equal(isTimeGuided(t), false);
+  });
+
+  it('ids inválidos não passam', () => {
+    assert.equal(parseGuidedTargetId('guided_tempo_b10'), null);
+    assert.equal(parseGuidedTargetId('guided_tempo_30_s'), null);
+    assert.equal(parseGuidedTargetId('guided_long_run_20_mp'), null);
+    assert.equal(guidedTypeFromTargetId('guided_intervals_6_x9'), null);
   });
 });

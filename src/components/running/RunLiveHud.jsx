@@ -25,6 +25,7 @@ function RunLiveHudComponent({
   elevationGainM,
   ghostStatus,
   guidedStep,
+  paceZoneText,
   gpsError,
   gpsErrorCode,
   handleFinishRun,
@@ -195,6 +196,7 @@ function RunLiveHudComponent({
                       {formatDuration(guidedStep.remainingSec)}
                     </span>
                   </div>
+                  {paceZoneText && <span className="text-xs font-medium text-zinc-300 block tabular-nums">{paceZoneText}</span>}
                 </>
               )}
             </div>
