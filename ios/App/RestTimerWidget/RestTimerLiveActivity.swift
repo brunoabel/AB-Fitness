@@ -86,17 +86,17 @@ private struct RestTimerLockScreenView: View {
 
     var body: some View {
         let safeEnd = max(state.endDate, state.startDate.addingTimeInterval(1))
-        let staleSetPart = state.nextSetShort.isEmpty ? "próxima série" : state.nextSetShort.lowercased()
+        let staleSetPart = state.nextSetShort.isEmpty ? ABText.t("próxima série", "próxima série", "next set") : state.nextSetShort.lowercased()
         let staleHeadline = state.exerciseName.isEmpty
-            ? "Hora da \(staleSetPart)"
-            : "Hora da \(staleSetPart) · \(state.exerciseName)"
+            ? ABText.t("Hora da \(staleSetPart)", "Hora da \(staleSetPart)", "Time for \(staleSetPart)")
+            : ABText.t("Hora da \(staleSetPart) · \(state.exerciseName)", "Hora da \(staleSetPart) · \(state.exerciseName)", "Time for \(staleSetPart) · \(state.exerciseName)")
 
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 12) {
                 RestLogoBadge(size: 40, iconSize: 28)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(state.isPaused ? "EM PAUSA" : (isStale ? "DESCANSO CONCLUÍDO" : "A SEGUIR"))
+                    Text(state.isPaused ? ABText.t("EM PAUSA", "PAUSADO", "PAUSED") : (isStale ? ABText.t("DESCANSO CONCLUÍDO", "DESCANSO CONCLUÍDO", "REST DONE") : ABText.t("A SEGUIR", "PRÓXIMO", "UP NEXT")))
                         .font(.system(size: 10, weight: .bold))
                         .tracking(1.1)
                         .foregroundStyle(RestStyle.secondaryText)
@@ -109,7 +109,7 @@ private struct RestTimerLockScreenView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     } else {
-                        Text(state.exerciseName.isEmpty ? "Próximo exercício" : state.exerciseName)
+                        Text(state.exerciseName.isEmpty ? ABText.t("Próximo exercício", "Próximo exercício", "Next exercise") : state.exerciseName)
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
@@ -128,7 +128,7 @@ private struct RestTimerLockScreenView: View {
 
                 Group {
                     if isStale {
-                        Label("Pronto", systemImage: "checkmark.circle.fill")
+                        Label(ABText.t("Pronto", "Pronto", "Ready"), systemImage: "checkmark.circle.fill")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
@@ -176,7 +176,7 @@ private struct RestTimerLockScreenView: View {
                     .buttonStyle(.plain)
 
                     Button(intent: SkipRestIntent()) {
-                        Text("Saltar")
+                        Text(ABText.t("Saltar", "Pular", "Skip"))
                             .font(.system(size: 12, weight: .bold))
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity, minHeight: 32)
@@ -243,10 +243,10 @@ struct RestTimerLiveActivity: Widget {
             let state = context.state
             let isStale = context.isStale
             let safeEnd = max(state.endDate, state.startDate.addingTimeInterval(1))
-            let staleSetPart = state.nextSetShort.isEmpty ? "próxima série" : state.nextSetShort.lowercased()
+            let staleSetPart = state.nextSetShort.isEmpty ? ABText.t("próxima série", "próxima série", "next set") : state.nextSetShort.lowercased()
             let staleHeadline = state.exerciseName.isEmpty
-                ? "Hora da \(staleSetPart)"
-                : "Hora da \(staleSetPart) · \(state.exerciseName)"
+                ? ABText.t("Hora da \(staleSetPart)", "Hora da \(staleSetPart)", "Time for \(staleSetPart)")
+                : ABText.t("Hora da \(staleSetPart) · \(state.exerciseName)", "Hora da \(staleSetPart) · \(state.exerciseName)", "Time for \(staleSetPart) · \(state.exerciseName)")
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -255,7 +255,7 @@ struct RestTimerLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(state.isPaused ? "EM PAUSA" : (isStale ? "DESCANSO CONCLUÍDO" : "A SEGUIR"))
+                        Text(state.isPaused ? ABText.t("EM PAUSA", "PAUSADO", "PAUSED") : (isStale ? ABText.t("DESCANSO CONCLUÍDO", "DESCANSO CONCLUÍDO", "REST DONE") : ABText.t("A SEGUIR", "PRÓXIMO", "UP NEXT")))
                             .font(.system(size: 10, weight: .bold))
                             .tracking(1.0)
                             .foregroundStyle(RestStyle.secondaryText)
@@ -268,7 +268,7 @@ struct RestTimerLiveActivity: Widget {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.75)
                         } else {
-                            Text(state.exerciseName.isEmpty ? "Próximo exercício" : state.exerciseName)
+                            Text(state.exerciseName.isEmpty ? ABText.t("Próximo exercício", "Próximo exercício", "Next exercise") : state.exerciseName)
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
@@ -329,7 +329,7 @@ struct RestTimerLiveActivity: Widget {
                                 .buttonStyle(.plain)
 
                                 Button(intent: SkipRestIntent()) {
-                                    Text("Saltar")
+                                    Text(ABText.t("Saltar", "Pular", "Skip"))
                                         .font(.system(size: 12, weight: .bold))
                                         .foregroundStyle(.black)
                                         .frame(maxWidth: .infinity, minHeight: 30)
@@ -363,7 +363,7 @@ struct RestTimerLiveActivity: Widget {
                     )
 
                     if isStale {
-                        Text("Pronto")
+                        Text(ABText.t("Pronto", "Pronto", "Ready"))
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.white)
                             .lineLimit(1)

@@ -18,7 +18,7 @@ private struct StreakLockScreenView: View {
 
     var body: some View {
         let safeMidnight = max(state.midnightDate, state.startDate.addingTimeInterval(60))
-        let dayLabel = state.streakDays == 1 ? "1 dia" : "\(state.streakDays) dias"
+        let dayLabel = state.streakDays == 1 ? ABText.t("1 dia", "1 dia", "1 day") : ABText.t("\(state.streakDays) dias", "\(state.streakDays) dias", "\(state.streakDays) days")
 
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 12) {
@@ -39,19 +39,19 @@ private struct StreakLockScreenView: View {
                 .frame(width: 40, height: 40)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(isStale ? "DIA CONCLUÍDO" : "SEQUÊNCIA ATIVA")
+                    Text(isStale ? ABText.t("DIA CONCLUÍDO", "DIA CONCLUÍDO", "DAY COMPLETE") : ABText.t("SEQUÊNCIA ATIVA", "SEQUÊNCIA ATIVA", "STREAK ACTIVE"))
                         .font(.system(size: 10, weight: .bold))
                         .tracking(1.1)
                         .foregroundStyle(StreakStyle.secondaryText)
                         .lineLimit(1)
 
-                    Text("Sequência de \(dayLabel)")
+                    Text(ABText.t("Sequência de \(dayLabel)", "Sequência de \(dayLabel)", "\(dayLabel) streak"))
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
 
-                    Text(isStale ? "Dia terminado à meia-noite" : "Um treino hoje mantém o ritmo até às 00:00")
+                    Text(isStale ? ABText.t("Dia terminado à meia-noite", "Dia encerrado à meia-noite", "Day closed at midnight") : ABText.t("Um treino hoje mantém o ritmo até às 00:00", "Um treino hoje mantém o ritmo até 00:00", "One workout today keeps it alive until midnight"))
                         .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(StreakStyle.secondaryText)
                         .lineLimit(1)
@@ -110,7 +110,7 @@ struct StreakLiveActivity: Widget {
             let state = context.state
             let isStale = context.isStale
             let safeMidnight = max(state.midnightDate, state.startDate.addingTimeInterval(60))
-            let dayLabel = state.streakDays == 1 ? "1 dia" : "\(state.streakDays) dias"
+            let dayLabel = state.streakDays == 1 ? ABText.t("1 dia", "1 dia", "1 day") : ABText.t("\(state.streakDays) dias", "\(state.streakDays) dias", "\(state.streakDays) days")
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -133,17 +133,17 @@ struct StreakLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("SEQUÊNCIA ATIVA")
+                        Text(ABText.t("SEQUÊNCIA ATIVA", "SEQUÊNCIA ATIVA", "STREAK ACTIVE"))
                             .font(.system(size: 10, weight: .bold))
                             .tracking(1.0)
                             .foregroundStyle(StreakStyle.secondaryText)
                             .lineLimit(1)
-                        Text("Sequência de \(dayLabel)")
+                        Text(ABText.t("Sequência de \(dayLabel)", "Sequência de \(dayLabel)", "\(dayLabel) streak"))
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(.white)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
-                        Text("Acaba à meia-noite")
+                        Text(ABText.t("Acaba à meia-noite", "Termina à meia-noite", "Ends at midnight"))
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(StreakStyle.secondaryText)
                             .lineLimit(1)

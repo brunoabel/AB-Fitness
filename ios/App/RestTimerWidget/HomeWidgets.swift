@@ -22,20 +22,9 @@ private enum HWLink {
 
 /// Textos de reserva antes de a app gravar o primeiro resumo (galeria de widgets, primeira instalação).
 private enum HWFallback {
-    static var lang: String {
-        let first = Locale.preferredLanguages.first?.lowercased() ?? "pt-pt"
-        if first.hasPrefix("pt-br") { return "pt-BR" }
-        if first.hasPrefix("pt") { return "pt-PT" }
-        return "en"
-    }
+    static var lang: String { ABText.lang }
 
-    static func t(_ ptPT: String, _ ptBR: String, _ en: String) -> String {
-        switch lang {
-        case "pt-BR": return ptBR
-        case "pt-PT": return ptPT
-        default: return en
-        }
-    }
+    static func t(_ ptPT: String, _ ptBR: String, _ en: String) -> String { ABText.t(ptPT, ptBR, en) }
 
     static var openApp: String { t("Abre a AB Fitness para começar", "Abra o AB Fitness para começar", "Open AB Fitness to get started") }
     static var reminders: String { t("Lembretes", "Lembretes", "Reminders") }

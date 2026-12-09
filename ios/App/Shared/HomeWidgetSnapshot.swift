@@ -1,5 +1,25 @@
 import Foundation
 
+/// Texto nativo no idioma da app: o que a app gravou no resumo (inclui a escolha manual) ou, sem resumo, o do telefone.
+/// Mesma regra da app: pt-BR -> Brasil, outro pt -> Portugal, resto -> inglês.
+enum ABText {
+    static var lang: String {
+        if let saved = HomeWidgetStore.loadSnapshot()?.locale, ["pt-PT", "pt-BR", "en"].contains(saved) { return saved }
+        let first = Locale.preferredLanguages.first?.lowercased() ?? "pt-pt"
+        if first.hasPrefix("pt-br") { return "pt-BR" }
+        if first.hasPrefix("pt") { return "pt-PT" }
+        return "en"
+    }
+
+    static func t(_ ptPT: String, _ ptBR: String, _ en: String) -> String {
+        switch lang {
+        case "pt-BR": return ptBR
+        case "pt-PT": return ptPT
+        default: return en
+        }
+    }
+}
+
 /// Resumo que a app grava no App Group para os widgets do ecrã inicial e do ecrã bloqueado.
 /// A app (JS, src/platform/nativeWidgets.js) envia o JSON já traduzido; os widgets só leem.
 public enum HomeWidgetStore {

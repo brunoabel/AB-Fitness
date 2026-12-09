@@ -96,10 +96,10 @@ public struct AddRestTimeIntent: LiveActivityIntent {
             let settings = await center.notificationSettings()
             if settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional {
                 let content = UNMutableNotificationContent()
-                content.title = "Descanso concluído"
+                content.title = ABText.t("Descanso concluído", "Descanso concluído", "Rest complete")
                 content.body = !nextState.nextSetInfo.isEmpty
                     ? nextState.nextSetInfo
-                    : (!nextState.exerciseName.isEmpty ? "Próxima série: \(nextState.exerciseName)" : "Hora da próxima série.")
+                    : (!nextState.exerciseName.isEmpty ? ABText.t("Próxima série: \(nextState.exerciseName)", "Próxima série: \(nextState.exerciseName)", "Next set: \(nextState.exerciseName)") : ABText.t("Hora da próxima série.", "Hora da próxima série.", "Time for your next set."))
                 content.sound = .default
                 let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, newEnd.timeIntervalSinceNow), repeats: false)
                 let request = UNNotificationRequest(identifier: "1001", content: content, trigger: trigger)
