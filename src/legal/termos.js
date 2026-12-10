@@ -41,7 +41,7 @@ export default {
       id: 'conta',
       title: '3. Conta, idade e modo convidado',
       blocks: [
-        'Para usar o Serviço com sincronização na nuvem e funcionalidades sociais é necessário criar uma conta com e-mail e palavra-passe.',
+        'Para usar o Serviço com sincronização na nuvem e funcionalidades sociais é necessário criar uma conta, com e-mail e palavra-passe, com a Google ou, na app iOS, com a Apple.',
         {
           ul: [
             '**Idade mínima:** 16 anos. Entre os 14 e os 15 anos, apenas com autorização do titular das responsabilidades parentais, que deve acompanhar a utilização. Não é permitido criar conta abaixo dos 14 anos.',

@@ -41,7 +41,7 @@ export default {
       id: 'conta',
       title: '3. Account, age and guest mode',
       blocks: [
-        'To use the Service with cloud sync and social features, you need to create an account with an email and password.',
+        'To use the Service with cloud sync and social features, you need to create an account with an email and password, with Google or, in the iOS app, with Apple.',
         {
           ul: [
             '**Minimum age:** 16. Between 14 and 15, only with the authorisation of the holder of parental responsibility, who must supervise the use. Accounts are not allowed for anyone under 14.',
