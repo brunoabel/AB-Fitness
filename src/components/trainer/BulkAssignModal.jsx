@@ -10,6 +10,7 @@ import {
 } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
+import { friendlyError } from '../ui/friendlyError';
 
 /** Folha para atribuir um modelo a vários atletas em lote (filtrável por nome ou etiqueta). */
 export default function BulkAssignModal({ trainerId, template, roster = [], onClose, onAssigned }) {
@@ -83,7 +84,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
         expiresAt: expiryWeeks > 0 ? computeExpiryIso(expiryWeeks) : null
       });
       if (assignErr) {
-        setError(assignErr);
+        setError(friendlyError(assignErr));
         return;
       }
       triggerHaptic([12, 40, 12]);

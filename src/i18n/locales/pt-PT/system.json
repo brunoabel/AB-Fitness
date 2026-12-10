@@ -1,0 +1,541 @@
+{
+  "hydration": {
+    "morning": "Bom dia. Nova meta de {{a}} hoje, começa com um copo de água.",
+    "last": "Só mais um copo ({{a}}) para fechares a meta de hoje.",
+    "none1": "Ainda não registaste água hoje. Começa com um copo rumo aos {{a}}.",
+    "none2": "A tua meta de hoje é {{a}}. Bebe um copo agora para arrancar.",
+    "low1": "Já levas {{a}} de {{b}}. Bebe mais um copo para manter o ritmo.",
+    "low2": "Já vais em {{a}} hoje. Mais um copo para avançar rumo aos {{b}}.",
+    "mid1": "Já vais a meio caminho ({{a}} de {{b}}). Faltam {{c}} para a meta.",
+    "mid2": "Bom ritmo: {{a}} bebidos hoje. Mais um copo para aproximar os {{b}}.",
+    "high1": "Estás na reta final: faltam {{a}} para fechares os {{b}}.",
+    "high2": "Quase lá: já levas {{a}} e faltam apenas {{b}} para a meta.",
+    "title": "Hora de beber água",
+    "morningTitle": "Bom dia, hidratação",
+    "generic": "Hora de beber um copo de água."
+  },
+  "streak": {
+    "day": "1 dia",
+    "days": "{{a}} dias",
+    "plannedTitle": "Dia de treino planeado",
+    "plannedBody": "Ainda não treinaste hoje. Tens escudo semanal para a sequência de {{a}}, mas um treino hoje poupa o escudo.",
+    "lastHoursTitle": "Últimas horas para treinar hoje",
+    "lastHoursBody": "Faltam 2h30 para o fim do dia. Se não conseguires treinar, o teu escudo protege a sequência de {{a}}.",
+    "protectTitle": "Protege a tua sequência",
+    "protectBody": "Ainda não treinaste hoje. A tua sequência de {{a}} acaba à meia-noite.",
+    "midnightTitle": "Falta pouco para a meia-noite",
+    "midnightBody": "Faltam 2h30 para perderes a sequência de {{a}}. Um treino curto chega."
+  },
+  "rest": {
+    "next": "Próxima série: {{a}}",
+    "nextGeneric": "Hora da próxima série.",
+    "done": "Descanso concluído",
+    "paused": "Descanso em pausa",
+    "label": "Descanso",
+    "setDone": "AB Fitness · Série concluída",
+    "album": "AB Fitness · Atleta Híbrido",
+    "doneNext": "Descanso concluído! Inicia a próxima série"
+  },
+  "trial": {
+    "title": "O teu teste PRO termina daqui a 2 dias",
+    "bodyPrice": "Depois passa a {{a}} por ano. Se não quiseres continuar, cancela nas Definições da conta Apple.",
+    "body": "Se não quiseres continuar, cancela nas Definições da conta Apple.",
+    "today": "termina hoje"
+  },
+  "hint": {
+    "deload": "Ficaste abaixo da faixa de reps sem reserva (RIR 0) — reduz a carga pra recuperar a técnica.",
+    "keepRecoveryBadge": "MANTER (RECUPERAÇÃO)",
+    "topLowRecovery": "Bateste o topo da faixa, mas a tua recuperação wearable está baixa ({{a}}%) — mantém a carga hoje e sobe na próxima sessão com o corpo mais fresco.",
+    "upBadge": "SUBIR +{{a}} KG",
+    "up": "Bateste o topo da faixa{{a}} — hora de subir carga.",
+    "reserveLowRecovery": "Ainda há reserva técnica, mas a tua recuperação wearable está baixa ({{a}}%) — consolida a carga atual em vez de somar volume.",
+    "repBump": "Ainda há reserva nesta carga — soma mais uma rep antes de subir peso.",
+    "keep": "Perto da falha na última sessão — repete carga e reps pra consolidar.",
+    "keepBadge": "MANTER",
+    "deloadShort": "Ajuste: Aliviar carga (-5%)"
+  },
+  "meso": {
+    "nearFailure": "leva as séries de trabalho até perto da falha técnica",
+    "deloadWhy": "Semana {{a}} do mesociclo é de deload: menos séries e carga a 90% para recuperar antes do próximo ciclo.",
+    "weekWhy": "{{a}} Semana {{b}} do mesociclo: {{c}}.",
+    "todayBadge": "HOJE -{{a}}%",
+    "todayWhy": "Hoje, ajustado: menos {{a}}% de carga{{b}}.",
+    "labelDeload": "Semana {{a}} · Deload: -40% séries e -10% carga",
+    "label": "Semana {{a}} de {{b}} · {{c}}",
+    "badgeDeload": "Semana de Deload (-40% Vol)",
+    "badgeWeek": "Semana {{a}}/{{b}} · RIR {{c}}",
+    "reserve1": "termina cada série com {{a}} repetição em reserva",
+    "reserve": "termina cada série com {{a}} repetições em reserva"
+  },
+  "plateau": {
+    "heavy": "Muda para 5 a 6 repetições com mais carga durante 2 semanas.",
+    "light": "Muda para 10 a 12 repetições com menos carga durante 2 semanas, ou troca por uma variação.",
+    "why": "{{a}} {{b}} sessões sem progresso: {{c}}"
+  },
+  "comeback": {
+    "less": "{{a}}% menos carga",
+    "reason": "regresso guiado, semana {{a}}",
+    "note": "Regresso guiado, semana {{a}}: carga a {{b}}% e RIR {{c}} ou mais.{{d}}",
+    "spared": " Zona lesionada poupada."
+  },
+  "nextWeek": {
+    "newMeso": "Começa um mesociclo novo: volta ao RIR 3 com cargas acima das do ciclo anterior.",
+    "deload": "Semana {{a}} é de deload: menos 40% de séries e carga a 90% para recuperares.",
+    "load": "Semana {{a}}: RIR {{b}} e cerca de {{c}}% mais carga nos compostos.",
+    "risk": "A tua carga subiu depressa: mantém o volume desta semana em vez de o aumentar.",
+    "restart": "Recomeça com duas sessões curtas para recuperares o ritmo sem pressa.",
+    "low": "Junta 2 a 3 séries para {{a}}, os músculos com menos volume.",
+    "and": " e "
+  },
+  "habits": {
+    "alcohol": "Álcool",
+    "stress": "Stress",
+    "sleep": "Sono curto",
+    "travel": "Viagem",
+    "below": "Nos dias com {{a}}, a tua prontidão fica {{b}} pontos abaixo.",
+    "above": "Nos dias com {{a}}, a tua prontidão fica {{b}} pontos acima."
+  },
+  "mesoReport": {
+    "title": "Mesociclo de {{a}} semanas",
+    "early": "Deload antecipado",
+    "with": "Com deload",
+    "card": "RESUMO DO MESOCICLO · PRO",
+    "block": "RELATÓRIO DE BLOCO"
+  },
+  "valueMoment": {
+    "load": "carga semanal muito acima do habitual"
+  },
+  "run": {
+    "goalDone": "Meta {{a}} Cumprida",
+    "strava": "Registado com AB Fitness",
+    "gpx": "Corrida AB Fitness",
+    "gpsReady": "GPS Pronto",
+    "goalHint": "Tocar para ajustar a tua meta semanal"
+  },
+  "share": {
+    "stronger": "mais forte",
+    "dayRow": "dia seguido",
+    "daysRow": "dias seguidos",
+    "noMiss": "Sem falhar um treino planeado.",
+    "gold": "Ouro",
+    "silver": "Prata",
+    "badge": "Conquista {{a}}",
+    "newBadge": "Nova Conquista",
+    "unlocked": "Desbloqueada a {{a}}",
+    "badgeText": "Desbloqueei \"{{a}}\" no AB Fitness!\n{{b}}"
+  },
+  "coachCard": {
+    "brand": "AB FITNESS  •  COACH IA",
+    "sub": "PRESCRIÇÃO BIOMECÂNICA DE ALTA PERFORMANCE",
+    "custom": "Treino Personalizado",
+    "focus": "FOCO: {{a}}",
+    "meta": "{{a}} MINUTOS  •  {{b}} EXERCÍCIOS",
+    "sets": "{{a}} séries × {{b}} reps  •  {{c}}s descanso",
+    "foot": "SOBRECARGA PROGRESSIVA  •  EXECUÇÃO CONTROLADA  •  CONSISTÊNCIA"
+  },
+  "runCard": {
+    "photo": "Foto",
+    "route": "Percurso",
+    "card": "Cartão",
+    "night": "Corrida de madrugada",
+    "morning": "Corrida da manhã",
+    "lunch": "Corrida à hora de almoço",
+    "afternoon": "Corrida da tarde",
+    "evening": "Corrida da noite",
+    "distance": "Distância",
+    "pace": "Ritmo /km",
+    "time": "Tempo"
+  },
+  "calendar": {
+    "empty": "Ainda sem treinos registados neste mês.",
+    "day": "dia ativo",
+    "days": "dias ativos",
+    "gym": "treino",
+    "gyms": "treinos",
+    "run": "corrida",
+    "runs": "corridas",
+    "workout": "Treino",
+    "rest": "Dia {{a}} · Descanso planeado",
+    "future": "Dia {{a}} · Ainda por vir",
+    "pending": "Dia {{a}} · Ainda sem treino hoje",
+    "missed": "Dia {{a}} · Sem registo de treino",
+    "runLine": "Corrida {{a}} km{{b}}",
+    "line": "Dia {{a}} · {{b}}",
+    "months": {
+      "0": "Janeiro",
+      "1": "Fevereiro",
+      "2": "Março",
+      "3": "Abril",
+      "4": "Maio",
+      "5": "Junho",
+      "6": "Julho",
+      "7": "Agosto",
+      "8": "Setembro",
+      "9": "Outubro",
+      "10": "Novembro",
+      "11": "Dezembro"
+    },
+    "letters": {
+      "0": "S",
+      "1": "T",
+      "2": "Q",
+      "3": "Q",
+      "4": "S",
+      "5": "S",
+      "6": "D"
+    }
+  },
+  "date": {
+    "today": "Hoje",
+    "yesterday": "Ontem"
+  },
+  "readiness": {
+    "stale": "Sem dados recentes",
+    "staleTip": "Sem leitura recente dos sensores. Abre os dispositivos e toca em sincronizar para atualizar.",
+    "max": "Prontidão Máxima",
+    "maxTip": "Sistema nervoso e muscular 100% recuperados. Excelente dia para progressão de carga ou bater Recorde Pessoal (PR).",
+    "mid": "Recuperação Estável",
+    "midTip": "Recuperação fisiológica equilibrada. Treino planeado pode ser executado normalmente mantendo a cadência controlada.",
+    "low": "Fadiga Elevada",
+    "lowTip": "Fadiga acumulada detetada pelos sensores. Recomendado moderar a intensidade, focar na técnica ou encurtar séries acessórias."
+  },
+  "coachPlan": {
+    "tempo": "Cadência: {{a}}",
+    "tip": "Dica: {{a}}",
+    "desc": "Treino prescrito pelo AB Coach com foco em {{a}}.",
+    "notes": "Siga a cadência excêntrica recomendada e respeite o descanso entre séries para máxima resposta hipertrófica.",
+    "step": "Execute com postura firme, escápulas travadas e cadência controlada.",
+    "title": "Treino Personalizado AB Coach",
+    "focus": "Hipertrofia & Biomecânica"
+  },
+  "csv": {
+    "empty": "Ficheiro CSV vazio ou sem linhas de dados.",
+    "format": "Formato CSV não reconhecido. Suportamos exportações da Hevy, Strong ou AB Fitness.",
+    "title": "Treino Importado ({{a}})"
+  },
+  "body": {
+    "guedes": "Guedes 3 dobras",
+    "petroski": "Petroski 4 dobras (homens)",
+    "manual": "% de gordura manual (bioimpedância ou outro)",
+    "pollock7": "Pollock 7 dobras",
+    "pollock3": "Pollock 3 dobras",
+    "front": "Corpo, vista de frente",
+    "back": "Corpo, vista de costas",
+    "fatigue": "{{a}}, fadiga {{b}}% ({{c}})"
+  },
+  "celebration": {
+    "volume": "Volume levantado",
+    "time": "Tempo total",
+    "records": "{{a}} novos recordes"
+  },
+  "onboarding": {
+    "none": "Nenhuma",
+    "exercises": "exercícios",
+    "available": "disponíveis"
+  },
+  "feed": {
+    "ran": "correu",
+    "trained": "concluiu um treino",
+    "workouts": "{{a}} treinos"
+  },
+  "trainer": {
+    "sleep": "{{a}}h sono",
+    "yourPt": "seu PT",
+    "age": "{{a}} anos",
+    "perWeek": "{{a}}x/sem",
+    "paywall": "Acompanha os teus atletas na AB Fitness"
+  },
+  "ui": {
+    "confirm": "Confirmar",
+    "cancel": "Cancelar",
+    "founder": "Selo de Fundador",
+    "pro": "Selo PRO",
+    "empty": "por preencher",
+    "athlete": "Atleta",
+    "thisAthlete": "este atleta",
+    "thisDevice": "este dispositivo",
+    "copy": "{{a}} (Cópia)"
+  },
+  "levels": {
+    "beginner": "Adaptação",
+    "mid": "Volume & Carga",
+    "high": "Alta Intensidade"
+  },
+  "credit": {
+    "animation": "Animação:",
+    "by": ", de {{a}}, licença",
+    "converted": ". Convertida para vídeo."
+  },
+  "live": {
+    "now": "atualizado agora",
+    "finished": "{{a}} terminou a corrida",
+    "athlete": "O atleta"
+  },
+  "consent": {
+    "saveError": "Não foi possível guardar. Verifica a ligação e tenta outra vez.",
+    "saving": "A guardar",
+    "accept": "Aceitar e continuar",
+    "title": "Antes de começar",
+    "text": "Para criar o teu plano precisamos do teu acordo.",
+    "leave": "Sair"
+  },
+  "suspended": {
+    "text": "A tua conta encontra-se temporariamente suspensa pela moderação da AB Fitness.",
+    "title": "Conta suspensa",
+    "reason": "Motivo: {{a}}",
+    "out": "Terminar sessão"
+  },
+  "skinfold": {
+    "peitoral": "Peitoral",
+    "axilar_media": "Axilar média",
+    "triceps": "Tríceps",
+    "subescapular": "Subescapular",
+    "abdominal": "Abdominal",
+    "suprailiaca": "Suprailíaca",
+    "coxa": "Coxa",
+    "panturrilha": "Panturrilha medial"
+  },
+  "girth": {
+    "pescoco": "Pescoço",
+    "ombros": "Ombros",
+    "torax": "Tórax",
+    "cintura": "Cintura",
+    "abdomen": "Abdómen",
+    "quadril": "Quadril",
+    "braco_d": "Braço direito",
+    "braco_e": "Braço esquerdo",
+    "antebraco_d": "Antebraço direito",
+    "antebraco_e": "Antebraço esquerdo",
+    "coxa_d": "Coxa direita",
+    "coxa_e": "Coxa esquerda",
+    "panturrilha_d": "Panturrilha direita",
+    "panturrilha_e": "Panturrilha esquerda"
+  },
+  "milestone": {
+    "3": "Ignição",
+    "7": "Uma Semana de Fogo",
+    "10": "Ritmo de Ferro",
+    "14": "Duas Semanas Sólidas",
+    "21": "Hábito em Formação",
+    "30": "Hábito Inabalável",
+    "45": "Disciplina de Elite",
+    "60": "Dois Meses de Guerra",
+    "90": "Trimestre Perfeito",
+    "100": "Centurião AB",
+    "180": "Meio Ano Lendário",
+    "365": "Um Ano Inteiro"
+  },
+  "anamnesis": {
+    "parq_coracao": {
+      "text": "Algum médico já disse que tem um problema de coração e que só deve fazer atividade física com recomendação médica?"
+    },
+    "parq_dor_esforco": {
+      "text": "Sente dor no peito quando faz atividade física?"
+    },
+    "parq_dor_repouso": {
+      "text": "No último mês, sentiu dor no peito sem estar a fazer atividade física?"
+    },
+    "parq_tontura": {
+      "text": "Perde o equilíbrio por tonturas ou já perdeu a consciência?"
+    },
+    "parq_articular": {
+      "text": "Tem algum problema ósseo ou articular que possa piorar com atividade física?"
+    },
+    "parq_medicacao": {
+      "text": "Toma medicação para a pressão arterial ou para o coração?"
+    },
+    "parq_outra": {
+      "text": "Conhece alguma outra razão para não fazer atividade física?"
+    },
+    "objetivo": {
+      "text": "Qual é o principal objetivo com o treino?"
+    },
+    "lesoes": {
+      "text": "Lesões ou cirurgias (onde e quando)"
+    },
+    "condicoes": {
+      "text": "Condições de saúde (diabetes, hipertensão, asma, outras)"
+    },
+    "medicacao": {
+      "text": "Medicação de uso contínuo"
+    },
+    "experiencia": {
+      "text": "Há quanto tempo treina e com que frequência?"
+    },
+    "sono_horas": {
+      "text": "Horas de sono por noite (média)"
+    },
+    "stress": {
+      "text": "Nível de stress no dia a dia (1 = baixo, 5 = alto)"
+    },
+    "fumador": {
+      "text": "É fumador?"
+    },
+    "observacoes": {
+      "text": "Mais alguma coisa que o treinador deva saber?"
+    }
+  },
+  "erase": {
+    "workouts": "Treinos, cargas, recordes e planos",
+    "runs": "Corridas e percursos GPS",
+    "social": "Amizades e atividade partilhada"
+  },
+  "pass": {
+    "follow": "Segue @{{a}} em abfitness.app",
+    "tag": "ATLETA AB",
+    "cta": "TREINA COMIGO NO AB FITNESS",
+    "athlete": "Atleta AB"
+  },
+  "pause": {
+    "injury": "Lesão",
+    "illness": "Doença"
+  },
+  "week": {
+    "movedTo": "Passou para {{a}}",
+    "moved": "Treino movido"
+  },
+  "server": {
+    "autenticacao-necessaria": "Autenticação necessária.",
+    "sessao-invalida-ou-expirada": "Sessão inválida ou expirada",
+    "sessao-invalida-ou-expirada-faca-login-novamente": "Sessão inválida ou expirada. Faça login novamente.",
+    "acesso-nao-autorizado-token-jwt-ausente": "Acesso não autorizado. Token JWT ausente.",
+    "pedido-demasiado-grande": "Pedido demasiado grande.",
+    "metodo-nao-permitido": "Método não permitido",
+    "configuracao-do-servidor-incompleta": "Configuração do servidor incompleta",
+    "configuracao-do-servidor-incompleta-para-eliminar-a-conta": "Configuração do servidor incompleta para eliminar a conta.",
+    "configuracao-incompleta-para-confirmar-compras": "Configuração incompleta para confirmar compras.",
+    "nao-foi-possivel-ler-a-ligacao-do-dispositivo": "Não foi possível ler a ligação do dispositivo.",
+    "confirmacao-invalida-para-eliminar-conta": "Confirmação inválida para eliminar conta.",
+    "nao-foi-possivel-ler-a-tua-subscricao": "Não foi possível ler a tua subscrição.",
+    "pagamentos-indisponiveis-neste-momento-tenta-mais-tarde": "Pagamentos indisponíveis neste momento. Tenta mais tarde.",
+    "pagamentos-indisponiveis-neste-momento": "Pagamentos indisponíveis neste momento.",
+    "nao-foi-possivel-cancelar-a-subscricao-tenta-novamente": "Não foi possível cancelar a subscrição. Tenta novamente.",
+    "nao-foi-possivel-eliminar-a-conta-neste-momento-tenta-novamente": "Não foi possível eliminar a conta neste momento. Tenta novamente.",
+    "nao-foi-possivel-eliminar-a-conta-tenta-novamente": "Não foi possível eliminar a conta. Tenta novamente.",
+    "plano-invalido": "Plano inválido",
+    "o-plano-personal-trainer-ainda-nao-esta-disponivel": "O plano Personal Trainer ainda não está disponível.",
+    "este-plano-ainda-nao-esta-disponivel": "Este plano ainda não está disponível.",
+    "nao-foi-possivel-verificar-o-estado-da-tua-conta-tenta-novamente": "Não foi possível verificar o estado da tua conta. Tenta novamente.",
+    "ja-tens-uma-subscricao-ativa-muda-de-plano-em-gerir-subscricao": "Já tens uma subscrição ativa. Muda de plano em Gerir subscrição.",
+    "ja-tens-acesso-pro-ativo-nesta-conta": "Já tens acesso PRO ativo nesta conta.",
+    "erro-ao-criar-sessao-de-pagamento": "Erro ao criar sessão de pagamento",
+    "erro-de-comunicacao-com-a-plataforma-de-pagamentos": "Erro de comunicação com a plataforma de pagamentos",
+    "ainda-nao-tens-nenhuma-subscricao-associada-a-esta-conta": "Ainda não tens nenhuma subscrição associada a esta conta.",
+    "nao-foi-possivel-abrir-a-gestao-da-subscricao-tenta-novamente": "Não foi possível abrir a gestão da subscrição. Tenta novamente.",
+    "nao-foi-possivel-abrir-a-gestao-da-subscricao": "Não foi possível abrir a gestão da subscrição.",
+    "nao-foi-possivel-obter-os-precos": "Não foi possível obter os preços.",
+    "a-app-store-nao-respondeu-tenta-de-novo": "A App Store não respondeu. Tenta de novo.",
+    "perfil-nao-encontrado": "Perfil não encontrado.",
+    "nao-foi-possivel-confirmar-a-compra-agora": "Não foi possível confirmar a compra agora.",
+    "nao-foi-possivel-confirmar-a-compra": "Não foi possível confirmar a compra.",
+    "inicia-sessao-com-a-tua-conta-para-continuar": "Inicia sessão com a tua conta para continuar.",
+    "nao-foi-possivel-abrir-o-pagamento-tenta-novamente": "Não foi possível abrir o pagamento. Tenta novamente.",
+    "sem-ligacao-ao-servidor-de-pagamentos": "Sem ligação ao servidor de pagamentos.",
+    "sem-ligacao-ao-servidor": "Sem ligação ao servidor.",
+    "compras-app-store-ainda-nao-ativadas-neste-build": "Compras App Store ainda não ativadas neste build.",
+    "nao-foi-possivel-ligar-a-app-store-tenta-novamente": "Não foi possível ligar à App Store. Tenta novamente.",
+    "plano-indisponivel-na-app-store-neste-momento": "Plano indisponível na App Store neste momento.",
+    "nao-foi-possivel-concluir-a-compra-na-app-store": "Não foi possível concluir a compra na App Store.",
+    "compras-app-store-ainda-nao-ativadas-neste-build-se-ja-assinaste-na-web-inicia-sessao-com-a-mesma-conta": "Compras App Store ainda não ativadas neste build. Se já assinaste na web, inicia sessão com a mesma conta.",
+    "nenhuma-subscricao-ativa-encontrada-nesta-conta-apple": "Nenhuma subscrição ativa encontrada nesta conta Apple.",
+    "nao-foi-possivel-restaurar-compras-na-app-store": "Não foi possível restaurar compras na App Store.",
+    "sem-sessao-iniciada": "Sem sessão iniciada.",
+    "sem-sessao": "Sem sessão",
+    "sessao-expirada-inicia-sessao-outra-vez-para-eliminar-a-conta": "Sessão expirada. Inicia sessão outra vez para eliminar a conta.",
+    "sem-ligacao-liga-te-a-internet-para-eliminar-a-conta": "Sem ligação. Liga-te à internet para eliminar a conta.",
+    "inicia-sessao-para-receber-o-resumo-por-e-mail": "Inicia sessão para receber o resumo por e-mail.",
+    "nao-foi-possivel-guardar-tenta-de-novo": "Não foi possível guardar. Tenta de novo.",
+    "nao-foi-possivel-criar-o-link": "Não foi possível criar o link.",
+    "erro-ao-validar-convite": "Erro ao validar convite.",
+    "indica-um-codigo-de-convite-valido": "Indica um código de convite válido.",
+    "nao-foi-possivel-ativar-o-passe-vip": "Não foi possível ativar o passe VIP.",
+    "codigo-vip-invalido": "Código VIP inválido.",
+    "codigo-vip-invalido-ou-inexistente": "Código VIP inválido ou inexistente.",
+    "este-passe-vip-foi-revogado": "Este passe VIP foi revogado.",
+    "este-passe-vip-expirou": "Este passe VIP expirou.",
+    "este-passe-vip-atingiu-o-limite-de-utilizacoes": "Este passe VIP atingiu o limite de utilizações.",
+    "inicia-sessao-para-ativar-este-passe-vip": "Inicia sessão para ativar este passe VIP.",
+    "supabase-nao-configurado-por-favor-adicione-as-chaves-no-ambiente": "Supabase não configurado. Por favor, adicione as chaves no ambiente.",
+    "supabase-nao-configurado": "Supabase não configurado.",
+    "a-apple-nao-devolveu-o-token": "A Apple não devolveu o token.",
+    "escreve-primeiro-o-teu-e-mail": "Escreve primeiro o teu e-mail.",
+    "indique-o-e-mail-para-o-qual-pretende-reenviar-a-confirmacao": "Indique o e-mail para o qual pretende reenviar a confirmação.",
+    "apple-health-so-esta-disponivel-na-app-ios": "Apple Health só está disponível na app iOS.",
+    "falha-ao-autorizar-apple-health": "Falha ao autorizar Apple Health.",
+    "apple-health-indisponivel-fora-da-app-ios": "Apple Health indisponível fora da app iOS.",
+    "sem-espaco-para-guardar-a-corrida": "Sem espaço para guardar a corrida",
+    "nao-podes-vincular-te-a-ti-proprio": "Não podes vincular-te a ti próprio.",
+    "codigo-de-convite-invalido": "Código de convite inválido.",
+    "sessao-necessaria": "Sessão necessária.",
+    "sem-permissao-para-responder-a-esta-sessao": "Sem permissão para responder a esta sessão.",
+    "e-mail-invalido": "E-mail inválido.",
+    "vinculo-com-este-atleta-nao-encontrado": "Vínculo com este atleta não encontrado.",
+    "vinculo-ativo-com-este-atleta-nao-encontrado": "Vínculo ativo com este atleta não encontrado.",
+    "acesso-negado-atleta-nao-vinculado": "Acesso negado: atleta não vinculado.",
+    "sessao-nao-encontrada": "Sessão não encontrada.",
+    "muitos-pedidos-neste-momento-tenta-novamente-em-instantes": "Muitos pedidos neste momento. Tenta novamente em instantes.",
+    "este-personal-ja-esta-no-limite-de-alunos-do-plano-gratis-peca-para-ele-ativar-o-plano-ilimitado": "Este personal já está no limite de alunos do plano grátis. Peça para ele ativar o plano ilimitado.",
+    "codigo-invalido-ou-desafio-terminado": "Código inválido ou desafio terminado.",
+    "comparativo-disponivel-so-entre-amigos": "Comparativo disponível só entre amigos.",
+    "cobranca-nao-encontrada-ou-ja-fechada": "Cobrança não encontrada ou já fechada.",
+    "valor-da-cobranca-invalido": "Valor da cobrança inválido.",
+    "so-podes-dar-respect-a-treinos-de-amigos": "Só podes dar respect a treinos de amigos.",
+    "so-podes-dar-respect-a-publicacoes-tuas-ou-de-amigos": "Só podes dar respect a publicações tuas ou de amigos.",
+    "so-podes-dar-respect-a-corridas-partilhadas-por-amigos": "Só podes dar respect a corridas partilhadas por amigos.",
+    "so-personal-trainers-podem-pedir-o-selo": "Só Personal Trainers podem pedir o selo.",
+    "sem-permissao-para-registar-pagamento-deste-atleta": "Sem permissão para registar pagamento deste atleta.",
+    "sem-permissao-para-pedir-a-anamnese-deste-atleta": "Sem permissão para pedir a anamnese deste atleta.",
+    "sem-permissao-para-gerir-a-mensalidade-deste-atleta": "Sem permissão para gerir a mensalidade deste atleta.",
+    "sem-permissao-para-definir-metas-deste-atleta": "Sem permissão para definir metas deste atleta.",
+    "sem-permissao-para-cobrar-este-aluno": "Sem permissão para cobrar este aluno.",
+    "pedido-nao-encontrado": "Pedido não encontrado.",
+    "pais-invalido": "País inválido.",
+    "numero-de-registo-invalido": "Número de registo inválido.",
+    "nome-de-utilizador-nao-permitido": "Nome de utilizador não permitido.",
+    "ja-tens-3-desafios-ativos": "Já tens 3 desafios ativos.",
+    "indique-a-data-de-vencimento": "Indique a data de vencimento.",
+    "este-desafio-ja-esta-completo": "Este desafio já está completo.",
+    "desafio-invalido": "Desafio inválido.",
+    "criar-desafios-privados-faz-parte-do-pro": "Criar desafios privados faz parte do PRO.",
+    "conteudo-improprio-nao-permitido-na-mensagem": "Conteúdo impróprio não permitido na mensagem.",
+    "conteudo-improprio-nao-permitido-na-legenda": "Conteúdo impróprio não permitido na legenda.",
+    "conteudo-improprio-nao-permitido-na-biografia": "Conteúdo impróprio não permitido na biografia.",
+    "conta-suspensa": "Conta suspensa.",
+    "informe-a-chave-pix": "Informe a chave Pix.",
+    "cpf-invalido": "CPF inválido.",
+    "cnpj-invalido": "CNPJ inválido.",
+    "telefone-precisa-ser-do-brasil-55": "Telefone precisa ser do Brasil (+55).",
+    "telefone-invalido-use-ddd-numero": "Telefone inválido. Use DDD + número.",
+    "chave-aleatoria-invalida": "Chave aleatória inválida.",
+    "tipo-de-chave-invalido": "Tipo de chave inválido.",
+    "atleta-so-pode-arquivar-o-vinculo-com-o-treinador": "Atleta só pode arquivar o vínculo com o treinador.",
+    "atleta-so-pode-arquivar-um-programa-atribuido": "Atleta só pode arquivar um programa atribuído.",
+    "autenticacao-necessaria-para-sincronizar-treino": "Autenticação necessária para sincronizar treino.",
+    "cadastre-a-sua-chave-pix-antes-de-cobrar": "Cadastre a sua chave Pix antes de cobrar.",
+    "cobranca-nao-encontrada": "Cobrança não encontrada.",
+    "sessao-pertence-a-outro-utilizador-ou-nao-pode-ser-criada": "Sessão pertence a outro utilizador ou não pôde ser criada."
+  },
+  "legal": {
+    "skip": "Saltar para o conteúdo",
+    "pdf": "Descarregar em PDF / Imprimir",
+    "toc": "Neste documento",
+    "others": "Outros documentos",
+    "updated": "Última atualização:",
+    "complaints": "Livro de Reclamações",
+    "disputes": "Litígios (CICAP)",
+    "back": "Voltar ao AB Fitness",
+    "index": "Índice do documento",
+    "pages": {
+      "termos": "Termos e Condições",
+      "privacidade": "Privacidade e Cookies",
+      "aviso-medico": "Aviso Médico e de IA",
+      "suporte": "Suporte"
+    }
+  },
+  "devices": {
+    "many": "{{a}} dispositivos ligados",
+    "whoop": "WHOOP ligado",
+    "one": "Dispositivo ligado",
+    "none": "Ligar wearables"
+  }
+}

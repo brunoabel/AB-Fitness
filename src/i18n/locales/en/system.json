@@ -1,0 +1,541 @@
+{
+  "hydration": {
+    "morning": "Good morning. New goal of {{a}} today, start with a glass of water.",
+    "last": "Just one more glass ({{a}}) to hit today's goal.",
+    "none1": "You haven't logged any water today. Start with a glass towards {{a}}.",
+    "none2": "Today's goal is {{a}}. Drink a glass now to get going.",
+    "low1": "You've had {{a}} of {{b}}. Drink another glass to keep the pace.",
+    "low2": "You're at {{a}} today. One more glass towards {{b}}.",
+    "mid1": "You're about halfway ({{a}} of {{b}}). {{c}} left to reach your goal.",
+    "mid2": "Good pace: {{a}} so far today. One more glass to get closer to {{b}}.",
+    "high1": "You're on the home stretch: {{a}} left to reach {{b}}.",
+    "high2": "Almost there: you've had {{a}} and only {{b}} to go.",
+    "title": "Time to drink water",
+    "morningTitle": "Good morning, time to hydrate",
+    "generic": "Time for a glass of water."
+  },
+  "streak": {
+    "day": "1-day",
+    "days": "{{a}}-day",
+    "plannedTitle": "Planned training day",
+    "plannedBody": "You haven't trained today. Your weekly shield covers your {{a}} streak, but a workout today saves the shield.",
+    "lastHoursTitle": "Last hours to train today",
+    "lastHoursBody": "2h30 left in the day. If you can't train, your shield protects your {{a}} streak.",
+    "protectTitle": "Protect your streak",
+    "protectBody": "You haven't trained today. Your {{a}} streak ends at midnight.",
+    "midnightTitle": "Almost midnight",
+    "midnightBody": "2h30 until you lose your {{a}} streak. A short workout is enough."
+  },
+  "rest": {
+    "next": "Next set: {{a}}",
+    "nextGeneric": "Time for your next set.",
+    "done": "Rest complete",
+    "paused": "Rest paused",
+    "label": "Rest",
+    "setDone": "AB Fitness · Set complete",
+    "album": "AB Fitness · Hybrid Athlete",
+    "doneNext": "Rest complete! Start your next set"
+  },
+  "trial": {
+    "title": "Your PRO trial ends in 2 days",
+    "bodyPrice": "After that it's {{a}} per year. If you don't want to continue, cancel in your Apple account settings.",
+    "body": "If you don't want to continue, cancel in your Apple account settings.",
+    "today": "ends today"
+  },
+  "hint": {
+    "deload": "You fell below the rep range with nothing left (RIR 0): drop the weight to get your technique back.",
+    "keepRecoveryBadge": "HOLD (RECOVERY)",
+    "topLowRecovery": "You hit the top of the range, but your wearable recovery is low ({{a}}%): keep the weight today and go up next session when you are fresher.",
+    "upBadge": "GO UP +{{a}} KG",
+    "up": "You hit the top of the range{{a}}: time to add weight.",
+    "reserveLowRecovery": "You still have reps in reserve, but your wearable recovery is low ({{a}}%): consolidate this weight instead of adding volume.",
+    "repBump": "You still have reps in reserve at this weight: add one more rep before going heavier.",
+    "keep": "Close to failure last session: repeat the same weight and reps to consolidate.",
+    "keepBadge": "HOLD",
+    "deloadShort": "Adjustment: lighten the weight (-5%)"
+  },
+  "meso": {
+    "nearFailure": "take your working sets close to technical failure",
+    "deloadWhy": "Week {{a}} of the mesocycle is a deload: fewer sets and 90% of the weight so you recover before the next cycle.",
+    "weekWhy": "{{a}} Mesocycle week {{b}}: {{c}}.",
+    "todayBadge": "TODAY -{{a}}%",
+    "todayWhy": "Adjusted for today: {{a}}% less weight{{b}}.",
+    "labelDeload": "Week {{a}} · Deload: -40% sets and -10% weight",
+    "label": "Week {{a}} of {{b}} · {{c}}",
+    "badgeDeload": "Deload Week (-40% Vol)",
+    "badgeWeek": "Week {{a}}/{{b}} · RIR {{c}}",
+    "reserve1": "finish each set with {{a}} rep in reserve",
+    "reserve": "finish each set with {{a}} reps in reserve"
+  },
+  "plateau": {
+    "heavy": "Switch to 5 to 6 reps with more weight for 2 weeks.",
+    "light": "Switch to 10 to 12 reps with less weight for 2 weeks, or swap in a variation.",
+    "why": "{{a}} {{b}} sessions without progress: {{c}}"
+  },
+  "comeback": {
+    "less": "{{a}}% less weight",
+    "reason": "guided return, week {{a}}",
+    "note": "Guided return, week {{a}}: {{b}}% of your weight and RIR {{c}} or more.{{d}}",
+    "spared": " Injured area spared."
+  },
+  "nextWeek": {
+    "newMeso": "Start a new mesocycle: go back to RIR 3 with heavier weights than last cycle.",
+    "deload": "Week {{a}} is a deload: 40% fewer sets and 90% of the weight so you recover.",
+    "load": "Week {{a}}: RIR {{b}} and about {{c}}% more weight on compound lifts.",
+    "risk": "Your training load went up fast: keep this week's volume instead of adding more.",
+    "restart": "Restart with two short sessions to ease back into the rhythm.",
+    "low": "Add 2 to 3 sets for {{a}}, your lowest-volume muscles.",
+    "and": " and "
+  },
+  "habits": {
+    "alcohol": "Alcohol",
+    "stress": "Stress",
+    "sleep": "Short sleep",
+    "travel": "Travel",
+    "below": "On days with {{a}}, your readiness is {{b}} points lower.",
+    "above": "On days with {{a}}, your readiness is {{b}} points higher."
+  },
+  "mesoReport": {
+    "title": "{{a}}-week mesocycle",
+    "early": "Early deload",
+    "with": "With deload",
+    "card": "MESOCYCLE SUMMARY · PRO",
+    "block": "BLOCK REPORT"
+  },
+  "valueMoment": {
+    "load": "weekly load well above your usual"
+  },
+  "run": {
+    "goalDone": "{{a}} goal reached",
+    "strava": "Recorded with AB Fitness",
+    "gpx": "AB Fitness run",
+    "gpsReady": "GPS ready",
+    "goalHint": "Tap to adjust your weekly goal"
+  },
+  "share": {
+    "stronger": "stronger",
+    "dayRow": "day in a row",
+    "daysRow": "days in a row",
+    "noMiss": "Without missing a planned workout.",
+    "gold": "Gold",
+    "silver": "Silver",
+    "badge": "Achievement: {{a}}",
+    "newBadge": "New achievement",
+    "unlocked": "Unlocked {{a}}",
+    "badgeText": "I unlocked \"{{a}}\" on AB Fitness!\n{{b}}"
+  },
+  "coachCard": {
+    "brand": "AB FITNESS  •  AI COACH",
+    "sub": "HIGH-PERFORMANCE BIOMECHANICAL PROGRAMMING",
+    "custom": "Custom workout",
+    "focus": "FOCUS: {{a}}",
+    "meta": "{{a}} MINUTES  •  {{b}} EXERCISES",
+    "sets": "{{a}} sets × {{b}} reps  •  {{c}}s rest",
+    "foot": "PROGRESSIVE OVERLOAD  •  CONTROLLED REPS  •  CONSISTENCY"
+  },
+  "runCard": {
+    "photo": "Photo",
+    "route": "Route",
+    "card": "Card",
+    "night": "Early hours run",
+    "morning": "Morning run",
+    "lunch": "Lunch run",
+    "afternoon": "Afternoon run",
+    "evening": "Evening run",
+    "distance": "Distance",
+    "pace": "Pace /km",
+    "time": "Time"
+  },
+  "calendar": {
+    "empty": "No workouts logged this month yet.",
+    "day": "active day",
+    "days": "active days",
+    "gym": "workout",
+    "gyms": "workouts",
+    "run": "run",
+    "runs": "runs",
+    "workout": "Workout",
+    "rest": "Day {{a}} · Planned rest",
+    "future": "Day {{a}} · Still to come",
+    "pending": "Day {{a}} · No workout yet today",
+    "missed": "Day {{a}} · No workout logged",
+    "runLine": "Run {{a}} km{{b}}",
+    "line": "Day {{a}} · {{b}}",
+    "months": {
+      "0": "January",
+      "1": "February",
+      "2": "March",
+      "3": "April",
+      "4": "May",
+      "5": "June",
+      "6": "July",
+      "7": "August",
+      "8": "September",
+      "9": "October",
+      "10": "November",
+      "11": "December"
+    },
+    "letters": {
+      "0": "M",
+      "1": "T",
+      "2": "W",
+      "3": "T",
+      "4": "F",
+      "5": "S",
+      "6": "S"
+    }
+  },
+  "date": {
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "readiness": {
+    "stale": "No recent data",
+    "staleTip": "No recent sensor reading. Open your devices and tap sync to update.",
+    "max": "Peak readiness",
+    "maxTip": "Nervous system and muscles fully recovered. A great day to add weight or go for a personal record (PR).",
+    "mid": "Steady recovery",
+    "midTip": "Balanced recovery. Do your planned workout as normal, keeping the tempo controlled.",
+    "low": "High fatigue",
+    "lowTip": "Your sensors show built-up fatigue. Ease the intensity, focus on technique or cut back accessory sets."
+  },
+  "coachPlan": {
+    "tempo": "Tempo: {{a}}",
+    "tip": "Tip: {{a}}",
+    "desc": "Workout built by AB Coach with a focus on {{a}}.",
+    "notes": "Follow the recommended eccentric tempo and respect the rest between sets to get the most muscle growth.",
+    "step": "Keep a firm posture, shoulder blades locked and a controlled tempo.",
+    "title": "AB Coach custom workout",
+    "focus": "Hypertrophy & Biomechanics"
+  },
+  "csv": {
+    "empty": "The CSV file is empty or has no data rows.",
+    "format": "CSV format not recognised. We support exports from Hevy, Strong or AB Fitness.",
+    "title": "Imported workout ({{a}})"
+  },
+  "body": {
+    "guedes": "Guedes 3-site",
+    "petroski": "Petroski 4-site (men)",
+    "manual": "Manual body fat % (bioimpedance or other)",
+    "pollock7": "Pollock 7-site",
+    "pollock3": "Pollock 3-site",
+    "front": "Body, front view",
+    "back": "Body, back view",
+    "fatigue": "{{a}}, fatigue {{b}}% ({{c}})"
+  },
+  "celebration": {
+    "volume": "Volume lifted",
+    "time": "Total time",
+    "records": "{{a}} new records"
+  },
+  "onboarding": {
+    "none": "None",
+    "exercises": "exercises",
+    "available": "available"
+  },
+  "feed": {
+    "ran": "went for a run",
+    "trained": "finished a workout",
+    "workouts": "{{a}} workouts"
+  },
+  "trainer": {
+    "sleep": "{{a}}h sleep",
+    "yourPt": "your trainer",
+    "age": "{{a}} years old",
+    "perWeek": "{{a}}x/week",
+    "paywall": "Coach your athletes on AB Fitness"
+  },
+  "ui": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "founder": "Founder badge",
+    "pro": "PRO badge",
+    "empty": "not filled in",
+    "athlete": "Athlete",
+    "thisAthlete": "this athlete",
+    "thisDevice": "this device",
+    "copy": "{{a}} (Copy)"
+  },
+  "levels": {
+    "beginner": "Adaptation",
+    "mid": "Volume & Load",
+    "high": "High Intensity"
+  },
+  "credit": {
+    "animation": "Animation:",
+    "by": ", by {{a}}, licence",
+    "converted": ". Converted to video."
+  },
+  "live": {
+    "now": "updated just now",
+    "finished": "{{a}} finished the run",
+    "athlete": "The athlete"
+  },
+  "consent": {
+    "saveError": "Couldn't save. Check your connection and try again.",
+    "saving": "Saving",
+    "accept": "Accept and continue",
+    "title": "Before you start",
+    "text": "To build your plan we need your agreement.",
+    "leave": "Sign out"
+  },
+  "suspended": {
+    "text": "Your account has been temporarily suspended by AB Fitness moderation.",
+    "title": "Account suspended",
+    "reason": "Reason: {{a}}",
+    "out": "Sign out"
+  },
+  "skinfold": {
+    "peitoral": "Chest",
+    "axilar_media": "Midaxillary",
+    "triceps": "Triceps",
+    "subescapular": "Subscapular",
+    "abdominal": "Abdominal",
+    "suprailiaca": "Suprailiac",
+    "coxa": "Thigh",
+    "panturrilha": "Medial calf"
+  },
+  "girth": {
+    "pescoco": "Neck",
+    "ombros": "Shoulders",
+    "torax": "Chest",
+    "cintura": "Waist",
+    "abdomen": "Abdomen",
+    "quadril": "Hips",
+    "braco_d": "Right arm",
+    "braco_e": "Left arm",
+    "antebraco_d": "Right forearm",
+    "antebraco_e": "Left forearm",
+    "coxa_d": "Right thigh",
+    "coxa_e": "Left thigh",
+    "panturrilha_d": "Right calf",
+    "panturrilha_e": "Left calf"
+  },
+  "milestone": {
+    "3": "Ignition",
+    "7": "A Week on Fire",
+    "10": "Iron Rhythm",
+    "14": "Two Solid Weeks",
+    "21": "Habit in the Making",
+    "30": "Unshakeable Habit",
+    "45": "Elite Discipline",
+    "60": "Two Months of War",
+    "90": "Perfect Quarter",
+    "100": "AB Centurion",
+    "180": "Legendary Half-Year",
+    "365": "One Full Year"
+  },
+  "anamnesis": {
+    "parq_coracao": {
+      "text": "Has a doctor ever said that you have a heart condition and should only do physical activity recommended by a doctor?"
+    },
+    "parq_dor_esforco": {
+      "text": "Do you feel pain in your chest when you do physical activity?"
+    },
+    "parq_dor_repouso": {
+      "text": "In the past month, have you had chest pain when you were not doing physical activity?"
+    },
+    "parq_tontura": {
+      "text": "Do you lose your balance because of dizziness, or have you ever lost consciousness?"
+    },
+    "parq_articular": {
+      "text": "Do you have a bone or joint problem that could be made worse by physical activity?"
+    },
+    "parq_medicacao": {
+      "text": "Do you take medication for your blood pressure or heart?"
+    },
+    "parq_outra": {
+      "text": "Do you know of any other reason why you should not do physical activity?"
+    },
+    "objetivo": {
+      "text": "What is your main training goal?"
+    },
+    "lesoes": {
+      "text": "Injuries or surgeries (where and when)"
+    },
+    "condicoes": {
+      "text": "Health conditions (diabetes, high blood pressure, asthma, others)"
+    },
+    "medicacao": {
+      "text": "Regular medication"
+    },
+    "experiencia": {
+      "text": "How long have you been training and how often?"
+    },
+    "sono_horas": {
+      "text": "Hours of sleep per night (average)"
+    },
+    "stress": {
+      "text": "Day-to-day stress level (1 = low, 5 = high)"
+    },
+    "fumador": {
+      "text": "Do you smoke?"
+    },
+    "observacoes": {
+      "text": "Anything else your trainer should know?"
+    }
+  },
+  "erase": {
+    "workouts": "Workouts, weights, records and plans",
+    "runs": "Runs and GPS routes",
+    "social": "Friendships and shared activity"
+  },
+  "pass": {
+    "follow": "Follow @{{a}} at abfitness.app",
+    "tag": "AB ATHLETE",
+    "cta": "TRAIN WITH ME ON AB FITNESS",
+    "athlete": "AB Athlete"
+  },
+  "pause": {
+    "injury": "Injury",
+    "illness": "Illness"
+  },
+  "week": {
+    "movedTo": "Moved to {{a}}",
+    "moved": "Workout moved"
+  },
+  "server": {
+    "autenticacao-necessaria": "Please sign in first.",
+    "sessao-invalida-ou-expirada": "Your session is invalid or has expired.",
+    "sessao-invalida-ou-expirada-faca-login-novamente": "Your session is invalid or has expired. Please sign in again.",
+    "acesso-nao-autorizado-token-jwt-ausente": "Please sign in to continue.",
+    "pedido-demasiado-grande": "The request is too large.",
+    "metodo-nao-permitido": "Method not allowed.",
+    "configuracao-do-servidor-incompleta": "The server isn't set up correctly. Try again later.",
+    "configuracao-do-servidor-incompleta-para-eliminar-a-conta": "The server isn't set up to delete the account. Try again later.",
+    "configuracao-incompleta-para-confirmar-compras": "The server can't confirm purchases right now.",
+    "nao-foi-possivel-ler-a-ligacao-do-dispositivo": "Couldn't read the device connection.",
+    "confirmacao-invalida-para-eliminar-conta": "Invalid confirmation to delete the account.",
+    "nao-foi-possivel-ler-a-tua-subscricao": "Couldn't read your subscription.",
+    "pagamentos-indisponiveis-neste-momento-tenta-mais-tarde": "Payments are unavailable right now. Try again later.",
+    "pagamentos-indisponiveis-neste-momento": "Payments are unavailable right now.",
+    "nao-foi-possivel-cancelar-a-subscricao-tenta-novamente": "Couldn't cancel the subscription. Try again.",
+    "nao-foi-possivel-eliminar-a-conta-neste-momento-tenta-novamente": "Couldn't delete the account right now. Try again.",
+    "nao-foi-possivel-eliminar-a-conta-tenta-novamente": "Couldn't delete the account. Try again.",
+    "plano-invalido": "Invalid plan.",
+    "o-plano-personal-trainer-ainda-nao-esta-disponivel": "The Personal Trainer plan isn't available yet.",
+    "este-plano-ainda-nao-esta-disponivel": "This plan isn't available yet.",
+    "nao-foi-possivel-verificar-o-estado-da-tua-conta-tenta-novamente": "Couldn't check your account status. Try again.",
+    "ja-tens-uma-subscricao-ativa-muda-de-plano-em-gerir-subscricao": "You already have an active subscription. Change plans in Manage subscription.",
+    "ja-tens-acesso-pro-ativo-nesta-conta": "This account already has active PRO access.",
+    "erro-ao-criar-sessao-de-pagamento": "Couldn't start the payment.",
+    "erro-de-comunicacao-com-a-plataforma-de-pagamentos": "Couldn't reach the payment provider.",
+    "ainda-nao-tens-nenhuma-subscricao-associada-a-esta-conta": "There's no subscription linked to this account yet.",
+    "nao-foi-possivel-abrir-a-gestao-da-subscricao-tenta-novamente": "Couldn't open subscription management. Try again.",
+    "nao-foi-possivel-abrir-a-gestao-da-subscricao": "Couldn't open subscription management.",
+    "nao-foi-possivel-obter-os-precos": "Couldn't load prices.",
+    "a-app-store-nao-respondeu-tenta-de-novo": "The App Store didn't respond. Try again.",
+    "perfil-nao-encontrado": "Profile not found.",
+    "nao-foi-possivel-confirmar-a-compra-agora": "Couldn't confirm the purchase right now.",
+    "nao-foi-possivel-confirmar-a-compra": "Couldn't confirm the purchase.",
+    "inicia-sessao-com-a-tua-conta-para-continuar": "Sign in to your account to continue.",
+    "nao-foi-possivel-abrir-o-pagamento-tenta-novamente": "Couldn't open the payment. Try again.",
+    "sem-ligacao-ao-servidor-de-pagamentos": "Can't reach the payment server.",
+    "sem-ligacao-ao-servidor": "Can't reach the server.",
+    "compras-app-store-ainda-nao-ativadas-neste-build": "App Store purchases aren't enabled in this version yet.",
+    "nao-foi-possivel-ligar-a-app-store-tenta-novamente": "Couldn't connect to the App Store. Try again.",
+    "plano-indisponivel-na-app-store-neste-momento": "This plan isn't available on the App Store right now.",
+    "nao-foi-possivel-concluir-a-compra-na-app-store": "Couldn't complete the App Store purchase.",
+    "compras-app-store-ainda-nao-ativadas-neste-build-se-ja-assinaste-na-web-inicia-sessao-com-a-mesma-conta": "App Store purchases aren't enabled in this version yet. If you subscribed on the web, sign in with the same account.",
+    "nenhuma-subscricao-ativa-encontrada-nesta-conta-apple": "No active subscription found on this Apple account.",
+    "nao-foi-possivel-restaurar-compras-na-app-store": "Couldn't restore App Store purchases.",
+    "sem-sessao-iniciada": "You're not signed in.",
+    "sem-sessao": "You're not signed in.",
+    "sessao-expirada-inicia-sessao-outra-vez-para-eliminar-a-conta": "Your session expired. Sign in again to delete the account.",
+    "sem-ligacao-liga-te-a-internet-para-eliminar-a-conta": "You're offline. Connect to the internet to delete the account.",
+    "inicia-sessao-para-receber-o-resumo-por-e-mail": "Sign in to get the summary by email.",
+    "nao-foi-possivel-guardar-tenta-de-novo": "Couldn't save. Try again.",
+    "nao-foi-possivel-criar-o-link": "Couldn't create the link.",
+    "erro-ao-validar-convite": "Couldn't check the invite.",
+    "indica-um-codigo-de-convite-valido": "Enter a valid invite code.",
+    "nao-foi-possivel-ativar-o-passe-vip": "Couldn't activate the VIP pass.",
+    "codigo-vip-invalido": "Invalid VIP code.",
+    "codigo-vip-invalido-ou-inexistente": "Invalid or unknown VIP code.",
+    "este-passe-vip-foi-revogado": "This VIP pass has been revoked.",
+    "este-passe-vip-expirou": "This VIP pass has expired.",
+    "este-passe-vip-atingiu-o-limite-de-utilizacoes": "This VIP pass has reached its usage limit.",
+    "inicia-sessao-para-ativar-este-passe-vip": "Sign in to activate this VIP pass.",
+    "supabase-nao-configurado-por-favor-adicione-as-chaves-no-ambiente": "The server isn't configured.",
+    "supabase-nao-configurado": "The server isn't configured.",
+    "a-apple-nao-devolveu-o-token": "Apple didn't confirm the sign-in.",
+    "escreve-primeiro-o-teu-e-mail": "Enter your email first.",
+    "indique-o-e-mail-para-o-qual-pretende-reenviar-a-confirmacao": "Enter the email address to resend the confirmation to.",
+    "apple-health-so-esta-disponivel-na-app-ios": "Apple Health is only available in the iOS app.",
+    "falha-ao-autorizar-apple-health": "Couldn't authorise Apple Health.",
+    "apple-health-indisponivel-fora-da-app-ios": "Apple Health isn't available outside the iOS app.",
+    "sem-espaco-para-guardar-a-corrida": "Not enough space to save the run.",
+    "nao-podes-vincular-te-a-ti-proprio": "You can't link to yourself.",
+    "codigo-de-convite-invalido": "Invalid invite code.",
+    "sessao-necessaria": "Please sign in first.",
+    "sem-permissao-para-responder-a-esta-sessao": "You don't have permission to reply to this session.",
+    "e-mail-invalido": "Invalid email.",
+    "vinculo-com-este-atleta-nao-encontrado": "No link with this athlete found.",
+    "vinculo-ativo-com-este-atleta-nao-encontrado": "No active link with this athlete found.",
+    "acesso-negado-atleta-nao-vinculado": "Access denied: athlete not linked.",
+    "sessao-nao-encontrada": "Session not found.",
+    "muitos-pedidos-neste-momento-tenta-novamente-em-instantes": "Too many requests right now. Try again in a moment.",
+    "este-personal-ja-esta-no-limite-de-alunos-do-plano-gratis-peca-para-ele-ativar-o-plano-ilimitado": "This trainer has reached the free plan's client limit. Ask them to activate the unlimited plan.",
+    "codigo-invalido-ou-desafio-terminado": "Invalid code or the challenge has ended.",
+    "comparativo-disponivel-so-entre-amigos": "Comparison is only available between friends.",
+    "cobranca-nao-encontrada-ou-ja-fechada": "Charge not found or already closed.",
+    "valor-da-cobranca-invalido": "Invalid charge amount.",
+    "so-podes-dar-respect-a-treinos-de-amigos": "You can only give respect to friends' workouts.",
+    "so-podes-dar-respect-a-publicacoes-tuas-ou-de-amigos": "You can only give respect to your own or friends' posts.",
+    "so-podes-dar-respect-a-corridas-partilhadas-por-amigos": "You can only give respect to runs shared by friends.",
+    "so-personal-trainers-podem-pedir-o-selo": "Only personal trainers can request the badge.",
+    "sem-permissao-para-registar-pagamento-deste-atleta": "You don't have permission to record this athlete's payment.",
+    "sem-permissao-para-pedir-a-anamnese-deste-atleta": "You don't have permission to request this athlete's health questionnaire.",
+    "sem-permissao-para-gerir-a-mensalidade-deste-atleta": "You don't have permission to manage this athlete's monthly fee.",
+    "sem-permissao-para-definir-metas-deste-atleta": "You don't have permission to set this athlete's goals.",
+    "sem-permissao-para-cobrar-este-aluno": "You don't have permission to charge this client.",
+    "pedido-nao-encontrado": "Request not found.",
+    "pais-invalido": "Invalid country.",
+    "numero-de-registo-invalido": "Invalid registration number.",
+    "nome-de-utilizador-nao-permitido": "This username isn't allowed.",
+    "ja-tens-3-desafios-ativos": "You already have 3 active challenges.",
+    "indique-a-data-de-vencimento": "Enter the due date.",
+    "este-desafio-ja-esta-completo": "This challenge is already full.",
+    "desafio-invalido": "Invalid challenge.",
+    "criar-desafios-privados-faz-parte-do-pro": "Creating private challenges is part of PRO.",
+    "conteudo-improprio-nao-permitido-na-mensagem": "Inappropriate content isn't allowed in messages.",
+    "conteudo-improprio-nao-permitido-na-legenda": "Inappropriate content isn't allowed in captions.",
+    "conteudo-improprio-nao-permitido-na-biografia": "Inappropriate content isn't allowed in bios.",
+    "conta-suspensa": "Account suspended.",
+    "informe-a-chave-pix": "Enter the Pix key.",
+    "cpf-invalido": "Invalid CPF.",
+    "cnpj-invalido": "Invalid CNPJ.",
+    "telefone-precisa-ser-do-brasil-55": "The phone number must be Brazilian (+55).",
+    "telefone-invalido-use-ddd-numero": "Invalid phone number. Use area code + number.",
+    "chave-aleatoria-invalida": "Invalid random key.",
+    "tipo-de-chave-invalido": "Invalid key type.",
+    "atleta-so-pode-arquivar-o-vinculo-com-o-treinador": "Athletes can only archive the link with their trainer.",
+    "atleta-so-pode-arquivar-um-programa-atribuido": "Athletes can only archive an assigned programme.",
+    "autenticacao-necessaria-para-sincronizar-treino": "Sign in to sync your workout.",
+    "cadastre-a-sua-chave-pix-antes-de-cobrar": "Add your Pix key before charging.",
+    "cobranca-nao-encontrada": "Charge not found.",
+    "sessao-pertence-a-outro-utilizador-ou-nao-pode-ser-criada": "The session belongs to another user or couldn't be created."
+  },
+  "legal": {
+    "skip": "Skip to content",
+    "pdf": "Download as PDF / Print",
+    "toc": "In this document",
+    "others": "Other documents",
+    "updated": "Last updated:",
+    "complaints": "Complaints Book (Portugal)",
+    "disputes": "Disputes (CICAP)",
+    "back": "Back to AB Fitness",
+    "index": "Table of contents",
+    "pages": {
+      "termos": "Terms and Conditions",
+      "privacidade": "Privacy and Cookies",
+      "aviso-medico": "Medical and AI Notice",
+      "suporte": "Support"
+    }
+  },
+  "devices": {
+    "many": "{{a}} devices connected",
+    "whoop": "WHOOP connected",
+    "one": "Device connected",
+    "none": "Connect wearables"
+  }
+}

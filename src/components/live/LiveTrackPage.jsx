@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { fetchLiveShare } from '../../services/liveShareService';
+import { tr } from '../../i18n/tr.js';
 
 const POLL_MS = 15000;
 
@@ -12,9 +13,9 @@ function formatElapsed(s) {
 }
 
 function agoText(iso) {
-  if (!iso) return 'à espera da primeira posição';
+  if (!iso) return tr('running:liveTrack.aEsperaDaPrimeira');
   const min = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  return min < 1 ? 'atualizado agora' : `atualizado há ${min} min`;
+  return min < 1 ? tr('system:live.now') : tr('running:liveTrack.atualizadoHaMin', { min: min });
 }
 
 /** Página pública /ao-vivo?t=TOKEN: última posição de uma corrida partilhada por segurança (sem conta). */
@@ -58,31 +59,31 @@ export default function LiveTrackPage() {
     }
   }, [data]);
 
-  const name = data?.display_name || 'O atleta';
+  const name = data?.display_name || tr('system:live.athlete');
   return (
     <main className="min-h-[100dvh] bg-app text-white flex flex-col">
       <header className="px-5 pt-[calc(env(safe-area-inset-top,0px)+20px)] pb-4 space-y-1">
-        <p className="text-micro uppercase tracking-wider text-zinc-400">AB Fitness · ao vivo</p>
+        <p className="text-micro uppercase tracking-wider text-zinc-400">{tr('running:liveTrack.abFitnessAoVivo')}</p>
         <h1 className="font-heading text-title-xl font-bold tracking-tight">
-          {state === 'invalid' ? 'Link inválido ou expirado' : state === 'error' ? 'Sem ligação' : data && !data.active ? `${name} terminou a corrida` : `${name} está a correr`}
+          {state === 'invalid' ? tr('running:liveTrack.linkInvalidoOuExpirado') : state === 'error' ? tr('running:liveTrack.semLigacao') : data && !data.active ? tr('system:live.finished', { a: name }) : tr('running:liveTrack.estaACorrer', { name: name })}
         </h1>
         {data?.active && <p className="text-[13px] text-zinc-400">{agoText(data.updated_at)}</p>}
       </header>
       {data && (
         <dl className="px-5 pb-4 grid grid-cols-2 divide-x divide-white/[0.08]">
           <div className="pr-4">
-            <dd className="font-display text-[34px] font-semibold tabular-nums leading-none">{Number(data.distance_km || 0).toLocaleString('pt-PT', { maximumFractionDigits: 2 })} km</dd>
-            <dt className="mt-1.5 text-[11px] text-zinc-400">Distância</dt>
+            <dd className="font-display text-[34px] font-semibold tabular-nums leading-none">{tr('running:liveTrack.km', { value: Number(data.distance_km || 0).toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 2 }) })}</dd>
+            <dt className="mt-1.5 text-[11px] text-zinc-400">{tr('running:liveTrack.distancia')}</dt>
           </div>
           <div className="pl-4">
             <dd className="font-display text-[34px] font-semibold tabular-nums leading-none">{formatElapsed(data.elapsed_s)}</dd>
-            <dt className="mt-1.5 text-[11px] text-zinc-400">Tempo</dt>
+            <dt className="mt-1.5 text-[11px] text-zinc-400">{tr('running:liveTrack.tempo')}</dt>
           </div>
         </dl>
       )}
-      <div ref={mapEl} className={`flex-1 min-h-[50vh] ${data?.active && Number.isFinite(data?.lat) ? '' : 'hidden'}`} role="img" aria-label="Mapa com a última posição" />
+      <div ref={mapEl} className={`flex-1 min-h-[50vh] ${data?.active && Number.isFinite(data?.lat) ? '' : 'hidden'}`} role="img" aria-label={tr('running:liveTrack.mapaComAUltima')} />
       <p className="px-5 py-4 text-[12px] text-zinc-500 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
-        A posição atualiza-se a cada 30 segundos e deixa de ser partilhada quando a corrida termina.
+        {tr('running:liveTrack.aPosicaoAtualizaSe')}
       </p>
     </main>
   );

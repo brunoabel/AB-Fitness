@@ -14,7 +14,7 @@
  */
 
 import { footballLoadAU, footballSessionTime } from './football.js';
-import { tr } from '../i18n/tr.js';
+import { tr, decimalMark } from '../i18n/tr.js';
 
 const DAY_MS = 86400000;
 
@@ -135,7 +135,7 @@ export function computeWorkloadACWR({ workouts = [], runs = [], football = [], n
     recommendDeload = true;
     lockOverload = true;
     headline = tr('home:acwr.picoDeCargaProtege');
-    detail = tr('home:acwr.estaSemanaCarregasteA', { value: ratio.toFixed(2).replace('.', ','), value2: sharpSpike ? tr('home:acwr.faceAAnterior', { weekOverWeekPct: weekOverWeekPct }) : '' });
+    detail = tr('home:acwr.estaSemanaCarregasteA', { value: ratio.toFixed(2).replace('.', decimalMark()), value2: sharpSpike ? tr('home:acwr.faceAAnterior', { weekOverWeekPct: weekOverWeekPct }) : '' });
   } else if (ratio > 1.3 || sharpSpike) {
     status = 'caution';
     label = tr('home:acwr.atencaoAoPico');

@@ -1,6 +1,8 @@
 /**
  * runChallenge.js — Desafio mensal de km do Clube: níveis, progresso pessoal e rótulos.
  */
+import { tr } from '../i18n/tr.js';
+
 
 export const CHALLENGE_TIERS = [25, 50, 100, 200];
 /** Abaixo disto o total da comunidade não aparece (um total pequeno desmotiva em vez de puxar). */
@@ -12,7 +14,7 @@ export function monthStart(now = new Date()) {
 }
 
 export function monthLabel(now = new Date()) {
-  return new Date(now).toLocaleDateString('pt-PT', { month: 'long' });
+  return new Date(now).toLocaleDateString(tr('common:localeTag'), { month: 'long' });
 }
 
 /** Km do mês civil local, sem simulações (o mesmo critério do servidor). */
@@ -44,4 +46,4 @@ export function challengeProgress(km = 0) {
   };
 }
 
-export const fmtKm1 = (v) => `${(Number(v) || 0).toLocaleString('pt-PT', { maximumFractionDigits: 1 })} km`;
+export const fmtKm1 = (v) => `${(Number(v) || 0).toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 1 })} km`;

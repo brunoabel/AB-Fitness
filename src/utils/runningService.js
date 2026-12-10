@@ -6,6 +6,7 @@
  */
 
 import { shareFileOnNative } from '../platform/native.js';
+import { tr } from '../i18n/tr.js';
 
 const R = 6371000; // Raio médio da Terra em metros
 
@@ -563,7 +564,7 @@ export function simplifyRoute(points, maxPoints = 500, toleranceMeters = 2.0) {
 /**
  * Converte pontos para o formato padrão GPX 1.1 compatível com Strava, Garmin e Apple Health
  */
-export function toGPX(points, name = 'Corrida AB Fitness') {
+export function toGPX(points, name = tr('system:run.gpx')) {
   if (!points || points.length === 0) return '';
   const pts = points.map((p) => {
     const timeISO = new Date(p.t !== undefined ? p.t : (p.timestamp || Date.now())).toISOString();

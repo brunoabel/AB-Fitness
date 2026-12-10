@@ -135,7 +135,7 @@ export default function WearablesModal({ isOpen, onClose }) {
     if (isNativeApp()) {
       const names = { whoop: 'WHOOP', strava: 'Strava', garmin: 'Garmin' };
       setNativeOauthNotice(
-        tr('profile:wearables.paraLigarEntraEm', { value: names[provider] || 'este dispositivo' })
+        tr('profile:wearables.paraLigarEntraEm', { value: names[provider] || tr('system:ui.thisDevice') })
       );
       return;
     }
@@ -400,7 +400,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                           value={
                             appleBio.sleep_duration_seconds != null
                               ? `${Math.floor(appleBio.sleep_duration_seconds / 3600)}h ${Math.floor((appleBio.sleep_duration_seconds % 3600) / 60)}m`
-                              : (appleBio.steps != null ? appleBio.steps.toLocaleString('pt-PT') : '--')
+                              : (appleBio.steps != null ? appleBio.steps.toLocaleString(tr('common:localeTag')) : '--')
                           }
                         />
                       </div>

@@ -230,7 +230,7 @@ function FeedRunEntry({ item, onRespect, onOpenChat, onModerate, reducedMotion }
 
   return (
     <article className="py-6 first:pt-4">
-      <FeedActivityHeader item={item} name={name} verb="correu" onOpenChat={onOpenChat} onModerate={onModerate} />
+      <FeedActivityHeader item={item} name={name} verb={tr('system:feed.ran')} onOpenChat={onOpenChat} onModerate={onModerate} />
 
       <div className="mt-3.5 flex items-baseline gap-1.5">
         <span className="font-display text-[44px] leading-none font-bold tracking-[-0.03em] text-white tabular-nums">
@@ -284,7 +284,7 @@ function FeedWorkoutEntry({ item, onRespect, onOpenChat, onModerate, reducedMoti
 
   return (
     <article className="py-6 first:pt-4">
-      <FeedActivityHeader item={item} name={name} verb="concluiu um treino" onOpenChat={onOpenChat} onModerate={onModerate} />
+      <FeedActivityHeader item={item} name={name} verb={tr('system:feed.trained')} onOpenChat={onOpenChat} onModerate={onModerate} />
 
       <h3 className="mt-3.5 font-heading text-[21px] font-bold tracking-tight text-white">
         {item.workout_title || tr('social:feed.sessaoDeTreino')}

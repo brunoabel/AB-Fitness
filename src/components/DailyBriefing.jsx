@@ -18,7 +18,7 @@ import {
   saveSubjectiveReadinessToday,
   combineReadinessScores
 } from '../utils/subjectiveReadiness';
-import { tr } from '../i18n/tr.js';
+import { tr, decimalMark } from '../i18n/tr.js';
 
 /** Primeiro grupo fatigado (>=70%) que o treino de hoje ataca de facto — mesmo cruzamento
  * por região muscular usado em ActiveWorkout.jsx (fatigueWarning), para os dois nunca discordarem. */
@@ -188,7 +188,7 @@ export default function DailyBriefing({ todayWorkout }) {
             className={`shrink-0 text-[11px] font-semibold tabular-nums ${acwrHigh ? 'text-rose-300' : 'text-amber-300'}`}
             title={tr('home:briefing.racioDeCargaAgudo')}
           >
-            {tr('home:briefing.carga', { value: acwr.ratio.toFixed(2).replace('.', ',') })}
+            {tr('home:briefing.carga', { value: acwr.ratio.toFixed(2).replace('.', decimalMark()) })}
           </span>
         )}
       </div>

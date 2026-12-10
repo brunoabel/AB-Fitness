@@ -17,5 +17,5 @@ export const LEGAL_PAGES = [
   { path: '/suporte', key: 'suporte', label: 'Suporte' }
 ];
 
-export const formatDatePt = (iso) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const formatDatePt = (iso, locale = 'pt-PT') =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

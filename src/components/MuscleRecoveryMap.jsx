@@ -25,7 +25,7 @@ function BodyFigure({ view, muscles, highlighted, onHover, onSelect, reduce }) {
       viewBox={body.viewBox}
       className="w-full h-auto overflow-visible select-none"
       role="group"
-      aria-label={view === 'front' ? 'Corpo, vista de frente' : 'Corpo, vista de costas'}
+      aria-label={view === 'front' ? tr('system:body.front') : tr('system:body.back')}
     >
       <defs>
         <filter id={`heat-glow-${view}`} x="-60%" y="-60%" width="220%" height="220%">
@@ -108,7 +108,7 @@ function BodyFigure({ view, muscles, highlighted, onHover, onSelect, reduce }) {
             <g
               role="button"
               tabIndex={0}
-              aria-label={`${m.label}, fadiga ${m.fatigue}% (${STATUS_LABEL[m.status] || ''})`}
+              aria-label={tr('system:body.fatigue', { a: m.label, b: m.fatigue, c: STATUS_LABEL[m.status] || '' })}
               onFocus={() => onHover?.(id)}
               onBlur={() => onHover?.(null)}
               onKeyDown={(e) => {

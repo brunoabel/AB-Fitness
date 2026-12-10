@@ -30,9 +30,9 @@ export default function CatalogMatrix({ counts, value, onSelect, children }) {
           <p className="flex items-baseline gap-2">
             <AnimatedCount value={value ? available : 0} duration={0.7} format={(n) => (value ? String(n) : '-')} className="font-display text-[44px] font-bold leading-none tracking-[-0.03em] text-white" />
             <span className="text-[13px] font-semibold text-zinc-400 leading-tight">
-              exercícios
+              {tr('system:onboarding.exercises')}
               <br />
-              disponíveis
+              {tr('system:onboarding.available')}
             </span>
           </p>
           <span className="pb-1 text-[12px] font-medium text-zinc-500 tabular-nums">{total ? '' : tr('onboarding:catalog.loading')}</span>

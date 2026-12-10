@@ -7,6 +7,7 @@ import { WEB_TRIAL_DAYS } from '../../utils/stripeEntitlements';
 import { savingsPct } from '../../utils/priceDisplay';
 import { friendlyError } from '../ui/friendlyError';
 import { tr } from '../../i18n/tr.js';
+import { currentLocale } from '../../i18n/tr.js';
 
 /** Preço web da Stripe ({ amount em cêntimos, currency, interval }) no mesmo formato do StoreKit. */
 function fromStripe(p, trialDays = 0) {
@@ -15,7 +16,7 @@ function fromStripe(p, trialDays = 0) {
   const price = p.amount / 100;
   let priceString = '';
   try {
-    priceString = new Intl.NumberFormat(currencyCode === 'BRL' ? 'pt-BR' : 'pt-PT', { style: 'currency', currency: currencyCode }).format(price);
+    priceString = new Intl.NumberFormat(currentLocale() === 'en' ? 'en' : currencyCode === 'BRL' ? 'pt-BR' : 'pt-PT', { style: 'currency', currency: currencyCode }).format(price);
   } catch {
     priceString = `${price.toFixed(2).replace('.', ',')} ${currencyCode}`;
   }

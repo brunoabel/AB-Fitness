@@ -513,7 +513,7 @@ export function generateMesocyclePlan(profile = {}, weeks = 5, extras = {}) {
         isDeload,
         targetRir,
         loadMultiplier,
-        badge: isDeload ? 'Semana de Deload (-40% Vol)' : `Semana ${w}/${totalWeeks} · RIR ${targetRir}`,
+        badge: isDeload ? tr('system:meso.badgeDeload') : tr('system:meso.badgeWeek', { a: w, b: totalWeeks, c: targetRir }),
         exercises
       };
     });

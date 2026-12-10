@@ -327,7 +327,7 @@ export default function SidebarDrawer({
                       pro
                         ? tr('home:drawer.ativoVerOPlano')
                         : isTrialActive && trialDaysLeft !== null
-                          ? tr('home:drawer.testeAtivo', { value: trialDaysLeft <= 1 ? 'termina hoje' : tr('home:drawer.diasRestantes', { trialDaysLeft: trialDaysLeft }) })
+                          ? tr('home:drawer.testeAtivo', { value: trialDaysLeft <= 1 ? tr('system:trial.today') : tr('home:drawer.diasRestantes', { trialDaysLeft: trialDaysLeft }) })
                           : tr('home:drawer.verPlanosEPrecos')
                     }
                     onClick={() => {

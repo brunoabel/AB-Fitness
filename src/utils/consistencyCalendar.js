@@ -5,14 +5,16 @@
  * streak e a meta semanal, para o calendário nunca discordar visualmente desses números.
  */
 import { localDateKey, toLocalDateKey } from './dateKey.js';
+import { localizedMap, tr } from '../i18n/tr.js';
+import { planText } from '../i18n/exerciseNames.js';
 
-export const MONTH_NAMES_PT = [
+export const MONTH_NAMES_PT = localizedMap('system:calendar.months', [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
   'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
-];
+]);
 
 /** Letras de cabeçalho da semana, Segunda a Domingo. */
-export const WEEKDAY_LETTERS_PT = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+export const WEEKDAY_LETTERS_PT = localizedMap('system:calendar.letters', ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']);
 
 const isoDateKey = (date) => localDateKey(date);
 
@@ -100,11 +102,11 @@ export function buildMonthSummary(cells) {
   const runCount = past.filter((c) => c.status === 'trained_run' || c.status === 'trained_both').length;
   const activeDays = past.length;
 
-  if (activeDays === 0) return 'Ainda sem treinos registados neste mês.';
+  if (activeDays === 0) return tr('system:calendar.empty');
 
-  const parts = [`${activeDays} ${activeDays === 1 ? 'dia ativo' : 'dias ativos'}`];
-  if (gymCount > 0) parts.push(`${gymCount} ${gymCount === 1 ? 'treino' : 'treinos'}`);
-  if (runCount > 0) parts.push(`${runCount} ${runCount === 1 ? 'corrida' : 'corridas'}`);
+  const parts = [`${activeDays} ${activeDays === 1 ? tr('system:calendar.day') : tr('system:calendar.days')}`];
+  if (gymCount > 0) parts.push(`${gymCount} ${gymCount === 1 ? tr('system:calendar.gym') : tr('system:calendar.gyms')}`);
+  if (runCount > 0) parts.push(`${runCount} ${runCount === 1 ? tr('system:calendar.run') : tr('system:calendar.runs')}`);
   return parts.join(' · ');
 }
 
@@ -113,21 +115,21 @@ export function buildDayDetailLine(cell) {
   if (!cell) return '';
   const dateLabel = `${cell.day}`;
 
-  if (cell.status === 'rest_planned') return `Dia ${dateLabel} · Descanso planeado`;
-  if (cell.status === 'future') return `Dia ${dateLabel} · Ainda por vir`;
-  if (cell.status === 'today_pending') return `Dia ${dateLabel} · Ainda sem treino hoje`;
-  if (cell.status === 'missed') return `Dia ${dateLabel} · Sem registo de treino`;
+  if (cell.status === 'rest_planned') return tr('system:calendar.rest', { a: dateLabel });
+  if (cell.status === 'future') return tr('system:calendar.future', { a: dateLabel });
+  if (cell.status === 'today_pending') return tr('system:calendar.pending', { a: dateLabel });
+  if (cell.status === 'missed') return tr('system:calendar.missed', { a: dateLabel });
 
   const lines = [];
   if (cell.workout) {
-    const title = cell.workout.workoutTitle || cell.workout.title || cell.workout.dayTitle || 'Treino';
+    const title = planText(cell.workout.workoutTitle || cell.workout.title || cell.workout.dayTitle) || tr('system:calendar.workout');
     const mins = cell.workout.durationMinutes;
     const vol = cell.workout.totalVolumeKg;
     lines.push(`${title}${mins ? ` · ${mins} min` : ''}${vol ? ` · ${vol} kg` : ''}`);
   }
   if (cell.run) {
     const km = Number(cell.run.distanceKm || 0).toFixed(1);
-    lines.push(`Corrida ${km} km${cell.run.avgPace ? ` · ${cell.run.avgPace}` : ''}`);
+    lines.push(tr('system:calendar.runLine', { a: km, b: cell.run.avgPace ? ` · ${cell.run.avgPace}` : '' }));
   }
-  return `Dia ${dateLabel} · ${lines.join(' · ')}`;
+  return tr('system:calendar.line', { a: dateLabel, b: lines.join(' · ') });
 }

@@ -1,6 +1,8 @@
+import { tr, decimalMark } from '../i18n/tr.js';
+
 export function formatLiters(ml) {
   const safe = Math.max(0, Number(ml) || 0);
-  return `${(safe / 1000).toFixed(2).replace('.', ',')} L`;
+  return `${(safe / 1000).toFixed(2).replace('.', decimalMark())} L`;
 }
 
 export const HYDRATION_NOTIFICATION_ID_BASE = 2001;
@@ -75,39 +77,39 @@ export function buildHydrationReminderBody({
   if (isTomorrow) {
     return withNamePrefix(
       firstName,
-      `Bom dia. Nova meta de ${targetLabel} hoje, começa com um copo de água.`
+      tr('system:hydration.morning', { a: targetLabel })
     );
   }
 
   if (safeRemaining > 0 && safeRemaining < 300) {
     return withNamePrefix(
       firstName,
-      `Só mais um copo (${remainingLabel}) para fechares a meta de hoje.`
+      tr('system:hydration.last', { a: remainingLabel })
     );
   }
 
   if (safeConsumed === 0) {
     return variant === 0
-      ? withNamePrefix(firstName, `Ainda não registaste água hoje. Começa com um copo rumo aos ${targetLabel}.`)
-      : withNamePrefix(firstName, `A tua meta de hoje é ${targetLabel}. Bebe um copo agora para arrancar.`);
+      ? withNamePrefix(firstName, tr('system:hydration.none1', { a: targetLabel }))
+      : withNamePrefix(firstName, tr('system:hydration.none2', { a: targetLabel }));
   }
 
   const progress = safeConsumed / safeTarget;
   if (progress < 0.45) {
     return variant === 0
-      ? withNamePrefix(firstName, `Já levas ${consumedLabel} de ${targetLabel}. Bebe mais um copo para manter o ritmo.`)
-      : withNamePrefix(firstName, `Já vais em ${consumedLabel} hoje. Mais um copo para avançar rumo aos ${targetLabel}.`);
+      ? withNamePrefix(firstName, tr('system:hydration.low1', { a: consumedLabel, b: targetLabel }))
+      : withNamePrefix(firstName, tr('system:hydration.low2', { a: consumedLabel, b: targetLabel }));
   }
 
   if (progress < 0.75) {
     return variant === 0
-      ? withNamePrefix(firstName, `Já vais a meio caminho (${consumedLabel} de ${targetLabel}). Faltam ${remainingLabel} para a meta.`)
-      : withNamePrefix(firstName, `Bom ritmo: ${consumedLabel} bebidos hoje. Mais um copo para aproximar os ${targetLabel}.`);
+      ? withNamePrefix(firstName, tr('system:hydration.mid1', { a: consumedLabel, b: targetLabel, c: remainingLabel }))
+      : withNamePrefix(firstName, tr('system:hydration.mid2', { a: consumedLabel, b: targetLabel }));
   }
 
   return variant === 0
-    ? withNamePrefix(firstName, `Estás na reta final: faltam ${remainingLabel} para fechares os ${targetLabel}.`)
-    : withNamePrefix(firstName, `Quase lá: já levas ${consumedLabel} e faltam apenas ${remainingLabel} para a meta.`);
+    ? withNamePrefix(firstName, tr('system:hydration.high1', { a: remainingLabel, b: targetLabel }))
+    : withNamePrefix(firstName, tr('system:hydration.high2', { a: consumedLabel, b: remainingLabel }));
 }
 
 /**
@@ -142,7 +144,7 @@ export function buildHydrationNotificationsPlan({
         list.push({
           id: HYDRATION_NOTIFICATION_ID_BASE + i,
           at,
-          title: 'Hora de beber água',
+          title: tr('system:hydration.title'),
           body: buildHydrationReminderBody({
             firstName,
             remainingMl,
@@ -170,7 +172,7 @@ export function buildHydrationNotificationsPlan({
   list.push({
     id: HYDRATION_TOMORROW_NOTIFICATION_ID,
     at: tomorrowAt,
-    title: 'Bom dia, hidratação',
+    title: tr('system:hydration.morningTitle'),
     body: buildHydrationReminderBody({
       firstName,
       remainingMl: safeTarget,

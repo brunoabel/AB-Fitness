@@ -8,6 +8,7 @@ import {
 } from '../../services/trainerProService';
 import { sanitizeVideoUrl } from './trainerPeriodization';
 import { tr } from '../../i18n/tr.js';
+import { friendlyError } from '../ui/friendlyError';
 
 const formatMsgTime = (iso) => {
   if (!iso) return '';
@@ -58,7 +59,7 @@ export default function TrainerChatSheet({
       const { data, error } = await listTrainerMessages(trainerId, athleteId, 80);
       if (!alive) return;
       if (error) {
-        setErrorMsg(error);
+        setErrorMsg(friendlyError(error));
         setLoading(false);
         return;
       }
@@ -121,7 +122,7 @@ export default function TrainerChatSheet({
     setSending(false);
 
     if (error) {
-      setErrorMsg(error);
+      setErrorMsg(friendlyError(error));
       return;
     }
 

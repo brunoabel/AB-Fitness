@@ -168,7 +168,7 @@ export default function AICoachModal({
       const rawError = err?.message || '';
       const isQuotaError = err?.code === 'COACH_QUOTA';
       if (isQuotaError && !err.isPro) trackFunnel('limit_hit', { reason: 'coach_limit' });
-      const isAuthError = !isQuotaError && (rawError.includes('conectado') || rawError.includes('login') || rawError.includes('sessão'));
+      const isAuthError = !isQuotaError && (rawError === tr('coach:coachService.tensDeIniciarSessao') || rawError === tr('coach:coachService.aTuaSessaoExpirou') || rawError.includes('conectado') || rawError.includes('login') || rawError.includes('sessão'));
       const errorText = isQuotaError
         ? rawError || tr('coach:modal.atingisteOLimiteDe')
         : friendlyError(err, tr('coach:modal.naoFoiPossivelLigar'));
@@ -280,12 +280,12 @@ export default function AICoachModal({
     triggerHaptic(15);
     try {
       const userProfile = getSavedUserProfile();
-      const athleteName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || userProfile?.name || 'Atleta AB';
+      const athleteName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || userProfile?.name || tr('system:pass.athlete');
 
       await generateAndShareWorkoutCard({
         workout: treinoIA,
         athleteName,
-        dateStr: new Date().toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' }),
+        dateStr: new Date().toLocaleDateString(tr('common:localeTag'), { day: '2-digit', month: 'short' }),
         coachNote: treinoIA.observacoes || tr('coach:modal.prescricaoBiomecanicaOficialAb')
       });
       showToast(tr('coach:modal.cartaoDeTreinoGerado'));

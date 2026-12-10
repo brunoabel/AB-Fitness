@@ -1,8 +1,8 @@
 import React from 'react';
 import { triggerHaptic } from '../utils/audio';
-import { tr } from '../i18n/tr.js';
+import { tr, decimalMark } from '../i18n/tr.js';
 
-const fmtKg = (kg) => (kg >= 1000 ? `${(kg / 1000).toFixed(1).replace('.', ',')} t` : `${kg} kg`);
+const fmtKg = (kg) => (kg >= 1000 ? `${(kg / 1000).toFixed(1).replace('.', decimalMark())} t` : `${kg} kg`);
 
 /**
  * Relatório da semana (domingo e segunda). Grátis: 3 números. PRO: o que fazer na próxima semana.
@@ -13,7 +13,7 @@ export default function WeeklyReport({ summary, advice = [], canUse, onUpgrade, 
   const metrics = [
     { label: tr('home:weeklyReport.sessoes'), value: String(summary.sessions) },
     { label: tr('home:weeklyReport.tonelagem'), value: fmtKg(summary.tonnageKg) },
-    { label: tr('home:weeklyReport.corrida'), value: `${String(summary.runKm).replace('.', ',')} km` }
+    { label: tr('home:weeklyReport.corrida'), value: `${String(summary.runKm).replace('.', decimalMark())} km` }
   ];
   return (
     <section aria-label={tr('home:weeklyReport.relatorioDaSemana')} className="space-y-4">

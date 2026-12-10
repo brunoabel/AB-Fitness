@@ -16,7 +16,7 @@ import { useProPaywall } from '../../hooks/useProPaywall';
 import { getWorkoutHistory, getRunsHistory } from '../../utils/storage';
 import { sound, triggerHaptic } from '../../utils/audio';
 import { exerciseName, planText } from '../../i18n/exerciseNames.js';
-import { tr } from '../../i18n/tr.js';
+import { tr, decimalMark } from '../../i18n/tr.js';
 
 const VARIANTS = [
   { id: 'card', label: tr('workout:blocks.cartao') },
@@ -235,9 +235,9 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                   </span>
                   <strong className="font-display text-lg font-bold text-white tabular-nums">
                     {report.totalRunKm > 0
-                      ? `${String(report.totalRunKm).replace('.', ',')} km`
+                      ? `${String(report.totalRunKm).replace('.', decimalMark())} km`
                       : report.totalVolumeKg >= 1000
-                        ? `${(report.totalVolumeKg / 1000).toFixed(1).replace('.', ',')} t`
+                        ? `${(report.totalVolumeKg / 1000).toFixed(1).replace('.', decimalMark())} t`
                         : `${report.totalVolumeKg} kg`}
                   </strong>
                 </div>
@@ -263,7 +263,7 @@ export default function TrainingBlockModal({ onClose, onBlockChange }) {
                       <div key={p.exerciseName} className="py-2 flex items-center justify-between gap-2 text-xs">
                         <span className="text-zinc-200 font-medium truncate">{exerciseName(p.exerciseName)}</span>
                         <span className="font-display font-semibold text-emerald-400 tabular-nums shrink-0">
-                          {tr('workout:blocks.kg', { value: String(p.deltaKg).replace('.', ','), deltaPct: p.deltaPct })}
+                          {tr('workout:blocks.kg', { value: String(p.deltaKg).replace('.', decimalMark()), deltaPct: p.deltaPct })}
                         </span>
                       </div>
                     ))}

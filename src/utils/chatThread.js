@@ -3,6 +3,8 @@
  * Padrão iMessage/WhatsApp: mensagens seguidas do mesmo remetente com menos de GROUP_GAP_MS entre si formam um grupo;
  * só a última bolha do grupo leva cauda, hora e (do amigo) avatar.
  */
+import { tr } from '../i18n/tr.js';
+
 
 export const GROUP_GAP_MS = 5 * 60 * 1000;
 
@@ -17,17 +19,17 @@ export function dayLabel(iso, now = new Date()) {
   const t = new Date(iso);
   if (Number.isNaN(t.getTime())) return '';
   const diffDays = Math.round((startOfDay(now) - startOfDay(t)) / 86400000);
-  if (diffDays === 0) return 'Hoje';
-  if (diffDays === 1) return 'Ontem';
-  if (diffDays > 1 && diffDays < 7) return t.toLocaleDateString('pt-PT', { weekday: 'long' });
+  if (diffDays === 0) return tr('system:date.today');
+  if (diffDays === 1) return tr('system:date.yesterday');
+  if (diffDays > 1 && diffDays < 7) return t.toLocaleDateString(tr('common:localeTag'), { weekday: 'long' });
   const sameYear = t.getFullYear() === now.getFullYear();
-  return t.toLocaleDateString('pt-PT', sameYear ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
+  return t.toLocaleDateString(tr('common:localeTag'), sameYear ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 export function timeLabel(iso) {
   const t = new Date(iso);
   if (Number.isNaN(t.getTime())) return '';
-  return t.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+  return t.toLocaleTimeString(tr('common:localeTag'), { hour: '2-digit', minute: '2-digit' });
 }
 
 /**
@@ -96,7 +98,7 @@ export function inboxTime(iso, now = new Date()) {
   if (Number.isNaN(t.getTime())) return '';
   const diffDays = Math.round((startOfDay(now) - startOfDay(t)) / 86400000);
   if (diffDays === 0) return timeLabel(iso);
-  if (diffDays === 1) return 'Ontem';
-  if (diffDays < 7) return t.toLocaleDateString('pt-PT', { weekday: 'short' });
-  return t.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
+  if (diffDays === 1) return tr('system:date.yesterday');
+  if (diffDays < 7) return t.toLocaleDateString(tr('common:localeTag'), { weekday: 'short' });
+  return t.toLocaleDateString(tr('common:localeTag'), { day: '2-digit', month: '2-digit' });
 }

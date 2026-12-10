@@ -6,6 +6,7 @@ import { useAuth } from '../../context';
 import { redeemInviteCode, getMyTrainer, unlinkMyTrainer } from '../../services/trainerService';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
+import { friendlyError } from '../ui/friendlyError';
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
 
@@ -49,7 +50,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
     const { data, error: err } = await redeemInviteCode(trimmed, user?.id);
     if (err || !data) {
       setStatus('error');
-      setError(err || tr('trainer:link.codigoDeConviteInvalido'));
+      setError(friendlyError(err, tr('trainer:link.codigoDeConviteInvalido')));
       return;
     }
     triggerHaptic([12, 40, 12]);
@@ -75,7 +76,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
     const { error: err } = await unlinkMyTrainer(user?.id);
     if (err) {
       setStatus('error');
-      setError(err);
+      setError(friendlyError(err));
       setConfirmUnlink(false);
       return;
     }

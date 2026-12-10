@@ -32,7 +32,7 @@ export default function RunHeader({
     : gpsBlocked
       ? tr('running:header.semGps')
       : gpsReady
-        ? 'GPS Pronto'
+        ? tr('system:run.gpsReady')
         : 'GPS';
 
   return (

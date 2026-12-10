@@ -1,7 +1,7 @@
 import { calculateNextSessionPrescription } from './strengthMetrics.js';
-import { tr } from '../i18n/tr.js';
+import { tr, decimalMark } from '../i18n/tr.js';
 
-const fmt = (n) => String(Math.round(Number(n) * 100) / 100).replace('.', ',');
+const fmt = (n) => String(Math.round(Number(n) * 100) / 100).replace('.', decimalMark());
 
 /**
  * Próximo treino, a partir das séries que acabaram de ser feitas (dupla progressão do plano grátis).

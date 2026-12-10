@@ -3,6 +3,7 @@
  * ao histórico local, sem duplicar o mesmo treino.
  */
 import { toLocalDateKey } from './dateKey.js';
+import { tr } from '../i18n/tr.js';
 
 export const HISTORY_CAP = 200;
 // Treinos locais antigos não têm sessionId: mesmo treino se terminaram a menos de 15 min
@@ -48,7 +49,7 @@ export function mapCloudSession(row) {
     source: 'cloud',
     timestamp: Number.isNaN(time) ? Date.now() : time,
     completedAt,
-    date: Number.isNaN(time) ? '' : new Date(time).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' }),
+    date: Number.isNaN(time) ? '' : new Date(time).toLocaleDateString(tr('common:localeTag'), { day: '2-digit', month: 'short' }),
     workoutDayId: null,
     dayName: row.workout_day_name || title,
     workoutName: row.workout_day_name || title,

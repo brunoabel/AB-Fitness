@@ -55,7 +55,7 @@ import {
   formatScheduledDays,
   getProgramExpiryStatus
 } from './trainerAnalytics';
-import { tr } from '../../i18n/tr.js';
+import { tr, decimalMark } from '../../i18n/tr.js';
 import { exerciseName } from '../../i18n/exerciseNames.js';
 
 /**
@@ -582,7 +582,7 @@ export default function AthleteWorkspace({
                     {volumeTrend.buckets.map((b) => {
                       const heightPct = b.volumeKg > 0 ? Math.max(18, Math.round((b.volumeKg / maxBucketVol) * 100)) : 8;
                       const volLabel = b.volumeKg >= 1000
-                        ? `${(b.volumeKg / 1000).toFixed(1).replace('.', ',')} t`
+                        ? `${(b.volumeKg / 1000).toFixed(1).replace('.', decimalMark())} t`
                         : `${b.volumeKg} kg`;
                       return (
                         <div key={b.label} className="space-y-1 text-center">

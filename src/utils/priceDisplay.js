@@ -1,4 +1,4 @@
-import { tr } from '../i18n/tr.js';
+import { currentLocale, tr } from '../i18n/tr.js';
 /**
  * Apresentação de preços do PRO (pura, testável). Regra da Apple 3.1.2(c): o valor faturado
  * ("34,99 € por ano") é sempre o texto de preço principal; o equivalente mensal e a poupança são secundários.
@@ -10,6 +10,7 @@ const UNIT_DAYS = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 };
 export const INTRO_ELIGIBLE = 2;
 
 function localeFor(currency) {
+  if (currentLocale() === 'en') return 'en';
   return String(currency || '').toUpperCase() === 'BRL' ? 'pt-BR' : 'pt-PT';
 }
 

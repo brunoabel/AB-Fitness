@@ -6,18 +6,18 @@
  * O mesmo canvas serve de pré-visualização e de imagem final (não há duas versões a divergir).
  */
 import { formatDuration, formatPace } from '../../utils/runningService.js';
+import { tr, decimalMark } from '../../i18n/tr.js';
 
 export const SHARE_STYLES = [
-  { id: 'photo', label: 'Foto' },
-  { id: 'route', label: 'Percurso' },
-  { id: 'card', label: 'Cartão' }
+  { id: 'photo', label: tr('system:runCard.photo') },
+  { id: 'route', label: tr('system:runCard.route') },
+  { id: 'card', label: tr('system:runCard.card') }
 ];
 
 const WHITE = '#ffffff';
 const MUTED = 'rgba(255,255,255,0.62)';
 const FAINT = 'rgba(255,255,255,0.42)';
 const FONT = '"Plus Jakarta Sans", Inter, system-ui, sans-serif';
-const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 /* ------------------------------------------------------------------ */
 /* Lógica pura (testada em runShareCanvas.test.js)                     */
@@ -27,24 +27,24 @@ const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', '
 export function autoRunTitle(date) {
   const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : new Date();
   const h = d.getHours();
-  if (h < 5) return 'Corrida de madrugada';
-  if (h < 12) return 'Corrida da manhã';
-  if (h < 14) return 'Corrida à hora de almoço';
-  if (h < 19) return 'Corrida da tarde';
-  return 'Corrida da noite';
+  if (h < 5) return tr('system:runCard.night');
+  if (h < 12) return tr('system:runCard.morning');
+  if (h < 14) return tr('system:runCard.lunch');
+  if (h < 19) return tr('system:runCard.afternoon');
+  return tr('system:runCard.evening');
 }
 
 /** "1 dez 2026" */
 export function formatShareDate(date) {
   const d = date instanceof Date && !Number.isNaN(date.getTime()) ? date : null;
   if (!d) return '';
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return `${d.getDate()} ${tr(`common:monthsShort.${d.getMonth()}`)} ${d.getFullYear()}`;
 }
 
 /** "5,24" (vírgula decimal, 2 casas) */
 export function formatDistancePt(km) {
   const n = Math.max(0, Number(km) || 0);
-  return n.toFixed(2).replace('.', ',');
+  return n.toFixed(2).replace('.', decimalMark());
 }
 
 /** Ritmo só faz sentido a partir de 200 m: abaixo disso o GPS dá valores sem significado. */
@@ -196,9 +196,9 @@ function drawStats(ctx, stats, { x, top, width, big, compact }) {
   if (compact) {
     // Feed 1:1: os três números numa linha
     const cols = [
-      ['Distância', `${stats.distance} km`],
-      ...(stats.pace ? [['Ritmo /km', stats.pace]] : []),
-      ['Tempo', stats.time]
+      [tr('system:runCard.distance'), `${stats.distance} km`],
+      ...(stats.pace ? [[tr('system:runCard.pace'), stats.pace]] : []),
+      [tr('system:runCard.time'), stats.time]
     ];
     const colW = width / cols.length;
     cols.forEach(([l, v], i) => {
@@ -208,7 +208,7 @@ function drawStats(ctx, stats, { x, top, width, big, compact }) {
     return;
   }
 
-  label('Distância', x, top, 34);
+  label(tr('system:runCard.distance'), x, top, 34);
   ctx.fillStyle = WHITE;
   ctx.font = `700 ${big}px ${FONT}`;
   ctx.fillText(stats.distance, x, top + big * 0.95);
@@ -217,7 +217,7 @@ function drawStats(ctx, stats, { x, top, width, big, compact }) {
   ctx.fillText('km', x + dw + 18, top + big * 0.95);
 
   const rowTop = top + big * 0.95 + 110;
-  const cols = [...(stats.pace ? [['Ritmo /km', stats.pace]] : []), ['Tempo', stats.time]];
+  const cols = [...(stats.pace ? [[tr('system:runCard.pace'), stats.pace]] : []), [tr('system:runCard.time'), stats.time]];
   const colW = width / 2;
   cols.forEach(([l, v], i) => {
     label(l, x + colW * i, rowTop, 32);

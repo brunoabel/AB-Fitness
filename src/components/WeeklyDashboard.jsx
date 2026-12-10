@@ -588,7 +588,7 @@ export default function WeeklyDashboard({
           <div className="flex items-center justify-between gap-3 text-xs text-zinc-400 mb-3">
             <span className="flex items-center gap-2 min-w-0">
               <span className="font-medium text-zinc-300 truncate">
-                {isToday ? tr('home:weekly.treinoDeHoje') : selectedWorkout.name} · {planText(selectedWorkout.badge) || tr('home:weekly.musculacao')}
+                {isToday ? tr('home:weekly.treinoDeHoje') : planText(selectedWorkout.name)} · {planText(selectedWorkout.badge) || tr('home:weekly.musculacao')}
               </span>
               {isSelectedDayCompleted && (
                 <span className="inline-flex items-center gap-1 text-emerald-400 text-[11px] font-semibold shrink-0">
@@ -719,7 +719,7 @@ export default function WeeklyDashboard({
                             </div>
                             <div className="flex items-center gap-2 shrink-0 pl-3">
                               <span className="font-display font-semibold text-xs text-zinc-300 tabular-nums">
-                                {ex.defaultSets} × {ex.suggestedReps}
+                                {ex.defaultSets} × {planText(ex.suggestedReps)}
                               </span>
                               <ChevronRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-200 transition-colors" aria-hidden="true" />
                             </div>
@@ -752,7 +752,7 @@ export default function WeeklyDashboard({
                     className="flex-1 min-h-[48px] px-4 rounded-full bg-primary text-app font-semibold text-xs hover:bg-zinc-200 active:scale-[0.98] transition-[background-color,transform] duration-150 ease-out flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                    <span className="truncate">{tr('home:weekly.antecipar', { name: nextWorkoutDay.name })}</span>
+                    <span className="truncate">{tr('home:weekly.antecipar', { name: planText(nextWorkoutDay.name) })}</span>
                   </button>
                 )}
                 <button

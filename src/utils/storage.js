@@ -246,6 +246,7 @@ export const deleteRunRecord = (runId) => {
 
 // Rascunho / Sessão Ativa de Corrida (armazenado em IndexedDB para alta performance com milhares de pontos GPS)
 import { getRunDraftFromIDB, saveRunDraftToIDB, clearRunDraftFromIDB } from './idbDraft.js';
+import { tr } from '../i18n/tr.js';
 export { getRunDraftFromIDB, saveRunDraftToIDB, clearRunDraftFromIDB };
 
 export const getActiveRunDraft = () => {
@@ -958,7 +959,7 @@ export const duplicateCustomWorkout = (workoutId) => {
     const copy = {
       ...target,
       id: `custom_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
-      title: `${target.title} (Cópia)`,
+      title: tr('system:ui.copy', { a: target.title }),
       createdAt: new Date().toISOString()
     };
     copy.dayId = copy.id;

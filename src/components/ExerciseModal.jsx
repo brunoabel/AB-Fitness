@@ -29,7 +29,7 @@ import { pushExercisePreferences } from '../services/athleteSyncService';
 import { displayLabel } from '../utils/displayLabel.js';
 import { tr } from '../i18n/tr.js';
 import { useExerciseContent } from '../i18n/exerciseContent.js';
-import { exerciseName, equipmentName } from '../i18n/exerciseNames.js';
+import { exerciseName, equipmentName, planText } from '../i18n/exerciseNames.js';
 const prefIdOf = (exercise) => findExerciseIn100(exercise?.id || exercise?.name || exercise?.nome)?.slug || exercise?.id;
 
 export default function ExerciseModal({ exercise, onClose }) {
@@ -139,7 +139,7 @@ export default function ExerciseModal({ exercise, onClose }) {
             <div className="flex items-center gap-2 shrink-0 text-zinc-300 text-[11px]">
               <span className="font-bold">{tr('workout:exercise.series', { value: official100?.series || 4 })}</span>
               <span>•</span>
-              <span className="font-bold">{tr('workout:exercise.reps', { value: official100?.reps || '8-12' })}</span>
+              <span className="font-bold">{tr('workout:exercise.reps', { value: planText(official100?.reps) || '8-12' })}</span>
               <span>•</span>
               <span className="font-bold text-white flex items-center gap-1">
                 <Clock className="w-3 h-3 text-zinc-400" aria-hidden="true" />

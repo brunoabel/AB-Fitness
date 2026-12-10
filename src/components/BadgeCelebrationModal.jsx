@@ -25,7 +25,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
   const [isSharing, setIsSharing] = useState(false);
   const [copied, setCopied] = useState(false);
   const IconComponent = ICON_MAP[badge?.icon] || Trophy;
-  const tierLabel = TIER_LABEL[badge?.tier] || 'Nova Conquista';
+  const tierLabel = TIER_LABEL[badge?.tier] || tr('system:share.newBadge');
   const narrative = CATEGORY_NARRATIVE[badge?.category] || tr('workout:badge.maisUmaProvaDo');
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export default function BadgeCelebrationModal({ badge, onClose }) {
       const blob = await buildBadgeResultCard(badge);
       await shareBadgeResultCard(blob, badge);
     } catch {
-      const textToShare = `Desbloqueei "${badge?.title}" no AB Fitness!\n${badge?.desc || ''}`;
+      const textToShare = tr('system:share.badgeText', { a: badge?.title, b: badge?.desc || '' });
       if (navigator.share) {
         try { await navigator.share({ title: tr('workout:badge.abFitness', { value: badge?.title }), text: textToShare }); } catch {}
       } else {

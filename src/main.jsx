@@ -39,9 +39,9 @@ const page = legalPath === '/ao-vivo'
   ? import('./components/live/LiveTrackPage.jsx').then(({ default: LiveTrackPage }) => <LiveTrackPage />)
   : LEGAL_PATHS.has(legalPath)
   ? Promise.all([
-      import('./legal/index.js'),
+      import('./legal/index.js').then(({ loadLegalDocs }) => loadLegalDocs(i18n.resolvedLanguage)),
       import('./components/legal/LegalPageLayout.jsx')
-    ]).then(([{ LEGAL_DOCS }, { default: Layout }]) => <Layout doc={LEGAL_DOCS[legalPath]} path={legalPath} />)
+    ]).then(([LEGAL_DOCS, { default: Layout }]) => <Layout doc={LEGAL_DOCS[legalPath]} path={legalPath} />)
   : import('./App.jsx').then(({ default: App }) => <App />);
 
 page

@@ -6,13 +6,14 @@ import { computeStreak } from '../utils/streak';
 import { getCompletedDays, getRunsHistory, getWorkoutHistory } from '../utils/storage';
 import { getLocalConnections } from '../services/wearables/wearableManager';
 import { useToday } from './useToday';
+import { tr } from '../i18n/tr.js';
 
 function formatWearablesStatus() {
   const conns = getLocalConnections();
   const keys = Object.keys(conns || {});
-  if (keys.length > 1) return `${keys.length} dispositivos ligados`;
-  if (keys.length === 1) return keys[0] === 'whoop' ? 'WHOOP ligado' : 'Dispositivo ligado';
-  return 'Ligar wearables';
+  if (keys.length > 1) return tr('system:devices.many', { a: keys.length });
+  if (keys.length === 1) return keys[0] === 'whoop' ? tr('system:devices.whoop') : tr('system:devices.one');
+  return tr('system:devices.none');
 }
 
 /**
@@ -47,7 +48,7 @@ export function useAthleteIdentity({
   }, []);
 
   const avatar = profile?.avatar_url || user?.user_metadata?.avatar_url || null;
-  const fullName = profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Atleta';
+  const fullName = profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || tr('system:ui.athlete');
   const username = profile?.username || null;
   const initials = fullName.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'A';
 

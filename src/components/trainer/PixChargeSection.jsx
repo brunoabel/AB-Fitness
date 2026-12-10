@@ -18,6 +18,7 @@ import {
 import { computeNextMonthlyDueDate, formatCurrencyCents } from './trainerBillingAndHabits';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
+import { friendlyError } from '../ui/friendlyError';
 
 // Pix só existe no Brasil: os textos desta secção são sempre PT-BR.
 const KEY_TYPE_LABEL = { cpf: 'CPF', cnpj: 'CNPJ', get phone() { return tr('trainer:pix.celular'); }, email: 'E-mail', get evp() { return tr('trainer:pix.aleatoria'); } };
@@ -135,7 +136,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
     run(async () => {
       const { data, error: err } = await savePixSettings({ trainerId, keyType, pixKey, receiverName, receiverCity });
       if (err) {
-        setError(err);
+        setError(friendlyError(err));
         return;
       }
       triggerHaptic(10);
@@ -154,7 +155,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
         dueDate: billing.next_due_date ? String(billing.next_due_date).slice(0, 10) : todayIso()
       });
       if (err) {
-        setError(err);
+        setError(friendlyError(err));
         return;
       }
       setCharges({ athleteId, list: [data, ...list.filter((c) => c.id !== data?.id)] });
@@ -169,7 +170,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
       const nextDue = computeNextMonthlyDueDate(dueDay, new Date(`${due}T12:00:00Z`));
       const { error: err } = await confirmChargePaid(openCharge.id, nextDue);
       if (err) {
-        setError(err);
+        setError(friendlyError(err));
         return;
       }
       setCharges({
@@ -185,7 +186,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
       triggerHaptic(8);
       const { error: err } = await cancelCharge(openCharge.id);
       if (err) {
-        setError(err);
+        setError(friendlyError(err));
         return;
       }
       setCharges({ athleteId, list: list.map((c) => (c.id === openCharge.id ? { ...c, status: 'cancelled' } : c)) });

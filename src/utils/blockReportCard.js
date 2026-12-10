@@ -173,7 +173,7 @@ function drawBlockHierarchy(ctx, report, content, { ink, sub, faint, showLogo, l
   }
 
   // `cardLabel`: o resumo do mesociclo (utils/mesocycleReport.js) usa o mesmo cartão com outro título
-  text(ctx, report?.cardLabel || 'RELATÓRIO DE BLOCO', PAD, 330, { size: 30, weight: 700, color: sub, spacing: 3 });
+  text(ctx, report?.cardLabel || tr('system:mesoReport.block'), PAD, 330, { size: 30, weight: 700, color: sub, spacing: 3 });
   const titleLines = wrapText(ctx, content.headline, CARD_W - PAD * 2, 2, `700 64px ${FONT}`);
   titleLines.forEach((line, i) => text(ctx, line, PAD, 420 + i * 78, { size: 64, weight: 700, color: ink }));
 

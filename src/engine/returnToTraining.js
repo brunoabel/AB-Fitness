@@ -2,6 +2,8 @@
  * Regresso guiado depois de lesão ou doença (PRO). Conservador por desenho: 2 a 4 semanas, carga e volume a subir
  * aos poucos, RIR alto e a zona lesionada poupada nas primeiras semanas. Não substitui avaliação médica.
  */
+import { tr } from '../i18n/tr.js';
+
 
 /** Semanas de regresso pela duração da paragem e pelo motivo. */
 export function returnWeeksFor({ daysOff = 0, reason = 'injury' } = {}) {
@@ -62,11 +64,11 @@ export function applyReturnWeek(session, step, { substitute, contraOf } = {}) {
     next.defaultSets = Math.max(1, Math.round(sets * step.setFactor));
     next.todayLoadFactor = step.loadFactor;
     next.targetRir = Math.max(Number(ex.targetRir) || 0, step.rirFloor);
-    next.adjustment = { detail: `${Math.round((1 - step.loadFactor) * 100)}% menos carga`, reason: `regresso guiado, semana ${step.week}` };
+    next.adjustment = { detail: tr('system:comeback.less', { a: Math.round((1 - step.loadFactor) * 100) }), reason: tr('system:comeback.reason', { a: step.week }) };
     return next;
   });
   return {
     exercises,
-    note: `Regresso guiado, semana ${step.week}: carga a ${Math.round(step.loadFactor * 100)}% e RIR ${step.rirFloor} ou mais.${step.protectArea ? ' Zona lesionada poupada.' : ''}`
+    note: tr('system:comeback.note', { a: step.week, b: Math.round(step.loadFactor * 100), c: step.rirFloor, d: step.protectArea ? tr('system:comeback.spared') : '' })
   };
 }

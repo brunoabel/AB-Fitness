@@ -12,6 +12,7 @@ import { findExerciseIn100 } from '../data/exercises100.js';
 import { getExerciseMeta } from '../engine/exerciseMeta.js';
 import { incrementFor } from '../engine/prescription.js';
 import { effectiveLoadStep, roundToEquipment, reduceToEquipment, round2 } from './loadRounding.js';
+import { tr, decimalMark } from '../i18n/tr.js';
 
 export { effectiveLoadStep, roundToEquipment, reduceToEquipment };
 
@@ -179,7 +180,7 @@ export function calculateNextSessionPrescription(prevSets, exerciseConfig = {}, 
       loadStep: baseStep,
       suggestedReps: repRange[0],
       badge: 'DELOAD -5%',
-      rationale: 'Ficaste abaixo da faixa de reps sem reserva (RIR 0) — reduz a carga pra recuperar a técnica.'
+      rationale: tr('system:hint.deload')
     };
   }
 
@@ -190,8 +191,8 @@ export function calculateNextSessionPrescription(prevSets, exerciseConfig = {}, 
         type: 'MAINTAIN',
         suggestedWeight: prevWeight,
         suggestedReps: working[0].reps,
-        badge: 'MANTER (RECUPERAÇÃO)',
-        rationale: `Bateste o topo da faixa, mas a tua recuperação wearable está baixa (${readinessScore}%) — mantém a carga hoje e sobe na próxima sessão com o corpo mais fresco.`
+        badge: tr('system:hint.keepRecoveryBadge'),
+        rationale: tr('system:hint.topLowRecovery', { a: readinessScore })
       };
     }
     return {
@@ -199,8 +200,8 @@ export function calculateNextSessionPrescription(prevSets, exerciseConfig = {}, 
       suggestedWeight: overloadWeight,
       loadStep: baseStep,
       suggestedReps: repRange[0],
-      badge: `SUBIR +${String(increment).replace('.', ',')} KG`,
-      rationale: `Bateste o topo da faixa${rirText} — hora de subir carga.`
+      badge: tr('system:hint.upBadge', { a: String(increment).replace('.', decimalMark()) }),
+      rationale: tr('system:hint.up', { a: rirText })
     };
   }
 
@@ -210,8 +211,8 @@ export function calculateNextSessionPrescription(prevSets, exerciseConfig = {}, 
         type: 'MAINTAIN',
         suggestedWeight: prevWeight,
         suggestedReps: working[0].reps,
-        badge: 'MANTER (RECUPERAÇÃO)',
-        rationale: `Ainda há reserva técnica, mas a tua recuperação wearable está baixa (${readinessScore}%) — consolida a carga atual em vez de somar volume.`
+        badge: tr('system:hint.keepRecoveryBadge'),
+        rationale: tr('system:hint.reserveLowRecovery', { a: readinessScore })
       };
     }
     return {
@@ -219,7 +220,7 @@ export function calculateNextSessionPrescription(prevSets, exerciseConfig = {}, 
       suggestedWeight: prevWeight,
       suggestedReps: Math.min(repRange[1], maxReps + 1),
       badge: '+1 REP',
-      rationale: 'Ainda há reserva nesta carga — soma mais uma rep antes de subir peso.'
+      rationale: tr('system:hint.repBump')
     };
   }
 
@@ -227,8 +228,8 @@ export function calculateNextSessionPrescription(prevSets, exerciseConfig = {}, 
     type: 'MAINTAIN',
     suggestedWeight: prevWeight,
     suggestedReps: working[0].reps,
-    badge: 'MANTER',
-    rationale: 'Perto da falha na última sessão — repete carga e reps pra consolidar.'
+    badge: tr('system:hint.keepBadge'),
+    rationale: tr('system:hint.keep')
   };
 }
 

@@ -3,6 +3,7 @@ import {
   bodyMassIndex,
   waistHipRatio
 } from '../../utils/bodyComposition.js';
+import { decimalMark } from '../../i18n/tr.js';
 
 const round1 = (n) => Math.round(n * 10) / 10;
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -38,7 +39,7 @@ export function formatSignedDelta(value, unit = '', digits = 1) {
   const rounded = Math.round(n * factor) / factor;
   const fixed = rounded === 0 ? 0 : rounded;
   const sign = fixed > 0 ? '+' : fixed < 0 ? '-' : '';
-  const body = Math.abs(fixed).toFixed(digits).replace('.', ',');
+  const body = Math.abs(fixed).toFixed(digits).replace('.', decimalMark());
   return `${sign}${body}${unit}`;
 }
 

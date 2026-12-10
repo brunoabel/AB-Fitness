@@ -6,6 +6,7 @@
 import { EXERCISE_CATALOG } from '../services/abCoach/catalog.js';
 import { localDateKey } from './dateKey.js';
 import { shareFileOnNative } from '../platform/native.js';
+import { tr } from '../i18n/tr.js';
 
 const LBS_TO_KG = 0.45359237;
 
@@ -276,7 +277,7 @@ export function parseFlexibleDate(raw) {
 export function parseCompetitorWorkoutsCsv(csvText, existingHistory = []) {
   const rows = parseCsvRows(csvText);
   if (rows.length < 2) {
-    return { format: 'unknown', workouts: [], setsImported: 0, skippedDuplicates: 0, error: 'Ficheiro CSV vazio ou sem linhas de dados.' };
+    return { format: 'unknown', workouts: [], setsImported: 0, skippedDuplicates: 0, error: tr('system:csv.empty') };
   }
 
   const headers = rows[0].map((h) => normalizeStr(h));
@@ -303,7 +304,7 @@ export function parseCompetitorWorkoutsCsv(csvText, existingHistory = []) {
       workouts: [],
       setsImported: 0,
       skippedDuplicates: 0,
-      error: 'Formato CSV não reconhecido. Suportamos exportações da Hevy, Strong ou AB Fitness.'
+      error: tr('system:csv.format')
     };
   }
 
@@ -340,7 +341,7 @@ export function parseCompetitorWorkoutsCsv(csvText, existingHistory = []) {
       continue;
     }
     const dateKey = localDateKey(dt);
-    const title = (colTitle !== -1 && cols[colTitle]) ? cols[colTitle] : `Treino Importado (${dateKey})`;
+    const title = (colTitle !== -1 && cols[colTitle]) ? cols[colTitle] : tr('system:csv.title', { a: dateKey });
     const groupKey = `${dateKey}|${normalizeStr(title)}`;
 
     if (!grouped.has(groupKey)) {
@@ -407,7 +408,7 @@ export function parseCompetitorWorkoutsCsv(csvText, existingHistory = []) {
       sessionId: `imported_${format}_${ts}_${workouts.length}`,
       timestamp: ts,
       completedAt: session.dt.toISOString(),
-      date: session.dt.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' }),
+      date: session.dt.toLocaleDateString(tr('common:localeTag'), { day: '2-digit', month: 'short' }),
       workoutDayId: 'imported',
       dayName: 'Importado',
       dayTitle: session.title,

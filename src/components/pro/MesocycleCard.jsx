@@ -17,7 +17,7 @@ export default function MesocycleCard({ mesocycle, weekNumber = 1, isDeload = fa
   const caption = canUse
     ? isDeload
       ? tr('home:mesocycle.semanaDeDeloadMenos', { weekNumber: weekNumber, total: total })
-      : tr('home:mesocycle.semanaDeRirCarga', { weekNumber: weekNumber, total: total, value: current?.targetRir ?? 3, value2: pct > 0 ? `+${pct.toLocaleString('pt-PT')}%` : 'base' })
+      : tr('home:mesocycle.semanaDeRirCarga', { weekNumber: weekNumber, total: total, value: current?.targetRir ?? 3, value2: pct > 0 ? `+${pct.toLocaleString(tr('common:localeTag'))}%` : 'base' })
     : tr('home:mesocycle.oTeuMesocicloDe', { total: total });
 
   return (

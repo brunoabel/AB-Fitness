@@ -3,6 +3,7 @@
  * não tem o mesociclo (PRO), mostra o que o PRO faria agora. "Agora não" esconde durante 7 dias.
  */
 import { isTriggerSnoozed, snoozeTrigger } from './paywallCadence.js';
+import { tr } from '../i18n/tr.js';
 
 export const VALUE_PAYWALL_KEY = 'ab_value_paywall_dismissed_v1';
 const SNOOZE_MS = 7 * 86400000;
@@ -35,6 +36,6 @@ export function valueMomentPaywall({ hasAccount = false, canUseMesocycle = true,
   if (deloadAdvice?.recommend) {
     for (const s of deloadAdvice.signals || []) if (s?.label) signals.push(s.label);
   }
-  if (acwr?.ready && acwr.status === 'high_risk') signals.push('carga semanal muito acima do habitual');
+  if (acwr?.ready && acwr.status === 'high_risk') signals.push(tr('system:valueMoment.load'));
   return { show: signals.length > 0, signals };
 }

@@ -4,6 +4,8 @@
  */
 
 import { canvasToBlob, shareImageBlob } from './shareCardKit.js';
+import { tr } from '../i18n/tr.js';
+import { exerciseName, muscleName } from '../i18n/exerciseNames.js';
 
 export async function generateAndShareWorkoutCard(input) {
   const treino = input?.workout || input;
@@ -40,11 +42,11 @@ export async function generateAndShareWorkoutCard(input) {
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 36px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('AB FITNESS  •  COACH IA', 540, 170);
+  ctx.fillText(tr('system:coachCard.brand'), 540, 170);
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
   ctx.font = '600 24px "Plus Jakarta Sans", Inter, sans-serif';
-  ctx.fillText('PRESCRIÇÃO BIOMECÂNICA DE ALTA PERFORMANCE', 540, 215);
+  ctx.fillText(tr('system:coachCard.sub'), 540, 215);
 
   // 5. Card Central de Destaque
   ctx.fillStyle = 'rgba(11, 13, 18, 0.85)';
@@ -58,16 +60,16 @@ export async function generateAndShareWorkoutCard(input) {
   // Título do Treino
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 52px "Plus Jakarta Sans", Inter, sans-serif';
-  ctx.fillText(treino.nome || 'Treino Personalizado', 540, 375);
+  ctx.fillText(treino.nome || tr('system:coachCard.custom'), 540, 375);
 
   // Metadados (Foco & Duração)
   ctx.fillStyle = '#ffffff';
   ctx.font = '600 28px "Plus Jakarta Sans", Inter, sans-serif';
-  ctx.fillText(`FOCO: ${(treino.foco || 'Hipertrofia').toUpperCase()}`, 540, 435);
+  ctx.fillText(tr('system:coachCard.focus', { a: (treino.foco || 'Hipertrofia').toUpperCase() }), 540, 435);
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
   ctx.font = '500 26px "Plus Jakarta Sans", Inter, sans-serif';
-  ctx.fillText(`${treino.duracao_min || 45} MINUTOS  •  ${treino.exercicios?.length || 0} EXERCÍCIOS`, 540, 480);
+  ctx.fillText(tr('system:coachCard.meta', { a: treino.duracao_min || 45, b: treino.exercicios?.length || 0 }), 540, 480);
 
   // 6. Lista de Exercícios
   let startY = 590;
@@ -92,7 +94,8 @@ export async function generateAndShareWorkoutCard(input) {
     // Nome do Exercício
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 32px "Plus Jakarta Sans", Inter, sans-serif';
-    const cleanName = ex.nome.length > 28 ? ex.nome.slice(0, 26) + '...' : ex.nome;
+    const nome = exerciseName(ex.nome);
+    const cleanName = nome.length > 28 ? nome.slice(0, 26) + '...' : nome;
     ctx.fillText(cleanName, 185, startY + 58);
 
     // Porção Muscular Badge
@@ -105,7 +108,8 @@ export async function generateAndShareWorkoutCard(input) {
       ctx.fillStyle = '#c9d3e6';
       ctx.font = '700 20px sans-serif';
       ctx.textAlign = 'center';
-      const porcaoText = ex.porcao.length > 12 ? ex.porcao.slice(0, 10) + '..' : ex.porcao;
+      const porcao = muscleName(ex.porcao);
+      const porcaoText = porcao.length > 12 ? porcao.slice(0, 10) + '..' : porcao;
       ctx.fillText(porcaoText.toUpperCase(), 855, startY + 56);
     }
 
@@ -113,7 +117,7 @@ export async function generateAndShareWorkoutCard(input) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
     ctx.font = '600 24px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`${ex.series} séries × ${ex.reps} reps  •  ${ex.descanso_seg}s descanso`, 185, startY + 98);
+    ctx.fillText(tr('system:coachCard.sets', { a: ex.series, b: ex.reps, c: ex.descanso_seg }), 185, startY + 98);
 
     startY += 150;
   });
@@ -122,7 +126,7 @@ export async function generateAndShareWorkoutCard(input) {
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
   ctx.font = '600 24px sans-serif';
-  ctx.fillText('SOBRECARGA PROGRESSIVA  •  EXECUÇÃO CONTROLADA  •  CONSISTÊNCIA', 540, 1750);
+  ctx.fillText(tr('system:coachCard.foot'), 540, 1750);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 28px sans-serif';

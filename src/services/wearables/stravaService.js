@@ -8,6 +8,7 @@ import { localDateKey } from '../../utils/dateKey.js';
 import { buildWearableTokenHeaders } from './wearableAuthHeader.js';
 
 import { apiUrl } from '../../platform/native.js';
+import { tr } from '../../i18n/tr.js';
 const STRAVA_AUTH_URL = 'https://www.strava.com/oauth/authorize';
 const STRAVA_API_BASE = 'https://www.strava.com/api/v3';
 
@@ -179,7 +180,7 @@ export async function pushActivityToStrava(accessToken, {
       start_date_local: startDateIso || new Date().toISOString(),
       elapsed_time: Math.max(60, Math.round(elapsedSeconds)),
       distance: Math.max(0, Math.round(distanceMeters)),
-      description: description || 'Registado com AB Fitness'
+      description: description || tr('system:run.strava')
     })
   });
 

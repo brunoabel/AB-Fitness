@@ -8,6 +8,7 @@ import { localDateKey } from './dateKey.js';
 import { isNativeApp } from '../platform/native.js';
 import { ensureNativeNotificationPermission, syncNativeHydrationReminders } from '../platform/nativeNotifications.js';
 import { formatLiters, buildHydrationReminderBody, extractFirstName } from './hydrationNotifications.js';
+import { tr } from '../i18n/tr.js';
 
 export { formatLiters };
 
@@ -178,12 +179,12 @@ export async function sendHydrationNotification({ remainingMl = 0, consumedMl = 
   if (!supported || permission !== 'granted') return false;
   const body = remainingMl > 0
     ? buildHydrationReminderBody({ firstName: extractFirstName(fullName), remainingMl, consumedMl, targetMl })
-    : 'Hora de beber um copo de água.';
+    : tr('system:hydration.generic');
   try {
     if (navigator.serviceWorker?.ready) {
       const reg = await navigator.serviceWorker.ready;
       if (reg?.showNotification) {
-        await reg.showNotification('Hora de beber água', {
+        await reg.showNotification(tr('system:hydration.title'), {
           body,
           icon: '/icon-192.png',
           badge: '/icon-192.png',
@@ -192,7 +193,7 @@ export async function sendHydrationNotification({ remainingMl = 0, consumedMl = 
         return true;
       }
     }
-    new window.Notification('Hora de beber água', {
+    new window.Notification(tr('system:hydration.title'), {
       body,
       icon: '/icon-192.png',
       tag: 'ab-hydration-reminder'

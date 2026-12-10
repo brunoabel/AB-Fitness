@@ -2,12 +2,13 @@
  * streakMilestones.js — Lógica pura do Motion Graphic de Streak (celebração de sequência).
  * Sem Canvas, sem localStorage no corpo das funções de cálculo, para ser testável isoladamente.
  */
+import { localizedMap } from '../i18n/tr.js';
 import { localDateKey } from './dateKey.js';
 
 export const STREAK_MILESTONES = [3, 7, 10, 14, 21, 30, 45, 60, 90, 100, 180, 365];
 
 /** Título editorial por marco atingido — nunca emojis, sempre em português corrido. */
-export const MILESTONE_TITLES = {
+export const MILESTONE_TITLES = localizedMap('system:milestone', {
   3: 'Ignição',
   7: 'Uma Semana de Fogo',
   10: 'Ritmo de Ferro',
@@ -20,7 +21,7 @@ export const MILESTONE_TITLES = {
   100: 'Centurião AB',
   180: 'Meio Ano Lendário',
   365: 'Um Ano Inteiro'
-};
+});
 
 /**
  * Patamar visual conforme a sequência atual — define a paleta da aura no motion graphic.

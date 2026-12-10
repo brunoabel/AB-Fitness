@@ -138,7 +138,7 @@ export function evaluateRunAchievements(run, history = [], target = null) {
   if (isDistanceRecord) {
     badgeLabel = tr('running:goals.maiorDistancia');
   } else if (targetCompleted) {
-    badgeLabel = target.guided ? tr('running:goals.sessaoGuiadaConcluida') : `Meta ${target.label} Cumprida`;
+    badgeLabel = target.guided ? tr('running:goals.sessaoGuiadaConcluida') : tr('system:run.goalDone', { a: target.label });
   }
 
   return { badgeLabel, isDistanceRecord, targetCompleted };

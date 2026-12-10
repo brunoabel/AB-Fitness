@@ -470,7 +470,7 @@ export default function SocialHub({ onNavigateTab }) {
             id: f.friend_id || f.id,
             userId: f.friend_id || f.id,
             friendshipId: f.friendship_id,
-            name: f.full_name || (f.username ? `@${f.username}` : 'este atleta')
+            name: f.full_name || (f.username ? `@${f.username}` : tr('system:ui.thisAthlete'))
           })
         }
       />
@@ -594,13 +594,13 @@ export default function SocialHub({ onNavigateTab }) {
                   type: item._type === 'photo' ? 'post' : 'profile',
                   id: item._type === 'photo' ? item.id : friendId,
                   userId: friendId,
-                  name: item.full_name || (item.username ? `@${item.username}` : 'este atleta')
+                  name: item.full_name || (item.username ? `@${item.username}` : tr('system:ui.thisAthlete'))
                 })
               }
               onDeletePost={async (item) => {
                 const { error } = await deleteAthletePost(userId, item.id, item.image_url);
                 if (error) {
-                  setNotice(error);
+                  setNotice(friendlyError(error));
                   setTimeout(() => setNotice(''), 2500);
                   return;
                 }
@@ -687,7 +687,7 @@ export default function SocialHub({ onNavigateTab }) {
                 id: fr.friend_id || fr.id,
                 userId: fr.friend_id || fr.id,
                 friendshipId: fr.friendship_id,
-                name: fr.full_name || (fr.username ? `@${fr.username}` : 'este atleta')
+                name: fr.full_name || (fr.username ? `@${fr.username}` : tr('system:ui.thisAthlete'))
               });
             }}
           />
@@ -726,7 +726,7 @@ export default function SocialHub({ onNavigateTab }) {
                 id: fr.friend_id || fr.id,
                 userId: fr.friend_id || fr.id,
                 friendshipId: fr.friendship_id,
-                name: fr.full_name || (fr.username ? `@${fr.username}` : 'este atleta')
+                name: fr.full_name || (fr.username ? `@${fr.username}` : tr('system:ui.thisAthlete'))
               });
             }}
           />

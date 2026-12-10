@@ -3,7 +3,7 @@
  * O tema fica em profiles.cover_style (visível para amigos); as 3 métricas ficam neste aparelho.
  * Os mesmos valores de tema servem o ecrã (CSS) e a exportação em Canvas, para o print ficar igual.
  */
-import { localized, tr } from '../i18n/tr.js';
+import { localized, tr, decimalMark } from '../i18n/tr.js';
 import { exerciseName } from '../i18n/exerciseNames.js';
 
 /**
@@ -110,7 +110,7 @@ export function saveCardMetricIds(ids, storage) {
 
 function formatVolume(kg) {
   const n = Math.max(0, Math.round(Number(kg) || 0));
-  if (n >= 1000) return { value: String(Math.round(n / 100) / 10).replace('.', ','), unit: 't' };
+  if (n >= 1000) return { value: String(Math.round(n / 100) / 10).replace('.', decimalMark()), unit: 't' };
   return { value: String(n), unit: 'kg' };
 }
 
@@ -145,7 +145,7 @@ export function buildCardMetrics(ids, stats = {}, extra = {}) {
       }
       case 'run_km': {
         const km = Math.max(0, Number(extra?.runKm) || 0);
-        return { id, label: meta.label, value: km >= 100 ? String(Math.round(km)) : km.toFixed(1).replace('.', ','), unit: 'km' };
+        return { id, label: meta.label, value: km >= 100 ? String(Math.round(km)) : km.toFixed(1).replace('.', decimalMark()), unit: 'km' };
       }
       default:
         return { id, label: meta?.label || id, value: '–', unit: '' };

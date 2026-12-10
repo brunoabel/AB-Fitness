@@ -4,6 +4,7 @@
  * `history`: mais recente primeiro (como getWorkoutHistory()).
  */
 import { e1RM } from './strengthMetrics.js';
+import { tr } from '../i18n/tr.js';
 
 const MIN_GAIN = 0.01;
 const WINDOW = 3;
@@ -44,13 +45,13 @@ export function detectPlateau(exerciseId, history = []) {
   if (bestRecent > bestBefore * (1 + MIN_GAIN)) return null;
   const typicalReps = recent[0].reps;
   const suggestion = typicalReps >= 8
-    ? 'Muda para 5 a 6 repetições com mais carga durante 2 semanas.'
-    : 'Muda para 10 a 12 repetições com menos carga durante 2 semanas, ou troca por uma variação.';
+    ? tr('system:plateau.heavy')
+    : tr('system:plateau.light');
   return { sessions: WINDOW, best: bestBefore, suggestion };
 }
 
 /** Junta o aviso de platô à sugestão de progressão do treino ativo (só PRO). */
 export function applyPlateauToHint(hint, plateau) {
   if (!hint || !plateau) return hint;
-  return { ...hint, plateau: true, rationale: `${hint.rationale || ''} ${plateau.sessions} sessões sem progresso: ${plateau.suggestion}`.trim() };
+  return { ...hint, plateau: true, rationale: tr('system:plateau.why', { a: hint.rationale || '', b: plateau.sessions, c: plateau.suggestion }).trim() };
 }

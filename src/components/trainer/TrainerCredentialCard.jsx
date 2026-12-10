@@ -11,6 +11,7 @@ import {
 import { hubLocale } from '../../utils/hubLocale';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
+import { friendlyError } from '../ui/friendlyError';
 
 /** Selo pequeno "CREF 012345-G/SP verificado" ao lado do nome do PT (só aparece se aprovado). */
 export function VerifiedTrainerBadge({ trainerId, credential = null, className = '' }) {
@@ -68,7 +69,7 @@ export default function TrainerCredentialCard({ trainerId }) {
     const res = await submitCredential(trainerId, { country, registry: norm.value, registryName });
     setSaving(false);
     if (res.error) {
-      setError(res.error);
+      setError(friendlyError(res.error));
       return;
     }
     triggerHaptic([12, 40, 12]);

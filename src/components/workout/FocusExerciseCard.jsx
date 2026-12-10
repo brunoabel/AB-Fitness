@@ -43,13 +43,13 @@ import { isBeginnerProfile } from '../onboarding/profileSchema';
 
 import { displayLabel } from '../../utils/displayLabel.js';
 import { useOverlay } from '../../hooks/useOverlay';
-import { tr } from '../../i18n/tr.js';
-import { exerciseName } from '../../i18n/exerciseNames.js';
+import { tr, decimalMark } from '../../i18n/tr.js';
+import { exerciseName, planText } from '../../i18n/exerciseNames.js';
 const HUMAN_HINT_LABEL = {
   OVERLOAD: tr('workout:focus.metaDeHojeSubir'),
   REP_BUMP: tr('workout:focus.metaDeHoje1'),
   MAINTAIN: tr('workout:focus.metaDeHojeConsolidar'),
-  DELOAD: 'Ajuste: Aliviar carga (-5%)',
+  DELOAD: tr('system:hint.deloadShort'),
   MESO_DELOAD: tr('workout:focus.semanaDeDeloadCarga')
 };
 
@@ -527,7 +527,7 @@ export default function FocusExerciseCard({
       {/* 3. NOTA TÉCNICA DO TREINADOR (LINHA SILENCIOSA) */}
       {exercise.notes && (
         <div className="border-l-2 border-accent-hover pl-3 py-0.5 text-xs text-zinc-400 leading-relaxed">
-          <strong className="text-zinc-200 font-semibold">{tr('workout:focus.notaDoTreinador')}</strong> {exercise.notes}
+          <strong className="text-zinc-200 font-semibold">{tr('workout:focus.notaDoTreinador')}</strong> {planText(exercise.notes)}
         </div>
       )}
 
@@ -632,7 +632,7 @@ export default function FocusExerciseCard({
                           type="button"
                           onClick={() => adjustWeight(-weightStep)}
                           disabled={activeIsDone}
-                          aria-label={tr('workout:focus.diminuirKg', { value: String(weightStep).replace('.', ',') })}
+                          aria-label={tr('workout:focus.diminuirKg', { value: String(weightStep).replace('.', decimalMark()) })}
                           className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                         >
                           <Minus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
@@ -664,7 +664,7 @@ export default function FocusExerciseCard({
                           type="button"
                           onClick={() => adjustWeight(weightStep)}
                           disabled={activeIsDone}
-                          aria-label={tr('workout:focus.aumentarKg', { value: String(weightStep).replace('.', ',') })}
+                          aria-label={tr('workout:focus.aumentarKg', { value: String(weightStep).replace('.', decimalMark()) })}
                           className="min-w-[44px] h-12 rounded-xl text-zinc-400 hover:text-white hover:bg-white/[0.04] flex items-center justify-center shrink-0 touch-manipulation active:scale-[0.9] transition-[color,background-color,transform] duration-150 ease-out cursor-pointer disabled:opacity-25"
                         >
                           <Plus className="w-4 h-4 stroke-[2]" aria-hidden="true" />
@@ -1107,7 +1107,7 @@ export default function FocusExerciseCard({
               {exercise.soccerBenefit && (
                 <div className="pt-2 border-t border-white/[0.06] text-xs text-zinc-300 leading-relaxed">
                   <strong className="text-white font-semibold">{tr('workout:focus.beneficioAtletico')}</strong>{' '}
-                  {exercise.soccerBenefit}
+                  {planText(exercise.soccerBenefit)}
                 </div>
               )}
             </motion.div>

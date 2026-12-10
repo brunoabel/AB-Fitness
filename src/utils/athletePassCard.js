@@ -71,7 +71,7 @@ export function buildAthletePassContent({ profile = {}, stats = {} } = {}) {
     : 'https://www.abfitness.app';
 
   const footerCallout = username
-    ? `Segue @${username} em abfitness.app`
+    ? tr('system:pass.follow', { a: username })
     : tr('profile:pass.treinaComPrecisaoEm');
 
   return {
@@ -221,7 +221,7 @@ export async function buildAthletePassStoryBlob({ profile = {}, stats = {} } = {
     color: palette.accent,
     align: 'right'
   });
-  textLine(ctx, content.athleteTag || 'ATLETA AB', cardX + cardW - 65, cardY + 165, {
+  textLine(ctx, content.athleteTag || tr('system:pass.tag'), cardX + cardW - 65, cardY + 165, {
     size: 22,
     weight: 600,
     color: 'rgba(255,255,255,0.55)',
@@ -282,7 +282,7 @@ export async function buildAthletePassStoryBlob({ profile = {}, stats = {} } = {
   });
 
   // 4. CTA Viral abaixo do cartão para Stories
-  textLine(ctx, 'TREINA COMIGO NO AB FITNESS', W / 2, 1475, {
+  textLine(ctx, tr('system:pass.cta'), W / 2, 1475, {
     size: 32,
     weight: 900,
     color: '#ffffff',

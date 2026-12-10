@@ -7,6 +7,7 @@ import { triggerHaptic } from '../utils/audio';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { isBeginnerProfile } from './onboarding/profileSchema';
 import { tr } from '../i18n/tr.js';
+import { planText } from '../i18n/exerciseNames.js';
 
 function formatHistoryDate(item) {
   const raw = item.completedAt || item.date;
@@ -89,7 +90,7 @@ export default function HistoryView() {
         {failedSyncJobs.map((job) => (
           <div key={job.sessionId} className="bg-surface-2 border-l-2 border-accent-hover rounded-r-xl px-3 py-2.5 flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-white truncate">{tr('profile:history.naoSincronizado', { value: job.workoutTitle || job.workoutName || tr('profile:history.treino') })}</p>
+              <p className="text-sm font-medium text-white truncate">{tr('profile:history.naoSincronizado', { value: planText(job.workoutTitle || job.workoutName) || tr('profile:history.treino') })}</p>
               <p className="text-xs text-zinc-400">{tr('profile:history.oServidorRecusouEste')}</p>
             </div>
             <button
@@ -120,8 +121,8 @@ export default function HistoryView() {
         ) : (
           <ul className="divide-y divide-white/[0.06] border-t border-white/[0.06]">
             {history.slice(0, visible).map((item, index) => {
-              const displayName = item.dayName || item.workoutName || tr('profile:history.dia', { value: item.workoutDayId || index + 1 });
-              const displayTitle = item.workoutTitle || item.dayTitle || item.title || tr('profile:history.sessaoDeTreino');
+              const displayName = planText(item.dayName || item.workoutName) || tr('profile:history.dia', { value: item.workoutDayId || index + 1 });
+              const displayTitle = planText(item.workoutTitle || item.dayTitle || item.title) || tr('profile:history.sessaoDeTreino');
               const displayDate = formatHistoryDate(item);
               const displayMinutes = item.durationMinutes || Math.max(1, Math.round((item.durationSeconds || 0) / 60));
               const displaySets = item.totalSetsCompleted ?? item.totalSets ?? item.exerciseCount ?? 0;

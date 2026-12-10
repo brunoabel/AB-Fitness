@@ -7,7 +7,7 @@ import { triggerHaptic } from '../../utils/audio';
 
 import { displayLabel } from '../../utils/displayLabel.js';
 import { tr } from '../../i18n/tr.js';
-import { exerciseName, muscleName } from '../../i18n/exerciseNames.js';
+import { exerciseName, muscleName, planText } from '../../i18n/exerciseNames.js';
 /** Sub-modal para escolher exercícios da biblioteca oficial ou registar um exercício avulso. */
 export default function ExercisePickerOverlay({ createTempId, onAddExercise, onClose }) {
   useOverlay(onClose);
@@ -203,7 +203,7 @@ export default function ExercisePickerOverlay({ createTempId, onAddExercise, onC
                       <span>·</span>
                       <span>{ex.mecanica}</span>
                       <span>·</span>
-                      <span>{ex.series}x {ex.reps}</span>
+                      <span>{ex.series}x {planText(ex.reps)}</span>
                     </div>
                   </div>
 

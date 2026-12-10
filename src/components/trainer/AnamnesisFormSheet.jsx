@@ -5,6 +5,7 @@ import { PARQ_QUESTIONS, HISTORY_QUESTIONS, parqNeedsClearance } from '../../dat
 import { submitAnamnesis } from '../../services/assessmentService';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
+import { friendlyError } from '../ui/friendlyError';
 
 const inputClass =
   'w-full min-h-[44px] px-3 rounded-xl bg-black/40 border border-white/[0.08] text-[14px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/35';
@@ -57,7 +58,7 @@ export default function AnamnesisFormSheet({ userId, trainerName = '', extraQues
     const res = await submitAnamnesis(userId, answers, extraQuestions);
     setSaving(false);
     if (res.error) {
-      setError(res.error);
+      setError(friendlyError(res.error));
       return;
     }
     triggerHaptic([12, 40, 12]);

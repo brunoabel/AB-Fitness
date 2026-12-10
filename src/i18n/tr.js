@@ -9,6 +9,9 @@ export const tr = (key, options) => i18n.t(key, options);
 /** Idioma atual da app (pt-PT, pt-BR ou en), por exemplo para pedir ao servidor que responda nele. */
 export const currentLocale = () => i18n.resolvedLanguage || i18n.language || 'pt-PT';
 
+/** Separador decimal para mostrar números: vírgula em português, ponto em inglês. */
+export const decimalMark = () => (currentLocale() === 'en' ? '.' : ',');
+
 // Sem i18n iniciado (testes em node) fica o literal PT-PT do código
 const lazy = (key, original) => () => (i18n.isInitialized ? i18n.t(key, { defaultValue: original }) : original);
 

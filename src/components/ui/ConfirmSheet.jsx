@@ -1,13 +1,14 @@
 import React from 'react';
 import { ModalBackdrop, ModalPanel } from './Modal';
 import { triggerHaptic } from '../../utils/audio';
+import { tr } from '../../i18n/tr.js';
 
 /**
  * Confirmação de app (substitui window.confirm, que no iOS abre um alerta do browser).
  * Folha de baixo com o mesmo comportamento das outras: fundo parado, voltar ou tocar fora cancela.
  * Usar dentro de <AnimatePresence>.
  */
-export default function ConfirmSheet({ title, message, confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', onConfirm, onCancel }) {
+export default function ConfirmSheet({ title, message, confirmLabel = tr('system:ui.confirm'), cancelLabel = tr('system:ui.cancel'), onConfirm, onCancel }) {
   return (
     <ModalBackdrop className="fixed inset-0 z-[120] bg-black/70 flex items-end sm:items-center justify-center sm:p-4" onClick={onCancel}>
       <ModalPanel

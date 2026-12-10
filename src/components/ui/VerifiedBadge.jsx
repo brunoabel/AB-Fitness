@@ -2,6 +2,7 @@ import React from 'react';
 import { HandMetal } from 'lucide-react';
 import { useAuth } from '../../context/useAuth';
 import { isAthleteCeo } from '../../utils/userVerification';
+import { tr } from '../../i18n/tr.js';
 
 /**
  * Selo PRO: ícone livre (sem bolinha), ligeiramente elevado e inclinado na diagonal
@@ -23,7 +24,7 @@ export default function VerifiedBadge({
   const profileId = profile?.user_id || profile?.id;
   const isOwn = self || Boolean(profileId && user?.id && profileId === user.id);
   const isGold = variant ? variant === 'gold' : isAthleteCeo(profile) || Boolean(isCeo && isOwn);
-  const label = title || (isGold ? 'Selo de Fundador' : 'Selo PRO');
+  const label = title || (isGold ? tr('system:ui.founder') : tr('system:ui.pro'));
 
   return (
     <span

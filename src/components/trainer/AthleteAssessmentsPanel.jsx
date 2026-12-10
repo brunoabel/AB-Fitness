@@ -44,7 +44,7 @@ import {
   uploadAssessmentPhoto
 } from '../../services/assessmentService';
 import { triggerHaptic } from '../../utils/audio';
-import { tr } from '../../i18n/tr.js';
+import { tr, decimalMark } from '../../i18n/tr.js';
 
 const PHOTO_SLOT_LABELS = {
   get front() { return tr('profile:bodyData.frente'); },
@@ -67,7 +67,7 @@ const fmtDate = (iso) => {
 const fmtNum = (val, digits = 1) => {
   const n = Number(val);
   if (!Number.isFinite(n)) return null;
-  return n.toFixed(digits).replace('.', ',');
+  return n.toFixed(digits).replace('.', decimalMark());
 };
 
 const leanMassFromRow = (row) => {

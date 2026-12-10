@@ -7,8 +7,9 @@ import { useProPaywall } from '../../hooks/useProPaywall';
 import { triggerHaptic } from '../../utils/audio';
 import { createPrivateChallenge, joinPrivateChallenge, listPrivateChallenges } from '../../services/privateChallengeService';
 import { tr } from '../../i18n/tr.js';
+import { friendlyError } from '../ui/friendlyError';
 
-const fmtValue = (metric, v) => (metric === 'km' ? `${Number(v || 0).toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 1 })} km` : `${v || 0} treinos`);
+const fmtValue = (metric, v) => (metric === 'km' ? `${Number(v || 0).toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 1 })} km` : tr('system:feed.workouts', { a: v || 0 }));
 const daysLeft = (iso) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000));
 
 /** Desafios privados entre amigos: criar é PRO, entrar com o código é grátis. `reloadKey` força nova leitura. */
@@ -50,7 +51,7 @@ export default function PrivateChallenges({ reloadKey = 0 }) {
       return;
     }
     if (res.error) {
-      setError(res.error);
+      setError(friendlyError(res.error));
       return;
     }
     triggerHaptic([10, 30, 10]);

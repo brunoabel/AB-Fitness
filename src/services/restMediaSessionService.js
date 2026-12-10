@@ -7,6 +7,7 @@
 // Silêncio ultraleve (WAV 8-bit/8kHz, 0.1s, ~850 bytes): mantém a sessão de media
 // "a tocar" para o SO continuar a mostrar os controlos com o ecrã bloqueado.
 import { isNativeApp } from '../platform/native.js';
+import { tr } from '../i18n/tr.js';
 
 const SILENT_WAV_DATA_URI =
   'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
@@ -92,11 +93,11 @@ class RestMediaSessionService {
     if (!this.supported || !isLockScreenMediaEnabled()) return;
     this.primeAudio();
     try {
-      const title = `${formatTime(timeLeft)} · ${paused ? 'Descanso em pausa' : 'Descanso'}${exerciseName ? ` (${exerciseName})` : ''}`;
+      const title = `${formatTime(timeLeft)} · ${paused ? tr('system:rest.paused') : tr('system:rest.label')}${exerciseName ? ` (${exerciseName})` : ''}`;
       navigator.mediaSession.metadata = new MediaMetadata({
         title,
-        artist: nextSetInfo || 'AB Fitness · Série concluída',
-        album: 'AB Fitness · Atleta Híbrido',
+        artist: nextSetInfo || tr('system:rest.setDone'),
+        album: tr('system:rest.album'),
         artwork: [
           { src: '/coach/ab-coach-rest-128.jpg', sizes: '128x128', type: 'image/jpeg' },
           { src: '/coach/ab-coach-rest-128.jpg', sizes: '512x512', type: 'image/jpeg' }
@@ -128,9 +129,9 @@ class RestMediaSessionService {
     if (!this.supported || !isLockScreenMediaEnabled()) return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: 'Descanso concluído! Inicia a próxima série',
+        title: tr('system:rest.doneNext'),
         artist: exerciseName || 'AB Fitness',
-        album: 'AB Fitness · Atleta Híbrido',
+        album: tr('system:rest.album'),
         artwork: [
           { src: '/coach/ab-coach-rest-128.jpg', sizes: '128x128', type: 'image/jpeg' },
           { src: '/coach/ab-coach-rest-128.jpg', sizes: '512x512', type: 'image/jpeg' }

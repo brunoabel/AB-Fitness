@@ -407,6 +407,19 @@
     "localizacaoNativaIndisponivel": "Native location unavailable.",
     "coordenadasInvalidas": "Invalid coordinates."
   },
+  "liveTrack": {
+    "aEsperaDaPrimeira": "waiting for the first position",
+    "atualizadoHaMin": "updated {{min}} min ago",
+    "abFitnessAoVivo": "AB Fitness · live",
+    "linkInvalidoOuExpirado": "Invalid or expired link",
+    "semLigacao": "No connection",
+    "estaACorrer": "{{name}} is running",
+    "km": "{{value}} km",
+    "distancia": "Distance",
+    "tempo": "Time",
+    "mapaComAUltima": "Map with the latest position",
+    "aPosicaoAtualizaSe": "The position updates every 30 seconds and stops being shared when the run ends."
+  },
   "strength": {
     "titulo": "Strength for runners {{key}}",
     "curto": "Strength {{key}}",

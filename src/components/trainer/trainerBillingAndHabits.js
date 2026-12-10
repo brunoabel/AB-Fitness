@@ -1,4 +1,4 @@
-import { tr } from '../../i18n/tr.js';
+import { tr, decimalMark } from '../../i18n/tr.js';
 const CURRENCY_META = {
   EUR: { symbol: '€', after: true },
   BRL: { symbol: 'R$', after: false },
@@ -175,7 +175,7 @@ export function computeHabitProgress({ targets = {}, actuals = {} } = {}) {
   const items = [];
 
   if (clean.water_ml != null) {
-    const liters = (clean.water_ml / 1000).toFixed(1).replace('.', ',');
+    const liters = (clean.water_ml / 1000).toFixed(1).replace('.', decimalMark());
     const actualWater = actuals.waterMl != null && Number.isFinite(Number(actuals.waterMl)) ? Number(actuals.waterMl) : null;
     items.push({
       key: 'water_ml',
@@ -216,8 +216,8 @@ export function computeHabitProgress({ targets = {}, actuals = {} } = {}) {
     items.push({
       key: 'sleep_hours',
       label: tr('trainer:billingData.sonoNoite'),
-      targetText: `${clean.sleep_hours.toFixed(1).replace('.', ',')}h`,
-      actualText: actualSleep != null ? tr('trainer:billingData.hUltimaNoite', { value: actualSleep.toFixed(1).replace('.', ',') }) : tr('trainer:billingData.semLeituraDeSono'),
+      targetText: `${clean.sleep_hours.toFixed(1).replace('.', decimalMark())}h`,
+      actualText: actualSleep != null ? tr('trainer:billingData.hUltimaNoite', { value: actualSleep.toFixed(1).replace('.', decimalMark()) }) : tr('trainer:billingData.semLeituraDeSono'),
       pct: actualSleep != null ? Math.min(100, Math.round((actualSleep / clean.sleep_hours) * 100)) : null,
       met: actualSleep != null ? actualSleep >= clean.sleep_hours : null
     });

@@ -46,7 +46,7 @@ export default function PlanPauseSheet({ onClose }) {
         </div>
 
         <div role="radiogroup" aria-label={tr('home:planPause.motivo')} className="flex gap-2">
-          {[['injury', 'Lesão'], ['illness', 'Doença']].map(([id, label]) => (
+          {[['injury', tr('system:pause.injury')], ['illness', tr('system:pause.illness')]].map(([id, label]) => (
             <button key={id} type="button" role="radio" aria-checked={reason === id} onClick={() => { triggerHaptic(8); setReason(id); }} className={chip(reason === id)}>
               {label}
             </button>

@@ -22,7 +22,7 @@ import { VerifiedTrainerBadge } from './TrainerCredentialCard';
 import PixChargeCard from './PixChargeCard';
 import { getMyOpenCharges } from '../../services/trainerPixService';
 import { Trans } from 'react-i18next';
-import { tr } from '../../i18n/tr.js';
+import { tr, decimalMark } from '../../i18n/tr.js';
 
 /** "Prescrito pelo teu PT": treinos avulsos, resposta ao check-in, pedido de anamnese e metas de hábitos. */
 export default function AssignedProgramsCard({
@@ -86,10 +86,10 @@ export default function AssignedProgramsCard({
   const habitSummaryParts = useMemo(() => {
     const clean = normalizeHabitTargets(habitTargets || {});
     const parts = [];
-    if (clean.water_ml != null) parts.push(tr('home:assigned.lAgua', { value: (clean.water_ml / 1000).toFixed(1).replace('.', ',') }));
-    if (clean.steps_daily != null) parts.push(tr('home:assigned.passosDia', { value: clean.steps_daily.toLocaleString('pt-PT') }));
+    if (clean.water_ml != null) parts.push(tr('home:assigned.lAgua', { value: (clean.water_ml / 1000).toFixed(1).replace('.', decimalMark()) }));
+    if (clean.steps_daily != null) parts.push(tr('home:assigned.passosDia', { value: clean.steps_daily.toLocaleString(tr('common:localeTag')) }));
     if (clean.runs_weekly != null) parts.push(tr('home:assigned.corridasSem', { runs_weekly: clean.runs_weekly }));
-    if (clean.sleep_hours != null) parts.push(`${clean.sleep_hours.toFixed(1).replace('.', ',')}h sono`);
+    if (clean.sleep_hours != null) parts.push(tr('system:trainer.sleep', { a: clean.sleep_hours.toFixed(1).replace('.', decimalMark()) }));
     return parts;
   }, [habitTargets]);
 

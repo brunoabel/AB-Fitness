@@ -11,6 +11,7 @@ import {
 } from '../utils/hydrationNotifications.js';
 import { STREAK_NOTIFICATION_IDS } from '../utils/streakNotifications.js';
 import { ALL_REMINDER_NOTIFICATION_IDS, buildReminderNotifications } from '../utils/dailyReminders.js';
+import { tr } from '../i18n/tr.js';
 
 export const REST_TIMER_NOTIFICATION_ID = 1001;
 export { HYDRATION_NOTIFICATION_ID_BASE, HYDRATION_NOTIFICATION_MAX_SLOTS, STREAK_NOTIFICATION_IDS };
@@ -68,14 +69,14 @@ export async function scheduleRestEndNotification({ endAt, exerciseName, nextSet
     const body = nextSetInfo
       ? nextSetInfo
       : exerciseName
-        ? `Próxima série: ${exerciseName}`
-        : 'Hora da próxima série.';
+        ? tr('system:rest.next', { a: exerciseName })
+        : tr('system:rest.nextGeneric');
 
     await LocalNotifications.schedule({
       notifications: [
         {
           id: REST_TIMER_NOTIFICATION_ID,
-          title: 'Descanso concluído',
+          title: tr('system:rest.done'),
           body,
           schedule: { at: new Date(endAt), allowWhileIdle: true },
           sound: 'default',
@@ -108,10 +109,10 @@ export async function scheduleTrialReminder({ trialDays = 0, priceString = '', n
       notifications: [
         {
           id: TRIAL_REMINDER_NOTIFICATION_ID,
-          title: 'O teu teste PRO termina daqui a 2 dias',
+          title: tr('system:trial.title'),
           body: priceString
-            ? `Depois passa a ${priceString} por ano. Se não quiseres continuar, cancela nas Definições da conta Apple.`
-            : 'Se não quiseres continuar, cancela nas Definições da conta Apple.',
+            ? tr('system:trial.bodyPrice', { a: priceString })
+            : tr('system:trial.body'),
           schedule: { at, allowWhileIdle: true },
           sound: 'default'
         }

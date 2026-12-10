@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { CONSENT_VERSION } from '../../legal/config';
 import ConsentCheckboxes from './ConsentCheckboxes';
+import { tr } from '../../i18n/tr.js';
 
 const okKey = (uid) => `ab_consent_ok_${uid}`;
 const SOCIAL = ['apple', 'google'];
@@ -61,7 +62,7 @@ export default function SocialConsentGate({ user, onSignOut }) {
     const { error: err } = await supabase.rpc('record_my_consents', { p_version: CONSENT_VERSION });
     setSaving(false);
     if (err) {
-      setError('Não foi possível guardar. Verifica a ligação e tenta outra vez.');
+      setError(tr('system:consent.saveError'));
       return;
     }
     try { localStorage.setItem(okKey(user.id), '1'); } catch {}
@@ -71,8 +72,8 @@ export default function SocialConsentGate({ user, onSignOut }) {
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="consent-gate-title" className="fixed inset-0 z-[120] bg-app text-white flex flex-col safe-top safe-bottom">
       <div className="flex-1 overflow-y-auto px-6 pt-12 max-w-md mx-auto w-full">
-        <h1 id="consent-gate-title" className="font-heading text-[28px] leading-[1.1] font-bold tracking-tight">Antes de começar</h1>
-        <p className="mt-2 text-body text-zinc-400">Para criar o teu plano precisamos do teu acordo.</p>
+        <h1 id="consent-gate-title" className="font-heading text-[28px] leading-[1.1] font-bold tracking-tight">{tr('system:consent.title')}</h1>
+        <p className="mt-2 text-body text-zinc-400">{tr('system:consent.text')}</p>
         <div className="mt-6">
           <ConsentCheckboxes value={consent} onChange={setConsent} showErrors={tried} />
         </div>
@@ -85,10 +86,10 @@ export default function SocialConsentGate({ user, onSignOut }) {
           disabled={saving}
           className="w-full min-h-[54px] rounded-full bg-primary text-app font-semibold text-[16px] cursor-pointer disabled:opacity-60"
         >
-          {saving ? 'A guardar' : 'Aceitar e continuar'}
+          {saving ? tr('system:consent.saving') : tr('system:consent.accept')}
         </button>
         <button type="button" onClick={onSignOut} className="w-full min-h-[44px] text-[15px] font-medium text-zinc-400 hover:text-white cursor-pointer">
-          Sair
+          {tr('system:consent.leave')}
         </button>
       </div>
     </div>

@@ -457,13 +457,13 @@ export function AuthProvider({ children }) {
           className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 p-6 text-center"
         >
           <div className="max-w-sm space-y-4 rounded-2xl border border-white/10 bg-zinc-950 p-6">
-            <h2 className="text-lg font-bold text-white">Conta suspensa</h2>
+            <h2 className="text-lg font-bold text-white">{tr('system:suspended.title')}</h2>
             <p className="text-sm text-zinc-400">
-              A tua conta encontra-se temporariamente suspensa pela moderação da AB Fitness.
+              {tr('system:suspended.text')}
             </p>
             {suspendedReason && (
               <p className="rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-200">
-                Motivo: {suspendedReason}
+                {tr('system:suspended.reason', { a: suspendedReason })}
               </p>
             )}
             <button
@@ -471,7 +471,7 @@ export function AuthProvider({ children }) {
               onClick={() => signOut()}
               className="w-full min-h-[44px] rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-black cursor-pointer"
             >
-              Terminar sessão
+              {tr('system:suspended.out')}
             </button>
           </div>
         </div>

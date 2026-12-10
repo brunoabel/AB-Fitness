@@ -63,7 +63,7 @@ export default function PixChargeCard({ charge, onReported }) {
 
   if (!charge) return null;
 
-  const trainerFirst = String(charge.trainer_name || '').trim().split(/\s+/)[0] || 'seu PT';
+  const trainerFirst = String(charge.trainer_name || '').trim().split(/\s+/)[0] || tr('system:trainer.yourPt');
   const amount = formatCurrencyCents(charge.amount_cents, 'BRL');
   const reported = charge.status === 'reported';
 

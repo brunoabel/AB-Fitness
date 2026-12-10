@@ -134,7 +134,7 @@ export function PendingRequestsSection({
                   <button
                     type="button"
                     onClick={() => onModerate(f)}
-                    aria-label={tr('social:requests.denunciarOuBloquear', { value: f.full_name || (f.username ? `@${f.username}` : 'este atleta') })}
+                    aria-label={tr('social:requests.denunciarOuBloquear', { value: f.full_name || (f.username ? `@${f.username}` : tr('system:ui.thisAthlete')) })}
                     className="w-11 h-11 -mx-1 shrink-0 rounded-full flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer touch-manipulation"
                   >
                     <Flag className="w-4 h-4" aria-hidden="true" />
@@ -169,7 +169,7 @@ export function PendingRequestsSection({
               >
                 <Avatar url={f.avatar_url} name={f.full_name || f.username} size={34} />
                 <p className="flex-1 min-w-0 text-[13px] text-zinc-300 truncate">
-                  {tr('social:requests.pedidoEnviadoA', { value: f.full_name || (f.username ? `@${f.username}` : 'este atleta') })}
+                  {tr('social:requests.pedidoEnviadoA', { value: f.full_name || (f.username ? `@${f.username}` : tr('system:ui.thisAthlete')) })}
                 </p>
                 <motion.button
                   type="button"

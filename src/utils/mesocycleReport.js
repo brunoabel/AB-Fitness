@@ -5,6 +5,7 @@
 import { localDateKey } from './dateKey.js';
 import { parseKey } from './mesocycleState.js';
 import { computeBlockReport } from './trainingBlocks.js';
+import { tr } from '../i18n/tr.js';
 
 const addDays = (date, n) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
 
@@ -29,8 +30,8 @@ export function computeMesocycleReport(meso, { workouts = [], runs = [], daysPer
   if (!meso) return null;
   const block = {
     id: `meso-${meso.startDate}`,
-    title: `Mesociclo de ${meso.weeks} semanas`,
-    badge: meso.reactive ? 'Deload antecipado' : 'Com deload',
+    title: tr('system:mesoReport.title', { a: meso.weeks }),
+    badge: meso.reactive ? tr('system:mesoReport.early') : tr('system:mesoReport.with'),
     startDate: meso.startDate,
     endDate: meso.endDate,
     weeks: meso.weeks,
@@ -41,5 +42,5 @@ export function computeMesocycleReport(meso, { workouts = [], runs = [], daysPer
   const topProgressions = nameFor
     ? report.topProgressions.map((p) => ({ ...p, exerciseName: nameFor(p.exerciseName) || p.exerciseName }))
     : report.topProgressions;
-  return { ...report, topProgressions, cardLabel: 'RESUMO DO MESOCICLO · PRO' };
+  return { ...report, topProgressions, cardLabel: tr('system:mesoReport.card') };
 }

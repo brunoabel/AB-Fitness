@@ -3,6 +3,7 @@ import { ArrowLeft, Printer, CalendarClock } from 'lucide-react';
 import ABLogo from '../ABLogo';
 import { LEGAL_PAGES, SITE_URL, formatDatePt } from '../../legal/config';
 import { tokenize } from '../../legal/markup';
+import { tr } from '../../i18n/tr.js';
 
 const linkCls = 'text-white underline underline-offset-[3px] decoration-white/40 hover:decoration-white rounded-sm focus-visible:outline-2 focus-visible:outline-white';
 
@@ -132,11 +133,11 @@ export default function LegalPageLayout({ doc, path }) {
 
   return (
     <div className="legal-page dark min-h-dvh bg-app text-zinc-300 font-sans antialiased">
-      <a href="#conteudo" className="legal-noprint sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-black">Saltar para o conteúdo</a>
+      <a href="#conteudo" className="legal-noprint sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-white focus:text-black">{tr('system:legal.skip')}</a>
 
       <header className="legal-noprint sticky top-0 z-30 bg-app/85 backdrop-blur-md border-b border-white/[0.08] pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-6xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-between gap-3">
-          <a href="/" className="inline-flex items-center gap-2 min-h-[44px] pr-2 text-zinc-100 hover:text-white rounded-lg" aria-label="Voltar ao AB Fitness">
+          <a href="/" className="inline-flex items-center gap-2 min-h-[44px] pr-2 text-zinc-100 hover:text-white rounded-lg" aria-label={tr('system:legal.back')}>
             <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
             <ABLogo size={24} showText={false} />
             <span className="font-heading text-[14px] font-semibold whitespace-nowrap">AB Fitness</span>
@@ -148,15 +149,15 @@ export default function LegalPageLayout({ doc, path }) {
           >
             <Printer className="w-4 h-4" strokeWidth={1.75} />
             <span className="sm:hidden">PDF</span>
-            <span className="hidden sm:inline">Descarregar em PDF / Imprimir</span>
+            <span className="hidden sm:inline">{tr('system:legal.pdf')}</span>
           </button>
         </div>
       </header>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-24 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-14">
         <aside className="legal-noprint hidden lg:block">
-          <nav aria-label="Índice do documento" className="sticky top-24">
-            <p className="mb-3 text-[13px] font-semibold text-zinc-100">Neste documento</p>
+          <nav aria-label={tr('system:legal.index')} className="sticky top-24">
+            <p className="mb-3 text-[13px] font-semibold text-zinc-100">{tr('system:legal.toc')}</p>
             <ol className="space-y-0.5 border-l border-white/[0.1]">
               {doc.sections.map((s) => {
                 const on = active === s.id;
@@ -175,10 +176,10 @@ export default function LegalPageLayout({ doc, path }) {
               })}
             </ol>
             <div className="mt-8 pt-6 border-t border-white/[0.08]">
-              <p className="mb-2 text-[13px] font-semibold text-zinc-100">Outros documentos</p>
+              <p className="mb-2 text-[13px] font-semibold text-zinc-100">{tr('system:legal.others')}</p>
               <ul className="space-y-1">
                 {LEGAL_PAGES.filter((p) => p.path !== path).map((p) => (
-                  <li key={p.path}><a href={p.path} className="text-[14px] text-zinc-400 hover:text-white underline underline-offset-[3px] decoration-white/20">{p.label}</a></li>
+                  <li key={p.path}><a href={p.path} className="text-[14px] text-zinc-400 hover:text-white underline underline-offset-[3px] decoration-white/20">{tr(`system:legal.pages.${p.key}`)}</a></li>
                 ))}
               </ul>
             </div>
@@ -189,14 +190,14 @@ export default function LegalPageLayout({ doc, path }) {
           <article className="max-w-[65ch] lg:max-w-[72ch]">
             <p className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent/70 border border-accent-hover text-[13px] font-medium text-zinc-100">
               <CalendarClock className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden />
-              Última atualização: <time dateTime={doc.updated}>{formatDatePt(doc.updated)}</time>
+              {tr('system:legal.updated')} <time dateTime={doc.updated}>{formatDatePt(doc.updated, tr('common:localeTag'))}</time>
             </p>
             <h1 className="mt-5 font-heading text-[2rem] sm:text-[2.5rem] font-bold tracking-tight leading-[1.1] text-zinc-100 text-balance">{doc.title}</h1>
             <p className="mt-5 text-[1.0625rem] leading-[1.7] text-zinc-300">{doc.intro}</p>
 
             {/* Índice em ecrãs pequenos */}
             <details className="legal-noprint lg:hidden mt-6 rounded-2xl bg-surface-2 border border-white/[0.1]">
-              <summary className="min-h-[48px] px-4 flex items-center text-[15px] font-semibold text-zinc-100 cursor-pointer">Neste documento</summary>
+              <summary className="min-h-[48px] px-4 flex items-center text-[15px] font-semibold text-zinc-100 cursor-pointer">{tr('system:legal.toc')}</summary>
               <ol className="px-4 pb-3 space-y-0.5">
                 {doc.sections.map((s) => (
                   <li key={s.id}><a href={`#${s.id}`} onClick={(e) => go(e, s.id)} className="block py-2 text-[15px] text-zinc-300 hover:text-white">{s.title}</a></li>
@@ -217,10 +218,10 @@ export default function LegalPageLayout({ doc, path }) {
               <p>Bruno Abel Studio, Porto, Portugal.</p>
               <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                 {LEGAL_PAGES.map((p) => (
-                  <a key={p.path} href={p.path} aria-current={p.path === path ? 'page' : undefined} className={`underline underline-offset-[3px] decoration-white/20 hover:text-white ${p.path === path ? 'text-zinc-100' : ''}`}>{p.label}</a>
+                  <a key={p.path} href={p.path} aria-current={p.path === path ? 'page' : undefined} className={`underline underline-offset-[3px] decoration-white/20 hover:text-white ${p.path === path ? 'text-zinc-100' : ''}`}>{tr(`system:legal.pages.${p.key}`)}</a>
                 ))}
-                <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" className="underline underline-offset-[3px] decoration-white/20 hover:text-white">Livro de Reclamações</a>
-                <a href="https://www.cicap.pt" target="_blank" rel="noopener noreferrer" className="underline underline-offset-[3px] decoration-white/20 hover:text-white">Litígios (CICAP)</a>
+                <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener noreferrer" className="underline underline-offset-[3px] decoration-white/20 hover:text-white">{tr('system:legal.complaints')}</a>
+                <a href="https://www.cicap.pt" target="_blank" rel="noopener noreferrer" className="underline underline-offset-[3px] decoration-white/20 hover:text-white">{tr('system:legal.disputes')}</a>
               </p>
             </footer>
           </article>

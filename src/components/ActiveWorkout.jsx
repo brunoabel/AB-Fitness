@@ -215,7 +215,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   const [liveEvents, setLiveEvents] = useState([]);
   const liveChannelRef = useRef(null);
   const canUseRealtime = Boolean(user?.id && user.id !== 'guest-local-user' && isSupabaseConfigured());
-  const athleteDisplayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Atleta';
+  const athleteDisplayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || tr('system:ui.athlete');
 
   const handleJoinLiveRoom = (code) => {
     if (!canUseRealtime) return;
@@ -603,7 +603,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
       sessionId: pendingSessionId,
       timestamp: Date.now(),
       completedAt: now.toISOString(),
-      date: now.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' }),
+      date: now.toLocaleDateString(tr('common:localeTag'), { day: '2-digit', month: 'short' }),
       workoutDayId: currentWorkoutDayId,
       dayName: workout?.name || workout?.shortName || 'Treino',
       dayTitle: workoutTitle,

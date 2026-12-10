@@ -3,6 +3,7 @@ import { Trans } from 'react-i18next';
 import { QUICK_FOCUS_OPTIONS, DURATION_OPTIONS } from './options';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
+import { planText } from '../../i18n/exerciseNames.js';
 
 /** Secção extraída de CustomWorkoutModal.jsx (estado e handlers recebidos por props). */
 export default function WorkoutDetailsForm({ description, duration, focus, level, setDescription, setDuration, setFocus, setLevel, setTitle, setTrainerNotes, title, trainerNotes }) {
@@ -37,9 +38,9 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
 
           <div className="grid grid-cols-3 gap-2">
             {[
-              { id: 'Iniciante', label: tr('workout:customForm.iniciante'), desc: 'Adaptação' },
-              { id: 'Intermédio', label: tr('workout:customForm.intermedio'), desc: 'Volume & Carga' },
-              { id: 'Avançado', label: tr('workout:customForm.avancado'), desc: 'Alta Intensidade' }
+              { id: 'Iniciante', label: tr('workout:customForm.iniciante'), desc: tr('system:levels.beginner') },
+              { id: 'Intermédio', label: tr('workout:customForm.intermedio'), desc: tr('system:levels.mid') },
+              { id: 'Avançado', label: tr('workout:customForm.avancado'), desc: tr('system:levels.high') }
             ].map((item) => {
               const isSelected = level === item.id;
               return (
@@ -84,18 +85,18 @@ export default function WorkoutDetailsForm({ description, duration, focus, level
               <button
                 key={opt}
                 type="button"
-                aria-pressed={focus === opt}
+                aria-pressed={focus === planText(opt)}
                 onClick={() => {
-                  setFocus(opt);
+                  setFocus(planText(opt));
                   triggerHaptic(10);
                 }}
                 className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-all cursor-pointer border ${
-                  focus === opt
+                  focus === planText(opt)
                     ? 'bg-accent/70 text-white border-white'
                     : 'bg-surface text-zinc-300 border-white/10 hover:border-zinc-400'
                 }`}
               >
-                {opt}
+                {planText(opt)}
               </button>
             ))}
           </div>

@@ -19,7 +19,7 @@ import NumberField from './ui/NumberField';
 import RirPicker, { rirFromSet, rpeFromRir } from './workout/RirPicker';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { isBeginnerProfile } from './onboarding/profileSchema';
-import { tr } from '../i18n/tr.js';
+import { tr, decimalMark } from '../i18n/tr.js';
 
 /**
  * SetRow — Linha de Série de Alta Ergonomia para Treino de Força e Isometria
@@ -61,7 +61,7 @@ export default function SetRow({
   const defaultDuration = isTimed ? getDefaultDurationSeconds(exercise, exerciseId) : 10;
   const baseEquipmentStep = equipmentStepFor(exercise || { id: exerciseId });
   const weightStep = effectiveLoadStep(Number(set.weight) || Number(prev?.weight) || 0, baseEquipmentStep);
-  const stepLabel = String(weightStep).replace('.', ',');
+  const stepLabel = String(weightStep).replace('.', decimalMark());
 
   // Duração atual normalizada
   const currentDurationVal = set.seconds !== undefined ? set.seconds : set.reps;
@@ -473,7 +473,7 @@ export default function SetRow({
                     }}
                     disabled={isDone}
                     invalid={invalidShake}
-                    ariaLabel={tr('workout:setRow.cargaKgMantemPremido', { value: set.weight || 'por preencher' })}
+                    ariaLabel={tr('workout:setRow.cargaKgMantemPremido', { value: set.weight || tr('system:ui.empty') })}
                   />
                   <span className="absolute right-1.5 top-4 text-[11px] font-semibold text-zinc-400 pointer-events-none">
                     {isTimed ? tr('workout:setRow.kg') : 'kg'}
@@ -539,7 +539,7 @@ export default function SetRow({
                     onBlur={() => onFieldBlur?.()}
                     onCommit={(val) => onChange({ seconds: val, reps: val })}
                     disabled={isDone}
-                    ariaLabel={tr('workout:setRow.duracaoSegundosMantemPremido', { value: currentDurationVal || 'por preencher' })}
+                    ariaLabel={tr('workout:setRow.duracaoSegundosMantemPremido', { value: currentDurationVal || tr('system:ui.empty') })}
                   />
                   <span className="absolute right-2 top-4 text-[11px] font-semibold text-zinc-500 pointer-events-none">
                     s
@@ -598,7 +598,7 @@ export default function SetRow({
                     onBlur={() => onFieldBlur?.()}
                     onCommit={(val) => onChange({ reps: val })}
                     disabled={isDone}
-                    ariaLabel={tr('workout:setRow.repeticoesMantemPremidoPara', { value: set.reps || 'por preencher' })}
+                    ariaLabel={tr('workout:setRow.repeticoesMantemPremidoPara', { value: set.reps || tr('system:ui.empty') })}
                   />
                 </div>
                 <button

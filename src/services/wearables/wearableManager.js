@@ -32,6 +32,7 @@ import {
 } from './appleHealthService.js';
 import { enqueueJob, flushQueue } from '../../utils/syncQueue.js';
 import { localDateKey } from '../../utils/dateKey.js';
+import { tr } from '../../i18n/tr.js';
 
 const STORAGE_KEY_CONNECTIONS = 'ab_wearable_connections_v1';
 const STORAGE_KEY_BIOMETRICS = 'ab_wearable_biometrics_v1';
@@ -488,9 +489,9 @@ export function computeReadinessIndex(biometrics = {}) {
       score: null,
       isStale: true,
       status: 'stale',
-      label: 'Sem dados recentes',
+      label: tr('system:readiness.stale'),
       color: '#8E929F',
-      advice: 'Sem leitura recente dos sensores. Abre os dispositivos e toca em sincronizar para atualizar.',
+      advice: tr('system:readiness.staleTip'),
       providerUsed: connectedKeys.length > 1 ? 'composite' : connectedKeys[0],
       hrv: null,
       restingHr: null,
@@ -515,25 +516,25 @@ export function computeReadinessIndex(biometrics = {}) {
   score = Math.max(0, Math.min(100, score));
 
   let status = 'optimal'; // 'optimal' | 'moderate' | 'recovery'
-  let label = 'Prontidão Máxima';
+  let label = tr('system:readiness.max');
   let color = '#73D083'; // Emerald Sucesso
   let advice = '';
 
   if (score >= 80) {
     status = 'optimal';
-    label = 'Prontidão Máxima';
+    label = tr('system:readiness.max');
     color = '#73D083';
-    advice = 'Sistema nervoso e muscular 100% recuperados. Excelente dia para progressão de carga ou bater Recorde Pessoal (PR).';
+    advice = tr('system:readiness.maxTip');
   } else if (score >= 55) {
     status = 'moderate';
-    label = 'Recuperação Estável';
+    label = tr('system:readiness.mid');
     color = '#E1AD57'; // Amber Atenção
-    advice = 'Recuperação fisiológica equilibrada. Treino planeado pode ser executado normalmente mantendo a cadência controlada.';
+    advice = tr('system:readiness.midTip');
   } else {
     status = 'recovery';
-    label = 'Fadiga Elevada';
+    label = tr('system:readiness.low');
     color = '#FF968A'; // Red Atenção
-    advice = 'Fadiga acumulada detetada pelos sensores. Recomendado moderar a intensidade, focar na técnica ou encurtar séries acessórias.';
+    advice = tr('system:readiness.lowTip');
   }
 
   return {

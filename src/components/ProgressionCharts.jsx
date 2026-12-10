@@ -25,7 +25,7 @@ import { useAuth } from '../context';
 import { useProPaywall } from '../hooks/useProPaywall';
 import { FREE_LIMITS } from '../utils/proFeatures';
 import { project1RM } from '../utils/forecasts';
-import { tr } from '../i18n/tr.js';
+import { tr, decimalMark } from '../i18n/tr.js';
 import { exerciseName } from '../i18n/exerciseNames.js';
 
 const HISTORY_WINDOW_MS = FREE_LIMITS.historyDays * 86400000;
@@ -145,7 +145,7 @@ function AcwrTrend({ points }) {
   const d = valid.map((p, i) => `${i ? 'L' : 'M'} ${p.x.toFixed(1)} ${y(p.ratio).toFixed(1)}`).join(' ');
   return (
     <figure className="pt-1">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={tr('profile:charts.tendenciaDaCargaEm', { value: valid[valid.length - 1].ratio.toFixed(2).replace('.', ',') })}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={tr('profile:charts.tendenciaDaCargaEm', { value: valid[valid.length - 1].ratio.toFixed(2).replace('.', decimalMark()) })}>
         <rect x="0" y={y(1.3)} width={W} height={y(0.8) - y(1.3)} fill="rgba(16,185,129,0.12)" />
         <path d={d} fill="none" stroke="#ffffff" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" />
         <circle cx={valid[valid.length - 1].x} cy={y(valid[valid.length - 1].ratio)} r="3" fill="#ffffff" />
@@ -283,7 +283,7 @@ export default function ProgressionCharts() {
 
   const shortDate = (s) =>
     s?.ts > 0 ? new Date(s.ts).toLocaleDateString(tr('common:localeTag'), { day: 'numeric', month: 'short' }).replace('.', '') : s?.date || '';
-  const kg = (n) => `${String(n).replace('.', ',')} kg`;
+  const kg = (n) => `${String(n).replace('.', decimalMark())} kg`;
   const detailIdx = selectedPoint !== null && points[selectedPoint] ? selectedPoint : points.length - 1;
   const detail = points[detailIdx];
 
@@ -361,7 +361,7 @@ export default function ProgressionCharts() {
                   {isWeekly ? tr('profile:charts.melhorDaSemana', { shortDate: shortDate(detail) }) : detailIdx === points.length - 1 ? tr('profile:charts.ultimaSessao') : shortDate(detail)}
                 </p>
                 <p className="mt-1 font-display font-bold text-white tabular-nums tracking-tight leading-none">
-                  <span className="text-[48px]">{String(detail.weight).replace('.', ',')}</span>
+                  <span className="text-[48px]">{String(detail.weight).replace('.', decimalMark())}</span>
                   <span className="ml-1 text-lg text-zinc-400 font-semibold">{tr('profile:charts.kg')}</span>
                   <span className="ml-2 text-lg text-zinc-300 font-semibold">× {detail.reps}</span>
                 </p>
@@ -369,7 +369,7 @@ export default function ProgressionCharts() {
               <div className="text-right shrink-0 pb-1">
                 <p className="inline-flex items-center gap-0.5 text-sm font-bold font-display tabular-nums text-emerald-400">
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  {currentEx.gainPercent.replace('.', ',')}
+                  {currentEx.gainPercent.replace('.', decimalMark())}
                 </p>
                 <p className="text-[11px] text-zinc-400 tabular-nums">{tr('profile:charts.desde', { shortDate: shortDate(sessions[0]) })}</p>
               </div>
@@ -422,7 +422,7 @@ export default function ProgressionCharts() {
               <div className="px-3">
                 <dt className="text-[11px] text-zinc-400">{tr('profile:charts.recorde')}</dt>
                 <dd className="mt-0.5 text-sm font-bold font-display tabular-nums text-white">
-                  {currentRecord ? tr('profile:charts.text', { value: String(currentRecord.weight).replace('.', ','), reps: currentRecord.reps }) : '–'}
+                  {currentRecord ? tr('profile:charts.text', { value: String(currentRecord.weight).replace('.', decimalMark()), reps: currentRecord.reps }) : '–'}
                 </dd>
               </div>
               <div className="pl-3">
@@ -505,7 +505,7 @@ export default function ProgressionCharts() {
                     <span className="block text-[11px] text-zinc-500 tabular-nums">{shortDate(r.best)}</span>
                   </span>
                   <span className="shrink-0 text-[14px] font-display font-semibold tabular-nums text-white">
-                    {tr('profile:charts.kg2', { value: String(r.best.weight).replace('.', ','), reps: r.best.reps })}
+                    {tr('profile:charts.kg2', { value: String(r.best.weight).replace('.', decimalMark()), reps: r.best.reps })}
                   </span>
                 </button>
               </li>
@@ -585,7 +585,7 @@ export default function ProgressionCharts() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-zinc-300 font-medium">{reg.label}</span>
                     <span className="tabular-nums font-semibold text-white">
-                      {String(reg.sets).replace('.', ',')} <span className="text-[11px] text-zinc-400 font-normal">{tr('profile:charts.series')}</span>
+                      {String(reg.sets).replace('.', decimalMark())} <span className="text-[11px] text-zinc-400 font-normal">{tr('profile:charts.series')}</span>
                     </span>
                   </div>
                   <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
@@ -627,7 +627,7 @@ export default function ProgressionCharts() {
               }`}
               title={tr('profile:charts.racioDeCargaAgudo')}
             >
-              {acwr.ratio.toFixed(2).replace('.', ',')}× · {acwr.label}
+              {acwr.ratio.toFixed(2).replace('.', decimalMark())}× · {acwr.label}
             </span>
           ) : (
             <span className="text-[11px] text-zinc-400">{tr('profile:charts.aCalibrar')}</span>

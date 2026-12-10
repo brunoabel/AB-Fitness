@@ -173,7 +173,7 @@ function drawEvolution(ctx, { x, y, w, evolution }) {
   const gain = evolution.totalGainPct;
   const label = gain > 0 ? `+${gain}%` : gain < 0 ? `−${Math.abs(gain)}%` : '0%';
   const vw = text(ctx, label, x, y + 150, { size: 168, weight: 800 });
-  text(ctx, 'mais forte', x + vw + 24, y + 96, { size: 38, weight: 600, color: 'rgba(255,255,255,0.85)' });
+  text(ctx, tr('system:share.stronger'), x + vw + 24, y + 96, { size: 38, weight: 600, color: 'rgba(255,255,255,0.85)' });
   text(ctx, tr('profile:export.emDias', { windowDays: evolution.windowDays }), x + vw + 24, y + 146, { size: 38, weight: 500, color: 'rgba(255,255,255,0.5)' });
 
   const series = evolution.series || [];

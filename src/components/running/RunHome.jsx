@@ -150,7 +150,7 @@ export default function RunHome({
               triggerHaptic(8);
             }}
             className="min-h-[44px] px-3.5 rounded-full glass-btn text-xs font-semibold text-zinc-100 cursor-pointer shrink-0 tabular-nums"
-            title="Tocar para ajustar a tua meta semanal"
+            title={tr('system:run.goalHint')}
           >
             {tr('running:home.metaKm', { goalKm: weekly.goalKm })}
           </button>
@@ -179,7 +179,7 @@ export default function RunHome({
 
         {monthChallenge.km > 0 && (
           <p className="text-xs text-zinc-400 tabular-nums">
-            <Trans i18nKey="running:home.desafioDeC0Km" values={{ monthLabel: monthLabel(), value: monthChallenge.km.toLocaleString('pt-PT', { maximumFractionDigits: 1 }), value2: monthChallenge.next ? tr('running:home.faltamKmParaKm', { value: monthChallenge.remaining.toLocaleString('pt-PT', { maximumFractionDigits: 1 }), next: monthChallenge.next }) : tr('running:home.todosOsNiveisFeitos') }} components={{ c0: <span className="text-white font-semibold" /> }} />
+            <Trans i18nKey="running:home.desafioDeC0Km" values={{ monthLabel: monthLabel(), value: monthChallenge.km.toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 1 }), value2: monthChallenge.next ? tr('running:home.faltamKmParaKm', { value: monthChallenge.remaining.toLocaleString(tr('common:localeTag'), { maximumFractionDigits: 1 }), next: monthChallenge.next }) : tr('running:home.todosOsNiveisFeitos') }} components={{ c0: <span className="text-white font-semibold" /> }} />
           </p>
         )}
 

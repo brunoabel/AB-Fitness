@@ -6,7 +6,7 @@ import {
   Building2, House, PersonStanding, Check
 } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
-import { tr } from '../../i18n/tr.js';
+import { tr, decimalMark } from '../../i18n/tr.js';
 
 const ICONS = { Mars, Venus, CircleDashed, Dumbbell, Flame, Weight, HeartPulse, Sprout, TrendingUp, Trophy, Building2, House, PersonStanding };
 const SPRING = { type: 'spring', stiffness: 300, damping: 28 };
@@ -117,7 +117,7 @@ export function PrecisionPicker({ value, min, max, step = 1, unit, onChange, lab
           transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
           className="inline-block font-display font-semibold text-[60px] leading-none tracking-[-0.03em] tabular-nums text-zinc-50"
         >
-          {format ? format(value) : value.toFixed(decimals).replace('.', ',')}
+          {format ? format(value) : value.toFixed(decimals).replace('.', decimalMark())}
         </motion.span>
         <span className="ml-2 font-heading text-section font-semibold text-zinc-400">{unit}</span>
       </div>

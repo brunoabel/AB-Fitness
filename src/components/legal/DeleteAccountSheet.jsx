@@ -15,10 +15,10 @@ import { tr } from '../../i18n/tr.js';
 const confirmWord = () => tr('profile:deleteAccount.word');
 const ERASED_BASE = [
   tr('profile:deleteAccount.contaPerfilDeAtleta'),
-  'Treinos, cargas, recordes e planos',
+  tr('system:erase.workouts'),
   tr('profile:deleteAccount.dadosDeSaudePeso'),
-  'Corridas e percursos GPS',
-  'Amizades e atividade partilhada'
+  tr('system:erase.runs'),
+  tr('system:erase.social')
 ];
 
 /** Direito ao apagamento: confirmação por palavra, eliminação imediata e irreversível no servidor e no aparelho. */

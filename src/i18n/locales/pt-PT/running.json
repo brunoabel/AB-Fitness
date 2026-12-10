@@ -407,6 +407,19 @@
     "localizacaoNativaIndisponivel": "Localização nativa indisponível.",
     "coordenadasInvalidas": "Coordenadas inválidas."
   },
+  "liveTrack": {
+    "aEsperaDaPrimeira": "à espera da primeira posição",
+    "atualizadoHaMin": "atualizado há {{min}} min",
+    "abFitnessAoVivo": "AB Fitness · ao vivo",
+    "linkInvalidoOuExpirado": "Link inválido ou expirado",
+    "semLigacao": "Sem ligação",
+    "estaACorrer": "{{name}} está a correr",
+    "km": "{{value}} km",
+    "distancia": "Distância",
+    "tempo": "Tempo",
+    "mapaComAUltima": "Mapa com a última posição",
+    "aPosicaoAtualizaSe": "A posição atualiza-se a cada 30 segundos e deixa de ser partilhada quando a corrida termina."
+  },
   "strength": {
     "titulo": "Força para corredores {{key}}",
     "curto": "Força {{key}}",

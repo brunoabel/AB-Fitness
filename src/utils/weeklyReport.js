@@ -4,6 +4,7 @@
  */
 import { parseSessionTime } from './sessionTime.js';
 import { mesoWeekParams } from './mesocycleWeek.js';
+import { tr } from '../i18n/tr.js';
 
 const DAY = 86400000;
 
@@ -54,11 +55,11 @@ export function computeWeekSummary({ workouts = [], runs = [], now = Date.now() 
 export function nextWeekAdvice({ summary, mesoWeek = 1, mesoTotal = 5, acwrStatus = null, lowMuscles = [] } = {}) {
   const lines = [];
   const next = mesoWeekParams(Math.min(mesoWeek + 1, mesoTotal), mesoTotal);
-  if (mesoWeek >= mesoTotal) lines.push('Começa um mesociclo novo: volta ao RIR 3 com cargas acima das do ciclo anterior.');
-  else if (next.isDeload) lines.push(`Semana ${next.weekNumber} é de deload: menos 40% de séries e carga a 90% para recuperares.`);
-  else lines.push(`Semana ${next.weekNumber}: RIR ${next.targetRir} e cerca de ${Math.round((next.loadMultiplier - 1) * 1000) / 10}% mais carga nos compostos.`);
-  if (acwrStatus === 'high_risk') lines.push('A tua carga subiu depressa: mantém o volume desta semana em vez de o aumentar.');
-  else if (summary?.sessions === 0) lines.push('Recomeça com duas sessões curtas para recuperares o ritmo sem pressa.');
-  if (lowMuscles.length) lines.push(`Junta 2 a 3 séries para ${lowMuscles.slice(0, 2).join(' e ')}, os músculos com menos volume.`);
+  if (mesoWeek >= mesoTotal) lines.push(tr('system:nextWeek.newMeso'));
+  else if (next.isDeload) lines.push(tr('system:nextWeek.deload', { a: next.weekNumber }));
+  else lines.push(tr('system:nextWeek.load', { a: next.weekNumber, b: next.targetRir, c: Math.round((next.loadMultiplier - 1) * 1000) / 10 }));
+  if (acwrStatus === 'high_risk') lines.push(tr('system:nextWeek.risk'));
+  else if (summary?.sessions === 0) lines.push(tr('system:nextWeek.restart'));
+  if (lowMuscles.length) lines.push(tr('system:nextWeek.low', { a: lowMuscles.slice(0, 2).join(tr('system:nextWeek.and')) }));
   return lines;
 }

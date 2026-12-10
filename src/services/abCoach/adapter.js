@@ -6,6 +6,7 @@
 
 import { findExerciseInCatalog } from './catalog.js';
 import { EXERCISE_BIOMECHANICS } from '../../data/exerciseBiomechanics.js';
+import { tr } from '../../i18n/tr.js';
 
 /**
  * Converte um treino gerado pela IA no formato nativo do AB Fitness
@@ -24,8 +25,8 @@ export function toAppWorkout(treinoIA) {
 
   const now = new Date().toISOString();
   const uniqueId = `coach_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  const title = String(treinoIA.nome || 'Treino Personalizado AB Coach').trim();
-  const focus = String(treinoIA.foco || 'Hipertrofia & Biomecânica').trim();
+  const title = String(treinoIA.nome || tr('system:coachPlan.title')).trim();
+  const focus = String(treinoIA.foco || tr('system:coachPlan.focus')).trim();
   const duracaoMin = Number(treinoIA.duracao_min) || 45;
 
   const exercises = rawExercicios.map((ex, idx) => {
@@ -40,14 +41,14 @@ export function toAppWorkout(treinoIA) {
 
     // Monta notas técnicas combinando cadência, dica da IA e benefício biomecânico
     const notesParts = [];
-    if (ex.cadencia) notesParts.push(`Cadência: ${ex.cadencia}`);
-    if (ex.dica) notesParts.push(`Dica: ${ex.dica}`);
+    if (ex.cadencia) notesParts.push(tr('system:coachPlan.tempo', { a: ex.cadencia }));
+    if (ex.dica) notesParts.push(tr('system:coachPlan.tip', { a: ex.dica }));
     if (bio.beneficio && notesParts.length === 0) notesParts.push(bio.beneficio);
     const notes = notesParts.join(' • ');
 
     const steps = (bio.passos && Array.isArray(bio.passos) && bio.passos.length > 0)
       ? bio.passos
-      : (ex.dica ? [ex.dica] : ['Execute com postura firme, escápulas travadas e cadência controlada.']);
+      : (ex.dica ? [ex.dica] : [tr('system:coachPlan.step')]);
 
     return {
       id: catalogItem.id || ex.id || `ex_${idx}_${Date.now()}`,
@@ -79,10 +80,10 @@ export function toAppWorkout(treinoIA) {
     intensity: 'Alta',
     badge: 'AB Coach IA',
     color: 'from-sky-500 to-blue-600',
-    description: `Treino prescrito pelo AB Coach com foco em ${focus}.`,
+    description: tr('system:coachPlan.desc', { a: focus }),
     trainerNotes: treinoIA.observacoes
       ? String(treinoIA.observacoes).trim()
-      : 'Siga a cadência excêntrica recomendada e respeite o descanso entre séries para máxima resposta hipertrófica.',
+      : tr('system:coachPlan.notes'),
     isRestDay: false,
     createdAt: now,
     updatedAt: now,

@@ -38,7 +38,7 @@ export default function ProUpgradeSheet({ reason = 'default', plan = 'pro', prev
   const reduce = useReducedMotion();
   const [freeStatus, setFreeStatus] = useState('idle');
   const [error, setError] = useState('');
-  const title = isTrainerPlan ? 'Acompanha os teus atletas na AB Fitness' : proActive ? tr('pro:sheet.oTeuProEsta') : REASON_TITLES[reason] || REASON_TITLES.default;
+  const title = isTrainerPlan ? tr('system:trainer.paywall') : proActive ? tr('pro:sheet.oTeuProEsta') : REASON_TITLES[reason] || REASON_TITLES.default;
 
   useEffect(() => {
     if (!proActive) trackFunnel('paywall_view', { reason: isTrainerPlan ? 'trainer' : reason });

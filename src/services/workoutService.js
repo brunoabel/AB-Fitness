@@ -6,6 +6,7 @@ import {
 } from '../utils/storage';
 import { isPermanentSyncError } from '../utils/syncErrors.js';
 import { enqueueJob, flushQueue } from '../utils/syncQueue';
+import { tr } from '../i18n/tr.js';
 
 /**
  * Serviço Modular de Treinos e Banco de Dados (Supabase PostgreSQL & Fallback Local)
@@ -222,7 +223,7 @@ export async function recordWorkoutCompletion({
 
   const durationMinutes = Math.max(1, Math.round((durationSeconds || 0) / 60));
   const now = new Date();
-  const dateFormatted = now.toLocaleDateString('pt-PT', {
+  const dateFormatted = now.toLocaleDateString(tr('common:localeTag'), {
     day: '2-digit',
     month: 'short'
   });

@@ -82,7 +82,7 @@ export default function BodyFocusMap({ profile, set }) {
     else togglePriority(target);
   };
 
-  const chips = mode === 'pain' ? [{ id: 'none', label: 'Nenhuma' }, ...INJURIES] : PRIORITY_MUSCLES;
+  const chips = mode === 'pain' ? [{ id: 'none', label: tr('system:onboarding.none') }, ...INJURIES] : PRIORITY_MUSCLES;
   const isOn = (id) => (mode === 'pain' ? (id === 'none' ? injuries.length === 0 : injuries.includes(id)) : priority.includes(id));
 
   return (

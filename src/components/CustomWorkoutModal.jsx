@@ -7,19 +7,20 @@ import CustomExerciseRow from './custom-workout/CustomExerciseRow';
 import ExercisePickerOverlay from './custom-workout/ExercisePickerOverlay';
 import { sound, triggerHaptic } from '../utils/audio';
 import { tr } from '../i18n/tr.js';
+import { planText } from '../i18n/exerciseNames.js';
 
 const createTempExerciseId = () => `ex_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 
 export default function CustomWorkoutModal({ isOpen, workoutToEdit, onClose, onSave }) {
-  const [title, setTitle] = useState(() => workoutToEdit?.title || '');
+  const [title, setTitle] = useState(() => planText(workoutToEdit?.title) || '');
   const [level, setLevel] = useState(() => {
     if (workoutToEdit?.level === 'Intermediário') return 'Intermédio';
     return workoutToEdit?.level || 'Intermédio';
   });
-  const [focus, setFocus] = useState(() => workoutToEdit?.focus || tr('workout:custom.peitoTriceps'));
+  const [focus, setFocus] = useState(() => planText(workoutToEdit?.focus) || tr('workout:custom.peitoTriceps'));
   const [duration, setDuration] = useState(() => workoutToEdit?.duration || '45 min');
-  const [description, setDescription] = useState(() => workoutToEdit?.description || '');
-  const [trainerNotes, setTrainerNotes] = useState(() => workoutToEdit?.trainerNotes || '');
+  const [description, setDescription] = useState(() => planText(workoutToEdit?.description) || '');
+  const [trainerNotes, setTrainerNotes] = useState(() => planText(workoutToEdit?.trainerNotes) || '');
 
   const [exercises, setExercises] = useState(() => {
     if (workoutToEdit?.exercises && workoutToEdit.exercises.length > 0) {

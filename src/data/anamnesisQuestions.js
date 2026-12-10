@@ -4,8 +4,9 @@
  * O bloco de prontidão segue as 7 perguntas clássicas do PAR-Q (formulação própria, não a versão oficial):
  * um "sim" em qualquer uma recomenda liberação médica antes de aumentar a intensidade.
  */
+import { localized } from '../i18n/tr.js';
 
-export const PARQ_QUESTIONS = [
+export const PARQ_QUESTIONS = localized('system:anamnesis', [
   { id: 'parq_coracao', text: 'Algum médico já disse que tem um problema de coração e que só deve fazer atividade física com recomendação médica?' },
   { id: 'parq_dor_esforco', text: 'Sente dor no peito quando faz atividade física?' },
   { id: 'parq_dor_repouso', text: 'No último mês, sentiu dor no peito sem estar a fazer atividade física?' },
@@ -13,9 +14,9 @@ export const PARQ_QUESTIONS = [
   { id: 'parq_articular', text: 'Tem algum problema ósseo ou articular que possa piorar com atividade física?' },
   { id: 'parq_medicacao', text: 'Toma medicação para a pressão arterial ou para o coração?' },
   { id: 'parq_outra', text: 'Conhece alguma outra razão para não fazer atividade física?' }
-];
+], ['text']);
 
-export const HISTORY_QUESTIONS = [
+export const HISTORY_QUESTIONS = localized('system:anamnesis', [
   { id: 'objetivo', text: 'Qual é o principal objetivo com o treino?', type: 'text' },
   { id: 'lesoes', text: 'Lesões ou cirurgias (onde e quando)', type: 'text' },
   { id: 'condicoes', text: 'Condições de saúde (diabetes, hipertensão, asma, outras)', type: 'text' },
@@ -25,7 +26,7 @@ export const HISTORY_QUESTIONS = [
   { id: 'stress', text: 'Nível de stress no dia a dia (1 = baixo, 5 = alto)', type: 'scale', min: 1, max: 5 },
   { id: 'fumador', text: 'É fumador?', type: 'yesno' },
   { id: 'observacoes', text: 'Mais alguma coisa que o treinador deva saber?', type: 'text' }
-];
+], ['text']);
 
 export const MAX_TEXT_ANSWER = 500;
 export const MAX_EXTRA_QUESTIONS = 10;

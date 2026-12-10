@@ -5,7 +5,7 @@
  */
 import { localDateKey } from './dateKey.js';
 import { weekKeyOf } from './streakShield.js';
-import { localizedMap } from '../i18n/tr.js';
+import { tr, localizedMap } from '../i18n/tr.js';
 
 export const WEEK_RESCHEDULE_KEY = 'ab_week_reschedule_v1';
 // Índice = Date.getDay(); o texto segue o idioma da app (common:weekdays)
@@ -97,7 +97,7 @@ export function applyWeekReschedule(schedule = [], moves = []) {
     }
     const outgoing = moves.find((m) => m.fromDayId === day.dayId);
     if (outgoing) {
-      return { ...day, isRestDay: true, exercises: [], movedToDayId: outgoing.toDayId, title: 'Treino movido', focus: `Passou para ${WEEKDAY_NAMES[outgoing.toDayId]}` };
+      return { ...day, isRestDay: true, exercises: [], movedToDayId: outgoing.toDayId, title: tr('system:week.moved'), focus: tr('system:week.movedTo', { a: WEEKDAY_NAMES[outgoing.toDayId] }) };
     }
     return day;
   });

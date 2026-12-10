@@ -3,6 +3,7 @@
  * Fonte única para generateMesocyclePlan (planFromProfile.js) e para o treino ativo.
  */
 import { reduceToEquipment } from './loadRounding.js';
+import { tr } from '../i18n/tr.js';
 
 export const MESO_WEEK_KEY = 'ab_fitness_meso_week_v1';
 export const MESO_TOTAL_WEEKS = 5;
@@ -62,7 +63,7 @@ export function addBonusSets(sets, n) {
 }
 
 const reserveText = (rir) =>
-  rir <= 0 ? 'leva as séries de trabalho até perto da falha técnica' : `termina cada série com ${rir} ${rir === 1 ? 'repetição' : 'repetições'} em reserva`;
+  rir <= 0 ? tr('system:meso.nearFailure') : tr(rir === 1 ? 'system:meso.reserve1' : 'system:meso.reserve', { a: rir });
 
 /** Sugestão de progressão ajustada à semana: no deload substitui por -10% de carga; nas outras junta o alvo de esforço. */
 export function applyMesoWeekToHint(hint, params, prevWeight = null, loadStep = hint?.loadStep) {
@@ -75,12 +76,12 @@ export function applyMesoWeekToHint(hint, params, prevWeight = null, loadStep = 
       type: 'MESO_DELOAD',
       suggestedWeight: base > 0 ? reduceToEquipment(base, params.loadMultiplier, loadStep) : base,
       badge: 'DELOAD -10%',
-      rationale: `Semana ${params.weekNumber} do mesociclo é de deload: menos séries e carga a 90% para recuperar antes do próximo ciclo.`
+      rationale: tr('system:meso.deloadWhy', { a: params.weekNumber })
     };
   }
   return {
     ...hint,
-    rationale: `${hint.rationale} Semana ${params.weekNumber} do mesociclo: ${reserveText(params.targetRir)}.`
+    rationale: tr('system:meso.weekWhy', { a: hint.rationale, b: params.weekNumber, c: reserveText(params.targetRir) })
   };
 }
 
@@ -94,8 +95,8 @@ export function applyTodayAdjustmentToHint(hint, exercise, loadStep = hint?.load
     ...hint,
     type: 'TODAY_ADJUSTED',
     suggestedWeight: base > 0 ? reduceToEquipment(base, factor, loadStep) : base,
-    badge: `HOJE -${pct}%`,
-    rationale: `Hoje, ajustado: menos ${pct}% de carga${exercise.adjustment?.reason ? ` (${exercise.adjustment.reason})` : ''}.`
+    badge: tr('system:meso.todayBadge', { a: pct }),
+    rationale: tr('system:meso.todayWhy', { a: pct, b: exercise.adjustment?.reason ? ` (${exercise.adjustment.reason})` : '' })
   };
 }
 
@@ -103,6 +104,6 @@ export function applyTodayAdjustmentToHint(hint, exercise, loadStep = hint?.load
 export function mesoWeekLabel(params) {
   if (!params) return '';
   return params.isDeload
-    ? `Semana ${params.weekNumber} · Deload: -40% séries e -10% carga`
-    : `Semana ${params.weekNumber} de ${params.totalWeeks} · ${reserveText(params.targetRir)}`;
+    ? tr('system:meso.labelDeload', { a: params.weekNumber })
+    : tr('system:meso.label', { a: params.weekNumber, b: params.totalWeeks, c: reserveText(params.targetRir) });
 }

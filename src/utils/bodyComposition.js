@@ -10,8 +10,10 @@
  * Conversão em % de gordura: Siri (1961), %G = 495 / D - 450.
  * Protocolo "manual": % de gordura vindo de bioimpedância ou de outro método.
  */
+import { localizedMap, tr } from '../i18n/tr.js';
 
-export const SKINFOLD_SITES = {
+
+export const SKINFOLD_SITES = localizedMap('system:skinfold', {
   peitoral: 'Peitoral',
   axilar_media: 'Axilar média',
   triceps: 'Tríceps',
@@ -20,9 +22,9 @@ export const SKINFOLD_SITES = {
   suprailiaca: 'Suprailíaca',
   coxa: 'Coxa',
   panturrilha: 'Panturrilha medial'
-};
+});
 
-export const CIRCUMFERENCE_SITES = {
+export const CIRCUMFERENCE_SITES = localizedMap('system:girth', {
   pescoco: 'Pescoço',
   ombros: 'Ombros',
   torax: 'Tórax',
@@ -37,13 +39,13 @@ export const CIRCUMFERENCE_SITES = {
   coxa_e: 'Coxa esquerda',
   panturrilha_d: 'Panturrilha direita',
   panturrilha_e: 'Panturrilha esquerda'
-};
+});
 
 const JP7_SITES = ['peitoral', 'axilar_media', 'triceps', 'subescapular', 'abdominal', 'suprailiaca', 'coxa'];
 
 export const PROTOCOLS = {
   pollock7: {
-    label: 'Pollock 7 dobras',
+    label: tr('system:body.pollock7'),
     needsAge: true,
     sites: { male: JP7_SITES, female: JP7_SITES },
     density: (sum, age, sex) =>
@@ -52,7 +54,7 @@ export const PROTOCOLS = {
         : 1.097 - 0.00046971 * sum + 0.00000056 * sum ** 2 - 0.00012828 * age
   },
   pollock3: {
-    label: 'Pollock 3 dobras',
+    label: tr('system:body.pollock3'),
     needsAge: true,
     sites: { male: ['peitoral', 'abdominal', 'coxa'], female: ['triceps', 'suprailiaca', 'coxa'] },
     density: (sum, age, sex) =>
@@ -61,20 +63,20 @@ export const PROTOCOLS = {
         : 1.0994921 - 0.0009929 * sum + 0.0000023 * sum ** 2 - 0.0001392 * age
   },
   guedes3: {
-    label: 'Guedes 3 dobras',
+    label: tr('system:body.guedes'),
     needsAge: false,
     sites: { male: ['triceps', 'suprailiaca', 'abdominal'], female: ['coxa', 'suprailiaca', 'subescapular'] },
     density: (sum, _age, sex) =>
       sex === 'male' ? 1.17136 - 0.06706 * Math.log10(sum) : 1.1665 - 0.0706 * Math.log10(sum)
   },
   petroski4: {
-    label: 'Petroski 4 dobras (homens)',
+    label: tr('system:body.petroski'),
     needsAge: true,
     sites: { male: ['subescapular', 'triceps', 'suprailiaca', 'panturrilha'] },
     density: (sum, age) => 1.10726863 - 0.00081201 * sum + 0.00000212 * sum ** 2 - 0.00041761 * age
   },
   manual: {
-    label: '% de gordura manual (bioimpedância ou outro)',
+    label: tr('system:body.manual'),
     needsAge: false,
     sites: { male: [], female: [] },
     density: null

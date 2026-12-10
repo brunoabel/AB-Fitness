@@ -4,13 +4,14 @@
  * com e sem cada etiqueta. Correlação, não causa: o texto diz "nos dias com", nunca "por causa de".
  */
 import { localDateKey } from './dateKey.js';
+import { tr } from '../i18n/tr.js';
 
 export const HABIT_KEY = 'ab_habit_journal_v1';
 export const HABIT_TAGS = [
-  { id: 'alcohol', label: 'Álcool' },
-  { id: 'stress', label: 'Stress' },
-  { id: 'short_sleep', label: 'Sono curto' },
-  { id: 'travel', label: 'Viagem' }
+  { id: 'alcohol', label: tr('system:habits.alcohol') },
+  { id: 'stress', label: tr('system:habits.stress') },
+  { id: 'short_sleep', label: tr('system:habits.sleep') },
+  { id: 'travel', label: tr('system:habits.travel') }
 ];
 const MAX_DAYS = 120;
 
@@ -76,6 +77,6 @@ export function habitInsightLine(impact) {
   if (!impact) return '';
   const label = impact.label.toLowerCase();
   return impact.delta < 0
-    ? `Nos dias com ${label}, a tua prontidão fica ${Math.abs(impact.delta)} pontos abaixo.`
-    : `Nos dias com ${label}, a tua prontidão fica ${impact.delta} pontos acima.`;
+    ? tr('system:habits.below', { a: label, b: Math.abs(impact.delta) })
+    : tr('system:habits.above', { a: label, b: impact.delta });
 }

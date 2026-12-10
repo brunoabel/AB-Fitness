@@ -26,7 +26,7 @@ import { useAuth } from '../context';
 import { useProPaywall } from '../hooks/useProPaywall';
 import { freeLimitState } from '../utils/proFeatures';
 import { trackFunnel } from '../services/funnelEvents';
-import { exerciseName } from '../i18n/exerciseNames.js';
+import { exerciseName, planText } from '../i18n/exerciseNames.js';
 import { tr } from '../i18n/tr.js';
 
 const TEMPLATE_IDS = new Set(DEFAULT_CUSTOM_WORKOUTS.map((w) => w.id));
@@ -134,8 +134,8 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
     const matchesLevel = selectedLevel === 'Todos' || normLevel === selectedLevel;
     const term = searchQuery.toLowerCase().trim();
     const matchesSearch = !term ||
-      (w.title && w.title.toLowerCase().includes(term)) ||
-      (w.focus && w.focus.toLowerCase().includes(term)) ||
+      (w.title && (w.title.toLowerCase().includes(term) || planText(w.title).toLowerCase().includes(term))) ||
+      (w.focus && (w.focus.toLowerCase().includes(term) || planText(w.focus).toLowerCase().includes(term))) ||
       (w.trainerNotes && w.trainerNotes.toLowerCase().includes(term)) ||
       (Array.isArray(w.exercises) && w.exercises.some((ex) => ex?.name && (ex.name.toLowerCase().includes(term) || exerciseName(ex.name).toLowerCase().includes(term))));
 
@@ -284,17 +284,17 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0 space-y-1">
                     <span className="text-[11px] font-medium text-zinc-400 tabular-nums block">
-                      {tr('workout:customHub.exercicios', { level: workout.level, duration: workout.duration, value: workout.exercises?.length || 0 })}
+                      {tr('workout:customHub.exercicios', { level: planText(workout.level), duration: workout.duration, value: workout.exercises?.length || 0 })}
                     </span>
                     <h2 className="font-heading text-lg sm:text-xl font-bold text-white tracking-tight leading-snug">
-                      {workout.title}
+                      {planText(workout.title)}
                     </h2>
                     {workout.focus && (
-                      <p className="text-xs text-zinc-400">{workout.focus}</p>
+                      <p className="text-xs text-zinc-400">{planText(workout.focus)}</p>
                     )}
                     {workout.trainerNotes && (
                       <p className="text-xs text-zinc-400 pt-0.5 leading-relaxed">
-                        {workout.trainerNotes}
+                        {planText(workout.trainerNotes)}
                       </p>
                     )}
                   </div>
@@ -337,7 +337,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                       setOpenMenuId((prev) => (prev === workout.id ? null : workout.id));
                     }}
                     className="min-h-[44px] min-w-[44px] rounded-full text-zinc-400 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer flex items-center justify-center"
-                    aria-label={tr('workout:customHub.maisOpcoesPara', { title: workout.title })}
+                    aria-label={tr('workout:customHub.maisOpcoesPara', { title: planText(workout.title) })}
                     aria-expanded={openMenuId === workout.id}
                     title={tr('workout:customHub.maisOpcoes')}
                   >
@@ -399,7 +399,7 @@ export default function CustomWorkoutsHub({ onStartWorkout, onViewExercise }) {
                         </div>
 
                         <span className="text-xs font-display font-semibold text-zinc-400 tabular-nums shrink-0">
-                          {ex.defaultSets}×{ex.suggestedReps}
+                          {ex.defaultSets}×{planText(ex.suggestedReps)}
                         </span>
                       </li>
                     ))}

@@ -1,5 +1,6 @@
 import { localDateKey, toLocalDateKey } from './dateKey.js';
 import { footballSessionDates } from './football.js';
+import { tr } from '../i18n/tr.js';
 
 export const STREAK_REMINDERS_PREF_KEY = 'ab_streak_reminders_v1';
 export const STREAK_NOTIFICATION_IDS = [3001, 3002];
@@ -96,7 +97,7 @@ export function buildStreakNotificationsPlan({
   if (!isPlannedTrainingDay(schedule, now)) return [];
   if (hasTrainedToday({ completedDays, runsHistory, footballDates, now })) return [];
 
-  const dayWord = safeStreak === 1 ? '1 dia' : `${safeStreak} dias`;
+  const dayWord = safeStreak === 1 ? tr('system:streak.day') : tr('system:streak.days', { a: safeStreak });
   const nowMs = now.getTime();
 
   const slots = shieldAvailable
@@ -105,15 +106,15 @@ export function buildStreakNotificationsPlan({
           id: 3001,
           hour: 19,
           minute: 0,
-          title: 'Dia de treino planeado',
-          body: `Ainda não treinaste hoje. Tens escudo semanal para a sequência de ${dayWord}, mas um treino hoje poupa o escudo.`
+          title: tr('system:streak.plannedTitle'),
+          body: tr('system:streak.plannedBody', { a: dayWord })
         },
         {
           id: 3002,
           hour: 21,
           minute: 30,
-          title: 'Últimas horas para treinar hoje',
-          body: `Faltam 2h30 para o fim do dia. Se não conseguires treinar, o teu escudo protege a sequência de ${dayWord}.`
+          title: tr('system:streak.lastHoursTitle'),
+          body: tr('system:streak.lastHoursBody', { a: dayWord })
         }
       ]
     : [
@@ -121,15 +122,15 @@ export function buildStreakNotificationsPlan({
           id: 3001,
           hour: 19,
           minute: 0,
-          title: 'Protege a tua sequência',
-          body: `Ainda não treinaste hoje. A tua sequência de ${dayWord} acaba à meia-noite.`
+          title: tr('system:streak.protectTitle'),
+          body: tr('system:streak.protectBody', { a: dayWord })
         },
         {
           id: 3002,
           hour: 21,
           minute: 30,
-          title: 'Falta pouco para a meia-noite',
-          body: `Faltam 2h30 para perderes a sequência de ${dayWord}. Um treino curto chega.`
+          title: tr('system:streak.midnightTitle'),
+          body: tr('system:streak.midnightBody', { a: dayWord })
         }
       ];
 

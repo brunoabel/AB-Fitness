@@ -111,7 +111,7 @@ export default function ProExperience({ onClose, source = 'menu', initialScene =
 
   const cardProfile = {
     ...social,
-    full_name: social?.full_name || user?.user_metadata?.full_name || 'Atleta AB',
+    full_name: social?.full_name || user?.user_metadata?.full_name || tr('system:pass.athlete'),
     is_pro: true,
     cover_style: social?.cover_style || PRO_DEBUT_THEME
   };

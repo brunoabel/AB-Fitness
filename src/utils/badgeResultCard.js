@@ -17,10 +17,11 @@ import {
   shareImageBlob,
   shortDatePt
 } from './shareCardKit.js';
+import { tr } from '../i18n/tr.js';
 
 const TIER = {
-  gold: { label: 'Ouro', light: '#f3e3a8', dark: '#9c8545' },
-  silver: { label: 'Prata', light: '#f1f3f6', dark: '#8b939e' },
+  gold: { label: tr('system:share.gold'), light: '#f3e3a8', dark: '#9c8545' },
+  silver: { label: tr('system:share.silver'), light: '#f1f3f6', dark: '#8b939e' },
   bronze: { label: 'Bronze', light: '#e2cdbd', dark: '#7f6656' }
 };
 
@@ -109,8 +110,8 @@ export async function buildBadgeResultCard(badge, options = {}) {
 
   if (isStory) {
     drawMedal(ctx, cx, 760, 230, tier);
-    text(ctx, `Conquista ${TIER[tier].label.toLowerCase()}`, cx, 1100, { size: 36, weight: 600, color: MUTED, align: 'center' });
-    const titleLines = wrapText(ctx, badge?.title || 'Nova conquista', width - 180, 2, `700 84px ${FONT}`);
+    text(ctx, tr('system:share.badge', { a: TIER[tier].label.toLowerCase() }), cx, 1100, { size: 36, weight: 600, color: MUTED, align: 'center' });
+    const titleLines = wrapText(ctx, badge?.title || tr('system:share.newBadge'), width - 180, 2, `700 84px ${FONT}`);
     titleLines.forEach((line, i) => text(ctx, line, cx, 1210 + i * 100, { size: 84, weight: 700, align: 'center' }));
 
     const descTop = 1210 + titleLines.length * 100 + 30;
@@ -118,11 +119,11 @@ export async function buildBadgeResultCard(badge, options = {}) {
       text(ctx, line, cx, descTop + i * 56, { size: 40, weight: 500, color: MUTED, align: 'center' })
     );
 
-    text(ctx, `Desbloqueada a ${shortDatePt(new Date())}`, cx, height - 230, { size: 32, weight: 600, color: MUTED, align: 'center' });
+    text(ctx, tr('system:share.unlocked', { a: shortDatePt(new Date()) }), cx, height - 230, { size: 32, weight: 600, color: MUTED, align: 'center' });
   } else {
     drawMedal(ctx, cx, 420, 128, tier);
-    text(ctx, `Conquista ${TIER[tier].label.toLowerCase()}`, cx, 618, { size: 30, weight: 600, color: MUTED, align: 'center' });
-    const titleLines = wrapText(ctx, badge?.title || 'Nova conquista', width - 180, 2, `700 60px ${FONT}`);
+    text(ctx, tr('system:share.badge', { a: TIER[tier].label.toLowerCase() }), cx, 618, { size: 30, weight: 600, color: MUTED, align: 'center' });
+    const titleLines = wrapText(ctx, badge?.title || tr('system:share.newBadge'), width - 180, 2, `700 60px ${FONT}`);
     titleLines.forEach((line, i) => text(ctx, line, cx, 696 + i * 72, { size: 60, weight: 700, align: 'center' }));
 
     const descTop = 696 + titleLines.length * 72 + 16;
@@ -130,7 +131,7 @@ export async function buildBadgeResultCard(badge, options = {}) {
       text(ctx, line, cx, descTop + i * 44, { size: 32, weight: 500, color: MUTED, align: 'center' })
     );
 
-    text(ctx, `Desbloqueada a ${shortDatePt(new Date())}`, cx, height - 114, { size: 26, weight: 600, color: MUTED, align: 'center' });
+    text(ctx, tr('system:share.unlocked', { a: shortDatePt(new Date()) }), cx, height - 114, { size: 26, weight: 600, color: MUTED, align: 'center' });
   }
 
   drawFooter(ctx);

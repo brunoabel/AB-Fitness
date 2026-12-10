@@ -143,9 +143,9 @@ export function formatFitnessLabels(fitness) {
   const metricsLine = [
     Number.isFinite(weightVal) && weightVal > 0 ? `${weightVal} kg` : null,
     Number.isFinite(heightVal) && heightVal > 0 ? `${heightVal} cm` : null,
-    Number.isFinite(ageVal) && ageVal > 0 ? `${ageVal} anos` : null,
+    Number.isFinite(ageVal) && ageVal > 0 ? tr('system:trainer.age', { a: ageVal }) : null,
     locationLabel || null,
-    Number.isFinite(daysVal) && daysVal > 0 ? `${daysVal}x/sem` : null,
+    Number.isFinite(daysVal) && daysVal > 0 ? tr('system:trainer.perWeek', { a: daysVal }) : null,
     Number.isFinite(minsVal) && minsVal > 0 ? `${minsVal} min` : null
   ]
     .filter(Boolean)

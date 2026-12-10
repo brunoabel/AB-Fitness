@@ -59,7 +59,7 @@ export default function CelebrationModal({
   }, [proInvite]);
 
   const workoutSubtitle = (workout?.title && workout?.name && workout.title !== workout.name)
-    ? `${planText(workout.title)} · ${workout.name}`
+    ? `${planText(workout.title)} · ${planText(workout.name)}`
     : (planText(workout?.title || workout?.name) || tr('workout:celebration.sessaoRegistada'));
 
   const heroMetric = useMemo(() => {
@@ -82,20 +82,20 @@ export default function CelebrationModal({
         target: Math.max(0, Math.round(Number(totalVolumeKg))),
         unit: 'kg',
         formatPt: true,
-        sublabel: 'Volume levantado'
+        sublabel: tr('system:celebration.volume')
       };
     }
     return {
       target: Math.max(0, Math.round(Number(durationMinutes) || 0)),
       unit: 'min',
       formatPt: false,
-      sublabel: 'Tempo total'
+      sublabel: tr('system:celebration.time')
     };
   }, [hasPRs, newPRs, isSimpleMode, totalVolumeKg, durationMinutes]);
 
   const cardParams = {
     workoutName: (workout?.title && workout?.name && workout.title !== workout.name)
-      ? `${planText(workout.title)} • ${workout.name}`
+      ? `${planText(workout.title)} • ${planText(workout.name)}`
       : planText(workout?.title || workout?.name),
     durationMinutes,
     totalSetsCompleted,
@@ -136,7 +136,7 @@ export default function CelebrationModal({
     if (heroCounterRef.current) {
       if (reduce) {
         heroCounterRef.current.textContent = heroMetric.formatPt
-          ? heroMetric.target.toLocaleString('pt-PT')
+          ? heroMetric.target.toLocaleString(tr('common:localeTag'))
           : String(heroMetric.target);
       } else {
         counterControls = animate(0, heroMetric.target, {
@@ -147,7 +147,7 @@ export default function CelebrationModal({
             if (!heroCounterRef.current) return;
             const rounded = Math.round(v);
             heroCounterRef.current.textContent = heroMetric.formatPt
-              ? rounded.toLocaleString('pt-PT')
+              ? rounded.toLocaleString(tr('common:localeTag'))
               : String(rounded);
           }
         });
@@ -256,7 +256,7 @@ export default function CelebrationModal({
         >
           <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
             {hasPRs
-              ? (newPRs.length === 1 ? tr('workout:celebration.novoRecordePessoal') : `${newPRs.length} novos recordes`)
+              ? (newPRs.length === 1 ? tr('workout:celebration.novoRecordePessoal') : tr('system:celebration.records', { a: newPRs.length }))
               : tr('workout:celebration.treinoConcluido2')}
           </span>
           <h2 className="font-heading text-[18px] font-semibold text-white tracking-[-0.02em] truncate mt-1">
@@ -276,7 +276,7 @@ export default function CelebrationModal({
               className="font-display text-[52px] font-bold text-white tracking-[-0.04em] leading-none tabular-nums"
             >
               {reduce
-                ? (heroMetric.formatPt ? heroMetric.target.toLocaleString('pt-PT') : heroMetric.target)
+                ? (heroMetric.formatPt ? heroMetric.target.toLocaleString(tr('common:localeTag')) : heroMetric.target)
                 : 0}
             </span>
             <span className="text-[18px] font-medium text-zinc-400 ml-1.5">
@@ -309,7 +309,7 @@ export default function CelebrationModal({
           </div>
           <div className="px-2">
             <span className="font-display text-[20px] font-bold text-white tabular-nums tracking-[-0.025em] leading-none block">
-              {Number(totalVolumeKg || 0).toLocaleString('pt-PT')}
+              {Number(totalVolumeKg || 0).toLocaleString(tr('common:localeTag'))}
             </span>
             <span className="text-[11px] text-zinc-400 mt-1 block">{tr('workout:celebration.kg')}</span>
           </div>

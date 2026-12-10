@@ -248,7 +248,7 @@ export default function Header({
                     ? tr('home:header.comProUmDia')
                     : shield.availableThisWeek
                       ? tr('home:header.escudoDisponivelSeFalhares')
-                      : tr('home:header.escudoDestaSemanaUsado', { value: shield.lastUsed ? ` a ${new Date(`${shield.lastUsed}T12:00:00`).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' }).replace('.', '')}` : '' })}
+                      : tr('home:header.escudoDestaSemanaUsado', { value: shield.lastUsed ? ` a ${new Date(`${shield.lastUsed}T12:00:00`).toLocaleDateString(tr('common:localeTag'), { day: 'numeric', month: 'short' }).replace('.', '')}` : '' })}
                 </span>
               </p>
 

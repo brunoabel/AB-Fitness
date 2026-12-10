@@ -2,7 +2,7 @@ import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Check } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
-import { tr } from '../../i18n/tr.js';
+import { tr, decimalMark } from '../../i18n/tr.js';
 
 const keepFocus = (e) => {
   e.preventDefault();
@@ -28,7 +28,7 @@ export default function SetInputToolbar({
   const isWeight = field === 'weight';
   const isDuration = field === 'duration';
   const weightStep = Number(step) > 0 ? Number(step) : 2.5;
-  const stepLabel = String(weightStep).replace('.', ',');
+  const stepLabel = String(weightStep).replace('.', decimalMark());
 
   return (
     <motion.div

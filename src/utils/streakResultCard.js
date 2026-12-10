@@ -15,6 +15,7 @@ import {
   canvasToBlob,
   shareImageBlob
 } from './shareCardKit.js';
+import { tr } from '../i18n/tr.js';
 
 /** Chama desenhada em coordenadas normalizadas (-1..1), centrada em (cx, cy) com raio `r`. */
 function drawFlame(ctx, cx, cy, r) {
@@ -61,7 +62,7 @@ export async function buildStreakResultCard({ streakDays, title, aspectRatio = '
   drawHeader(ctx, logo);
 
   const cx = width / 2;
-  const daysUnit = days === 1 ? 'dia seguido' : 'dias seguidos';
+  const daysUnit = days === 1 ? tr('system:share.dayRow') : tr('system:share.daysRow');
 
   if (isStory) {
     drawFlame(ctx, cx, 520, 150);
@@ -71,7 +72,7 @@ export async function buildStreakResultCard({ streakDays, title, aspectRatio = '
       const lines = wrapText(ctx, title, width - 200, 2, `700 64px ${FONT}`);
       lines.forEach((line, i) => text(ctx, line, cx, 1330 + i * 80, { size: 64, weight: 700, align: 'center' }));
     }
-    text(ctx, 'Sem falhar um treino planeado.', cx, height - 230, { size: 34, weight: 600, color: MUTED, align: 'center' });
+    text(ctx, tr('system:share.noMiss'), cx, height - 230, { size: 34, weight: 600, color: MUTED, align: 'center' });
   } else {
     drawFlame(ctx, cx, 290, 95);
     text(ctx, String(days), cx, 635, { size: 255, weight: 800, align: 'center' });
@@ -80,7 +81,7 @@ export async function buildStreakResultCard({ streakDays, title, aspectRatio = '
       const lines = wrapText(ctx, title, width - 180, 1, `700 50px ${FONT}`);
       lines.forEach((line, i) => text(ctx, line, cx, 815 + i * 62, { size: 50, weight: 700, align: 'center' }));
     }
-    text(ctx, 'Sem falhar um treino planeado.', cx, 925, { size: 28, weight: 600, color: MUTED, align: 'center' });
+    text(ctx, tr('system:share.noMiss'), cx, 925, { size: 28, weight: 600, color: MUTED, align: 'center' });
   }
 
   drawFooter(ctx);
