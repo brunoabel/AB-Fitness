@@ -2,6 +2,18 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/auth/callback/wearable",
+      "has": [
+        {
+          "type": "query",
+          "key": "state",
+          "value": "ios-.*"
+        }
+      ],
+      "destination": "/api/whoop-token",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {
@@ -36,17 +48,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/auth/callback/wearable",
-      "has": [
-        {
-          "type": "query",
-          "key": "state",
-          "value": "ios-.*"
-        }
-      ],
-      "destination": "/api/whoop-token"
-    },
     {
       "source": "/((?!api/|assets/|\\.well-known/|favicon|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"

@@ -22,7 +22,7 @@ function isAllowedRedirectUri(uri) {
 const NATIVE_CALLBACK_URL = 'app.abfitness://wearable-callback';
 const WHOOP_API_BASE = 'https://api.prod.whoop.com/developer/v2';
 
-/** GET /auth/callback/wearable?state=ios-... (rewrite no vercel.json): fecha a folha segura e volta à app. */
+/** GET /auth/callback/wearable?state=ios-... (redirect no vercel.json): fecha a folha segura e volta à app. */
 function redirectToNativeApp(req, res) {
   const params = new URLSearchParams();
   for (const key of ['code', 'state', 'error']) {
