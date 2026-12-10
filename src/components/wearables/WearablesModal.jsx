@@ -29,12 +29,13 @@ import {
   getAppleHealthCoachConsent,
   setAppleHealthCoachConsent
 } from '../../services/wearables/appleHealthService';
-import { buildWhoopAuthUrl, getWhoopClientId } from '../../services/wearables/whoopService';
+import { buildWhoopAuthUrl, exchangeWhoopCodeForToken, getWhoopClientId, readWhoopNativeCallback } from '../../services/wearables/whoopService';
 import { buildStravaAuthUrl, getStravaClientId } from '../../services/wearables/stravaService';
 import { buildGarminAuthUrl, getGarminClientId } from '../../services/wearables/garminService';
 import { WhoopMark, StravaMark, GarminMark, AppleHealthMark } from './WearableLogos';
 
 import { publicOrigin, isNativeApp } from '../../platform/native.js';
+import { isAuthCanceled, nativeWebAuthUrl } from '../../platform/socialAuth.js';
 import { friendlyError } from '../ui/friendlyError';
 import { tr } from '../../i18n/tr.js';
 const SPRING = { type: 'spring', stiffness: 400, damping: 36 };
@@ -128,12 +129,45 @@ export default function WearablesModal({ isOpen, onClose }) {
     };
   }, [isOpen, onClose]);
 
+  // App iOS: login da WHOOP na folha segura do sistema; o site devolve o código à app (api/whoop-token.js)
+  const connectWhoopNative = async () => {
+    setSyncError('');
+    setNativeOauthNotice('');
+    setSyncingProvider('whoop');
+    try {
+      const redirectUri = `${publicOrigin()}/auth/callback/wearable`;
+      const url = buildWhoopAuthUrl(redirectUri, { native: true });
+      if (!url) return;
+      const expectedState = new URL(url).searchParams.get('state');
+      const callbackUrl = await nativeWebAuthUrl(url);
+      const code = readWhoopNativeCallback(callbackUrl, expectedState);
+      if (!code) return;
+      const tokens = await exchangeWhoopCodeForToken(code, redirectUri);
+      await connectWearable(userId, 'whoop', 'connected', {
+        accessToken: tokens.access_token,
+        refreshToken: tokens.refresh_token,
+        expiresAt: tokens.expires_in ? new Date(Date.now() + tokens.expires_in * 1000).toISOString() : null
+      });
+      await loadData();
+      window.dispatchEvent(new Event('storage'));
+    } catch (err) {
+      if (!isAuthCanceled(err)) setSyncError(tr('profile:wearables.naoFoiPossivelLigarWhoop'));
+    } finally {
+      sessionStorage.removeItem('whoop_oauth_state');
+      setSyncingProvider(null);
+    }
+  };
+
   const handleConnectOfficial = (provider) => {
     triggerHaptic(10);
-    // Na app iOS o login do fornecedor abre no Safari e o regresso não volta à app (o estado do OAuth fica na
+    if (provider === 'whoop' && isNativeApp()) {
+      connectWhoopNative();
+      return;
+    }
+    // Strava e Garmin: na app iOS o login do fornecedor abre no Safari e o regresso não volta à app (o estado do OAuth fica na
     // webview). A ligação é guardada na conta, por isso faz-se no site e aparece aqui.
     if (isNativeApp()) {
-      const names = { whoop: 'WHOOP', strava: 'Strava', garmin: 'Garmin' };
+      const names = { strava: 'Strava', garmin: 'Garmin' };
       setNativeOauthNotice(
         tr('profile:wearables.paraLigarEntraEm', { value: names[provider] || tr('system:ui.thisDevice') })
       );
@@ -559,7 +593,7 @@ export default function WearablesModal({ isOpen, onClose }) {
                       <button
                         type="button"
                         onClick={() => handleConnectOfficial('whoop')}
-                        disabled={!getWhoopClientId()}
+                        disabled={!getWhoopClientId() || syncingProvider === 'whoop'}
                         className="w-full min-h-[44px] px-4 rounded-full bg-primary text-app text-[13px] font-semibold hover:bg-primary-hover transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-default"
                         title={getWhoopClientId() ? undefined : tr('profile:wearables.requerClientIdWhoop')}
                       >

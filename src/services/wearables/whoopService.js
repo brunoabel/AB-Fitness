@@ -1,5 +1,5 @@
 /**
- * Serviço de Integração com a API Oficial da WHOOP (v1).
+ * Serviço de Integração com a API Oficial da WHOOP (v2).
  * Suporta OAuth 2.0 PKCE e modo Simulador de Atleta para demonstrações.
  */
 
@@ -9,7 +9,6 @@ import { buildWearableTokenHeaders } from './wearableAuthHeader.js';
 
 import { apiUrl } from '../../platform/native.js';
 const WHOOP_AUTH_URL = 'https://api.prod.whoop.com/oauth/oauth2/auth';
-const WHOOP_API_BASE = 'https://api.prod.whoop.com/developer/v1';
 
 const SCOPES = [
   'offline',
@@ -32,14 +31,16 @@ export function getWhoopClientId() {
 
 /**
  * Gera o link de autenticação OAuth 2.0 da Whoop.
+ * `native`: o prefixo "ios-" no state diz ao site (vercel.json) para devolver o retorno à app.
  */
-export function buildWhoopAuthUrl(redirectUri) {
+export function buildWhoopAuthUrl(redirectUri, { native = false } = {}) {
   const clientId = getWhoopClientId();
   if (!clientId) return null;
 
-  const state = typeof crypto !== 'undefined' && crypto.randomUUID
+  const random = typeof crypto !== 'undefined' && crypto.randomUUID
     ? crypto.randomUUID()
     : `${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+  const state = native ? `ios-${random}` : random;
   if (typeof window !== 'undefined') {
     sessionStorage.setItem('whoop_oauth_state', state);
   }
@@ -53,6 +54,19 @@ export function buildWhoopAuthUrl(redirectUri) {
   });
 
   return `${WHOOP_AUTH_URL}?${params.toString()}`;
+}
+
+/**
+ * Código de autorização do URL de retorno na app iOS. Devolve null se o utilizador recusou na WHOOP;
+ * lança se o state não for o do pedido.
+ */
+export function readWhoopNativeCallback(callbackUrl, expectedState) {
+  const params = new URL(callbackUrl).searchParams;
+  if (!expectedState || params.get('state') !== expectedState) throw new Error('Estado OAuth da WHOOP inválido');
+  if (params.get('error') === 'access_denied') return null;
+  const code = params.get('code');
+  if (!code) throw new Error('A WHOOP não devolveu o código de autorização');
+  return code;
 }
 
 /**
@@ -94,51 +108,48 @@ export async function refreshWhoopToken(_refreshToken) {
 }
 
 /**
- * Consulta a biometria mais recente da Whoop (Recuperação e Ciclos).
+ * Converte as respostas v2 da WHOOP (recuperação, ciclo e sono) na biometria da app (lógica pura).
+ */
+export function mapWhoopBiometrics({ recovery = null, cycle = null, sleep = null } = {}) {
+  const rec = recovery?.records?.[0]?.score;
+  const cyc = cycle?.records?.[0]?.score;
+  // As sestas vêm na mesma lista: interessa a última noite
+  const night = sleep?.records?.find((s) => !s.nap && s.score)?.score;
+  const stages = night?.stage_summary;
+  const asleepMs = stages
+    ? (stages.total_light_sleep_time_milli || 0) +
+      (stages.total_slow_wave_sleep_time_milli || 0) +
+      (stages.total_rem_sleep_time_milli || 0)
+    : null;
+
+  return {
+    is_stale: rec?.recovery_score == null,
+    recovery_score: rec?.recovery_score != null ? Math.round(rec.recovery_score) : null,
+    hrv_ms: rec?.hrv_rmssd_milli != null ? Number(rec.hrv_rmssd_milli.toFixed(1)) : null,
+    resting_hr_bpm: rec?.resting_heart_rate != null ? Math.round(rec.resting_heart_rate) : null,
+    sleep_score: night?.sleep_performance_percentage != null ? Math.round(night.sleep_performance_percentage) : null,
+    sleep_duration_seconds: asleepMs != null ? Math.round(asleepMs / 1000) : null,
+    day_strain: cyc?.strain != null ? Number(cyc.strain.toFixed(1)) : null,
+    calories_burned: cyc?.kilojoule != null ? Math.round(cyc.kilojoule * 0.239) : null,
+    raw_data: { recovery, cycle, sleep }
+  };
+}
+
+/**
+ * Consulta a biometria mais recente da Whoop. Passa pelo nosso servidor: a API da WHOOP não envia
+ * cabeçalhos CORS, por isso o browser e a webview bloqueiam a leitura direta.
  */
 export async function fetchLiveWhoopBiometrics(accessToken) {
   if (!accessToken) throw new Error('Token de acesso Whoop ausente');
 
-  const headers = { Authorization: `Bearer ${accessToken}` };
-
-  const [recoveryRes, cycleRes] = await Promise.all([
-    fetch(`${WHOOP_API_BASE}/recovery?limit=1`, { headers }).catch(() => null),
-    fetch(`${WHOOP_API_BASE}/cycle?limit=1`, { headers }).catch(() => null)
-  ]);
-
-  const recoveryData = recoveryRes && recoveryRes.ok ? await recoveryRes.json() : null;
-  const cycleData = cycleRes && cycleRes.ok ? await cycleRes.json() : null;
-
-  const rec = recoveryData?.records?.[0]?.score;
-  const cycle = cycleData?.records?.[0]?.score;
-
-  if (!rec && !cycle) {
-    return {
-      is_stale: true,
-      recovery_score: null,
-      hrv_ms: null,
-      resting_hr_bpm: null,
-      sleep_score: null,
-      sleep_duration_seconds: null,
-      day_strain: null,
-      calories_burned: null,
-      raw_data: { recovery: recoveryData, cycle: cycleData }
-    };
-  }
-
-  const recoveryScore = rec?.recovery_score != null ? Math.round(rec.recovery_score) : null;
-
-  return {
-    is_stale: recoveryScore == null,
-    recovery_score: recoveryScore,
-    hrv_ms: rec?.hrv_rmssd_milli != null ? Number(rec.hrv_rmssd_milli.toFixed(1)) : null,
-    resting_hr_bpm: rec?.resting_heart_rate != null ? Math.round(rec.resting_heart_rate) : null,
-    sleep_score: rec?.sleep_performance_percentage != null ? Math.round(rec.sleep_performance_percentage) : null,
-    sleep_duration_seconds: rec?.sleep_needed != null ? Math.round(rec.sleep_needed / 1000) : null,
-    day_strain: cycle?.strain != null ? Number(cycle.strain.toFixed(1)) : null,
-    calories_burned: cycle?.kilojoules != null ? Math.round(cycle.kilojoules * 0.239) : null,
-    raw_data: { recovery: recoveryData, cycle: cycleData }
-  };
+  const headers = await buildWearableTokenHeaders();
+  const res = await fetch(apiUrl('/api/whoop-token'), {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ action: 'biometrics', accessToken })
+  });
+  if (!res.ok) throw new Error(`Falha ao ler dados da WHOOP (${res.status})`);
+  return mapWhoopBiometrics(await res.json());
 }
 
 /**

@@ -472,6 +472,7 @@
     "fusaoMultiSensor": "Fusão Multi-Sensor",
     "paraLigarEntraEm": "Para ligar {{value}}, entra em www.abfitness.app com esta conta e liga-o em Wearables. A ligação aparece aqui automaticamente.",
     "naoFoiPossivelDesconectar": "Não foi possível desconectar este dispositivo. Tenta de novo.",
+    "naoFoiPossivelLigarWhoop": "Não foi possível ligar a WHOOP. Tenta de novo.",
     "naoFoiPossivelSincronizar": "Não foi possível sincronizar este dispositivo. Tenta de novo.",
     "autorizacaoDoAppleHealth": "Autorização do Apple Health recusada. Ativa em Definições > Saúde.",
     "naoFoiPossivelLer": "Não foi possível ler dados do Apple Health. Se recusaste alguma categoria, abre a app Saúde, toca em Perfil, depois em Aplicações, escolhe AB Fitness e ativa a leitura das métricas.",

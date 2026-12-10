@@ -230,6 +230,9 @@ self.addEventListener('fetch', (event) => {
   // de uma conta num aparelho partilhado. Offline, a app já usa o LocalStorage e a fila de sincronização.
   if (url.hostname.endsWith('.supabase.co') || url.hostname.endsWith('.supabase.in')) return;
 
+  // Retorno do OAuth (traz códigos no URL e, na app iOS, redireciona para a app): sempre direto à rede
+  if (url.origin === self.location.origin && url.pathname.startsWith('/auth/callback/')) return;
+
   // Vídeos: só os que foram pré-guardados (com CORS) saem do cache, com Range; os outros vão à rede
   if (request.destination === 'video' || request.headers.has('range') || url.pathname.endsWith('.mp4')) {
     if (isVideoSource(url) && cachedVideoUrls.has(url.href)) event.respondWith(serveCachedVideo(request));

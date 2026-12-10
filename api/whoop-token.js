@@ -1,6 +1,8 @@
 /**
  * Vercel Serverless Function: Troca segura do código OAuth pelo token de acesso da WHOOP.
  * Mantém o Client Secret protegido no lado do servidor.
+ * Também lê a biometria (a API da WHOOP não tem CORS) e devolve o retorno do OAuth à app iOS.
+ * Tudo na mesma função para não aumentar o número de funções na Vercel.
  */
 
 import { requireSupabaseUser } from './_auth.js';
@@ -17,9 +19,47 @@ function isAllowedRedirectUri(uri) {
   return typeof uri === 'string' && ALLOWED_REDIRECT_URI_PATTERNS.some((re) => re.test(uri));
 }
 
+const NATIVE_CALLBACK_URL = 'app.abfitness://wearable-callback';
+const WHOOP_API_BASE = 'https://api.prod.whoop.com/developer/v2';
+
+/** GET /auth/callback/wearable?state=ios-... (rewrite no vercel.json): fecha a folha segura e volta à app. */
+function redirectToNativeApp(req, res) {
+  const params = new URLSearchParams();
+  for (const key of ['code', 'state', 'error']) {
+    const value = req.query?.[key];
+    if (typeof value === 'string' && value.length <= 1024) params.set(key, value);
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Location', `${NATIVE_CALLBACK_URL}?${params.toString()}`);
+  return res.status(302).end();
+}
+
+async function sendBiometrics(accessToken, res) {
+  if (typeof accessToken !== 'string' || !accessToken.trim() || accessToken.length > 4096) {
+    return res.status(400).json({ error: 'Token de acesso inválido' });
+  }
+  const read = (path) =>
+    fetchWithTimeout(`${WHOOP_API_BASE}${path}`, { headers: { Authorization: `Bearer ${accessToken.trim()}` } })
+      .then(async (r) => ({ status: r.status, data: r.ok ? await r.json() : null }))
+      .catch(() => ({ status: 502, data: null }));
+  const [recovery, cycle, sleep] = await Promise.all([
+    read('/recovery?limit=1'),
+    read('/cycle?limit=1'),
+    read('/activity/sleep?limit=5')
+  ]);
+  if (!recovery.data && !cycle.data && !sleep.data) {
+    console.error('Erro na API Whoop v2:', recovery.status, cycle.status, sleep.status);
+    return res.status(502).json({ error: 'Falha ao ler dados da WHOOP' });
+  }
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(200).json({ recovery: recovery.data, cycle: cycle.data, sleep: sleep.data });
+}
+
 export default async function handler(req, res) {
   // CORS preflight
   if (applyCors(req, res, 'POST, OPTIONS')) return;
+
+  if (req.method === 'GET' && String(req.query?.state || '').startsWith('ios-')) return redirectToNativeApp(req, res);
 
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Método não permitido' });
@@ -36,6 +76,8 @@ export default async function handler(req, res) {
   } catch {
     return res.status(400).json({ error: 'Corpo JSON inválido' });
   }
+  if (body.action === 'biometrics') return sendBiometrics(body.accessToken, res);
+
   const { code, refreshToken: clientRefreshFlag, refresh, grantType, redirectUri } = body;
 
   const isRefresh = refresh === true || grantType === 'refresh_token' || (typeof clientRefreshFlag === 'string' && clientRefreshFlag.trim().length > 0);

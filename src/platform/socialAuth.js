@@ -52,8 +52,13 @@ export async function appleAuthorizationCode() {
   return res?.authorizationCode || '';
 }
 
+/** Abre um URL de OAuth na folha segura do iOS e devolve o URL de retorno tal como chegou. */
+export async function nativeWebAuthUrl(url) {
+  const res = await socialPlugin().startWebAuth({ url, callbackScheme: NATIVE_CALLBACK_SCHEME });
+  return res?.url || '';
+}
+
 /** Abre o URL do Supabase na folha segura do iOS e devolve o que vier no retorno. */
 export async function nativeWebAuth(url) {
-  const res = await socialPlugin().startWebAuth({ url, callbackScheme: NATIVE_CALLBACK_SCHEME });
-  return parseAuthCallback(res?.url || '');
+  return parseAuthCallback(await nativeWebAuthUrl(url));
 }
