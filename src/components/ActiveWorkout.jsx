@@ -616,7 +616,8 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
       exerciseCount: currentExercisesList.length,
       totalVolumeKg,
       exercisesData: cleanedExercisesData,
-      targetGroup: workout?.focus || 'Geral'
+      targetGroup: workout?.focus || 'Geral',
+      assignedProgramId: workout?.assignedProgramId || null
     };
     // Só apaga o rascunho depois de o histórico ficar gravado: se o aparelho estiver sem espaço,
     // o treino continua recuperável em "Retomar" em vez de se perder.

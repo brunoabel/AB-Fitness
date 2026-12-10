@@ -239,7 +239,6 @@
     "workouts": "{{a}} workouts"
   },
   "trainer": {
-    "sleep": "{{a}}h sleep",
     "yourPt": "your trainer",
     "age": "{{a}} years old",
     "perWeek": "{{a}}x/week",

@@ -16,11 +16,8 @@ import { AuthProvider, useAuth } from './context';
 import { fetchUserSchedule, saveCustomUserPlan, getLocalCustomPlan, flushWorkoutSyncQueue, flushPlanSyncQueue } from './services/workoutService';
 import {
   flushPostWorkoutCheckinQueue,
-  listMyAssignedPrograms,
-  getMyTrainer,
-  getLatestCoachReplyForAthlete,
-  mergeAssignedProgramsIntoSchedule,
-  canUseTrainerHub
+  assignedProgramToWorkout,
+  mergeAssignedProgramsIntoSchedule
 } from './services/trainerService';
 import { flushRunsSyncQueue } from './services/runningSyncService';
 import { flushWearableSyncQueue } from './services/wearables/wearableManager';
@@ -56,7 +53,8 @@ import {
   redeemVipPass,
 } from './services/vipPassService';
 import { 
-  getCompletedDays, 
+  getCompletedDays,
+  getWorkoutHistory,
   getRunsHistory as getRunsHistoryForShield,
   getSoundPreference, 
   saveSoundPreference,
@@ -70,7 +68,10 @@ import { WEEKLY_SCHEDULE } from './data/workouts';
 import { sound } from './utils/audio';
 import ABLogo from './components/ABLogo';
 import ErrorBoundary from './components/ui/ErrorBoundary';
-import AssignedProgramsCard from './components/trainer/AssignedProgramsCard';
+import MyTrainerRow from './components/trainer/MyTrainerRow';
+import { lastDoneByProgram, pickTrainerWorkoutForToday } from './components/trainer/athleteTrainer';
+import { useMyTrainer } from './hooks/useMyTrainer';
+import { localDateKey } from './utils/dateKey';
 import Sidebar from './components/Sidebar';
 import { connectWearable } from './services/wearables/wearableManager';
 import { exchangeWhoopCodeForToken } from './services/wearables/whoopService';
@@ -97,6 +98,7 @@ const lazyImports = {
   admin: () => import('./components/AdminDashboard'),
   trainerHub: () => import('./components/trainer/TrainerHubView'),
   linkTrainer: () => import('./components/trainer/LinkTrainerSheet'),
+  myTrainer: () => import('./components/trainer/MyTrainerSheet'),
   manual: () => import('./components/AthleteManualModal'),
   onboarding: () => import('./components/onboarding/OnboardingCoach'),
   social: () => import('./components/social/SocialHub'),
@@ -115,6 +117,7 @@ const AICoachModal = lazy(lazyImports.coach);
 const AdminDashboard = lazy(lazyImports.admin);
 const TrainerHubView = lazy(lazyImports.trainerHub);
 const LinkTrainerSheet = lazy(lazyImports.linkTrainer);
+const MyTrainerSheet = lazy(lazyImports.myTrainer);
 const PENDING_TRAINER_CODE_KEY = 'ab_fitness_pending_trainer_code_v1';
 const AthleteManualModal = lazy(lazyImports.manual);
 const OnboardingCoach = lazy(lazyImports.onboarding);
@@ -226,50 +229,22 @@ function AppContent() {
 
   const [schedule, setSchedule] = useState(() => getLocalCustomPlan() || WEEKLY_SCHEDULE);
   const accessToken = session?.user?.id === user?.id ? session?.access_token : null;
-  const [trainerSync, setTrainerSync] = useState({ userId: null, programs: [], trainer: null, latestReply: null });
+  const mine = useMyTrainer({ userId: isGuest ? null : user?.id, accessToken, linkKey: hasActiveTrainer });
+  const [myTrainerOpen, setMyTrainerOpen] = useState(false);
+  const [completedDays, setCompletedDays] = useState(() => getCompletedDays());
 
-  useEffect(() => {
-    const uid = user?.id;
-    if (!uid || isGuest || !accessToken || !canUseTrainerHub(uid)) return undefined;
-    let alive = true;
-    Promise.all([
-      listMyAssignedPrograms(uid).catch(() => ({ data: [] })),
-      getMyTrainer().catch(() => ({ data: null })),
-      getLatestCoachReplyForAthlete(uid).catch(() => ({ data: null }))
-    ]).then(([progsRes, trRes, replyRes]) => {
-      if (!alive) return;
-      setTrainerSync({
-        userId: uid,
-        programs: progsRes?.data || [],
-        trainer: trRes?.data || null,
-        latestReply: replyRes?.data || null
-      });
-    });
-    return () => {
-      alive = false;
-    };
-  }, [user?.id, isGuest, accessToken, hasActiveTrainer]);
-
-  const activeTrainerSync = useMemo(() => {
-    if (!user?.id || isGuest || trainerSync.userId !== user.id) {
-      return { programs: [], trainer: null, latestReply: null };
-    }
-    return trainerSync;
-  }, [user?.id, isGuest, trainerSync]);
-
-  const mergedTrainerPlan = useMemo(
-    () =>
-      mergeAssignedProgramsIntoSchedule(
-        schedule,
-        activeTrainerSync.programs,
-        activeTrainerSync.trainer?.full_name,
-        {
-          isBeginner: isBeginnerProfile(getLocalFitnessProfile()),
-          latestCoachReply: activeTrainerSync.latestReply
-        }
-      ),
-    [schedule, activeTrainerSync]
-  );
+  // Semana do atleta com os treinos do PT. Um treino sem dias marcados é o treino de hoje até ser feito uma vez.
+  const { programs: trainerPrograms, sessions: trainerSessions, trainer: myTrainer, reply: trainerReply } = mine;
+  const mergedSchedule = useMemo(() => {
+    const now = new Date();
+    const todayDone = completedDays.some((c) => c?.dayId === now.getDay() && c?.date === localDateKey(now));
+    const doneOn = lastDoneByProgram(getWorkoutHistory(), trainerSessions);
+    return mergeAssignedProgramsIntoSchedule(schedule, trainerPrograms, myTrainer?.full_name, {
+      isBeginner: isBeginnerProfile(getLocalFitnessProfile()),
+      latestCoachReply: trainerReply,
+      today: { dayId: now.getDay(), program: pickTrainerWorkoutForToday(trainerPrograms, { doneOn, todayDone, now }) }
+    }).schedule;
+  }, [schedule, trainerPrograms, trainerSessions, myTrainer, trainerReply, completedDays]);
 
   const [currentView, setCurrentView] = useState('dashboard'); // 'dashboard' | 'active-workout'
   // Link de atleta partilhado (?u=username ou ?add=username) persiste no browser e abre Amigos
@@ -361,8 +336,7 @@ function AppContent() {
   const [resumableDraft, setResumableDraft] = useState(() => getActiveDraft());
   const [runInProgress, setRunInProgress] = useState(false);
   const [activeWorkout, setActiveWorkout] = useState(() => resolveDraftWorkout(getActiveDraft(), getLocalCustomPlan() || WEEKLY_SCHEDULE));
-  const resumableWorkout = resumableDraft ? resolveDraftWorkout(resumableDraft, mergedTrainerPlan.schedule) : null;
-  const [completedDays, setCompletedDays] = useState(() => getCompletedDays());
+  const resumableWorkout = resumableDraft ? resolveDraftWorkout(resumableDraft, mergedSchedule) : null;
   // Escudo de sequência (PRO): protege a falha recente desta semana; o Header recalcula com o dia protegido
   // Dias já tentados nesta sessão: se o aparelho não conseguir gravar o escudo (sem espaço), o efeito voltava a
   // planeá-lo, a re-renderizar e a enviar para o servidor em ciclo.
@@ -1049,13 +1023,7 @@ function AppContent() {
               )}
 
               {activeTab === 'dashboard' && user && !isGuest && (
-                <AssignedProgramsCard
-                  onStartWorkout={handleStartWorkout}
-                  programs={mergedTrainerPlan.unscheduledPrograms}
-                  trainer={activeTrainerSync.trainer}
-                  latestCoachReply={activeTrainerSync.latestReply}
-                  externalData
-                />
+                <MyTrainerRow mine={mine} onOpen={() => setMyTrainerOpen(true)} />
               )}
 
               {activeTab === 'dashboard' && <TrainModeSwitch mode={trainMode} onChange={setTrainMode} />}
@@ -1066,7 +1034,9 @@ function AppContent() {
                   onStartWorkout={handleStartWorkout}
                   onViewExercise={(ex) => setSelectedExerciseForModal(ex)}
                   onApplyPlan={handleOnboardingComplete}
-                  schedule={mergedTrainerPlan.schedule}
+                  schedule={mergedSchedule}
+                  basePlan={schedule}
+                  hasTrainer={Boolean(mine.trainer)}
                 />
               )}
 
@@ -1134,10 +1104,39 @@ function AppContent() {
           )}
         </AnimatePresence>
 
+        <AnimatePresence>
+          {myTrainerOpen && mine.trainer && (
+            <Suspense key="my-trainer" fallback={null}>
+              <MyTrainerSheet
+                userId={user?.id}
+                mine={mine}
+                onClose={() => setMyTrainerOpen(false)}
+                onStartProgram={(program) => {
+                  setMyTrainerOpen(false);
+                  // O treino que já é o de hoje arranca a partir do dia, para o dia ficar feito
+                  handleStartWorkout(
+                    mergedSchedule.find((d) => d.dayId === new Date().getDay() && d.assignedProgramId === program.id) ||
+                      assignedProgramToWorkout(program, mine.trainer?.full_name, { isBeginner: isBeginnerProfile(getLocalFitnessProfile()), latestCoachReply: mine.reply })
+                  );
+                }}
+                onUseOtherCode={() => {
+                  setMyTrainerOpen(false);
+                  setShowLinkTrainer(true);
+                }}
+                onUnlinked={() => {
+                  setMyTrainerOpen(false);
+                  mine.reload();
+                  refreshProfile();
+                }}
+              />
+            </Suspense>
+          )}
+        </AnimatePresence>
+
         {/* Folha de vínculo ao PT a partir de um link de convite (?trainer=CODE) */}
         {showLinkTrainer && !isTrainer && (
           <Suspense fallback={null}>
-            <LinkTrainerSheet initialCode={trainerCodeFromUrl} onClose={() => setShowLinkTrainer(false)} onLinked={refreshProfile} />
+            <LinkTrainerSheet initialCode={trainerCodeFromUrl} onClose={() => setShowLinkTrainer(false)} onLinked={() => { refreshProfile(); mine.reload(); }} />
           </Suspense>
         )}
 
@@ -1208,6 +1207,9 @@ function AppContent() {
               setCurrentView('trainer-hub');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            trainerName={mine.trainer ? mine.trainer.full_name || tr('home:myTrainer.oTeuTreinador') : ''}
+            onOpenMyTrainer={() => setMyTrainerOpen(true)}
+            onTrainerLinked={mine.reload}
             soundEnabled={soundEnabled}
             onToggleSound={handleToggleSound}
             completedDays={completedDays}

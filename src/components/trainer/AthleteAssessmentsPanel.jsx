@@ -424,7 +424,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                   {anamnesisNeedsClearance ? (
                     <span className="inline-flex items-center gap-1 text-rose-300 font-semibold">
                       <ShieldAlert className="w-3.5 h-3.5" strokeWidth={1.9} />
-                      <span>{tr('trainer:assessments.requerAtencaoMedicaPar', { length: parqPositive.length })}</span>
+                      <span>{tr('trainer:assessments.requerAtencaoMedicaPar', { count: parqPositive.length })}</span>
                     </span>
                   ) : (
                     <span className="text-emerald-400 font-medium">{tr('trainer:assessments.parQApto')}</span>

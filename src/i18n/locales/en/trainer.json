@@ -1,13 +1,13 @@
 {
   "anamnesis": {
-    "respondaATodasAs": "Answer every health question (yes or no).",
+    "respondaATodasAs": "Answer all the health questions (yes or no).",
     "anamnese": "Health questionnaire",
     "pedidaPor": "Requested by {{trainerName}}",
     "pedidaPeloSeuTreinador": "Requested by your trainer",
     "soOTreinadorVe": "{{value}} · only your trainer sees the answers",
     "fecharAnamnese": "Close questionnaire",
-    "prontidaoParaAtividadeFisica": "Physical activity readiness",
-    "respondeuSimAUma": "You answered \"yes\" to a health question: your trainer will see this and recommend a medical check before increasing intensity.",
+    "prontidaoParaAtividadeFisica": "Health",
+    "respondeuSimAUma": "You answered \"yes\" to a health question. Your trainer will see this and may ask for a medical check before raising the intensity.",
     "historicoERotina": "History and routine",
     "perguntasDoTreinador": "Trainer's questions",
     "aEnviar": "Sending...",
@@ -33,15 +33,14 @@
     "fecharFoto": "Close photo"
   },
   "assessments": {
-    "naoFoiPossivelCarregar": "Couldn't load the clinical records.",
+    "naoFoiPossivelCarregar": "Could not load the assessments.",
     "preenchePeloMenosO": "Fill in at least the weight, one measurement or a photo before saving.",
     "naoFoiPossivelGuardar": "Couldn't save the assessment.",
-    "anamneseClinica": "Clinical questionnaire",
+    "anamneseClinica": "Health questionnaire",
     "aCarregar": "Loading...",
     "preenchidaA": "Completed on {{date}}",
-    "requerAtencaoMedicaPar": "Needs medical attention ({{length}} PAR-Q)",
-    "parQApto": "PAR-Q cleared",
-    "aindaSemAnamnesePreenchida": "No questionnaire completed yet",
+    "parQApto": "No health alerts",
+    "aindaSemAnamnesePreenchida": "No answers yet",
     "pedidoEnviado": "Request sent",
     "pedirAtualizacao": "Request update",
     "pedirAnamnese": "Request questionnaire",
@@ -49,8 +48,8 @@
     "verRespostas": "See answers",
     "fecharPerguntasExtra": "Close extra questions",
     "perguntasExtra": "Extra questions ({{length}})",
-    "alertasDeProntidaoPar": "Readiness alerts (PAR-Q):",
-    "todasAs7Perguntas": "All 7 readiness questions (PAR-Q) answered No.",
+    "alertasDeProntidaoPar": "Answered yes to:",
+    "todasAs7Perguntas": "Answered no to all 7 health questions.",
     "removerPergunta": "Remove question {{q}}",
     "exQuantasRefeicoesFazes": "e.g. How many meals do you eat a day?",
     "adicionar": "Add",
@@ -80,7 +79,7 @@
     "perimetrosCm": "Circumferences (cm)",
     "fotosPrivadasDeEvolucao": "Private progress photos",
     "removerFoto": "Remove photo {{value}}",
-    "observacoesClinicas": "Clinical notes",
+    "observacoesClinicas": "Notes",
     "posturaSimetriaObjetivosPara": "Posture, symmetry, goals for the next cycle...",
     "aGuardarAvaliacao": "Saving assessment...",
     "guardarAvaliacao": "Save assessment",
@@ -98,7 +97,9 @@
     "eliminar": "Delete",
     "fotoDaAvaliacaoFisica": "Physical assessment photo",
     "fecharFoto": "Close photo",
-    "perguntasProprias": "Add up to {{max}} of your own questions to your athletes' questionnaire request."
+    "perguntasProprias": "Add up to {{max}} questions of your own to your athletes' questionnaire.",
+    "requerAtencaoMedicaPar_one": "Answered yes to {{count}} health question",
+    "requerAtencaoMedicaPar_other": "Answered yes to {{count}} health questions"
   },
   "billing": {
     "indicaUmValorMensal": "Enter a valid monthly amount.",
@@ -272,17 +273,17 @@
     "convitePersonalTrainerAb": "Personal Trainer invite · AB Fitness",
     "convidarAtleta": "Invite athlete",
     "fechar": "Close",
-    "partilhaEsteCodigoCom": "Share this code with your athlete. They can open the direct link or enter the code in \"Link Personal Trainer\" in the side menu.",
-    "codigoDeVinculo": "Link code",
+    "partilhaEsteCodigoCom": "Share this code with your athlete. They open the link or type the code in \"Connect to a personal trainer\", in the menu.",
+    "codigoDeVinculo": "Your code",
     "qrCodeDoConvite": "Trainer invite QR code",
-    "oAlunoApontaA": "Your client points the camera at it in the gym to link in seconds.",
+    "oAlunoApontaA": "The athlete points their camera and is connected to you.",
     "codigoCopiado": "Code copied",
     "copiarCodigo": "Copy code",
     "linkCopiado": "Link copied",
     "copiarLink": "Copy link",
     "enviarConvitePorWhatsapp": "Send invite on WhatsApp",
     "partilharConvite": "Share invite",
-    "usaOMeuCodigo": "Use my code {{code}} on AB Fitness to link to my coaching:",
+    "usaOMeuCodigo": "Use my code {{code}} on AB Fitness to train with me:",
     "falhaCodigo": "Your code could not be loaded."
   },
   "link": {
@@ -290,24 +291,24 @@
     "personalTrainer": "Personal trainer",
     "personalTrainer2": "Personal Trainer",
     "fechar": "Close",
-    "vinculado": "Linked{{value}}.",
+    "vinculado": "You are connected{{value}}.",
     "oTeuPtJa": "Your trainer can now follow your progress and prescribe workouts.",
     "oPeriodoDeTeste": "The PRO trial has already been used on this account.",
     "t14DiasDeAb": "14 days of AB Fitness PRO activated",
     "acessoProAte": "PRO access until {{value}}.",
-    "ofertaDoVinculoCom": "Bonus for linking with your trainer: mesocycles, unlimited coach and advanced analytics.",
+    "ofertaDoVinculoCom": "Yours for training with a PT: mesocycles, unlimited coach and advanced analysis.",
     "concluir": "Done",
-    "vinculoTerminado": "Link ended",
-    "oTreinadorDeixouDe": "Your trainer no longer has access to your history and prescriptions.",
-    "vinculoAtivo": "Active link",
+    "vinculoTerminado": "You are no longer connected to the trainer",
+    "oTreinadorDeixouDe": "The trainer no longer sees your history and their workouts left your week.",
+    "vinculoAtivo": "Your trainer",
     "cancelar": "Cancel",
     "confirmar": "Confirm",
-    "desvincular": "Unlink",
-    "queresMudarDePersonal": "Want to switch Personal Trainer? Enter the new 6-digit code below.",
-    "pedeAoTeuPt": "Ask your trainer for the 6-digit code and enter it below.",
+    "desvincular": "Disconnect",
+    "queresMudarDePersonal": "To change trainers, type the new one's code.",
+    "pedeAoTeuPt": "Ask your trainer for the 6-character code.",
     "ab12cd": "AB12CD",
-    "aVincular": "Linking...",
-    "vincular": "Link"
+    "aVincular": "Connecting...",
+    "vincular": "Connect to trainer"
   },
   "pixCard": {
     "venceHoje": "Due today",
@@ -315,7 +316,6 @@
     "naoFoiPossivelGerar": "Couldn't generate the QR. Use copy and paste.",
     "naoFoiPossivelAvisar": "Couldn't notify right now. Try again.",
     "mensalidadeDe": "{{referenceMonth}} monthly fee",
-    "seuPt": "Your trainer",
     "c0PagamentoInformadoVai": "<c0/> Payment reported. {{trainerFirst}} will confirm receipt.",
     "aindaNaoCadastrouA": "{{trainerFirst}} hasn't added a Pix key yet.",
     "qrCodePix": "Pix QR Code",
@@ -362,12 +362,10 @@
   },
   "checkin": {
     "checkInParaO": "Check-in for your trainer",
-    "checkInDoTreinador": "Trainer check-in",
     "comoFoiASessao": "How was the session?",
-    "oTeuPtVe": "Your trainer sees this on their dashboard to adjust your next workout.",
-    "esforcoPercebido": "Perceived effort",
-    "rpe": " · RPE {{rpe}}",
-    "esforcoPercebidoDe1": "Perceived effort, from 1 to 10",
+    "oTeuPtVe": "Your trainer uses this to adjust the next workout.",
+    "esforcoPercebido": "Effort",
+    "esforcoPercebidoDe1": "Effort, from 1 to 10",
     "t1MuitoLeve": "1 · Very easy",
     "t10Maximo": "10 · Max",
     "sentisteDorOuDesconforto": "Did you feel any pain or discomfort?",
@@ -382,7 +380,8 @@
     "leveAModerado": "Easy to moderate",
     "noPonto": "Just right",
     "exigente": "Demanding",
-    "noLimite": "At the limit"
+    "noLimite": "At the limit",
+    "quantoTeCustou": "How hard was it?"
   },
   "builder": {
     "exercicio": "Exercise",
@@ -717,7 +716,7 @@
   "assessmentService": {
     "semSessao": "Not signed in",
     "fotoInvalida": "Invalid photo",
-    "respondaATodasAs": "Answer all health questions (yes or no)."
+    "respondaATodasAs": "Answer all the health questions before sending."
   },
   "credentialService": {
     "brasil": "Brazil",
@@ -815,7 +814,8 @@
     "tentarNovamente": "Try again",
     "falhaMensalidade": "Couldn't load the plan and habit targets.",
     "falhaPix": "Couldn't load the Pix details.",
-    "falhaFicha": "Couldn't load the fitness profile and injuries."
+    "falhaFicha": "Couldn't load the fitness profile and injuries.",
+    "aTentar": "Trying..."
   },
   "priority": {
     "hoje": "today",

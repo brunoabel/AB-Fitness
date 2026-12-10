@@ -25,6 +25,7 @@ import WeeklyReport from './WeeklyReport';
 import { computeStreak } from '../utils/streak';
 import { parseSessionTime } from '../utils/sessionTime';
 import { localDateKey as todayKeyOf } from '../utils/dateKey';
+import { weekKeyOf } from '../utils/streakShield';
 import { computeWeekSummary, nextWeekAdvice } from '../utils/weeklyReport';
 import { getPlanPause, resumePlan, currentReturnStep, protectedAreaToday } from '../utils/planPause';
 import { PLAN_PAUSE_EVENT } from './plan/PlanPauseSheet';
@@ -67,7 +68,9 @@ export default function WeeklyDashboard({
   onStartWorkout, 
   onViewExercise,
   onApplyPlan,
-  schedule = WEEKLY_SCHEDULE
+  schedule = WEEKLY_SCHEDULE,
+  basePlan = schedule,
+  hasTrainer = false
 }) {
   const hasVerifiedExerciseVideo = useHasExerciseVideo();
   const [currentJsDay] = useState(() => new Date().getDay());
@@ -202,13 +205,14 @@ export default function WeeklyDashboard({
         setVolumeNote(parts.length ? parts.join(' ') : null);
         const fresh = buildPlanFromProfile(fitnessProfile, planExtrasFromStorage());
         const sig = planSignature(fresh.plan);
-        setPlanUpdate(sig !== planSignature(schedule) && !isPlanUpdateDismissed(sig) ? { plan: fresh.plan, notes: fresh.notes, sig } : null);
+        // Compara com o plano da app: com treinos do PT na semana, a assinatura nunca batia certo
+        setPlanUpdate(sig !== planSignature(basePlan) && !isPlanUpdateDismissed(sig) ? { plan: fresh.plan, notes: fresh.notes, sig } : null);
       })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [schedule, profileVersion]);
+  }, [schedule, basePlan, profileVersion]);
 
   const applyPlanUpdate = () => {
     if (!planUpdate || !onApplyPlan) return;
@@ -372,7 +376,10 @@ export default function WeeklyDashboard({
     onStartWorkout(exercises === selectedWorkout.exercises ? selectedWorkout : { ...selectedWorkout, exercises });
   };
 
-  const isSelectedDayCompleted = completedDays.some((c) => (c?.dayId ?? c) === selectedDayId);
+  // Só conta esta semana: um treino de outra segunda-feira não dá esta por feita
+  const [weekKey] = useState(() => weekKeyOf(new Date()));
+  const isDayDone = (dayId) => completedDays.some((c) => c?.dayId === dayId && c.date && weekKeyOf(`${c.date}T12:00:00`) === weekKey);
+  const isSelectedDayCompleted = isDayDone(selectedDayId);
 
   // Duração do cartão pelo mesmo modelo de tempo do motor (séries × (execução + descanso)), não o texto fixo do modelo
   const [estimatedMinutes, setEstimatedMinutes] = useState(null);
@@ -459,6 +466,12 @@ export default function WeeklyDashboard({
     : 0;
 
   const isToday = currentJsDay === selectedDayId;
+  const originLabel = selectedWorkout.isAssignedByTrainer
+    ? tr('home:myTrainer.doTeuTreinador')
+    : hasTrainer
+      ? tr('home:myTrainer.planoDaApp')
+      : planText(selectedWorkout.badge) || tr('home:weekly.musculacao');
+  const focusText = selectedWorkout.isAssignedByTrainer ? selectedWorkout.coachNotes : planText(selectedWorkout.focus || selectedWorkout.description);
 
   return (
     <div data-boot-stagger className="max-w-5xl xl:max-w-6xl 2xl:max-w-[1360px] mx-auto px-4 sm:px-6 pt-5 pb-14 space-y-8">
@@ -468,7 +481,7 @@ export default function WeeklyDashboard({
           {displaySchedule.map((day) => {
             const isDayToday = day.dayId === currentJsDay;
             const isDaySelected = day.dayId === selectedDayId;
-            const isDone = completedDays.some((c) => (c?.dayId ?? c) === day.dayId);
+            const isDone = isDayDone(day.dayId);
 
             return (
               <button
@@ -588,7 +601,8 @@ export default function WeeklyDashboard({
           <div className="flex items-center justify-between gap-3 text-xs text-zinc-400 mb-3">
             <span className="flex items-center gap-2 min-w-0">
               <span className="font-medium text-zinc-300 truncate">
-                {isToday ? tr('home:weekly.treinoDeHoje') : planText(selectedWorkout.name)} · {planText(selectedWorkout.badge) || tr('home:weekly.musculacao')}
+                {/* Feito: o estado ocupa o lugar do dia, para a origem caber inteira */}
+                {isSelectedDayCompleted ? originLabel : `${isToday ? tr('home:weekly.treinoDeHoje') : planText(selectedWorkout.name)} · ${originLabel}`}
               </span>
               {isSelectedDayCompleted && (
                 <span className="inline-flex items-center gap-1 text-emerald-400 text-[11px] font-semibold shrink-0">
@@ -609,9 +623,7 @@ export default function WeeklyDashboard({
             {planText(selectedWorkout.title)}
           </h1>
 
-          <p className="text-sm text-zinc-400 font-normal mt-2 max-w-xl leading-relaxed">
-            {planText(selectedWorkout.focus || selectedWorkout.description)}
-          </p>
+          {focusText && <p className="text-sm text-zinc-400 font-normal mt-2 max-w-xl leading-relaxed line-clamp-3">{focusText}</p>}
 
           {!selectedWorkout.isRestDay ? (
             <div className="mt-6 space-y-5">

@@ -17,6 +17,9 @@ const describeEffort = (rpe) => {
   return tr('trainer:checkin.noLimite');
 };
 
+// Iniciantes escolhem em palavras; o PT recebe o valor equivalente na escala de 1 a 10
+const EFFORT_WORDS = [3, 5, 7, 8.5, 9.5];
+
 /** Check-in rápido (10s) de uma sessão prescrita pelo PT: esforço percebido, dor e nota opcional. */
 export default function PostWorkoutCheckin({ sessionId, onDone }) {
   const { user } = useAuth();
@@ -59,22 +62,42 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
         <div className="max-w-md mx-auto w-full px-5 pt-[calc(env(safe-area-inset-top,0px)+28px)] pb-6 space-y-7">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400 block">
-              {tr('trainer:checkin.checkInDoTreinador')}
-            </span>
-            <h1 className="font-heading text-[28px] font-bold tracking-[-0.03em] text-white mt-1.5">{tr('trainer:checkin.comoFoiASessao')}</h1>
+            <h1 className="font-heading text-[28px] font-bold tracking-[-0.03em] text-white">{tr('trainer:checkin.comoFoiASessao')}</h1>
             <p className="mt-1.5 text-[14px] text-zinc-400">
               {tr('trainer:checkin.oTeuPtVe')}
             </p>
           </div>
 
+          {isSimple ? (
+            <section>
+              <h2 id="pt-checkin-effort" className="font-heading text-section font-semibold text-white mb-3">{tr('trainer:checkin.quantoTeCustou')}</h2>
+              <div role="radiogroup" aria-labelledby="pt-checkin-effort" className="space-y-2">
+                {EFFORT_WORDS.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={rpe === value}
+                    onClick={() => {
+                      triggerHaptic(6);
+                      setRpe(value);
+                    }}
+                    className={`w-full min-h-[48px] px-4 rounded-xl border text-left text-body font-medium cursor-pointer transition-colors ${
+                      rpe === value ? 'bg-accent/70 text-white border-accent-hover' : 'bg-white/[0.04] border-white/[0.08] text-zinc-300'
+                    }`}
+                  >
+                    {describeEffort(value)}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : (
           <section>
             <div className="flex items-baseline justify-between mb-2">
               <div>
                 <h2 className="font-heading text-section font-semibold text-white">{tr('trainer:checkin.esforcoPercebido')}</h2>
                 <p className="text-[12px] text-zinc-400 mt-0.5">
                   {describeEffort(rpe)}
-                  {!isSimple ? tr('trainer:checkin.rpe', { rpe: rpe }) : ''}
                 </p>
               </div>
               <span className="font-display font-bold text-[28px] leading-none tabular-nums text-white">
@@ -88,14 +111,15 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
               step="0.5"
               value={rpe}
               onChange={(e) => setRpe(Number(e.target.value))}
-              className="w-full accent-white cursor-pointer"
+              className="w-full h-11 accent-white cursor-pointer"
               aria-label={tr('trainer:checkin.esforcoPercebidoDe1')}
             />
-            <div className="flex justify-between text-[11px] text-zinc-500 mt-1 tabular-nums">
+            <div className="flex justify-between text-[12px] text-zinc-400 mt-1 tabular-nums">
               <span>{tr('trainer:checkin.t1MuitoLeve')}</span>
               <span>{tr('trainer:checkin.t10Maximo')}</span>
             </div>
           </section>
+          )}
 
           <section>
             <h2 className="font-heading text-section font-semibold text-white mb-3">{tr('trainer:checkin.sentisteDorOuDesconforto')}</h2>
@@ -103,9 +127,10 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
               <button
                 type="button"
                 onClick={() => setPain(false)}
+                aria-pressed={!pain}
                 className={`flex-1 min-h-[48px] rounded-xl border text-[14px] font-semibold cursor-pointer transition-colors ${
                   !pain
-                    ? 'bg-white border-white text-black'
+                    ? 'bg-accent/70 text-white border-accent-hover'
                     : 'bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:bg-white/[0.07]'
                 }`}
               >
@@ -114,6 +139,7 @@ export default function PostWorkoutCheckin({ sessionId, onDone }) {
               <button
                 type="button"
                 onClick={() => setPain(true)}
+                aria-pressed={pain}
                 className={`flex-1 min-h-[48px] rounded-xl border text-[14px] font-semibold cursor-pointer transition-colors ${
                   pain
                     ? 'bg-rose-500/15 border-rose-400/50 text-rose-300'

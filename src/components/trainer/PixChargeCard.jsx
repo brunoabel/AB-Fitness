@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Trans } from 'react-i18next';
-import { Check, Copy, QrCode } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { reportChargePaid } from '../../services/trainerPixService';
 import { buildPixPayload, formatReferenceMonth } from '../../utils/pixBrCode';
 import { formatCurrencyCents } from './trainerBillingAndHabits';
+import { isOverdueCharge } from './athleteTrainer';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
 
@@ -27,9 +28,9 @@ function dueLabel(dueIso) {
 
 /**
  * Mensalidade do PT por Pix no ecrã do aluno. Só informa: o treino nunca depende do pagamento.
- * O aluno paga no app do banco (copia e cola ou QR) e avisa o PT com "Já paguei".
+ * `primary`: só a primeira cobrança da lista tem o botão branco. O aluno paga no app do banco (copia e cola ou QR) e avisa o PT com "Já paguei".
  */
-export default function PixChargeCard({ charge, onReported }) {
+export default function PixChargeCard({ charge, onReported, primary = true }) {
   const [showQr, setShowQr] = useState(false);
   const [qrUrl, setQrUrl] = useState('');
   const [copied, setCopied] = useState(false);
@@ -94,28 +95,25 @@ export default function PixChargeCard({ charge, onReported }) {
   };
 
   return (
-    <div className="px-4 py-3.5 rounded-3xl bg-gradient-to-b from-[#0E131D] via-[#080A0F] to-[#050608] border border-white/[0.08] border-t-white/[0.14] space-y-3">
-      <div className="flex items-start justify-between gap-3">
+    <div className="py-3 space-y-3">
+      <div>
         <div className="min-w-0">
-          <p className="text-micro uppercase tracking-wider text-zinc-400 truncate">
+          <p className="text-body text-white">
             {tr('trainer:pixCard.mensalidadeDe', { referenceMonth: formatReferenceMonth(String(charge.reference_month).slice(0, 10)) })}
           </p>
-          <p className="text-[22px] font-semibold text-white tabular-nums leading-tight mt-1">{amount}</p>
-          <p className="text-[12px] text-zinc-400 mt-0.5 tabular-nums">
-            {charge.trainer_name || tr('trainer:pixCard.seuPt')} · {dueLabel(charge.due_date)}
-          </p>
+          <p className="font-display text-[28px] font-bold text-white tabular-nums leading-tight mt-1">{amount}</p>
+          <p className={`text-[13px] mt-0.5 tabular-nums ${isOverdueCharge(charge) ? 'text-amber-300' : 'text-zinc-400'}`}>{dueLabel(charge.due_date)}</p>
         </div>
-        <QrCode className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" strokeWidth={1.75} />
       </div>
 
-      {error && <p className="text-[12px] text-rose-400" role="alert">{error}</p>}
+      {error && <p className="text-[14px] text-rose-400" role="alert">{error}</p>}
 
       {reported ? (
-        <p className="text-[12px] text-zinc-300 inline-flex items-center gap-1.5">
+        <p className="text-[14px] text-zinc-300 inline-flex items-center gap-1.5">
           <Trans i18nKey="trainer:pixCard.c0PagamentoInformadoVai" values={{ trainerFirst }} components={{ c0: <Check className="w-3.5 h-3.5 text-emerald-400" strokeWidth={2.25} /> }} />
         </p>
       ) : !payload ? (
-        <p className="text-[12px] text-zinc-400">{tr('trainer:pixCard.aindaNaoCadastrouA', { trainerFirst })}</p>
+        <p className="text-[14px] text-zinc-300">{tr('trainer:pixCard.aindaNaoCadastrouA', { trainerFirst })}</p>
       ) : (
         <>
           {showQr && (
@@ -137,7 +135,7 @@ export default function PixChargeCard({ charge, onReported }) {
             <button
               type="button"
               onClick={handleCopy}
-              className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className={`w-full min-h-[54px] px-4 rounded-full font-semibold text-body inline-flex items-center justify-center gap-2 cursor-pointer transition-colors ${primary ? 'bg-primary hover:bg-primary-hover text-app' : 'glass-btn text-white'}`}
             >
               {copied ? <Check className="w-4 h-4" strokeWidth={2.25} /> : <Copy className="w-4 h-4" strokeWidth={2} />}
               {copied ? tr('trainer:pixCard.codigoCopiado') : tr('trainer:pixCard.copiarCodigoPix')}
@@ -145,7 +143,7 @@ export default function PixChargeCard({ charge, onReported }) {
             <button
               type="button"
               onClick={() => { triggerHaptic(8); setShowQr((v) => !v); }}
-              className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer"
+              className="flex-1 min-h-[44px] px-3.5 rounded-full glass-btn text-white text-[14px] font-semibold cursor-pointer"
             >
               {showQr ? tr('trainer:pixCard.esconderQr') : tr('trainer:pixCard.verQr')}
             </button>
@@ -153,13 +151,13 @@ export default function PixChargeCard({ charge, onReported }) {
               type="button"
               onClick={handleReport}
               disabled={busy}
-              className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer disabled:opacity-50"
+              className="flex-1 min-h-[44px] px-3.5 rounded-full glass-btn text-white text-[14px] font-semibold cursor-pointer disabled:opacity-50"
             >
               {tr('trainer:pixCard.jaPaguei')}
             </button>
           </div>
           {copied && (
-            <p className="text-[11px] text-zinc-500">{tr('trainer:pixCard.abraOAppDo')}</p>
+            <p className="text-[13px] text-zinc-400">{tr('trainer:pixCard.abraOAppDo')}</p>
           )}
         </>
       )}

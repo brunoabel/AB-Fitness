@@ -571,6 +571,20 @@ export async function listMyAssignedPrograms(athleteId) {
   return { data: data || [], error: null };
 }
 
+/** Quando o atleta fez cada treino do PT: decide se um treino sem dia marcado ainda é o treino de hoje. */
+export async function listMyProgramSessions(athleteId) {
+  if (!canUseTrainerHub(athleteId)) return { data: [], error: null };
+  const { data, error } = await supabase
+    .from('workout_sessions')
+    .select('assigned_program_id, completed_at')
+    .eq('user_id', athleteId)
+    .not('assigned_program_id', 'is', null)
+    .order('completed_at', { ascending: false })
+    .limit(200);
+  if (error) return { data: [], error: error.message };
+  return { data: data || [], error: null };
+}
+
 /** Converte um assigned_program em objeto de treino compatível com ActiveWorkout. */
 export function assignedProgramToWorkout(program, trainerName, options = {}) {
   const isBeginner = Boolean(options?.isBeginner);
@@ -620,7 +634,10 @@ export function assignedProgramToWorkout(program, trainerName, options = {}) {
   };
 }
 
-/** Integra prescrições com dias definidos na semana do atleta e devolve as avulsas para o cartão dedicado. */
+/**
+ * Põe os treinos do PT na semana do atleta, nos dias marcados. `options.today` = { dayId, program } ocupa o dia de hoje
+ * com um treino sem dias marcados, se o PT não marcou outro para hoje. Devolve também os que não têm dias.
+ */
 export function mergeAssignedProgramsIntoSchedule(baseSchedule = [], assignedPrograms = [], trainerName = '', options = {}) {
   const list = Array.isArray(baseSchedule) ? baseSchedule : [];
   const active = (Array.isArray(assignedPrograms) ? assignedPrograms : []).filter((p) => p && p.status !== 'archived');
@@ -642,6 +659,9 @@ export function mergeAssignedProgramsIntoSchedule(baseSchedule = [], assignedPro
     }
   }
 
+  const { today, ...workoutOptions } = options;
+  if (today?.program && !dayMap.has(today.dayId)) dayMap.set(today.dayId, today.program);
+
   if (dayMap.size === 0) {
     return { schedule: list, unscheduledPrograms };
   }
@@ -650,7 +670,7 @@ export function mergeAssignedProgramsIntoSchedule(baseSchedule = [], assignedPro
     const prog = dayMap.get(day?.dayId);
     if (!prog) return day;
     return assignedProgramToWorkout(prog, trainerName, {
-      ...options,
+      ...workoutOptions,
       dayId: day.dayId,
       dayName: day.name,
       shortName: day.shortName,

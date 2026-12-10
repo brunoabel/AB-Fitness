@@ -1,7 +1,7 @@
 /**
  * Dados fictícios do Trainer Hub, só em `vite dev`: abrir http://localhost:5173/?demo=<cenário>.
  * Cenários do PT: hub-0, hub-1, hub-3, hub-15, hub-erro, hub-limite. Do atleta: atleta-sem-pt, atleta-pt, atleta-treino,
- * atleta-mensagem, atleta-pendentes, atleta-erro.
+ * atleta-sem-dia, atleta-resposta, atleta-mensagem, atleta-pendentes, atleta-erro.
  * Todos os pedidos ao Supabase e a /api ficam aqui e o localStorage passa a ser só em memória: nada sai para a base de
  * dados real e a sessão verdadeira do browser não é tocada. O main.jsx só importa este ficheiro com import.meta.env.DEV.
  */
@@ -83,7 +83,7 @@ function scenarioData(name) {
       get_my_trainer_plan: [{ free_tier: name === 'hub-limite', athlete_limit: name === 'hub-limite' ? 3 : null, active_count: roster.length }],
       get_athlete_recovery_for_trainer: { biometrics: { provider: 'whoop', recovery_score: 41, hrv_ms: 48, sleep_hours: 6.2 }, fatigue: [{ muscle_id: 'peito', fatigue: 76, recovery: 24 }, { muscle_id: 'ombros', fatigue: 45, recovery: 55 }] },
       get_my_anamnesis_request: pending ? [{ id: uid(700), extra_questions: [] }] : [],
-      get_my_habit_targets: linked ? { water_ml: 2500, steps_daily: 8000, sleep_hours: 7.5 } : null,
+      get_my_habit_targets: linked ? [{ habit_targets: { water_ml: 2500, steps_daily: 8000, sleep_hours: 7.5 } }] : [],
       get_my_trainer_charges: pending
         ? [{ id: uid(701), trainer_id: TRAINER.id, trainer_name: TRAINER.full_name, amount_cents: 15000, reference_month: dateIn(-9), due_date: dateIn(-3), txid: 'DEMO1', status: 'pending', reported_at: null, pix_key: 'demo@example.invalid', receiver_name: 'MARTA REIS', receiver_city: 'RECIFE' }]
         : []
@@ -93,13 +93,13 @@ function scenarioData(name) {
         profile(TRAINER, { role: 'coach', is_pro: true, trainer_invite_code: 'DEMO42' }),
         ...PEOPLE.map((p) => profile({ id: p.athlete_id, full_name: p.full_name }))
       ],
-      user_fitness_profiles: [TRAINER.id, ATHLETE.id].map((user_id) => ({ user_id, onboarding_completed_at: ago(200), injuries: ['Ombro direito'], priority_muscles: ['peito'], experience_level: 'intermediate', primary_goal: 'hypertrophy', weight_kg: 78, height_cm: 178, age: 31, training_location: 'gym', days_per_week: 4, session_minutes: 60, equipment: ['barbell', 'dumbbell'] })),
+      user_fitness_profiles: [TRAINER.id, ATHLETE.id].map((user_id) => ({ user_id, onboarding_completed_at: ago(200), injuries: ['Ombro direito'], priority_muscles: ['peito'], experience_level: name === 'atleta-sem-dia' ? 'beginner' : 'intermediate', primary_goal: 'hypertrophy', weight_kg: 78, height_cm: 178, age: 31, training_location: 'gym', days_per_week: 4, session_minutes: 60, equipment: ['barbell', 'dumbbell'] })),
       assigned_programs: isTrainer
         ? [program({}), program({ id: uid(901), title: 'Tronco, semana 2', status: 'archived', assigned_at: ago(24) })]
         : linked
-          ? [program({ scheduled_days: name === 'atleta-treino' ? [today] : [(today + 2) % 7] })]
+          ? [program({ scheduled_days: name === 'atleta-sem-dia' ? [] : name === 'atleta-treino' ? [today] : [(today + 2) % 7] })]
           : [],
-      workout_sessions: isTrainer ? SESSIONS : [],
+      workout_sessions: isTrainer ? SESSIONS : name === 'atleta-resposta' ? [{ ...SESSIONS[1], user_id: ATHLETE.id, coach_replied_at: ago(1) }] : [],
       exercise_logs: isTrainer ? LOGS : [],
       athlete_readiness_checkins: isTrainer ? [0, 1, 2, 4].map((d) => ({ user_id: ATHLETE.id, checkin_date: dateIn(-d), score: 58 + d * 7, status: 'moderate', sleep: 3, energy: 3, soreness: 2 })) : [],
       trainer_messages: name === 'atleta-mensagem' || pending || isTrainer

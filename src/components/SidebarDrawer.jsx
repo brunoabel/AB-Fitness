@@ -110,6 +110,9 @@ export default function SidebarDrawer({
   onOpenAICoach,
   onOpenAdmin,
   onOpenTrainerHub,
+  trainerName = '',
+  onOpenMyTrainer,
+  onTrainerLinked,
   soundEnabled,
   onToggleSound,
   completedDays = null,
@@ -398,9 +401,9 @@ export default function SidebarDrawer({
                     <>
                       <DrawerRow
                         icon={Link2}
-                        label={tr('home:drawer.vincularPersonalTrainer')}
-                        hint={tr('home:drawer.insereOCodigoDe')}
-                        onClick={() => {
+                        label={trainerName ? tr('home:myTrainer.oMeuTreinador') : tr('home:drawer.ligarAUmPt')}
+                        hint={trainerName || tr('home:drawer.insereOCodigoDe')}
+                        onClick={trainerName ? run(onOpenMyTrainer) : () => {
                           triggerHaptic(10);
                           setLinkingTrainer(true);
                         }}
@@ -606,7 +609,7 @@ export default function SidebarDrawer({
           )}
           {linkingTrainer && (
             <Suspense fallback={null}>
-              <LinkTrainerSheet onClose={() => setLinkingTrainer(false)} onLinked={refreshProfile} />
+              <LinkTrainerSheet onClose={() => setLinkingTrainer(false)} onLinked={() => { refreshProfile(); onTrainerLinked?.(); }} />
             </Suspense>
           )}
           {trainerPlanOpen && (
