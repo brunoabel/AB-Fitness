@@ -118,7 +118,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
           {/* Seletor Antes / Depois */}
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400 block">
+              <span className="text-[13px] font-semibold text-zinc-300 block">
                 {tr('trainer:compare.antes')}
               </span>
               <select
@@ -138,7 +138,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
             </label>
 
             <label className="space-y-1">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400 block">
+              <span className="text-[13px] font-semibold text-zinc-300 block">
                 {tr('trainer:compare.depois')}
               </span>
               <select
@@ -178,7 +178,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
                         <span className="text-zinc-500">N/D</span>
                       )}
                     </div>
-                    <p className="text-[11px] text-zinc-500 tabular-nums">
+                    <p className="text-[12px] text-zinc-400 tabular-nums">
                       {pair.before != null ? `${fmtNum(pair.before, digits)}${unit}` : '-'} {' -> '}{' '}
                       {pair.after != null ? `${fmtNum(pair.after, digits)}${unit}` : '-'}
                     </p>
@@ -206,9 +206,10 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
                           triggerHaptic(6);
                           setSelectedView(view);
                         }}
+                        aria-pressed={active}
                         className={`min-h-[44px] px-3 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
                           active
-                            ? 'bg-white text-black'
+                            ? 'bg-accent/70 text-white'
                             : 'bg-white/[0.05] border border-white/[0.09] text-zinc-300 hover:text-white'
                         }`}
                       >

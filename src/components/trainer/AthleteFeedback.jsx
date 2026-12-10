@@ -197,7 +197,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                                 key={`${ex.exerciseCode}-${set.setNumber}-${i}`}
                                 className={`px-2 py-0.5 rounded-md border text-[12px] tabular-nums ${
                                   set.completed === false
-                                    ? 'border-white/[0.05] text-zinc-600 line-through'
+                                    ? 'border-white/[0.05] text-zinc-500 line-through'
                                     : set.setType === 'W'
                                       ? 'border-white/[0.06] bg-white/[0.02] text-zinc-400'
                                       : 'border-white/[0.08] bg-white/[0.04] text-zinc-200'

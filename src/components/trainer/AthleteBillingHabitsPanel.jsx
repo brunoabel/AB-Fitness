@@ -294,13 +294,13 @@ export default function AthleteBillingHabitsPanel({
               <CreditCard className="w-4 h-4 text-zinc-400" strokeWidth={1.75} />
               <span>{tr('trainer:billing.planoEMensalidade')}</span>
             </h3>
-            <p className="text-[12px] text-zinc-400 mt-0.5 tabular-nums flex items-center gap-1.5 flex-wrap">
-              <span className={`font-semibold ${STATUS_STYLE[billingInfo.status] || 'text-zinc-300'}`}>
-                {billingInfo.label}
-              </span>
-              {activeBilling.plan_name && <span>· {activeBilling.plan_name}</span>}
-              {feeDisplay && <span className="text-zinc-200 font-medium">{tr('trainer:billing.mes', { feeDisplay })}</span>}
-              {dueDisplay && <span>{tr('trainer:billing.vence', { dueDisplay })}</span>}
+            <p className={`mt-0.5 text-[13px] font-semibold ${STATUS_STYLE[billingInfo.status] || 'text-zinc-300'}`}>{billingInfo.label}</p>
+            <p className="text-[13px] text-zinc-400 tabular-nums">
+              {[
+                activeBilling.plan_name,
+                feeDisplay && tr('trainer:billing.mes', { feeDisplay }),
+                dueDisplay && tr('trainer:billing.vence', { dueDisplay })
+              ].filter(Boolean).join(' · ')}
             </p>
           </div>
 
@@ -341,7 +341,7 @@ export default function AthleteBillingHabitsPanel({
           <form onSubmit={handleSaveBilling} className="p-4 rounded-2xl bg-surface border border-white/[0.09] space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <label className="space-y-1 sm:col-span-2">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.nomeDoPlano')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:billing.nomeDoPlano')}</span>
                 <input
                   type="text"
                   value={planName}
@@ -351,7 +351,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.moeda')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:billing.moeda')}</span>
                 <select value={currency} onChange={(e) => setCurrency(e.target.value)} className={INPUT_CLASS}>
                   <option value="EUR" className="bg-zinc-950 text-white">{tr('trainer:billing.eur')}</option>
                   <option value="BRL" className="bg-zinc-950 text-white">{tr('trainer:billing.brlR')}</option>
@@ -362,7 +362,7 @@ export default function AthleteBillingHabitsPanel({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.valorMensal')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:billing.valorMensal')}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -373,7 +373,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.diaCobr131')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:billing.diaCobr131')}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -384,7 +384,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.proxVencimento')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:billing.proxVencimento')}</span>
                 <input
                   type="date"
                   value={nextDueDate}
@@ -393,7 +393,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.estado')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:billing.estado')}</span>
                 <select value={billingStatus} onChange={(e) => setBillingStatus(e.target.value)} className={INPUT_CLASS}>
                   <option value="paid" className="bg-zinc-950 text-white">{tr('trainer:billing.emDia')}</option>
                   <option value="due_soon" className="bg-zinc-950 text-white">{tr('trainer:billing.aVencer')}</option>
@@ -451,7 +451,7 @@ export default function AthleteBillingHabitsPanel({
           <form onSubmit={handleSaveHabits} className="p-4 rounded-2xl bg-surface border border-white/[0.09] space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.aguaMlDia')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:billing.aguaMlDia')}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -462,7 +462,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.passosDia')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:billing.passosDia')}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -473,7 +473,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.corridasSem')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:billing.corridasSem')}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -484,7 +484,7 @@ export default function AthleteBillingHabitsPanel({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.sonoHNoite')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:billing.sonoHNoite')}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -527,7 +527,7 @@ export default function AthleteBillingHabitsPanel({
                     style={{ width: `${item.pct != null ? Math.max(4, item.pct) : 0}%` }}
                   />
                 </div>
-                <span className="block text-[11px] text-zinc-500 tabular-nums">{item.actualText}</span>
+                <span className="block text-[12px] text-zinc-400 tabular-nums">{item.actualText}</span>
               </div>
             ))}
           </div>

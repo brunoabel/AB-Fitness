@@ -99,13 +99,14 @@
     "fecharFoto": "Close photo",
     "perguntasProprias": "Add up to {{max}} questions of your own to your athletes' questionnaire.",
     "requerAtencaoMedicaPar_one": "Answered yes to {{count}} health question",
-    "requerAtencaoMedicaPar_other": "Answered yes to {{count}} health questions"
+    "requerAtencaoMedicaPar_other": "Answered yes to {{count}} health questions",
+    "novaPergunta": "New question for the athlete"
   },
   "billing": {
     "indicaUmValorMensal": "Enter a valid monthly amount.",
     "planoEMensalidade": "Plan and monthly fee",
-    "mes": "· {{feeDisplay}}/month",
-    "vence": "· Due {{dueDisplay}}",
+    "mes": "{{feeDisplay}}/month",
+    "vence": "Due {{dueDisplay}}",
     "marcarPago": "Mark as paid",
     "lembrar": "Remind",
     "fechar": "Close",
@@ -291,7 +292,6 @@
     "personalTrainer": "Personal trainer",
     "personalTrainer2": "Personal Trainer",
     "fechar": "Close",
-    "vinculado": "You are connected{{value}}.",
     "oTeuPtJa": "Your trainer can now follow your progress and prescribe workouts.",
     "oPeriodoDeTeste": "The PRO trial has already been used on this account.",
     "t14DiasDeAb": "14 days of AB Fitness PRO activated",
@@ -308,7 +308,10 @@
     "pedeAoTeuPt": "Ask your trainer for the 6-character code.",
     "ab12cd": "AB12CD",
     "aVincular": "Connecting...",
-    "vincular": "Connect to trainer"
+    "vincular": "Connect to trainer",
+    "ligado": "You are connected to your trainer.",
+    "ligadoA": "You are connected to {{trainerName}}.",
+    "codigoDoTreinador": "Trainer code"
   },
   "pixCard": {
     "venceHoje": "Due today",
@@ -347,7 +350,7 @@
     "cadastrarChave": "Add key",
     "alunoInformouQuePagou": "Client reported payment",
     "aguardandoPagamento": "Awaiting payment",
-    "vence": "· due {{day}}",
+    "vence": "due {{day}}",
     "confirmarRecebimento": "Confirm receipt",
     "enviarPix": "Send Pix",
     "copiarCodigo": "Copy code",

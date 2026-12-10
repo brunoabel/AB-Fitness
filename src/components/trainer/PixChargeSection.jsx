@@ -236,7 +236,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
           <button
             type="button"
             onClick={openKeyEditor}
-            className="text-[11px] text-zinc-500 hover:text-zinc-300 cursor-pointer truncate max-w-[60%]"
+            className="min-h-[44px] text-[13px] text-zinc-300 hover:text-white cursor-pointer truncate max-w-[65%]"
           >
             {tr('trainer:pix.alterar', { value: KEY_TYPE_LABEL[settings.key_type], maskKey: maskKey(settings.key_type, settings.pix_key) })}
           </button>
@@ -255,7 +255,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
         <form onSubmit={handleSaveKey} className="p-4 rounded-2xl bg-surface border border-white/[0.09] space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="space-y-1">
-              <span className="text-[11px] text-zinc-400 block">{tr('trainer:pix.tipoDeChave')}</span>
+              <span className="text-[13px] text-zinc-400 block">{tr('trainer:pix.tipoDeChave')}</span>
               <select value={keyType} onChange={(e) => setKeyType(e.target.value)} className={INPUT_CLASS}>
                 {PIX_KEY_TYPES.map((t) => (
                   <option key={t} value={t} className="bg-zinc-950 text-white">{KEY_TYPE_LABEL[t]}</option>
@@ -263,7 +263,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
               </select>
             </label>
             <label className="space-y-1 sm:col-span-2">
-              <span className="text-[11px] text-zinc-400 block">{tr('trainer:pix.chavePix')}</span>
+              <span className="text-[13px] text-zinc-400 block">{tr('trainer:pix.chavePix')}</span>
               <input
                 type="text"
                 value={pixKey}
@@ -277,7 +277,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="space-y-1 sm:col-span-2">
-              <span className="text-[11px] text-zinc-400 block">{tr('trainer:pix.nomeDeQuemRecebe')}</span>
+              <span className="text-[13px] text-zinc-400 block">{tr('trainer:pix.nomeDeQuemRecebe')}</span>
               <input
                 type="text"
                 value={receiverName}
@@ -288,7 +288,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
               />
             </label>
             <label className="space-y-1">
-              <span className="text-[11px] text-zinc-400 block">{tr('trainer:pix.cidade')}</span>
+              <span className="text-[13px] text-zinc-400 block">{tr('trainer:pix.cidade')}</span>
               <input
                 type="text"
                 value={receiverCity}
@@ -299,7 +299,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
               />
             </label>
           </div>
-          <p className="text-[11px] text-zinc-500 leading-snug">
+          <p className="text-[12px] text-zinc-400 leading-snug">
             {tr('trainer:pix.oAlunoPagaDireto')}
           </p>
           <div className="flex gap-2">
@@ -332,13 +332,11 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
         </div>
       ) : openCharge ? (
         <div className="space-y-2.5">
-          <p className="text-[12px] text-zinc-400 tabular-nums flex flex-wrap items-center gap-x-1.5">
-            <span className={openCharge.status === 'reported' ? 'font-semibold text-white' : 'font-semibold text-zinc-300'}>
-              {openCharge.status === 'reported' ? tr('trainer:pix.alunoInformouQuePagou') : tr('trainer:pix.aguardandoPagamento')}
-            </span>
-            <span>· {formatReferenceMonth(String(openCharge.reference_month).slice(0, 10))}</span>
-            <span className="text-zinc-200 font-medium">· {amountLabel}</span>
-            <span>{tr('trainer:pix.vence', { day: fmtDay(openCharge.due_date) })}</span>
+          <p className={`text-[13px] font-semibold ${openCharge.status === 'reported' ? 'text-white' : 'text-zinc-300'}`}>
+            {openCharge.status === 'reported' ? tr('trainer:pix.alunoInformouQuePagou') : tr('trainer:pix.aguardandoPagamento')}
+          </p>
+          <p className="!mt-0.5 text-[13px] text-zinc-400 tabular-nums">
+            {[formatReferenceMonth(String(openCharge.reference_month).slice(0, 10)), amountLabel, tr('trainer:pix.vence', { day: fmtDay(openCharge.due_date) })].join(' · ')}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -361,13 +359,13 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
               </a>
             )}
           </div>
-          <div className="flex items-center gap-3 text-[11px] text-zinc-500">
+          <div className="flex items-center gap-5 text-[13px] text-zinc-300">
             {payload && (
-              <button type="button" onClick={handleCopy} className="hover:text-zinc-300 cursor-pointer">
+              <button type="button" onClick={handleCopy} className="min-h-[44px] hover:text-white cursor-pointer">
                 {tr('trainer:pix.copiarCodigo')}
               </button>
             )}
-            <button type="button" onClick={handleCancel} disabled={busy} className="hover:text-rose-300 cursor-pointer disabled:opacity-50">
+            <button type="button" onClick={handleCancel} disabled={busy} className="min-h-[44px] hover:text-rose-300 cursor-pointer disabled:opacity-50">
               {tr('trainer:pix.cancelarCobranca')}
             </button>
           </div>

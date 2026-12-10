@@ -148,6 +148,9 @@ export default function TrainerHubView({ onBack }) {
   const summary = tr('trainer:hub.resumo', { count: trainedCount, total: roster.length, pct: avgAdherence });
   const closeSheet = () => setSheet(null);
 
+  // Sem atletas não há ficha para mostrar: a lista ocupa a largura toda
+  const split = loading || roster.length > 0 || Boolean(selectedAthleteId);
+
   return (
     <div className="h-dvh bg-app text-zinc-100 flex flex-col overflow-hidden">
       <header className={`${selectedAthleteId ? 'hidden md:block' : ''} shrink-0 w-full border-b border-white/[0.06] pt-[max(env(safe-area-inset-top,0px),8px)]`}>
@@ -204,7 +207,7 @@ export default function TrainerHubView({ onBack }) {
         </div>
       )}
 
-      <div className="flex-1 min-h-0 max-w-6xl mx-auto w-full md:grid md:grid-cols-[360px_1fr] md:divide-x md:divide-white/[0.06]">
+      <div className={`flex-1 min-h-0 max-w-6xl mx-auto w-full ${split ? 'md:grid md:grid-cols-[360px_1fr] md:divide-x md:divide-white/[0.06]' : ''}`}>
         <div className={`${selectedAthleteId ? 'hidden md:block' : 'block'} h-full min-h-0`}>
           <RosterPanel
             roster={roster}
@@ -223,7 +226,7 @@ export default function TrainerHubView({ onBack }) {
           />
         </div>
 
-        <div className={`${selectedAthleteId ? 'block' : 'hidden md:block'} h-full min-h-0`}>
+        <div className={`${selectedAthleteId ? 'block' : split ? 'hidden md:block' : 'hidden'} h-full min-h-0`}>
           {selectedAthleteId ? (
             <AthleteWorkspace
               key={selectedAthleteId}

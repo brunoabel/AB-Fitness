@@ -130,6 +130,7 @@ export default function TrainerCredentialCard({ trainerId }) {
         value={registry}
         onChange={(e) => setRegistry(e.target.value)}
         placeholder={tr('trainer:credential.ex', { registry: info.registry, example: info.example })}
+        aria-label={tr('trainer:credential.ex', { registry: info.registry, example: info.example })}
         className={inputClass}
         autoCapitalize="characters"
       />
@@ -137,6 +138,7 @@ export default function TrainerCredentialCard({ trainerId }) {
         value={registryName}
         onChange={(e) => setRegistryName(e.target.value)}
         placeholder={tr('trainer:credential.nomeTalComoEsta')}
+        aria-label={tr('trainer:credential.nomeTalComoEsta')}
         className={inputClass}
         maxLength={120}
       />

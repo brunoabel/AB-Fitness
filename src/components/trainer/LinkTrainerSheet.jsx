@@ -10,7 +10,7 @@ import { friendlyError } from '../ui/friendlyError';
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
 
-/** Folha "Personal Trainer": permite ao atleta vincular por código de 6 dígitos ou desvincular o PT ativo. */
+/** Folha "Personal Trainer": permite ao atleta vincular por código de 6 caracteres ou desvincular o PT ativo. */
 export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }) {
   const { user } = useAuth();
   const reducedMotion = useReducedMotion();
@@ -126,14 +126,14 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                 <Check className="w-6 h-6 text-white" strokeWidth={2.5} />
               </span>
               <p className="text-body text-white font-semibold">
-                {tr('trainer:link.vinculado', { value: trainerName ? ` a ${trainerName}` : '' })}
+                {trainerName ? tr('trainer:link.ligadoA', { trainerName }) : tr('trainer:link.ligado')}
               </p>
               <p className="text-[13px] text-zinc-400">
                 {tr('trainer:link.oTeuPtJa')}
               </p>
               {trialAlreadyUsed ? (
                 // O trial B2B2C é concedido uma vez por conta (trial_granted_at)
-                <p className="mt-3 text-[12px] text-zinc-500">{tr('trainer:link.oPeriodoDeTeste')}</p>
+                <p className="mt-3 text-[13px] text-zinc-400">{tr('trainer:link.oPeriodoDeTeste')}</p>
               ) : (
                 <div className="mt-3 bg-surface-2 border-l-2 border-accent-hover rounded-r-xl px-3.5 py-2.5 text-left">
                   <p className="text-[13px] font-semibold text-white">{tr('trainer:link.t14DiasDeAb')}</p>
@@ -147,7 +147,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-3 w-full min-h-[48px] rounded-2xl bg-primary text-app font-bold text-body cursor-pointer"
+                className="mt-3 w-full min-h-[54px] rounded-full bg-primary text-app font-semibold text-body cursor-pointer"
               >
                 {tr('trainer:link.concluir')}
               </button>
@@ -161,7 +161,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-3 w-full min-h-[48px] rounded-2xl bg-primary text-app font-bold text-body cursor-pointer"
+                className="mt-3 w-full min-h-[54px] rounded-full bg-primary text-app font-semibold text-body cursor-pointer"
               >
                 {tr('trainer:link.fechar')}
               </button>
@@ -171,7 +171,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
               {!loadingTrainer && currentTrainer && (
                 <div className="py-3.5 border-y border-white/[0.08] flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+                    <span className="block text-[13px] font-semibold text-zinc-300">
                       {tr('trainer:link.vinculoAtivo')}
                     </span>
                     <p className="text-[15px] font-semibold text-white truncate mt-0.5">
@@ -192,7 +192,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                       type="button"
                       onClick={handleUnlink}
                       disabled={status === 'sending'}
-                      className={`min-h-[44px] px-3 rounded-lg text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                      className={`min-h-[44px] px-3 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                         confirmUnlink
                           ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300'
                           : 'bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 hover:text-rose-400'
@@ -217,18 +217,19 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                     type="text"
                     value={code}
                     onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 6))}
+                    aria-label={tr('trainer:link.codigoDoTreinador')}
                     placeholder={tr('trainer:link.ab12cd')}
                     autoCapitalize="characters"
                     autoCorrect="off"
-                    className="flex-1 bg-transparent text-white tracking-[0.22em] font-display font-bold tabular-nums text-base placeholder:text-zinc-500 focus:outline-none"
+                    className="flex-1 min-w-0 min-h-[50px] bg-transparent text-white tracking-[0.22em] font-display font-bold tabular-nums text-base placeholder:text-zinc-500 focus:outline-none"
                   />
                 </div>
-                {status === 'error' && <p className="mt-2 text-[13px] text-rose-400">{error}</p>}
+                {status === 'error' && <p role="alert" className="mt-2 text-[13px] text-rose-400">{error}</p>}
                 <button
                   type="button"
                   onClick={submit}
                   disabled={code.trim().length < 6 || status === 'sending'}
-                  className="mt-4 w-full min-h-[52px] rounded-2xl bg-primary text-app font-bold text-body cursor-pointer disabled:bg-surface-2 disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
+                  className="mt-4 w-full min-h-[54px] rounded-full bg-primary text-app font-semibold text-body cursor-pointer disabled:bg-surface-2 disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
                 >
                   {status === 'sending' ? tr('trainer:link.aVincular') : tr('trainer:link.vincular')}
                 </button>

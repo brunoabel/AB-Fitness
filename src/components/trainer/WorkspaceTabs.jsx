@@ -41,7 +41,7 @@ export default function WorkspaceTabs({ label, tabs, value, onChange, idPrefix }
               e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
               onChange(t.id);
             }}
-            className={`flex-auto min-h-[44px] px-1.5 min-[390px]:px-2 rounded-full border text-[12px] min-[390px]:text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+            className={`flex-auto min-h-[44px] px-1.5 min-[414px]:px-2 rounded-full border text-[12px] min-[414px]:text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
               on ? 'bg-accent/70 text-white border-accent-hover' : 'border-transparent text-zinc-400 hover:text-white'
             }`}
           >

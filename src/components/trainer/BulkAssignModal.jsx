@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useOverlay } from '../../hooks/useOverlay';
+import { useScreenDialog } from '../../hooks/useScreenDialog';
 import { X, Search, Check, Users } from 'lucide-react';
 import { assignTemplateToAthletes } from '../../services/trainerService';
 import {
@@ -15,6 +16,7 @@ import { friendlyError } from '../ui/friendlyError';
 /** Folha para atribuir um modelo a vários atletas em lote (filtrável por nome ou etiqueta). */
 export default function BulkAssignModal({ trainerId, template, roster = [], onClose, onAssigned }) {
   useOverlay(onClose);
+  const dialogRef = useScreenDialog(onClose);
   const [search, setSearch] = useState('');
   const [tagFilter, setTagFilter] = useState(null);
   const [selectedIds, setSelectedIds] = useState(() => new Set());
@@ -98,7 +100,9 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
 
   return (
     <div
-      className="fixed inset-0 z-[100] bg-app flex flex-col"
+      ref={dialogRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-[100] bg-app flex flex-col outline-none"
       role="dialog"
       aria-modal="true"
       aria-label={tr('trainer:bulk.atribuirModeloAAtletas')}
@@ -132,6 +136,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={tr('trainer:bulk.pesquisarAtleta')}
+                aria-label={tr('trainer:bulk.pesquisarAtleta')}
                 className="w-full min-h-[44px] pl-10 pr-4 py-1.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-accent-hover"
               />
             </div>
@@ -141,8 +146,9 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                 <button
                   type="button"
                   onClick={() => setTagFilter(null)}
-                  className={`shrink-0 min-h-[44px] px-3 rounded-full text-[11px] font-semibold border cursor-pointer ${
-                    !tagFilter ? 'bg-primary border-primary text-app' : 'bg-white/[0.03] border-white/[0.08] text-zinc-300'
+                  aria-pressed={!tagFilter}
+                  className={`shrink-0 min-h-[44px] px-3 rounded-full text-[13px] font-semibold border cursor-pointer ${
+                    !tagFilter ? 'bg-accent/70 border-accent-hover text-white' : 'bg-white/[0.03] border-white/[0.08] text-zinc-300'
                   }`}
                 >
                   {tr('trainer:bulk.todos')}
@@ -152,8 +158,9 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                     key={t}
                     type="button"
                     onClick={() => setTagFilter(tagFilter === t ? null : t)}
-                    className={`shrink-0 min-h-[44px] px-3 rounded-full text-[11px] font-semibold border cursor-pointer ${
-                      tagFilter === t ? 'bg-primary border-primary text-app' : 'bg-white/[0.03] border-white/[0.08] text-zinc-300'
+                    aria-pressed={tagFilter === t}
+                    className={`shrink-0 min-h-[44px] px-3 rounded-full text-[13px] font-semibold border cursor-pointer ${
+                      tagFilter === t ? 'bg-accent/70 border-accent-hover text-white' : 'bg-white/[0.03] border-white/[0.08] text-zinc-300'
                     }`}
                   >
                     #{t}
@@ -163,7 +170,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
             )}
 
             <div className="flex items-center justify-between pt-1">
-              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-400 tabular-nums">
+              <span className="text-[13px] font-semibold text-zinc-300 tabular-nums">
                 {tr('trainer:bulk.atletas', { size: selectedIds.size, length: roster.length })}
               </span>
               {visibleAthletes.length > 0 && (
@@ -208,7 +215,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                       </div>
                       <span
                         className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
-                          checked ? 'bg-primary border-primary text-app' : 'border-white/[0.2] bg-transparent'
+                          checked ? 'bg-accent/70 border-accent-hover text-white' : 'border-white/[0.2] bg-transparent'
                         }`}
                       >
                         {checked && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
@@ -222,7 +229,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
 
           <div className="space-y-3 pt-1">
             <div className="space-y-2">
-              <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-400">
+              <span className="block text-[13px] font-semibold text-zinc-300">
                 {tr('trainer:bulk.diasDaSemanaOpcional')}
               </span>
               <div className="grid grid-cols-7 gap-1.5">
@@ -233,9 +240,10 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                       key={d.id}
                       type="button"
                       onClick={() => toggleDay(d.id)}
+                      aria-pressed={active}
                       className={`min-h-[44px] rounded-xl text-[12px] font-semibold border cursor-pointer transition-colors ${
                         active
-                          ? 'bg-primary border-primary text-app'
+                          ? 'bg-accent/70 border-accent-hover text-white'
                           : 'bg-white/[0.03] border-white/[0.08] text-zinc-300'
                       }`}
                     >
@@ -247,7 +255,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
             </div>
 
             <div className="space-y-2">
-              <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-400">
+              <span className="block text-[13px] font-semibold text-zinc-300">
                 {tr('trainer:bulk.validadeDaFicha')}
               </span>
               <div className="grid grid-cols-4 gap-1.5">
@@ -256,6 +264,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                     key={opt.weeks}
                     type="button"
                     onClick={() => { triggerHaptic(6); setExpiryWeeks(opt.weeks); }}
+                    aria-pressed={expiryWeeks === opt.weeks}
                     className={`min-h-[44px] rounded-xl text-[12px] font-semibold border tabular-nums cursor-pointer transition-colors ${
                       expiryWeeks === opt.weeks
                         ? 'bg-accent/70 border-accent-hover text-white'
@@ -278,7 +287,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
           type="button"
           onClick={handleAssign}
           disabled={selectedIds.size === 0 || saving}
-          className="w-full min-h-[50px] rounded-2xl bg-primary text-app font-bold text-body inline-flex items-center justify-center gap-2 cursor-pointer disabled:bg-surface-2 disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
+          className="w-full min-h-[54px] rounded-full bg-primary text-app font-semibold text-body inline-flex items-center justify-center gap-2 cursor-pointer disabled:bg-surface-2 disabled:text-zinc-500 disabled:cursor-not-allowed transition-colors"
         >
           <Users className="w-4 h-4" strokeWidth={2.2} />
           {saving

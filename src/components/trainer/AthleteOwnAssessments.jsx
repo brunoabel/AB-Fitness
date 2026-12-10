@@ -111,19 +111,19 @@ export default function AthleteOwnAssessments() {
           <span className="font-display text-[22px] font-bold text-white tabular-nums tracking-[-0.025em] block">
             {latest.weight_kg != null ? `${fmtNum(latest.weight_kg)}` : '-'}
           </span>
-          <span className="text-[11px] text-zinc-500 mt-0.5 block">{tr('profile:assessments.kgPeso')}</span>
+          <span className="text-[12px] text-zinc-400 mt-0.5 block">{tr('profile:assessments.kgPeso')}</span>
         </div>
         <div className="px-2">
           <span className="font-display text-[22px] font-bold text-white tabular-nums tracking-[-0.025em] block">
             {latest.body_fat_pct != null ? `${fmtNum(latest.body_fat_pct)}%` : '-'}
           </span>
-          <span className="text-[11px] text-zinc-500 mt-0.5 block">{tr('profile:assessments.gordura')}</span>
+          <span className="text-[12px] text-zinc-400 mt-0.5 block">{tr('profile:assessments.gordura')}</span>
         </div>
         <div className="px-2">
           <span className="font-display text-[22px] font-bold text-white tabular-nums tracking-[-0.025em] block">
             {latestLean != null ? `${fmtNum(latestLean)}` : '-'}
           </span>
-          <span className="text-[11px] text-zinc-500 mt-0.5 block">{tr('profile:assessments.kgMagra')}</span>
+          <span className="text-[12px] text-zinc-400 mt-0.5 block">{tr('profile:assessments.kgMagra')}</span>
         </div>
       </div>
 
@@ -191,7 +191,7 @@ export default function AthleteOwnAssessments() {
                             className="relative aspect-[3/4] rounded-xl overflow-hidden bg-zinc-950 cursor-pointer"
                           >
                             <img src={url} alt={PHOTO_SLOT_LABELS[view]} className="w-full h-full object-cover" />
-                            <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[10px] text-white font-medium">
+                            <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[11px] text-white font-medium">
                               {PHOTO_SLOT_LABELS[view]}
                             </span>
                           </button>

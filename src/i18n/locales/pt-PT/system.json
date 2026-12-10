@@ -293,7 +293,7 @@
     "abdominal": "Abdominal",
     "suprailiaca": "Suprailíaca",
     "coxa": "Coxa",
-    "panturrilha": "Panturrilha medial"
+    "panturrilha": "Gémeo medial"
   },
   "girth": {
     "pescoco": "Pescoço",
@@ -301,15 +301,15 @@
     "torax": "Tórax",
     "cintura": "Cintura",
     "abdomen": "Abdómen",
-    "quadril": "Quadril",
+    "quadril": "Anca",
     "braco_d": "Braço direito",
     "braco_e": "Braço esquerdo",
     "antebraco_d": "Antebraço direito",
     "antebraco_e": "Antebraço esquerdo",
     "coxa_d": "Coxa direita",
     "coxa_e": "Coxa esquerda",
-    "panturrilha_d": "Panturrilha direita",
-    "panturrilha_e": "Panturrilha esquerda"
+    "panturrilha_d": "Gémeo direito",
+    "panturrilha_e": "Gémeo esquerdo"
   },
   "milestone": {
     "3": "Ignição",

@@ -23,6 +23,7 @@ import {
 import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
 import { REGION_BY_ID } from '../../data/muscleRegions.js';
 import BulkAssignModal from './BulkAssignModal';
+import { useScreenDialog } from '../../hooks/useScreenDialog';
 import { ActionSheet } from '../ui/Sheet';
 import ConfirmSheet from '../ui/ConfirmSheet';
 import {
@@ -121,6 +122,8 @@ export default function ProgramBuilderSheet({
   onSaved
 }) {
   useOverlay(onClose);
+  // O Escape deste ecrã é tratado mais abaixo, porque fecha primeiro o catálogo
+  const dialogRef = useScreenDialog();
   const [title, setTitle] = useState(() => editingProgram?.title || '');
   const [category, setCategory] = useState('Geral');
   const [rows, setRows] = useState(() =>
@@ -651,7 +654,9 @@ export default function ProgramBuilderSheet({
 
   return (
     <div
-      className="fixed inset-0 z-[90] bg-app flex flex-col"
+      ref={dialogRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-[90] bg-app flex flex-col outline-none"
       role="dialog"
       aria-modal="true"
       aria-label={sheetTitle}
@@ -789,6 +794,7 @@ export default function ProgramBuilderSheet({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                aria-label={templateOnly ? tr('trainer:builder.nomeDoModelo') : tr('trainer:builder.tituloDoTreino')}
                 placeholder={tr('trainer:builder.exPushAForca')}
                 className="w-full px-3.5 min-h-[46px] rounded-xl bg-white/[0.03] border border-white/[0.08] text-white text-base sm:text-[15px] placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
               />
@@ -802,6 +808,7 @@ export default function ProgramBuilderSheet({
                   type="text"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
+                  aria-label={tr('trainer:builder.categoria')}
                   placeholder={tr('trainer:builder.exUpperLower')}
                   className="w-full px-3.5 min-h-[46px] rounded-xl bg-white/[0.03] border border-white/[0.08] text-white text-base sm:text-[14px] placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
                 />
@@ -869,7 +876,7 @@ export default function ProgramBuilderSheet({
                         </span>
                         <span className="text-[15px] font-semibold text-white truncate">{exerciseName(row.name)}</span>
                         {(row.targetMuscle || row.equipment) && (
-                          <span className="text-[11px] text-zinc-500 shrink-0 hidden sm:inline">
+                          <span className="text-[12px] text-zinc-400 shrink-0 hidden sm:inline">
                             {[displayLabel(row.targetMuscle), EQUIPMENT_LABELS[row.equipment]].filter(Boolean).join(' · ')}
                           </span>
                         )}
@@ -918,7 +925,7 @@ export default function ProgramBuilderSheet({
                           value={row.targetWeight ?? ''}
                           placeholder={tr('trainer:builder.livre')}
                           onChange={(e) => updateRow(row.rowId, { targetWeight: e.target.value })}
-                          className="w-full mt-0.5 bg-transparent font-display font-bold text-white text-[16px] sm:text-[14px] tabular-nums placeholder:text-zinc-600 focus:outline-none"
+                          className="w-full mt-0.5 bg-transparent font-display font-bold text-white text-[16px] sm:text-[14px] tabular-nums placeholder:text-zinc-500 focus:outline-none"
                         />
                       </label>
                       <label className="px-2 py-1.5 block min-w-0">
@@ -939,7 +946,8 @@ export default function ProgramBuilderSheet({
                       value={row.coachNote}
                       onChange={(e) => updateRow(row.rowId, { coachNote: e.target.value })}
                       placeholder={tr('trainer:builder.notaTecnicaParaEste')}
-                      className="w-full px-1 py-1 bg-transparent border-b border-white/[0.05] focus:border-accent-hover text-zinc-200 text-base sm:text-[13px] placeholder:text-zinc-500 focus:outline-none"
+                      aria-label={tr('trainer:builder.notaTecnicaParaEste')}
+                      className="w-full min-h-[44px] px-1 bg-transparent border-b border-white/[0.05] focus:border-accent-hover text-zinc-200 text-base sm:text-[13px] placeholder:text-zinc-500 focus:outline-none"
                     />
                   </div>
                   );
@@ -969,7 +977,7 @@ export default function ProgramBuilderSheet({
                     value={targetRpe}
                     onChange={(e) => setTargetRpe(e.target.value)}
                     placeholder="7.5 - 8.5"
-                    className="w-full mt-1 bg-transparent font-display font-bold text-white text-[16px] tabular-nums placeholder:text-zinc-600 focus:outline-none"
+                    className="w-full mt-1 bg-transparent font-display font-bold text-white text-[16px] tabular-nums placeholder:text-zinc-500 focus:outline-none"
                   />
                 </label>
                 <label className="pl-4 py-2.5 block">
@@ -1262,6 +1270,7 @@ export default function ProgramBuilderSheet({
                   onChange={(e) => setCustomName(e.target.value)}
                   maxLength={120}
                   placeholder={tr('trainer:builder.nomeDoExercicioEx')}
+                  aria-label={tr('trainer:builder.nomeDoExercicioEx')}
                   className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <div className="grid grid-cols-2 gap-2">
@@ -1271,6 +1280,7 @@ export default function ProgramBuilderSheet({
                     onChange={(e) => setCustomMuscle(e.target.value)}
                     maxLength={60}
                     placeholder={tr('trainer:builder.grupoMuscular')}
+                    aria-label={tr('trainer:builder.grupoMuscular')}
                     className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                   />
                   <select
@@ -1292,6 +1302,7 @@ export default function ProgramBuilderSheet({
                   onChange={(e) => setCustomVideoUrl(e.target.value)}
                   maxLength={500}
                   placeholder={tr('trainer:builder.linkDeVideoHttps')}
+                  aria-label={tr('trainer:builder.linkDeVideoHttps')}
                   className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <input
@@ -1300,6 +1311,7 @@ export default function ProgramBuilderSheet({
                   onChange={(e) => setCustomCues(e.target.value)}
                   maxLength={1000}
                   placeholder={tr('trainer:builder.notasTecnicasOuCues')}
+                  aria-label={tr('trainer:builder.notasTecnicasOuCues')}
                   className="w-full min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <button
@@ -1319,6 +1331,7 @@ export default function ProgramBuilderSheet({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={tr('trainer:builder.pesquisarExercicioOuMusculo')}
+                aria-label={tr('trainer:builder.pesquisarExercicioOuMusculo')}
                 className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[14px] text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
               />
             </div>
@@ -1349,7 +1362,7 @@ export default function ProgramBuilderSheet({
               <button
                 type="button"
                 onClick={() => setEquipmentFilter(null)}
-                className={`shrink-0 min-h-[44px] px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
+                className={`shrink-0 min-h-[44px] px-2.5 rounded-full text-[13px] font-semibold border cursor-pointer ${
                   !equipmentFilter ? 'bg-accent/70 text-white border-accent-hover' : 'bg-transparent border-white/[0.08] text-zinc-400'
                 }`}
               >
@@ -1360,7 +1373,7 @@ export default function ProgramBuilderSheet({
                   key={eq.id}
                   type="button"
                   onClick={() => setEquipmentFilter(equipmentFilter === eq.id ? null : eq.id)}
-                  className={`shrink-0 min-h-[44px] px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
+                  className={`shrink-0 min-h-[44px] px-2.5 rounded-full text-[13px] font-semibold border cursor-pointer ${
                     equipmentFilter === eq.id ? 'bg-accent/70 text-white border-accent-hover' : 'bg-transparent border-white/[0.08] text-zinc-400'
                   }`}
                 >

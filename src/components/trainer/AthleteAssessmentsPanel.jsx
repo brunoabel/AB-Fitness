@@ -456,7 +456,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-[12px]">
+        <div className="flex flex-wrap items-center gap-x-5 text-[13px]">
           {anamnesis && (
             <button
               type="button"
@@ -464,7 +464,8 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 triggerHaptic(6);
                 setShowAnswers((v) => !v);
               }}
-              className="text-zinc-300 hover:text-white font-medium inline-flex items-center gap-1 cursor-pointer py-1"
+              aria-expanded={showAnswers}
+              className="text-zinc-300 hover:text-white font-medium inline-flex items-center gap-1 cursor-pointer min-h-[44px]"
             >
               <span>{showAnswers ? tr('trainer:assessments.ocultarRespostas') : tr('trainer:assessments.verRespostas')}</span>
               <ChevronDown
@@ -480,7 +481,8 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
               setExtraDrafts(extraQuestions);
               setShowExtraEditor((v) => !v);
             }}
-            className="text-zinc-400 hover:text-white font-medium cursor-pointer py-1 tabular-nums"
+            aria-expanded={showExtraEditor}
+            className="text-zinc-400 hover:text-white font-medium cursor-pointer min-h-[44px] tabular-nums"
           >
             {showExtraEditor ? tr('trainer:assessments.fecharPerguntasExtra') : tr('trainer:assessments.perguntasExtra', { length: extraQuestions.length })}
           </button>
@@ -532,13 +534,13 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
             {extraDrafts.length > 0 && (
               <ul className="space-y-1.5">
                 {extraDrafts.map((q, idx) => (
-                  <li key={`${idx}-${q}`} className="flex items-center justify-between gap-2 py-1 border-b border-white/[0.05] text-[12px] text-zinc-200">
-                    <span className="min-w-0 truncate">{q}</span>
+                  <li key={`${idx}-${q}`} className="flex items-center justify-between gap-2 border-b border-white/[0.05] text-[13px] text-zinc-200">
+                    <span className="min-w-0 py-2">{q}</span>
                     <button
                       type="button"
                       onClick={() => setExtraDrafts((prev) => prev.filter((_, i) => i !== idx))}
                       aria-label={tr('trainer:assessments.removerPergunta', { q: q })}
-                      className="w-7 h-7 rounded-full text-zinc-500 hover:text-rose-400 flex items-center justify-center shrink-0 cursor-pointer"
+                      className="w-11 h-11 -mr-2 rounded-full text-zinc-400 hover:text-rose-400 flex items-center justify-center shrink-0 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -559,6 +561,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                     }
                   }}
                   placeholder={tr('trainer:assessments.exQuantasRefeicoesFazes')}
+                  aria-label={tr('trainer:assessments.novaPergunta')}
                   className={`${INPUT_CLASS} flex-1`}
                 />
                 <button
@@ -637,7 +640,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
         {creating && (
           <form onSubmit={handleSaveAssessment} className="p-4 rounded-2xl bg-surface border border-white/[0.09] space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
+              <span className="text-[13px] font-semibold text-zinc-300">
                 {tr('trainer:assessments.equacaoBiologica')}
               </span>
               <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.08]">
@@ -649,8 +652,9 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                     key={opt.id}
                     type="button"
                     onClick={() => handleSexChange(opt.id)}
-                    className={`min-h-[44px] px-3 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
-                      sex === opt.id ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
+                    aria-pressed={sex === opt.id}
+                    className={`min-h-[44px] px-3 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
+                      sex === opt.id ? 'bg-accent/70 text-white' : 'text-zinc-400 hover:text-white'
                     }`}
                   >
                     {opt.label}
@@ -661,7 +665,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
 
             <div className="grid grid-cols-3 gap-2.5">
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.pesoKg')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:assessments.pesoKg')}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -672,7 +676,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.alturaCm')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:assessments.alturaCm')}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -683,7 +687,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.idade')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:assessments.idade')}</span>
                 <input
                   type="text"
                   inputMode="numeric"
@@ -696,7 +700,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.protocoloDeComposicaoCorporal')}</span>
+              <span className="text-[13px] text-zinc-400 block">{tr('trainer:assessments.protocoloDeComposicaoCorporal')}</span>
               <select
                 value={protocol}
                 onChange={(e) => setProtocol(e.target.value)}
@@ -715,7 +719,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
 
             {protocol === 'manual' && (
               <label className="block space-y-1 max-w-[180px]">
-                <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.deGorduraManual')}</span>
+                <span className="text-[13px] text-zinc-400 block">{tr('trainer:assessments.deGorduraManual')}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -729,13 +733,13 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
 
             {activeSites.length > 0 && (
               <div className="space-y-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400 block">
+                <span className="text-[13px] font-semibold text-zinc-300 block">
                   {tr('trainer:assessments.dobrasCutaneasMm')}
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {activeSites.map((site) => (
                     <label key={site} className="space-y-1">
-                      <span className="text-[11px] text-zinc-400 block truncate">
+                      <span className="text-[13px] text-zinc-400 block truncate">
                         {SKINFOLD_SITES[site] || site}
                       </span>
                       <input
@@ -756,7 +760,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
               <div className="py-3 border-y border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
                 {liveComposition?.bodyFatPct != null && (
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">{tr('trainer:assessments.gordura')}</span>
+                    <span className="text-[12px] text-zinc-400 block">{tr('trainer:assessments.gordura')}</span>
                     <span className="font-display text-[18px] font-bold text-white tabular-nums">
                       {fmtNum(liveComposition.bodyFatPct)}%
                     </span>
@@ -764,7 +768,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 )}
                 {liveComposition?.leanMassKg != null && (
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">{tr('trainer:assessments.massaMagra')}</span>
+                    <span className="text-[12px] text-zinc-400 block">{tr('trainer:assessments.massaMagra')}</span>
                     <span className="font-display text-[18px] font-bold text-white tabular-nums">
                       {tr('trainer:assessments.kg', { num: fmtNum(liveComposition.leanMassKg) })}
                     </span>
@@ -772,7 +776,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 )}
                 {liveBmi != null && (
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">{tr('trainer:assessments.imc')}</span>
+                    <span className="text-[12px] text-zinc-400 block">{tr('trainer:assessments.imc')}</span>
                     <span className="font-display text-[18px] font-bold text-white tabular-nums">
                       {fmtNum(liveBmi)}
                     </span>
@@ -780,7 +784,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 )}
                 {liveWhr != null && (
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">{tr('trainer:assessments.rcq')}</span>
+                    <span className="text-[12px] text-zinc-400 block">{tr('trainer:assessments.rcq')}</span>
                     <span className="font-display text-[18px] font-bold text-white tabular-nums">
                       {fmtNum(liveWhr, 2)}
                     </span>
@@ -796,7 +800,8 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                   triggerHaptic(6);
                   setShowCircumferences((v) => !v);
                 }}
-                className="text-[12px] font-semibold text-zinc-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                aria-expanded={showCircumferences}
+                className="min-h-[44px] text-[13px] font-semibold text-zinc-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
               >
                 <span>{tr('trainer:assessments.perimetrosCm')}</span>
                 <ChevronDown
@@ -809,7 +814,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
                   {Object.entries(CIRCUMFERENCE_SITES).map(([site, label]) => (
                     <label key={site} className="space-y-1">
-                      <span className="text-[11px] text-zinc-400 block truncate">{label}</span>
+                      <span className="text-[13px] text-zinc-400 block truncate">{label}</span>
                       <input
                         type="text"
                         inputMode="decimal"
@@ -825,7 +830,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
             </div>
 
             <div className="space-y-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400 block">
+              <span className="text-[13px] font-semibold text-zinc-300 block">
                 {tr('trainer:assessments.fotosPrivadasDeEvolucao')}
               </span>
               <div className="grid grid-cols-3 gap-2">
@@ -840,9 +845,11 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                             type="button"
                             onClick={() => clearPhotoSlot(view)}
                             aria-label={tr('trainer:assessments.removerFoto', { value: PHOTO_SLOT_LABELS[view] })}
-                            className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/75 text-white flex items-center justify-center cursor-pointer"
+                            className="absolute top-0 right-0 w-11 h-11 text-white flex items-center justify-center cursor-pointer"
                           >
-                            <X className="w-3.5 h-3.5" />
+                            <span className="w-7 h-7 rounded-full bg-black/75 flex items-center justify-center">
+                              <X className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                            </span>
                           </button>
                         </>
                       ) : (
@@ -868,7 +875,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
             </div>
 
             <label className="block space-y-1">
-              <span className="text-[11px] text-zinc-400 block">{tr('trainer:assessments.observacoesClinicas')}</span>
+              <span className="text-[13px] text-zinc-400 block">{tr('trainer:assessments.observacoesClinicas')}</span>
               <textarea
                 rows={2}
                 maxLength={1000}
@@ -940,7 +947,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                         )}
                       </p>
                       {(bfDelta != null || weightDelta != null) && (
-                        <p className="text-[11px] text-zinc-500 tabular-nums mt-0.5 flex items-center gap-2">
+                        <p className="text-[12px] text-zinc-400 tabular-nums mt-0.5 flex items-center gap-2">
                           {bfDelta != null && (
                             <span className={bfDelta <= 0 ? 'text-emerald-400' : 'text-zinc-300'}>
                               {bfDelta > 0 ? `+${fmtNum(bfDelta)}` : fmtNum(bfDelta)}% G
@@ -973,7 +980,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
 
                       {skinfoldEntries.length > 0 && (
                         <div className="space-y-1">
-                          <span className="text-[11px] text-zinc-500 block">{tr('trainer:assessments.dobrasCutaneas')}</span>
+                          <span className="text-[12px] text-zinc-400 block">{tr('trainer:assessments.dobrasCutaneas')}</span>
                           <div className="flex flex-wrap gap-x-4 gap-y-1 text-zinc-200 tabular-nums">
                             {skinfoldEntries.map(([k, v]) => (
                               <span key={k}>
@@ -986,7 +993,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
 
                       {circEntries.length > 0 && (
                         <div className="space-y-1">
-                          <span className="text-[11px] text-zinc-500 block">{tr('trainer:assessments.perimetros')}</span>
+                          <span className="text-[12px] text-zinc-400 block">{tr('trainer:assessments.perimetros')}</span>
                           <div className="flex flex-wrap gap-x-4 gap-y-1 text-zinc-200 tabular-nums">
                             {circEntries.map(([k, v]) => (
                               <span key={k}>
@@ -1013,7 +1020,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                                 className="relative aspect-[3/4] rounded-xl overflow-hidden bg-zinc-950 cursor-pointer"
                               >
                                 <img src={url} alt={PHOTO_SLOT_LABELS[view]} className="w-full h-full object-cover" />
-                                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[10px] text-white font-medium">
+                                <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[11px] text-white font-medium">
                                   {PHOTO_SLOT_LABELS[view]}
                                 </span>
                               </button>
@@ -1026,10 +1033,10 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                         <button
                           type="button"
                           onClick={() => handleDeleteRow(row)}
-                          className={`min-h-[44px] px-3 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                          className={`min-h-[44px] px-3 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                             confirmDeleteId === row.id
                               ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300'
-                              : 'text-zinc-500 hover:text-rose-400'
+                              : 'text-zinc-400 hover:text-rose-400'
                           }`}
                         >
                           <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />

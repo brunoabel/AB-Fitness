@@ -99,13 +99,14 @@
     "fecharFoto": "Fechar foto",
     "perguntasProprias": "Adicione até {{max}} perguntas suas ao questionário dos seus alunos.",
     "requerAtencaoMedicaPar_one": "Respondeu sim a {{count}} pergunta de saúde",
-    "requerAtencaoMedicaPar_other": "Respondeu sim a {{count}} perguntas de saúde"
+    "requerAtencaoMedicaPar_other": "Respondeu sim a {{count}} perguntas de saúde",
+    "novaPergunta": "Nova pergunta para o atleta"
   },
   "billing": {
     "indicaUmValorMensal": "Informe um valor mensal válido.",
     "planoEMensalidade": "Plano e mensalidade",
-    "mes": "· {{feeDisplay}}/mês",
-    "vence": "· Vence {{dueDisplay}}",
+    "mes": "{{feeDisplay}}/mês",
+    "vence": "Vence {{dueDisplay}}",
     "marcarPago": "Marcar pago",
     "lembrar": "Lembrar",
     "fechar": "Fechar",
@@ -291,7 +292,6 @@
     "personalTrainer": "Personal trainer",
     "personalTrainer2": "Personal Trainer",
     "fechar": "Fechar",
-    "vinculado": "Você já está conectado{{value}}.",
     "oTeuPtJa": "Seu PT já pode acompanhar seu progresso e prescrever treinos.",
     "oPeriodoDeTeste": "O período de teste PRO já foi usado nesta conta.",
     "t14DiasDeAb": "14 dias de AB Fitness PRO ativados",
@@ -308,7 +308,10 @@
     "pedeAoTeuPt": "Peça ao seu treinador o código de 6 caracteres.",
     "ab12cd": "AB12CD",
     "aVincular": "Conectando...",
-    "vincular": "Conectar ao treinador"
+    "vincular": "Conectar ao treinador",
+    "ligado": "Você já está conectado ao treinador.",
+    "ligadoA": "Você já está conectado a {{trainerName}}.",
+    "codigoDoTreinador": "Código do treinador"
   },
   "pixCard": {
     "venceHoje": "Vence hoje",
@@ -347,7 +350,7 @@
     "cadastrarChave": "Cadastrar chave",
     "alunoInformouQuePagou": "Aluno informou que pagou",
     "aguardandoPagamento": "Aguardando pagamento",
-    "vence": "· vence {{day}}",
+    "vence": "vence {{day}}",
     "confirmarRecebimento": "Confirmar recebimento",
     "enviarPix": "Enviar Pix",
     "copiarCodigo": "Copiar código",

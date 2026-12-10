@@ -54,7 +54,7 @@ export default function RosterRow({ ath, priority, actions, selected, pending, s
           </span>
           <span className="block min-w-0 flex-1">
             <span className="block truncate text-body font-semibold text-white">{ath.full_name}</span>
-            <span className={`block truncate text-[13px] leading-[18px] tabular-nums ${REASON_TONE[priority.tone] || REASON_TONE.muted}`}>{priority.reason}</span>
+            <span className={`block text-pretty text-[13px] leading-[18px] tabular-nums ${REASON_TONE[priority.tone] || REASON_TONE.muted}`}>{priority.reason}</span>
           </span>
           <WeekStrip daysTrainedThisWeek={ath.days_trained_this_week} size={6} dots />
         </button>
