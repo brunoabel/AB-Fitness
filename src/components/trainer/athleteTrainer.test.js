@@ -17,6 +17,11 @@ describe('treino de hoje do PT', () => {
     assert.equal(pickTrainerWorkoutForToday([{ ...loose, status: 'archived' }, fixed], { now: NOW }), null);
   });
 
+  it('um treino expirado não ocupa o dia de hoje', () => {
+    assert.equal(pickTrainerWorkoutForToday([{ ...loose, expires_at: at(9) }], { now: NOW }), null);
+    assert.equal(pickTrainerWorkoutForToday([{ ...loose, expires_at: at(9) }, { ...older, expires_at: at(20) }], { now: NOW }).id, 'b');
+  });
+
   it('depois de o acabar hoje, o cartão não troca de treino nem passa ao seguinte', () => {
     assert.equal(pickTrainerWorkoutForToday([loose, older], { now: NOW, todayDone: true, doneOn: { a: '2026-12-10' } }).id, 'a');
     assert.equal(pickTrainerWorkoutForToday([loose, older], { now: NOW, todayDone: true }), null);

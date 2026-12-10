@@ -208,19 +208,22 @@ export default function AthleteWorkspace({
 
   const saveNote = async () => {
     setSavingNote(true);
+    // Já antes do pedido: o que for escrito enquanto grava volta a marcar a nota como alterada
+    noteDirtyRef.current = false;
     setActionError(null);
     try {
       const { error } = await setRosterNote(athleteId, note);
       if (error) {
+        noteDirtyRef.current = true;
         setActionError(tr('trainer:workspace.naoFoiPossivelGuardar2'));
         return;
       }
       triggerHaptic(10);
-      noteDirtyRef.current = false;
       setNoteSavedFlash(true);
       setTimeout(() => setNoteSavedFlash(false), 2000);
       onTagsChanged?.();
     } catch {
+      noteDirtyRef.current = true;
       setActionError(tr('trainer:workspace.naoFoiPossivelGuardar2'));
     } finally {
       setSavingNote(false);

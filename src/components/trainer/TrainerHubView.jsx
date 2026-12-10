@@ -51,6 +51,7 @@ export default function TrainerHubView({ onBack }) {
 
   const [pendingAssignId, setPendingAssignId] = useState(null);
   const pendingAssignRef = useRef(null);
+  const payingRef = useRef(null);
   const mountedRef = useRef(false);
   const loadedAtRef = useRef(0);
 
@@ -100,8 +101,13 @@ export default function TrainerHubView({ onBack }) {
   const handleMarkPaid = async () => {
     const ath = payingFor;
     setPayingFor(null);
+    // A confirmação ainda aceita toques enquanto sai do ecrã: um segundo confirmava a cobrança seguinte
+    // (depois de recarregar, a linha é outro objeto e volta a poder ser paga)
+    if (!ath || payingRef.current === ath) return;
+    payingRef.current = ath;
     setActionError(null);
     const { error } = await settleRosterPayment(user?.id, ath).catch((err) => ({ error: err }));
+    if (error) payingRef.current = null;
     if (!mountedRef.current) return;
     if (error) setActionError(tr('trainer:hub.naoFoiPossivelMarcarPago', { name: ath.full_name }));
     else load();

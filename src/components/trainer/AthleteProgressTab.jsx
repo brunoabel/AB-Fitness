@@ -4,7 +4,7 @@ import { REGION_BY_ID } from '../../data/muscleRegions.js';
 import { triggerHaptic } from '../../utils/audio';
 import SectionError from './SectionError';
 import { formatVolumes } from './trainerAnalytics';
-import { tr } from '../../i18n/tr.js';
+import { currentLocale, tr } from '../../i18n/tr.js';
 import { exerciseName } from '../../i18n/exerciseNames.js';
 
 const muscleLabel = (id) => REGION_BY_ID[id]?.label || id;
@@ -104,7 +104,7 @@ export default function AthleteProgressTab({ athlete, trend, topPrs, recovery, r
         <Section
           title={tr('trainer:workspace.melhoresMarcas')}
           note={tr('trainer:workspace.ultimos28Dias')}
-          detail={topPrs.map((pr) => <Row key={pr.exerciseCode} label={exerciseName(pr.name)} value={tr('trainer:workspace.e1rm', { value: pr.e1rm })} />)}
+          detail={topPrs.map((pr) => <Row key={pr.exerciseCode} label={exerciseName(pr.name)} value={tr('trainer:workspace.e1rm', { value: Number(pr.e1rm).toLocaleString(currentLocale()) })} />)}
         >
           <div className="mt-1">
             {topPrs.map((pr) => <Row key={pr.exerciseCode} label={exerciseName(pr.name)} value={`${pr.weightKg} kg × ${pr.reps}`} />)}

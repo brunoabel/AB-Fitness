@@ -347,7 +347,7 @@ export async function getAthleteContext(athleteId) {
 }
 
 /**
- * Gera e dispara impressão PDF do Dossier Mensal do Atleta (B2B2C Trainer Hub).
+ * Gera e dispara impressão PDF do relatório mensal do atleta (B2B2C Trainer Hub).
  */
 export function exportAthleteMonthlyPdf(athleteContext, programs = [], feedback = [], extras = {}) {
   if (typeof window === 'undefined') return false;

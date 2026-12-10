@@ -17,13 +17,15 @@ export function lastDoneByProgram(history = [], sessions = []) {
 }
 
 /**
- * Treino do PT sem dias marcados que ocupa o dia de hoje: o mais recente que ainda não foi feito. Se o treino de
- * hoje já está feito, fica o que foi feito (para o cartão não trocar de treino depois de acabar).
+ * Treino do PT sem dias marcados que ocupa o dia de hoje: o mais recente que ainda não foi feito nem expirou (um
+ * treino expirado não tira o lugar ao plano do atleta). Se o treino de hoje já está feito, fica o que foi feito, para
+ * o cartão não trocar de treino depois de acabar.
  */
 export function pickTrainerWorkoutForToday(programs = [], { doneOn = {}, todayDone = false, now = new Date() } = {}) {
   const loose = programs.filter((p) => p && p.status !== 'archived' && sanitizeScheduledDays(p.scheduled_days).length === 0);
   if (todayDone) return loose.find((p) => doneOn[p.id] === localDateKey(now)) || null;
-  return loose.find((p) => !doneOn[p.id]) || null;
+  const expired = (p) => Boolean(p.expires_at) && new Date(p.expires_at) < now;
+  return loose.find((p) => !doneOn[p.id] && !expired(p)) || null;
 }
 
 const replyKey = (reply) => `${reply.id}:${reply.coach_replied_at || ''}`;
