@@ -97,9 +97,11 @@ export default {
       id: 'precos',
       title: '7. Preço, assinaturas e cancelamento',
       blocks: [
-        `Na data da última atualização destes Termos, o ${BRAND} é **gratuito**.`,
-        'Se vierem a existir funcionalidades pagas ou assinaturas, o Usuário será informado antes de qualquer cobrança, de forma clara, sobre o preço total com impostos, a periodicidade, o método de renovação e o modo de cancelar. Nada será cobrado sem confirmação expressa do Usuário. Aplicam-se então, conforme a residência do Usuário, o direito de livre resolução de 14 dias previsto no Decreto-Lei n.º 24/2014 (Portugal) e o direito de arrependimento de 7 dias previsto no artigo 49 do Código de Defesa do Consumidor (Brasil), com as exceções legalmente admitidas.',
-        '**Cancelar a conta.** O Usuário pode excluir a conta e todos os dados associados em qualquer altura, sem custos e sem justificativa, em Perfil, Configurações, Excluir conta. A exclusão é imediata e irreversível. Pode também deixar de usar o Serviço a qualquer momento.'
+        `O ${BRAND} tem uma **versão gratuita** e uma **assinatura PRO opcional**, mensal ou anual, que desbloqueia funcionalidades adicionais. Existe também um plano pago opcional para treinadores (Personal Trainer), que inclui o PRO.`,
+        '**Preço e renovação.** Antes de qualquer cobrança, o Usuário vê o preço total com impostos, a periodicidade, a duração do período de teste gratuito, quando houver, e como cancelar. Nada é cobrado sem confirmação expressa do Usuário. A assinatura é renovada automaticamente por períodos iguais até ser cancelada. Se houver período de teste, a assinatura passa a ser paga no fim desse período, salvo cancelamento anterior.',
+        '**Cancelar a assinatura.** As assinaturas feitas no app iOS são cobradas pela Apple e canceladas nos ajustes da conta Apple, pelo menos 24 horas antes do fim do período. As feitas no site são cobradas pela Stripe e canceladas em Gerenciar assinatura, no Perfil. Os passos estão na página de [Suporte](/suporte).',
+        '**Direito de arrependimento.** Aplicam-se, conforme a residência do Usuário, o direito de livre resolução de 14 dias previsto no Decreto-Lei n.º 24/2014 (Portugal) e o direito de arrependimento de 7 dias previsto no artigo 49 do Código de Defesa do Consumidor (Brasil), com as exceções legalmente admitidas.',
+        '**Cancelar a conta.** O Usuário pode excluir a conta e todos os dados associados em qualquer altura, sem custos e sem justificativa, em Perfil, Configurações, Excluir conta. A exclusão é imediata e irreversível. Excluir a conta cancela imediatamente uma assinatura feita no site, mas **não cancela uma assinatura da App Store**, que precisa ser cancelada na conta Apple. Pode também deixar de usar o Serviço a qualquer momento.'
       ]
     },
     {

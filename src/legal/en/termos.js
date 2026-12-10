@@ -97,9 +97,11 @@ export default {
       id: 'precos',
       title: '7. Price, subscriptions and cancellation',
       blocks: [
-        `At the date of the last update of these Terms, ${BRAND} is **free**.`,
-        'If paid features or subscriptions are introduced, the User will be clearly informed before any charge about the total price including taxes, the billing period, the renewal method and how to cancel. Nothing will be charged without the User\'s express confirmation. Depending on the User\'s residence, the 14-day right of withdrawal under Decree-Law no. 24/2014 (Portugal) and the 7-day right of withdrawal under article 49 of the Consumer Protection Code (Brazil) then apply, with the exceptions allowed by law.',
-        '**Cancelling the account.** The User can delete the account and all associated data at any time, free of charge and without giving a reason, in Profile, Settings, Delete account. Deletion is immediate and irreversible. The User may also stop using the Service at any time.'
+        `${BRAND} has a **free version** and an **optional PRO subscription**, monthly or annual, that unlocks additional features. There is also an optional paid plan for coaches (Personal Trainer), which includes PRO.`,
+        '**Price and renewal.** Before any charge, the User sees the total price including taxes, the billing period, the length of the free trial, if there is one, and how to cancel. Nothing is charged without the User\'s express confirmation. The subscription renews automatically for equal periods until it is cancelled. If there is a free trial, the subscription becomes paid when the trial ends, unless it is cancelled before then.',
+        '**Cancelling the subscription.** Subscriptions made in the iOS app are charged by Apple and cancelled in the Apple account settings, at least 24 hours before the end of the period. Subscriptions made on the website are charged through Stripe and cancelled under Manage subscription, in the Profile. The steps are on the [Support](/suporte) page.',
+        '**Right of withdrawal.** Depending on the User\'s residence, the 14-day right of withdrawal under Decree-Law no. 24/2014 (Portugal) and the 7-day right of withdrawal under article 49 of the Consumer Protection Code (Brazil) apply, with the exceptions allowed by law.',
+        '**Cancelling the account.** The User can delete the account and all associated data at any time, free of charge and without giving a reason, in Profile, Settings, Delete account. Deletion is immediate and irreversible. Deleting the account immediately cancels a subscription made on the website, but **does not cancel an App Store subscription**, which must be cancelled in the Apple account. The User may also stop using the Service at any time.'
       ]
     },
     {

@@ -8,7 +8,7 @@ export const CONTACT_EMAIL = 'brunoaaraujo2005@gmail.com';
 export const LEGAL_ID = '297261983';
 export const LEGAL_ADDRESS = 'Rua das Mimosas 115, 1.º Esquerdo, São Cosme, 4420-204 Gondomar, Porto, Portugal';
 export const CONSENT_VERSION = '2026-11';
-export const LAST_UPDATED = '2026-12-04';
+export const LAST_UPDATED = '2026-12-10';
 
 export const LEGAL_PAGES = [
   { path: '/termos', key: 'termos', label: 'Termos e Condições' },

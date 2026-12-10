@@ -97,9 +97,11 @@ export default {
       id: 'precos',
       title: '7. Preço, subscrições e cancelamento',
       blocks: [
-        `Na data da última atualização destes Termos, o ${BRAND} é **gratuito**.`,
-        'Se vierem a existir funcionalidades pagas ou subscrições, o Utilizador será informado antes de qualquer cobrança, de forma clara, sobre o preço total com impostos, a periodicidade, o método de renovação e o modo de cancelar. Nada será cobrado sem confirmação expressa do Utilizador. Aplicam-se então, conforme a residência do Utilizador, o direito de livre resolução de 14 dias previsto no Decreto-Lei n.º 24/2014 (Portugal) e o direito de arrependimento de 7 dias previsto no artigo 49.º do Código de Defesa do Consumidor (Brasil), com as exceções legalmente admitidas.',
-        '**Cancelar a conta.** O Utilizador pode eliminar a conta e todos os dados associados em qualquer altura, sem custos e sem justificação, em Perfil, Definições, Eliminar conta. A eliminação é imediata e irreversível. Pode também deixar de usar o Serviço a qualquer momento.'
+        `O ${BRAND} tem uma **versão gratuita** e uma **subscrição PRO opcional**, mensal ou anual, que desbloqueia funcionalidades adicionais. Existe também um plano pago opcional para treinadores (Personal Trainer), que inclui o PRO.`,
+        '**Preço e renovação.** Antes de qualquer cobrança, o Utilizador vê o preço total com impostos, a periodicidade, a duração do período de teste gratuito, quando existir, e o modo de cancelar. Nada é cobrado sem confirmação expressa do Utilizador. A subscrição renova-se automaticamente por períodos iguais até ser cancelada. Se houver período de teste, a subscrição passa a paga no fim desse período, salvo cancelamento anterior.',
+        '**Cancelar a subscrição.** As subscrições feitas na app iOS são cobradas pela Apple e canceladas nas definições da conta Apple, pelo menos 24 horas antes do fim do período. As feitas no site são cobradas através da Stripe e canceladas em Gerir subscrição, no Perfil. Os passos estão na página de [Suporte](/suporte).',
+        '**Direito de livre resolução.** Aplicam-se, conforme a residência do Utilizador, o direito de livre resolução de 14 dias previsto no Decreto-Lei n.º 24/2014 (Portugal) e o direito de arrependimento de 7 dias previsto no artigo 49.º do Código de Defesa do Consumidor (Brasil), com as exceções legalmente admitidas.',
+        '**Cancelar a conta.** O Utilizador pode eliminar a conta e todos os dados associados em qualquer altura, sem custos e sem justificação, em Perfil, Definições, Eliminar conta. A eliminação é imediata e irreversível. Eliminar a conta cancela de imediato uma subscrição feita no site, mas **não cancela uma subscrição da App Store**, que tem de ser cancelada na conta Apple. Pode também deixar de usar o Serviço a qualquer momento.'
       ]
     },
     {
