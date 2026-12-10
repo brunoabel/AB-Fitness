@@ -281,7 +281,13 @@
     "treinos": "Treinos",
     "corrida": "Corrida",
     "conversarCom": "Conversar com {{displayName}}",
-    "compararCom": "Comparar com {{displayName}}"
+    "compararCom": "Comparar com {{displayName}}",
+    "runsWeek_zero": "{{count}} corridas",
+    "runsWeek_one": "{{count}} corrida",
+    "runsWeek_other": "{{count}} corridas",
+    "workoutsWeek_zero": "{{count}} treinos",
+    "workoutsWeek_one": "{{count}} treino",
+    "workoutsWeek_other": "{{count}} treinos"
   },
   "service": {
     "midnight": "Midnight",

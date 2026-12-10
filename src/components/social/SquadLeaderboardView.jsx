@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ChevronRight, Flame, MessageCircle, Share2, Users } from 'lucide-react';
-import { Avatar, SPRING, fmtInt, fmtKg } from './ui';
+import { Avatar, SPRING, fmtKg } from './ui';
 import VerifiedBadge from '../ui/VerifiedBadge';
 import { SkeletonList } from '../ui/Skeleton';
 import { isAthleteVerified } from '../../utils/userVerification';
@@ -136,8 +136,8 @@ export default function SquadLeaderboardView({
                   </p>
                   <p className="text-[13px] text-zinc-400 tabular-nums truncate mt-0.5">
                     {byKm
-                      ? `${fmtKm(s.run_km_week)} · ${fmtInt(s.runs_week || 0)} ${s.runs_week === 1 ? 'corrida' : 'corridas'}`
-                      : `${fmtInt(s.workouts_week)} ${s.workouts_week === 1 ? 'treino' : 'treinos'} · ${fmtKg(s.volume_week_kg)}`}
+                      ? `${fmtKm(s.run_km_week)} · ${tr('social:leaderboard.runsWeek', { count: Number(s.runs_week) || 0 })}`
+                      : `${tr('social:leaderboard.workoutsWeek', { count: Number(s.workouts_week) || 0 })} · ${fmtKg(s.volume_week_kg)}`}
                   </p>
                 </div>
 
