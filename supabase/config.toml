@@ -9,6 +9,14 @@ enable_confirmations = true
 max_frequency = "1m0s"
 otp_length = 8
 
+[auth.email.template.confirmation]
+subject = '{{ $l := printf "%v" .Data.locale }}{{ if eq $l "en" }}{{ .Token }} is your AB Fitness code{{ else if eq $l "pt-BR" }}{{ .Token }} é seu código do AB Fitness{{ else }}{{ .Token }} é o teu código AB Fitness{{ end }}'
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = '{{ $l := printf "%v" .Data.locale }}{{ if eq $l "en" }}Reset your AB Fitness password{{ else if eq $l "pt-BR" }}Redefina sua senha do AB Fitness{{ else }}Redefine a tua palavra-passe da AB Fitness{{ end }}'
+content_path = "./supabase/templates/recovery.html"
+
 [auth.sms]
 enable_confirmations = true
 

@@ -9,6 +9,12 @@ export const tr = (key, options) => i18n.t(key, options);
 /** Idioma atual da app (pt-PT, pt-BR ou en), por exemplo para pedir ao servidor que responda nele. */
 export const currentLocale = () => i18n.resolvedLanguage || i18n.language || 'pt-PT';
 
+/** Corre `fn` sempre que o idioma da app muda. Devolve a função que deixa de ouvir. */
+export const onLocaleChange = (fn) => {
+  i18n.on('languageChanged', fn);
+  return () => i18n.off('languageChanged', fn);
+};
+
 /** Separador decimal para mostrar números: vírgula em português, ponto em inglês. */
 export const decimalMark = () => (currentLocale() === 'en' ? '.' : ',');
 

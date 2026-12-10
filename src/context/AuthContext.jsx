@@ -9,7 +9,7 @@ import { isRepeatedSignupResponse } from '../utils/vipPass.js';
 import { publicOrigin, isNativeApp } from '../platform/native.js';
 import SocialConsentGate, { needsSocialConsentCheck } from '../components/legal/SocialConsentGate';
 import { appleCredential, nativeWebAuth, NATIVE_REDIRECT_URL } from '../platform/socialAuth.js';
-import { tr, currentLocale } from '../i18n/tr.js';
+import { tr, currentLocale, onLocaleChange } from '../i18n/tr.js';
 const GUEST_STORAGE_KEY = 'ab_fitness_guest_mode_v1';
 const GUEST_USER = Object.freeze({
   id: GUEST_USER_ID,
@@ -145,15 +145,20 @@ export function AuthProvider({ children }) {
     };
   }, [configured]);
 
-  // Idioma da app guardado na conta (user_metadata.locale): os e-mails (resumo semanal, confirmação) saem nele.
+  // Idioma da app guardado na conta (user_metadata.locale): os e-mails (resumo semanal, confirmação, recuperação) saem nele.
+  // Vale para qualquer login (e-mail, Apple, Google) e volta a gravar quando o idioma muda nas Definições.
   // Fora do onAuthStateChange: chamar o Supabase dentro desse callback pode bloquear o cliente.
   const sessionUserId = session?.user?.id;
   const storedLocale = session?.user?.user_metadata?.locale;
   useEffect(() => {
-    if (!configured || !supabase || !sessionUserId) return;
-    const locale = currentLocale();
-    if (storedLocale === locale) return;
-    supabase.auth.updateUser({ data: { locale } }).catch(() => {});
+    if (!configured || !supabase || !sessionUserId) return undefined;
+    const syncLocale = () => {
+      const locale = currentLocale();
+      if (storedLocale === locale) return;
+      supabase.auth.updateUser({ data: { locale } }).catch(() => {});
+    };
+    syncLocale();
+    return onLocaleChange(syncLocale);
   }, [configured, sessionUserId, storedLocale]);
 
   // Login com Email e Senha
