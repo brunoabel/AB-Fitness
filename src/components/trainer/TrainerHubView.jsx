@@ -44,6 +44,8 @@ export default function TrainerHubView({ onBack }) {
   const [loadError, setLoadError] = useState(null);
   const [actionError, setActionError] = useState(null);
 
+  const [pendingAssignId, setPendingAssignId] = useState(null);
+  const pendingAssignRef = useRef(null);
   const mountedRef = useRef(false);
 
   const load = useCallback(async () => {
@@ -88,6 +90,10 @@ export default function TrainerHubView({ onBack }) {
   };
 
   const handleQuickAssign = async (athleteId) => {
+    // Referência e não só estado: um duplo toque chega antes do próximo desenho
+    if (pendingAssignRef.current) return;
+    pendingAssignRef.current = athleteId;
+    setPendingAssignId(athleteId);
     setActionError(null);
     const ath = roster.find((a) => a.athlete_id === athleteId);
     try {
@@ -112,6 +118,9 @@ export default function TrainerHubView({ onBack }) {
       });
     } catch {
       setActionError(tr('trainer:hub.naoFoiPossivelCarregar2'));
+    } finally {
+      pendingAssignRef.current = null;
+      if (mountedRef.current) setPendingAssignId(null);
     }
   };
 
@@ -299,7 +308,7 @@ export default function TrainerHubView({ onBack }) {
               <button
                 type="button"
                 onClick={() => { setLoading(true); load(); }}
-                className="min-h-[36px] px-3 rounded-lg bg-surface border border-white/[0.08] text-[12px] font-semibold text-white hover:bg-surface-2 cursor-pointer shrink-0"
+                className="min-h-[44px] px-3 rounded-lg bg-surface border border-white/[0.08] text-[12px] font-semibold text-white hover:bg-surface-2 cursor-pointer shrink-0"
               >
                 {tr('trainer:hub.tentarNovamente')}
               </button>
@@ -322,6 +331,7 @@ export default function TrainerHubView({ onBack }) {
             selectedAthleteId={selectedAthleteId}
             onSelect={setSelectedAthleteId}
             onQuickAssign={handleQuickAssign}
+            pendingAssignId={pendingAssignId}
             onOpenInvite={() => setInvitingOpen(true)}
             search={search}
             onSearchChange={setSearch}

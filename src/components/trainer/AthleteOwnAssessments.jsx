@@ -97,7 +97,7 @@ export default function AthleteOwnAssessments() {
               triggerHaptic(8);
               setCompareOpen(true);
             }}
-            className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <ArrowLeftRight className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>{tr('profile:assessments.comparar')}</span>

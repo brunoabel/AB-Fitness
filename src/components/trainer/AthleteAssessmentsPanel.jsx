@@ -53,7 +53,7 @@ const PHOTO_SLOT_LABELS = {
 };
 
 const INPUT_CLASS =
-  'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 tabular-nums';
+  'w-full min-h-[44px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 tabular-nums';
 
 const fmtDate = (iso) => {
   if (!iso) return '';
@@ -447,7 +447,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 type="button"
                 onClick={handleRequestAnamnesis}
                 disabled={requestingAnamnesis}
-                className="min-h-[38px] px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                className="min-h-[44px] px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
               >
                 <Send className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>{anamnesis ? tr('trainer:assessments.pedirAtualizacao') : tr('trainer:assessments.pedirAnamnese')}</span>
@@ -564,7 +564,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 <button
                   type="button"
                   onClick={handleAddExtraQuestion}
-                  className="min-h-[42px] px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] text-white text-[12px] font-semibold cursor-pointer shrink-0"
+                  className="min-h-[44px] px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/[0.09] text-white text-[12px] font-semibold cursor-pointer shrink-0"
                 >
                   {tr('trainer:assessments.adicionar')}
                 </button>
@@ -575,7 +575,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 type="button"
                 onClick={handleSaveExtras}
                 disabled={savingExtras}
-                className="min-h-[38px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
               >
                 {savingExtras ? tr('trainer:assessments.aGuardar') : tr('trainer:assessments.guardarPerguntas')}
               </button>
@@ -605,7 +605,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                   triggerHaptic(8);
                   setCompareOpen(true);
                 }}
-                className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>{tr('trainer:assessments.comparar')}</span>
@@ -622,7 +622,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                   setCreating(false);
                 }
               }}
-              className={`min-h-[38px] px-4 rounded-full text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+              className={`min-h-[44px] px-4 rounded-full text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                 creating
                   ? 'bg-white/[0.08] text-zinc-200 hover:bg-white/[0.12]'
                   : 'bg-primary hover:bg-primary-hover text-app'
@@ -649,7 +649,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                     key={opt.id}
                     type="button"
                     onClick={() => handleSexChange(opt.id)}
-                    className={`min-h-[34px] px-3 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                    className={`min-h-[44px] px-3 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
                       sex === opt.id ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'
                     }`}
                   >
@@ -1026,7 +1026,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                         <button
                           type="button"
                           onClick={() => handleDeleteRow(row)}
-                          className={`min-h-[34px] px-3 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                          className={`min-h-[44px] px-3 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                             confirmDeleteId === row.id
                               ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300'
                               : 'text-zinc-500 hover:text-rose-400'

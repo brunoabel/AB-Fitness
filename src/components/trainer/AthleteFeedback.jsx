@@ -174,7 +174,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                   </span>
                 )}
                 {s.assigned_program_id && (
-                  <span className="text-zinc-300 font-medium">{tr('trainer:feedback.prescritoPeloPt')}</span>
+                  <span className="text-zinc-300 font-medium">{tr('trainer:feedback.prescritoPorTi')}</span>
                 )}
               </div>
             </button>
@@ -210,7 +210,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                       <button
                         type="submit"
                         disabled={savingReply}
-                        className="min-h-[36px] px-3 rounded-xl bg-primary text-app text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 shrink-0"
+                        className="min-h-[44px] px-3 rounded-xl bg-primary text-app text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 shrink-0"
                       >
                         <Send className="w-3 h-3" strokeWidth={2.2} />
                         <span>{savingReply ? '...' : tr('trainer:feedback.enviar')}</span>
@@ -218,7 +218,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                       <button
                         type="button"
                         onClick={() => openReply(s)}
-                        className="min-h-[36px] px-2 text-[11px] font-medium text-zinc-400 hover:text-white cursor-pointer shrink-0"
+                        className="min-h-[44px] px-2 text-[11px] font-medium text-zinc-400 hover:text-white cursor-pointer shrink-0"
                       >
                         {tr('trainer:feedback.cancelar')}
                       </button>

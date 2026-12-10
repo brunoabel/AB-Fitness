@@ -32,7 +32,7 @@ const KEY_PLACEHOLDER = {
 };
 
 const INPUT_CLASS =
-  'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30';
+  'w-full min-h-[44px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30';
 
 const fmtDay = (iso) => {
   const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -325,7 +325,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
           <button
             type="button"
             onClick={openKeyEditor}
-            className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer shrink-0"
+            className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer shrink-0"
           >
             {tr('trainer:pix.cadastrarChave')}
           </button>
@@ -345,7 +345,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
               type="button"
               onClick={handleConfirm}
               disabled={busy}
-              className="min-h-[38px] px-3.5 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] px-3.5 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
             >
               {tr('trainer:pix.confirmarRecebimento')}
             </button>
@@ -354,7 +354,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5"
               >
                 <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} />
                 <span>{tr('trainer:pix.enviarPix')}</span>
@@ -381,7 +381,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
             type="button"
             onClick={handleCreate}
             disabled={busy}
-            className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer shrink-0 disabled:opacity-50"
+            className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold cursor-pointer shrink-0 disabled:opacity-50"
           >
             {tr('trainer:pix.gerarCobranca')}
           </button>

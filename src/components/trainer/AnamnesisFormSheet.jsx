@@ -23,7 +23,7 @@ function YesNo({ value, onChange, label }) {
           role="radio"
           aria-checked={value === opt.v}
           onClick={() => { triggerHaptic(6); onChange(opt.v); }}
-          className={`min-w-[64px] min-h-[40px] px-3 rounded-xl border text-[13px] font-semibold cursor-pointer transition-colors ${
+          className={`min-w-[64px] min-h-[44px] px-3 rounded-xl border text-[13px] font-semibold cursor-pointer transition-colors ${
             value === opt.v
               ? 'bg-white text-black border-white'
               : 'bg-black/30 text-zinc-400 border-white/[0.08] hover:text-white'

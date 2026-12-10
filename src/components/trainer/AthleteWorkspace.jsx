@@ -314,7 +314,7 @@ export default function AthleteWorkspace({
             <button
               type="button"
               onClick={load}
-              className="min-h-[36px] px-3 rounded-lg bg-surface border border-white/[0.08] text-[12px] font-semibold text-white hover:bg-surface-2 cursor-pointer shrink-0"
+              className="min-h-[44px] px-3 rounded-lg bg-surface border border-white/[0.08] text-[12px] font-semibold text-white hover:bg-surface-2 cursor-pointer shrink-0"
             >
               {tr('trainer:workspace.tentarNovamente')}
             </button>
@@ -362,7 +362,7 @@ export default function AthleteWorkspace({
                     setHeaderMenuOpen(false);
                     setBuildingProgram({ mode: 'create', seedProgram: lastProgram });
                   }}
-                  className="min-h-[42px] px-4 rounded-full bg-primary hover:bg-primary-hover glass-btn-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover glass-btn-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.5} />
                   <span>{tr('trainer:workspace.prescrever')}</span>
@@ -700,7 +700,7 @@ export default function AthleteWorkspace({
                 <button
                   type="button"
                   onClick={() => { triggerHaptic(10); setBuildingProgram({ mode: 'create', seedProgram: lastProgram }); }}
-                  className="self-start sm:self-auto min-h-[40px] px-3.5 rounded-xl bg-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="self-start sm:self-auto min-h-[44px] px-3.5 rounded-xl bg-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.5} />
                   {tr('trainer:workspace.prescreverPrimeiroTreino')}
@@ -756,7 +756,7 @@ export default function AthleteWorkspace({
                             setBuildingProgram({ mode: 'edit', program: p });
                           }}
                           title={tr('trainer:workspace.editarTreino')}
-                          className="min-h-[38px] px-3 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                          className="min-h-[44px] px-3 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
                           <span>{tr('trainer:workspace.editar')}</span>
@@ -873,7 +873,7 @@ export default function AthleteWorkspace({
                 type="button"
                 onClick={saveNote}
                 disabled={savingNote}
-                className="min-h-[40px] px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-white text-[13px] font-semibold cursor-pointer disabled:opacity-60 transition-colors"
+                className="min-h-[44px] px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-white text-[13px] font-semibold cursor-pointer disabled:opacity-60 transition-colors"
               >
                 {savingNote ? tr('trainer:workspace.aGuardar') : tr('trainer:workspace.guardarNota')}
               </button>
@@ -884,7 +884,7 @@ export default function AthleteWorkspace({
                     <button
                       type="button"
                       onClick={() => setConfirmUnlink(false)}
-                      className="min-h-[36px] px-2.5 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer"
+                      className="min-h-[44px] px-2.5 text-[12px] font-medium text-zinc-400 hover:text-white cursor-pointer"
                     >
                       {tr('trainer:workspace.cancelar')}
                     </button>
@@ -892,7 +892,7 @@ export default function AthleteWorkspace({
                   <button
                     type="button"
                     onClick={handleUnlinkConfirm}
-                    className={`min-h-[36px] px-3 rounded-lg text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                    className={`min-h-[44px] px-3 rounded-lg text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                       confirmUnlink
                         ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300'
                         : 'text-zinc-500 hover:text-rose-400'
@@ -959,7 +959,6 @@ export default function AthleteWorkspace({
           athleteId={athleteId}
           currentUserId={user.id}
           peerName={displayName}
-          roleLabel="Canal clinico direto"
           onClose={() => setChatOpen(false)}
           onRead={() => setUnreadChat(0)}
         />

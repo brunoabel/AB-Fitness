@@ -175,7 +175,7 @@ export default function AssignedProgramsCard({
                 triggerHaptic(10);
                 setAnamnesisOpen(true);
               }}
-              className="min-h-[40px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-xs shrink-0 cursor-pointer transition-colors"
+              className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-xs shrink-0 cursor-pointer transition-colors"
             >
               {tr('home:assigned.preencher')}
             </button>
@@ -217,7 +217,7 @@ export default function AssignedProgramsCard({
                     triggerHaptic(8);
                     setChatOpen(true);
                   }}
-                  className="glass-btn min-h-[36px] px-3 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="glass-btn min-h-[44px] px-3 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-zinc-200" strokeWidth={1.85} />
                   <span>{tr('home:assigned.falarCom', { value: trainer?.full_name?.split(' ')[0] || tr('home:assigned.pt') })}</span>
@@ -266,7 +266,7 @@ export default function AssignedProgramsCard({
                         })
                       );
                     }}
-                    className="min-h-[40px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+                    className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-zinc-200 text-app font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" strokeWidth={2} />
                     {tr('home:assigned.comecar')}
@@ -323,7 +323,6 @@ export default function AssignedProgramsCard({
           athleteId={userId}
           currentUserId={userId}
           peerName={trainer?.full_name || 'Personal Trainer'}
-          roleLabel="Personal Trainer"
           onClose={() => setChatOpen(false)}
           onRead={() => setUnreadChat(0)}
         />

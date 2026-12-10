@@ -1,25 +1,12 @@
-import React, { useState } from 'react';
-import { Search, ChevronRight, AlertTriangle, ClipboardPlus, ArrowUpDown, UserPlus } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Search, ChevronRight, AlertTriangle, ClipboardPlus, ArrowUpDown, Loader2, UserPlus } from 'lucide-react';
 import { SkeletonList } from '../ui/Skeleton';
 import WeekStrip from './WeekStrip';
-import { isAlert, alertReason } from './RedFlagList';
-import { getProgramExpiryStatus } from './trainerAnalytics';
+import { isAlert } from './RedFlagList';
+import { comparePriority, getAthletePriority } from './trainerAnalytics';
 import { computeEffectiveBillingStatus } from './trainerBillingAndHabits';
 import { triggerHaptic } from '../../utils/audio';
-import { tr } from '../../i18n/tr.js';
-
-const FILTERS = [
-  { id: 'all', label: tr('trainer:roster.todos') },
-  { id: 'today', label: tr('trainer:roster.hoje') },
-  { id: 'alert', label: tr('trainer:roster.alerta') }
-];
-
-const SORT_MODES = [
-  { id: 'priority', label: tr('trainer:roster.urgencia') },
-  { id: 'recent', label: tr('trainer:roster.recentes') },
-  { id: 'adherence', label: tr('trainer:roster.aderencia') },
-  { id: 'name', label: 'A-Z' }
-];
+import { currentLocale, tr } from '../../i18n/tr.js';
 
 const isSameDay = (iso) => {
   if (!iso) return false;
@@ -36,28 +23,33 @@ const timeAgo = (iso) => {
   return tr('trainer:roster.haD', { days: days });
 };
 
-const alertWeight = (ath) => {
-  if (ath.last_pain_flag) return 3;
-  if (Number(ath.last_actual_rpe) >= 9.5) return 2;
-  const expiry = getProgramExpiryStatus(ath.nearest_program_expires_at);
-  if (expiry?.expired) return 1.8;
-  const billing = computeEffectiveBillingStatus(ath);
-  if (billing.status === 'overdue') return 1.6;
-  if (expiry?.expiringSoon) return 1.5;
-  if (billing.status === 'due_soon') return 1.2;
-  if (isAlert(ath)) return 1;
-  return 0;
-};
-
 /**
  * Coluna de roster em fluxo editorial OLED sem caixas: ordenação por urgência clínica,
  * telemetria tabular (sem font-mono) e prescrição rápida com alvo de toque seguro.
  */
 export default function RosterPanel({
-  roster, loading, selectedAthleteId, onSelect, onQuickAssign, onOpenInvite,
+  roster, loading, selectedAthleteId, onSelect, onQuickAssign, pendingAssignId = null, onOpenInvite,
   search, onSearchChange, filter, onFilterChange
 }) {
   const [sortBy, setSortBy] = useState('priority');
+  const locale = currentLocale();
+  const { filters, sortModes } = useMemo(
+    () => ({
+      filters: [
+        { id: 'all', label: tr('trainer:roster.todos') },
+        { id: 'today', label: tr('trainer:roster.hoje') },
+        { id: 'alert', label: tr('trainer:roster.alerta') }
+      ],
+      sortModes: [
+        { id: 'priority', label: tr('trainer:roster.urgencia') },
+        { id: 'recent', label: tr('trainer:roster.recentes') },
+        { id: 'adherence', label: tr('trainer:roster.aderencia') },
+        { id: 'name', label: 'A-Z' }
+      ]
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [locale]
+  );
   const alerts = roster.filter(isAlert);
   const allTags = Array.from(new Set(roster.flatMap((a) => a.tags || []))).sort();
   const isTagFilter = filter.startsWith('tag:');
@@ -72,13 +64,7 @@ export default function RosterPanel({
     })
     .slice()
     .sort((a, b) => {
-      if (sortBy === 'priority') {
-        const diffAlert = alertWeight(b) - alertWeight(a);
-        if (diffAlert !== 0) return diffAlert;
-        const ta = a.last_session_at ? new Date(a.last_session_at).getTime() : 0;
-        const tb = b.last_session_at ? new Date(b.last_session_at).getTime() : 0;
-        return ta - tb;
-      }
+      if (sortBy === 'priority') return comparePriority(a, b);
       if (sortBy === 'recent') {
         const ta = a.last_session_at ? new Date(a.last_session_at).getTime() : 0;
         const tb = b.last_session_at ? new Date(b.last_session_at).getTime() : 0;
@@ -92,23 +78,23 @@ export default function RosterPanel({
 
   const cycleSort = () => {
     triggerHaptic(8);
-    const idx = SORT_MODES.findIndex((m) => m.id === sortBy);
-    setSortBy(SORT_MODES[(idx + 1) % SORT_MODES.length].id);
+    const idx = sortModes.findIndex((m) => m.id === sortBy);
+    setSortBy(sortModes[(idx + 1) % sortModes.length].id);
   };
 
-  const currentSortLabel = SORT_MODES.find((m) => m.id === sortBy)?.label || tr('trainer:roster.urgencia');
+  const currentSortLabel = sortModes.find((m) => m.id === sortBy)?.label || tr('trainer:roster.urgencia');
 
   return (
     <div className="flex flex-col h-full">
       <div className="shrink-0 px-4 sm:px-5 pt-3 pb-3 space-y-2.5 border-b border-white/[0.08]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            {FILTERS.map((f) => (
+            {filters.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => { triggerHaptic(8); onFilterChange(f.id); }}
-                className={`shrink-0 min-h-[34px] px-3.5 rounded-full border text-[12px] font-semibold tabular-nums cursor-pointer transition-colors ${
+                className={`shrink-0 min-h-[44px] px-3.5 rounded-full border text-[12px] font-semibold tabular-nums cursor-pointer transition-colors ${
                   filter === f.id
                     ? 'bg-white border-white text-black'
                     : 'bg-surface border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20'
@@ -122,7 +108,7 @@ export default function RosterPanel({
                 key={tag}
                 type="button"
                 onClick={() => { triggerHaptic(8); onFilterChange(filter === `tag:${tag}` ? 'all' : `tag:${tag}`); }}
-                className={`shrink-0 min-h-[34px] px-3.5 rounded-full border text-[12px] font-semibold cursor-pointer transition-colors ${
+                className={`shrink-0 min-h-[44px] px-3.5 rounded-full border text-[12px] font-semibold cursor-pointer transition-colors ${
                   filter === `tag:${tag}`
                     ? 'bg-white border-white text-black'
                     : 'bg-surface border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20'
@@ -137,7 +123,7 @@ export default function RosterPanel({
             type="button"
             onClick={cycleSort}
             title={tr('trainer:roster.alternarOrdenacaoDaLista')}
-            className="shrink-0 min-h-[34px] px-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-[11px] font-semibold text-zinc-300 inline-flex items-center gap-1 cursor-pointer transition-colors"
+            className="shrink-0 min-h-[44px] px-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-[11px] font-semibold text-zinc-300 inline-flex items-center gap-1 cursor-pointer transition-colors"
           >
             <ArrowUpDown className="w-3 h-3 text-zinc-400" strokeWidth={1.75} />
             <span>{currentSortLabel}</span>
@@ -184,19 +170,24 @@ export default function RosterPanel({
           filtered.map((ath) => {
             const initials = (ath.full_name || 'A').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
             const selected = ath.athlete_id === selectedAthleteId;
-            const reason = alertReason(ath);
+            const priority = getAthletePriority(ath);
+            const pending = pendingAssignId === ath.athlete_id;
             const billing = computeEffectiveBillingStatus(ath);
             return (
               <div
                 key={ath.roster_id}
-                onClick={() => onSelect(ath.athlete_id)}
-                className={`group px-4 sm:px-5 py-3 cursor-pointer transition-colors ${
+                className={`group px-4 sm:px-5 py-3 transition-colors ${
                   selected
                     ? 'bg-accent/20 border-l-2 border-l-accent-hover'
                     : 'border-l-2 border-l-transparent hover:bg-white/[0.025]'
                 }`}
               >
-                <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => onSelect(ath.athlete_id)}
+                  aria-current={selected ? 'true' : undefined}
+                  className="w-full min-h-[44px] flex items-center gap-3 text-left cursor-pointer"
+                >
                   <span className="w-9 h-9 rounded-full bg-white/[0.08] ring-1 ring-white/[0.14] text-white flex items-center justify-center font-heading font-bold text-[12px] shrink-0 overflow-hidden">
                     {ath.avatar_url ? (
                       <img src={ath.avatar_url} alt="" className="w-full h-full object-cover" />
@@ -204,18 +195,21 @@ export default function RosterPanel({
                       initials
                     )}
                   </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <h4 className="text-[14px] font-semibold text-white truncate">{ath.full_name}</h4>
-                      {reason && (
-                        <AlertTriangle
-                          className={`w-3.5 h-3.5 shrink-0 ${ath.last_pain_flag ? 'text-rose-400' : 'text-zinc-300'}`}
-                          strokeWidth={2}
-                          title={reason}
-                        />
+                  <span className="block min-w-0 flex-1">
+                    <span className="flex items-center gap-1.5">
+                      <span className="text-[14px] font-semibold text-white truncate">{ath.full_name}</span>
+                      {priority.level !== 'ok' && (
+                        <>
+                          <AlertTriangle
+                            className={`w-3.5 h-3.5 shrink-0 ${priority.level === 'urgent' ? 'text-rose-400' : 'text-zinc-300'}`}
+                            strokeWidth={2}
+                            aria-hidden="true"
+                          />
+                          <span className="sr-only">{priority.reason}</span>
+                        </>
                       )}
-                    </div>
-                    <p className="text-[11px] text-zinc-400 tabular-nums truncate mt-0.5">
+                    </span>
+                    <span className="block text-[11px] text-zinc-400 tabular-nums truncate mt-0.5">
                       <span>{timeAgo(ath.last_session_at)}</span>
                       <span aria-hidden="true" className="mx-1.5 text-zinc-600">·</span>
                       <span>{tr('trainer:roster.sessoes7d', { value: ath.workouts_7d || 0 })}</span>
@@ -233,27 +227,33 @@ export default function RosterPanel({
                           </span>
                         </>
                       )}
-                    </p>
+                    </span>
                     {ath.tags?.length > 0 && (
-                      <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                      <span className="flex items-center gap-1.5 mt-1 flex-wrap">
                         {ath.tags.map((tag) => (
                           <span key={tag} className="text-[10px] font-semibold text-zinc-400">#{tag}</span>
                         ))}
-                      </div>
+                      </span>
                     )}
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-zinc-600 shrink-0 md:hidden" strokeWidth={1.75} />
-                </div>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-zinc-600 shrink-0 md:hidden" strokeWidth={1.75} aria-hidden="true" />
+                </button>
 
                 <div className="mt-2.5 flex items-center justify-between gap-2">
                   <WeekStrip daysTrainedThisWeek={ath.days_trained_this_week} size={15} />
                   <button
                     type="button"
-                    onClick={(e) => { e.stopPropagation(); triggerHaptic(10); onQuickAssign(ath.athlete_id); }}
-                    title={tr('trainer:roster.prescreverTreino')}
-                    className="min-h-[34px] px-3 rounded-full bg-surface hover:bg-accent/30 border border-white/[0.08] hover:border-accent-hover text-zinc-200 hover:text-white text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                    onClick={() => { triggerHaptic(10); onQuickAssign(ath.athlete_id); }}
+                    disabled={pending}
+                    aria-busy={pending}
+                    aria-label={pending ? tr('trainer:roster.aPrepararTreino') : `${tr('trainer:roster.prescreverTreino')}: ${ath.full_name}`}
+                    className="min-h-[44px] px-3 rounded-full bg-surface hover:bg-accent/30 border border-white/[0.08] hover:border-accent-hover text-zinc-200 hover:text-white text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors"
                   >
-                    <ClipboardPlus className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    {pending ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={2} />
+                    ) : (
+                      <ClipboardPlus className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    )}
                     <span>{tr('trainer:roster.prescrever')}</span>
                   </button>
                 </div>

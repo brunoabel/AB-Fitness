@@ -1,56 +1,34 @@
 import React from 'react';
 import { AlertTriangle, ChevronRight } from 'lucide-react';
-import { getProgramExpiryStatus } from './trainerAnalytics';
+import { comparePriority, getAthletePriority } from './trainerAnalytics';
 import { tr } from '../../i18n/tr.js';
 
-const isStale = (iso, days = 4) => !iso || Date.now() - new Date(iso).getTime() > days * 86400000;
-
-export const alertDetails = (ath) => {
-  if (ath.last_pain_flag) {
-    return { label: tr('trainer:redFlags.dorReportada'), barClass: 'bg-rose-400', textClass: 'text-rose-400' };
-  }
-  if (Number(ath.workouts_7d) >= 7) {
-    return {
-      label: tr('trainer:redFlags.treinos7dPico', { workouts_7d: ath.workouts_7d }),
-      barClass: 'bg-amber-400',
-      textClass: 'text-amber-300'
-    };
-  }
-  if (Number(ath.last_actual_rpe) >= 9.5) {
-    return { label: tr('trainer:redFlags.rpe', { last_actual_rpe: ath.last_actual_rpe }), barClass: 'bg-accent-hover', textClass: 'text-white' };
-  }
-  const expiry = getProgramExpiryStatus(ath.nearest_program_expires_at);
-  if (expiry?.expired || expiry?.expiringSoon) {
-    return {
-      label: expiry.label,
-      barClass: expiry.expired ? 'bg-rose-400' : 'bg-amber-400',
-      textClass: expiry.expired ? 'text-rose-400' : 'text-amber-300'
-    };
-  }
-  if (isStale(ath.last_session_at)) {
-    return { label: tr('trainer:redFlags.semTreinarHa4d'), barClass: 'bg-zinc-500', textClass: 'text-zinc-400' };
-  }
-  return null;
+const TONE = {
+  danger: { bar: 'bg-rose-400', text: 'text-rose-400' },
+  warning: { bar: 'bg-amber-400', text: 'text-amber-300' },
+  muted: { bar: 'bg-zinc-500', text: 'text-zinc-400' }
 };
 
-export const alertReason = (ath) => alertDetails(ath)?.label || null;
-
-export const isAlert = (ath) => Boolean(alertDetails(ath));
+export const isAlert = (ath) => getAthletePriority(ath).level !== 'ok';
 
 /** Faixa clínica editorial (sem caixa colorida): indicador vertical de severidade + acesso direto ao atleta. */
 export default function RedFlagList({ athletes, onSelect }) {
   if (!athletes.length) return null;
+  const sorted = athletes.slice().sort((a, b) => comparePriority(a, b));
+  // A cor do título segue o nível mais alto da lista
+  const topTone = TONE[getAthletePriority(sorted[0]).tone] || TONE.muted;
   return (
     <div className="border-t border-white/[0.06] pt-2.5">
       <div className="flex items-center justify-between pb-1.5">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-rose-400 tabular-nums">
+        <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] tabular-nums ${topTone.text}`}>
           <AlertTriangle className="w-3.5 h-3.5" strokeWidth={1.75} />
           {athletes.length} {athletes.length === 1 ? tr('trainer:redFlags.atencaoPrioritaria') : tr('trainer:redFlags.atencoesPrioritarias')}
         </span>
       </div>
       <div className="divide-y divide-white/[0.06] border-y border-white/[0.08]">
-        {athletes.slice(0, 5).map((ath) => {
-          const info = alertDetails(ath);
+        {sorted.slice(0, 5).map((ath) => {
+          const { reason, tone } = getAthletePriority(ath);
+          const colors = TONE[tone] || TONE.muted;
           return (
             <button
               key={ath.roster_id}
@@ -60,12 +38,12 @@ export default function RedFlagList({ athletes, onSelect }) {
             >
               <span
                 aria-hidden="true"
-                className={`absolute left-0 top-2 bottom-2 w-0.5 rounded-full ${info?.barClass || 'bg-rose-400'}`}
+                className={`absolute left-0 top-2 bottom-2 w-0.5 rounded-full ${colors.bar}`}
               />
               <span className="text-[13px] font-semibold text-white truncate">{ath.full_name}</span>
               <span className="shrink-0 inline-flex items-center gap-1.5">
-                <span className={`text-[12px] font-semibold tabular-nums ${info?.textClass || 'text-rose-400'}`}>
-                  {info?.label}
+                <span className={`text-[12px] font-semibold tabular-nums ${colors.text}`}>
+                  {reason}
                 </span>
                 <ChevronRight className="w-3.5 h-3.5 text-zinc-600 group-hover:text-zinc-300 transition-colors" strokeWidth={1.75} />
               </span>

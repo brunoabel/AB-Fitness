@@ -183,7 +183,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                       <button
                         type="button"
                         onClick={() => setConfirmUnlink(false)}
-                        className="min-h-[36px] px-2 text-[12px] text-zinc-400 hover:text-white cursor-pointer"
+                        className="min-h-[44px] px-2 text-[12px] text-zinc-400 hover:text-white cursor-pointer"
                       >
                         {tr('trainer:link.cancelar')}
                       </button>
@@ -192,7 +192,7 @@ export default function LinkTrainerSheet({ initialCode = '', onClose, onLinked }
                       type="button"
                       onClick={handleUnlink}
                       disabled={status === 'sending'}
-                      className={`min-h-[36px] px-3 rounded-lg text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                      className={`min-h-[44px] px-3 rounded-lg text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                         confirmUnlink
                           ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300'
                           : 'bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300 hover:text-rose-400'

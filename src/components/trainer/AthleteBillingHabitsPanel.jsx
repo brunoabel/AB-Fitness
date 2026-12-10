@@ -21,7 +21,7 @@ import SectionError from './SectionError';
 import { tr } from '../../i18n/tr.js';
 
 const INPUT_CLASS =
-  'w-full min-h-[42px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 tabular-nums';
+  'w-full min-h-[44px] px-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-base sm:text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 tabular-nums';
 
 const STATUS_STYLE = {
   paid: 'text-emerald-400',
@@ -311,7 +311,7 @@ export default function AthleteBillingHabitsPanel({
                   type="button"
                   onClick={handleMarkPaid}
                   disabled={savingBilling}
-                  className="min-h-[38px] px-3.5 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
+                  className="min-h-[44px] px-3.5 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
                 >
                   {tr('trainer:billing.marcarPago')}
                 </button>
@@ -319,7 +319,7 @@ export default function AthleteBillingHabitsPanel({
                   href={whatsappReminderUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5"
+                  className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-100 text-[12px] font-semibold inline-flex items-center gap-1.5"
                 >
                   <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} />
                   <span>{tr('trainer:billing.lembrar')}</span>
@@ -329,7 +329,7 @@ export default function AthleteBillingHabitsPanel({
             <button
               type="button"
               onClick={openBillingEditor}
-              className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+              className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer"
             >
               {editingBilling ? <X className="w-3.5 h-3.5" /> : null}
               <span>{editingBilling ? tr('trainer:billing.fechar') : (billingInfo.configured ? tr('trainer:billing.editarPlano') : tr('trainer:billing.configurar'))}</span>
@@ -440,7 +440,7 @@ export default function AthleteBillingHabitsPanel({
           <button
             type="button"
             onClick={openHabitsEditor}
-            className="min-h-[38px] px-3.5 rounded-full glass-btn text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0"
+            className="min-h-[44px] px-3.5 rounded-full glass-btn text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0"
           >
             {editingHabits ? <X className="w-3.5 h-3.5" /> : null}
             <span>{editingHabits ? tr('trainer:billing.fechar') : tr('trainer:billing.definirMetas')}</span>

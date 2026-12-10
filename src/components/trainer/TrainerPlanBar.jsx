@@ -39,9 +39,7 @@ export default function TrainerPlanBar({ refreshKey = 0 }) {
             triggerHaptic(8);
             setUpgradeOpen(true);
           }}
-          className={`min-h-[38px] px-3.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer ${
-            full ? 'bg-primary hover:bg-primary-hover text-app' : 'glass-btn text-zinc-100'
-          }`}
+          className="min-h-[44px] px-3.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer glass-btn text-zinc-100"
         >
           {tr('trainer:planBar.alunosIlimitados')}
         </button>

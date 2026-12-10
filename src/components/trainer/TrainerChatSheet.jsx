@@ -22,19 +22,19 @@ const formatMsgTime = (iso) => {
 };
 
 /**
- * Sheet de conversa clinica direta entre PT e atleta (Phase 4).
- * Suporta link opcional de video sanitizado e marcacao automatica de leitura.
+ * Conversa direta entre PT e atleta, com os textos do papel de quem a abre.
+ * Suporta link opcional de vídeo sanitizado e marcação automática de leitura.
  */
 export default function TrainerChatSheet({
   trainerId,
   athleteId,
   currentUserId,
   peerName,
-  roleLabel = tr('trainer:chat.canalDireto'),
   onClose,
   onRead,
 }) {
   useOverlay(onClose);
+  const isTrainer = currentUserId === trainerId;
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -139,12 +139,12 @@ export default function TrainerChatSheet({
       className="fixed inset-0 z-[105] bg-app flex flex-col"
       role="dialog"
       aria-modal="true"
-      aria-label={tr('trainer:chat.conversaDiretaCom', { value: peerName || 'contacto' })}
+      aria-label={tr('trainer:chat.conversaDiretaCom', { value: peerName || tr('trainer:chat.canalDireto') })}
     >
       <header className="sticky top-0 z-10 backdrop-blur-2xl bg-black/80 border-b border-white/[0.08] px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400 truncate">
-            {roleLabel}
+            {isTrainer ? tr('trainer:chat.papelAtleta') : tr('trainer:chat.papelTreinador')}
           </p>
           <h2 className="text-[17px] font-bold tracking-tight text-white truncate">
             {peerName || tr('trainer:chat.canalDireto')}
@@ -173,7 +173,7 @@ export default function TrainerChatSheet({
             </div>
             <p className="text-[14px] font-semibold text-white">{tr('trainer:chat.semMensagensAinda')}</p>
             <p className="text-[12px] text-zinc-400 mt-1">
-              {tr('trainer:chat.enviaFeedbackTecnicoAjustes')}
+              {isTrainer ? tr('trainer:chat.vazioTreinador') : tr('trainer:chat.vazioAtleta')}
             </p>
           </div>
         ) : (
@@ -242,7 +242,7 @@ export default function TrainerChatSheet({
               <button
                 type="button"
                 onClick={() => setVideoUrl('')}
-                className="glass-btn px-3 min-h-[40px] rounded-xl text-[12px] text-white cursor-pointer"
+                className="glass-btn px-3 min-h-[44px] rounded-xl text-[12px] text-white cursor-pointer"
               >
                 {tr('trainer:chat.limpar')}
               </button>

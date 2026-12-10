@@ -148,7 +148,6 @@
     "min": "{{mins}} min",
     "rpe": "RPE {{actual_rpe}}",
     "dorReportada": "Dor reportada",
-    "prescritoPeloPt": "Prescrito pelo personal",
     "tuaResposta": "Sua resposta:",
     "escreveUmaNotaRapida": "Escreva uma nota rápida para o próximo treino...",
     "enviar": "Enviar",
@@ -161,7 +160,8 @@
     "prescrito": "Prescrito: {{sets}}×{{value}}{{value2}}",
     "cumprido": "Cumprido",
     "abaixoDoAlvo": "Abaixo do alvo",
-    "totalC0C0Series": "Total: <c0>{{totalCompletedSets}}</c0> séries válidas · <c1>{{value}} kg</c1>"
+    "totalC0C0Series": "Total: <c0>{{totalCompletedSets}}</c0> séries válidas · <c1>{{value}} kg</c1>",
+    "prescritoPorTi": "Prescrito por você"
   },
   "workspace": {
     "naoFoiPossivelCarregar": "Não foi possível carregar os dados do atleta.",
@@ -477,11 +477,6 @@
     "atualizarModelo": "Atualizar modelo"
   },
   "redFlags": {
-    "dorReportada": "Dor relatada",
-    "acwr": "ACWR {{value}}×",
-    "treinos7dPico": "{{workouts_7d}} treinos/7d (pico)",
-    "rpe": "RPE {{last_actual_rpe}}",
-    "semTreinarHa4d": "Sem treinar há +4d",
     "atencaoPrioritaria": "atenção prioritária",
     "atencoesPrioritarias": "atenções prioritárias"
   },
@@ -505,22 +500,26 @@
     "convidarPrimeiroAtleta": "Convidar primeiro atleta",
     "sessoes7d": "{{value}} sessões/7d",
     "prescreverTreino": "Prescrever treino",
-    "prescrever": "Prescrever"
+    "prescrever": "Prescrever",
+    "aPrepararTreino": "Preparando o treino"
   },
   "chat": {
     "usaUmLinkDe": "Use um link de vídeo válido começando por https:// ou http://.",
     "conversaDiretaCom": "Conversa direta com {{value}}",
-    "canalDireto": "Canal clínico direto",
+    "canalDireto": "Mensagens",
     "fecharConversa": "Fechar conversa",
     "aCarregarConversa": "Carregando conversa...",
     "semMensagensAinda": "Sem mensagens ainda",
-    "enviaFeedbackTecnicoAjustes": "Envie feedback técnico, ajustes de carga ou um link de vídeo para alinhar a semana.",
-    "videoTecnico": "Vídeo técnico",
+    "videoTecnico": "Ver vídeo",
     "linkDeVideoHttps": "Link de vídeo (https://...)",
     "limpar": "Limpar",
     "anexarLinkDeVideo": "Anexar link de vídeo",
     "escreveUmaMensagem": "Escreva uma mensagem...",
-    "enviarMensagem": "Enviar mensagem"
+    "enviarMensagem": "Enviar mensagem",
+    "vazioTreinador": "Envie uma dica de execução, um ajuste de carga ou um link de vídeo.",
+    "vazioAtleta": "Pergunte ao seu treinador sobre o treino, dores ou dúvidas de execução.",
+    "papelAtleta": "Atleta",
+    "papelTreinador": "Seu treinador"
   },
   "credential": {
     "registoProfissionalConferidoPela": "Registro profissional conferido pela AB Fitness",
@@ -794,5 +793,23 @@
     "falhaPix": "Não foi possível carregar os dados do Pix.",
     "falhaNota": "Não foi possível carregar a nota privada.",
     "falhaFicha": "Não foi possível carregar a ficha física e as lesões."
+  },
+  "priority": {
+    "hoje": "hoje",
+    "ontem": "ontem",
+    "amanha": "amanhã",
+    "haDias": "há {{days}} d",
+    "emDias": "em {{days}} d",
+    "dor": "Relatou dor {{when}}",
+    "noLimite": "Último treino no limite",
+    "treinoExpirado": "O treino prescrito venceu",
+    "mensalidadeEmAtraso": "Mensalidade em atraso",
+    "muitosTreinos": "{{count}} treinos em 7 dias",
+    "semTreinos": "Ainda sem treinos registrados",
+    "semTreinar": "Sem treinar há {{days}} d",
+    "treinoAExpirar": "O treino prescrito vence {{when}}",
+    "mensalidadeAVencer": "Mensalidade vence {{when}}",
+    "mensalidadeAVencerSemData": "Mensalidade a vencer",
+    "treinou": "Treinou {{when}}"
   }
 }

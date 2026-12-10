@@ -206,7 +206,7 @@ export default function AssessmentCompareSheet({ assessments = [], photoUrls = {
                           triggerHaptic(6);
                           setSelectedView(view);
                         }}
-                        className={`min-h-[36px] px-3 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
+                        className={`min-h-[44px] px-3 rounded-full text-[12px] font-semibold cursor-pointer transition-colors ${
                           active
                             ? 'bg-white text-black'
                             : 'bg-white/[0.05] border border-white/[0.09] text-zinc-300 hover:text-white'

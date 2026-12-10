@@ -148,7 +148,6 @@
     "min": "{{mins}} min",
     "rpe": "RPE {{actual_rpe}}",
     "dorReportada": "Pain reported",
-    "prescritoPeloPt": "Prescribed by your trainer",
     "tuaResposta": "Your reply:",
     "escreveUmaNotaRapida": "Write a quick note for the next workout...",
     "enviar": "Send",
@@ -161,7 +160,8 @@
     "prescrito": "Prescribed: {{sets}}×{{value}}{{value2}}",
     "cumprido": "Completed",
     "abaixoDoAlvo": "Below target",
-    "totalC0C0Series": "Total: <c0>{{totalCompletedSets}}</c0> valid sets · <c1>{{value}} kg</c1>"
+    "totalC0C0Series": "Total: <c0>{{totalCompletedSets}}</c0> valid sets · <c1>{{value}} kg</c1>",
+    "prescritoPorTi": "Prescribed by you"
   },
   "workspace": {
     "naoFoiPossivelCarregar": "Couldn't load the athlete's data.",
@@ -477,11 +477,6 @@
     "atualizarModelo": "Update template"
   },
   "redFlags": {
-    "dorReportada": "Pain reported",
-    "acwr": "ACWR {{value}}×",
-    "treinos7dPico": "{{workouts_7d}} workouts/7d (spike)",
-    "rpe": "RPE {{last_actual_rpe}}",
-    "semTreinarHa4d": "No training for 4+ days",
     "atencaoPrioritaria": "priority alert",
     "atencoesPrioritarias": "priority alerts"
   },
@@ -505,22 +500,26 @@
     "convidarPrimeiroAtleta": "Invite first athlete",
     "sessoes7d": "{{value}} sessions/7d",
     "prescreverTreino": "Prescribe workout",
-    "prescrever": "Prescribe"
+    "prescrever": "Prescribe",
+    "aPrepararTreino": "Preparing the workout"
   },
   "chat": {
     "usaUmLinkDe": "Use a valid video link starting with https:// or http://.",
     "conversaDiretaCom": "Direct chat with {{value}}",
-    "canalDireto": "Direct clinical channel",
+    "canalDireto": "Messages",
     "fecharConversa": "Close chat",
     "aCarregarConversa": "Loading chat...",
     "semMensagensAinda": "No messages yet",
-    "enviaFeedbackTecnicoAjustes": "Send technique feedback, load adjustments or a video link to align the week.",
-    "videoTecnico": "Technique video",
+    "videoTecnico": "Watch video",
     "linkDeVideoHttps": "Video link (https://...)",
     "limpar": "Clear",
     "anexarLinkDeVideo": "Attach video link",
     "escreveUmaMensagem": "Write a message...",
-    "enviarMensagem": "Send message"
+    "enviarMensagem": "Send message",
+    "vazioTreinador": "Send a form tip, a load adjustment or a video link.",
+    "vazioAtleta": "Ask your trainer about the workout, any pain or how to do an exercise.",
+    "papelAtleta": "Athlete",
+    "papelTreinador": "Your trainer"
   },
   "credential": {
     "registoProfissionalConferidoPela": "Professional registration verified by AB Fitness",
@@ -794,5 +793,23 @@
     "falhaPix": "Couldn't load the Pix details.",
     "falhaNota": "Couldn't load the private note.",
     "falhaFicha": "Couldn't load the fitness profile and injuries."
+  },
+  "priority": {
+    "hoje": "today",
+    "ontem": "yesterday",
+    "amanha": "tomorrow",
+    "haDias": "{{days}} d ago",
+    "emDias": "in {{days}} d",
+    "dor": "Reported pain {{when}}",
+    "noLimite": "Last workout was all-out",
+    "treinoExpirado": "Prescribed workout expired",
+    "mensalidadeEmAtraso": "Payment overdue",
+    "muitosTreinos": "{{count}} workouts in 7 days",
+    "semTreinos": "No workouts logged yet",
+    "semTreinar": "No workouts for {{days}} d",
+    "treinoAExpirar": "Prescribed workout expires {{when}}",
+    "mensalidadeAVencer": "Payment due {{when}}",
+    "mensalidadeAVencerSemData": "Payment due soon",
+    "treinou": "Trained {{when}}"
   }
 }

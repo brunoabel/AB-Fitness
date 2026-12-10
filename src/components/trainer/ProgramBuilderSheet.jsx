@@ -631,7 +631,7 @@ export default function ProgramBuilderSheet({
       </header>
 
       <div className="flex-1 overflow-y-auto overscroll-contain">
-        <div className="max-w-2xl mx-auto px-5 py-5 space-y-6">
+        <div className="max-w-2xl mx-auto px-5 pt-5 pb-[calc(80px+env(safe-area-inset-bottom,0px))] space-y-6">
           {showClinicalBar && (
             <section
               aria-label={tr('trainer:builder.alertaClinicoDoAtleta')}
@@ -665,7 +665,7 @@ export default function ProgramBuilderSheet({
                 type="button"
                 onClick={applyDeload}
                 disabled={!hasWeights}
-                className="shrink-0 min-h-[36px] px-3 rounded-lg border border-white/[0.12] bg-white/[0.05] hover:bg-white/[0.1] text-white text-[12px] font-semibold tabular-nums cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="shrink-0 min-h-[44px] px-3 rounded-lg border border-white/[0.12] bg-white/[0.05] hover:bg-white/[0.1] text-white text-[12px] font-semibold tabular-nums cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 {tr('trainer:builder.deload10Carga')}
               </button>
@@ -717,7 +717,7 @@ export default function ProgramBuilderSheet({
                               type="button"
                               onClick={() => { triggerHaptic(8); setBulkTemplate({ ...tpl, isStarter: false }); }}
                               title={tr('trainer:builder.atribuirAVariosAtletas')}
-                              className="min-h-[34px] px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                              className="min-h-[44px] px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
                             >
                               <Users className="w-3.5 h-3.5" strokeWidth={1.85} />
                               <span className="hidden sm:inline">{tr('trainer:builder.atribuir')}</span>
@@ -728,7 +728,7 @@ export default function ProgramBuilderSheet({
                               type="button"
                               onClick={() => (isEditing ? cancelEditTemplate() : startEditTemplate(tpl))}
                               title={isEditing ? tr('trainer:builder.cancelarEdicao') : tr('trainer:builder.editarModelo')}
-                              className={`min-h-[34px] px-2.5 rounded-lg text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                              className={`min-h-[44px] px-2.5 rounded-lg text-[12px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                                 isEditing
                                   ? 'bg-accent text-white border border-accent-hover'
                                   : 'bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300'
@@ -741,7 +741,7 @@ export default function ProgramBuilderSheet({
                           <button
                             type="button"
                             onClick={() => applyTemplate(tpl)}
-                            className={`min-h-[34px] px-3 rounded-lg text-[12px] font-semibold cursor-pointer transition-colors ${
+                            className={`min-h-[44px] px-3 rounded-lg text-[12px] font-semibold cursor-pointer transition-colors ${
                               isSelected
                                 ? 'bg-primary text-app'
                                 : 'bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200'
@@ -753,7 +753,7 @@ export default function ProgramBuilderSheet({
                             type="button"
                             onClick={() => handleDeleteTemplate(tpl.id)}
                             title={tr('trainer:builder.eliminarModelo')}
-                            className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors ${
+                            className={`min-h-[44px] px-2.5 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors ${
                               isConfirmingDelete
                                 ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300'
                                 : 'text-zinc-500 hover:text-rose-400'
@@ -837,7 +837,7 @@ export default function ProgramBuilderSheet({
                     key={pct}
                     type="button"
                     onClick={() => applyLastProgram(pct)}
-                    className={`min-h-[38px] rounded-xl text-[13px] font-semibold tabular-nums cursor-pointer transition-colors ${
+                    className={`min-h-[44px] rounded-xl text-[13px] font-semibold tabular-nums cursor-pointer transition-colors ${
                       activeProgression === pct
                         ? 'bg-primary text-app'
                         : 'bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-300'
@@ -905,7 +905,7 @@ export default function ProgramBuilderSheet({
                       type="button"
                       onClick={() => applyRealWeights(0)}
                       title={tr('trainer:builder.preencherCargasComO')}
-                      className="min-h-[34px] px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-[12px] font-semibold cursor-pointer transition-colors"
+                      className="min-h-[44px] px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-zinc-200 text-[12px] font-semibold cursor-pointer transition-colors"
                     >
                       {tr('trainer:builder.cargasReais')}
                     </button>
@@ -913,7 +913,7 @@ export default function ProgramBuilderSheet({
                       type="button"
                       onClick={() => applyRealWeights(2.5)}
                       title={tr('trainer:builder.progredir25Sobre')}
-                      className="min-h-[34px] px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-emerald-300 text-[12px] font-semibold tabular-nums cursor-pointer transition-colors"
+                      className="min-h-[44px] px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-emerald-300 text-[12px] font-semibold tabular-nums cursor-pointer transition-colors"
                     >
                       {tr('trainer:builder.t25Reais')}
                     </button>
@@ -922,7 +922,7 @@ export default function ProgramBuilderSheet({
                 <button
                   type="button"
                   onClick={() => setPickerOpen(true)}
-                  className="min-h-[38px] px-3.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="min-h-[44px] px-3.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Plus className="w-4 h-4" strokeWidth={2.2} />
                   {tr('trainer:builder.adicionarExercicio')}
@@ -938,9 +938,9 @@ export default function ProgramBuilderSheet({
                 <button
                   type="button"
                   onClick={() => setPickerOpen(true)}
-                  className="min-h-[40px] px-4 rounded-xl bg-primary text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
+                  className="min-h-[44px] px-5 rounded-full glass-btn text-white font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" strokeWidth={2.5} />
+                  <Plus className="w-4 h-4" strokeWidth={2} />
                   {tr('trainer:builder.escolherDoCatalogo')}
                 </button>
               </div>
@@ -990,7 +990,7 @@ export default function ProgramBuilderSheet({
                           onClick={() => toggleSuperset(index)}
                           aria-pressed={linkedToPrev}
                           aria-label={linkedToPrev ? tr('trainer:builder.desligarBiSetDe', { name: exerciseName(row.name) }) : tr('trainer:builder.ligarEmBiSet', { name: exerciseName(row.name) })}
-                          className={`min-h-[30px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                          className={`min-h-[44px] px-2.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                             linkedToPrev
                               ? 'bg-accent/70 text-white border-accent-hover'
                               : 'border-white/[0.1] text-zinc-400 hover:text-white'
@@ -1140,7 +1140,7 @@ export default function ProgramBuilderSheet({
                         type="button"
                         onClick={() => toggleScheduledDay(d.id)}
                         aria-pressed={active}
-                        className={`min-h-[36px] rounded-xl text-[12px] font-semibold border cursor-pointer transition-colors ${
+                        className={`min-h-[44px] rounded-xl text-[12px] font-semibold border cursor-pointer transition-colors ${
                           active
                             ? 'bg-primary border-primary text-app'
                             : 'bg-white/[0.03] border-white/[0.08] text-zinc-300 hover:text-white'
@@ -1183,7 +1183,7 @@ export default function ProgramBuilderSheet({
                             setClearExpiry(false);
                           }
                         }}
-                        className={`min-h-[34px] rounded-xl text-[12px] font-semibold border tabular-nums cursor-pointer transition-colors ${
+                        className={`min-h-[44px] rounded-xl text-[12px] font-semibold border tabular-nums cursor-pointer transition-colors ${
                           active
                             ? 'bg-white border-white text-black'
                             : 'bg-white/[0.03] border-white/[0.08] text-zinc-300 hover:text-white'
@@ -1275,7 +1275,7 @@ export default function ProgramBuilderSheet({
                                 triggerHaptic(6);
                                 setBlockPhase(phase.id);
                               }}
-                              className={`min-h-[36px] rounded-xl text-[12px] font-semibold border cursor-pointer transition-colors ${
+                              className={`min-h-[44px] rounded-xl text-[12px] font-semibold border cursor-pointer transition-colors ${
                                 active
                                   ? 'bg-white border-white text-black'
                                   : 'bg-white/[0.03] border-white/[0.08] text-zinc-300 hover:text-white'
@@ -1343,7 +1343,7 @@ export default function ProgramBuilderSheet({
                     setCustomError('');
                     setShowCustomCreator((v) => !v);
                   }}
-                  className="glass-btn min-h-[38px] px-3 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
+                  className="glass-btn min-h-[44px] px-3 rounded-full text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" strokeWidth={2} />
                   <span>{tr('trainer:builder.exercicioProprio')}</span>
@@ -1450,7 +1450,7 @@ export default function ProgramBuilderSheet({
               <button
                 type="button"
                 onClick={() => setMuscleFilter(null)}
-                className={`shrink-0 min-h-[32px] px-3 rounded-full text-[12px] font-semibold cursor-pointer ${
+                className={`shrink-0 min-h-[44px] px-3 rounded-full text-[12px] font-semibold cursor-pointer ${
                   !muscleFilter ? 'bg-primary text-app' : 'bg-white/[0.04] text-zinc-300'
                 }`}
               >
@@ -1461,7 +1461,7 @@ export default function ProgramBuilderSheet({
                   key={g}
                   type="button"
                   onClick={() => setMuscleFilter(g)}
-                  className={`shrink-0 min-h-[32px] px-3 rounded-full text-[12px] font-semibold cursor-pointer ${
+                  className={`shrink-0 min-h-[44px] px-3 rounded-full text-[12px] font-semibold cursor-pointer ${
                     muscleFilter === g ? 'bg-primary text-app' : 'bg-white/[0.04] text-zinc-300'
                   }`}
                 >
@@ -1473,7 +1473,7 @@ export default function ProgramBuilderSheet({
               <button
                 type="button"
                 onClick={() => setEquipmentFilter(null)}
-                className={`shrink-0 min-h-[30px] px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
+                className={`shrink-0 min-h-[44px] px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
                   !equipmentFilter ? 'bg-white border-white text-black' : 'bg-transparent border-white/[0.08] text-zinc-400'
                 }`}
               >
@@ -1484,7 +1484,7 @@ export default function ProgramBuilderSheet({
                   key={eq.id}
                   type="button"
                   onClick={() => setEquipmentFilter(equipmentFilter === eq.id ? null : eq.id)}
-                  className={`shrink-0 min-h-[30px] px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
+                  className={`shrink-0 min-h-[44px] px-2.5 rounded-full text-[11px] font-semibold border cursor-pointer ${
                     equipmentFilter === eq.id ? 'bg-white border-white text-black' : 'bg-transparent border-white/[0.08] text-zinc-400'
                   }`}
                 >

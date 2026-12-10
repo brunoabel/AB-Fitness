@@ -106,7 +106,7 @@ export default function TrainerCredentialCard({ trainerId }) {
         <button
           type="button"
           onClick={() => { triggerHaptic(8); setOpen(true); }}
-          className="min-h-[40px] px-3.5 rounded-full glass-btn text-white font-semibold text-[12px] shrink-0 cursor-pointer"
+          className="min-h-[44px] px-3.5 rounded-full glass-btn text-white font-semibold text-[12px] shrink-0 cursor-pointer"
         >
           {cred?.status === 'rejected' ? tr('trainer:credential.reenviar') : tr('trainer:credential.pedirSelo')}
         </button>
@@ -124,7 +124,7 @@ export default function TrainerCredentialCard({ trainerId }) {
             role="radio"
             aria-checked={country === id}
             onClick={() => setCountry(id)}
-            className={`min-h-[40px] px-3.5 rounded-full border text-[12px] font-semibold cursor-pointer ${
+            className={`min-h-[44px] px-3.5 rounded-full border text-[12px] font-semibold cursor-pointer ${
               country === id ? 'bg-accent/70 text-white border-accent-hover' : 'bg-black/30 text-zinc-400 border-white/[0.08]'
             }`}
           >

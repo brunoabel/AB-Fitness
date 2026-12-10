@@ -1,4 +1,5 @@
 import { normalizeSearchText } from './trainerBuilderHelpers.js';
+import { computeEffectiveBillingStatus } from './trainerBillingAndHabits.js';
 import { localizedMap, tr } from '../../i18n/tr.js';
 import { exerciseName } from '../../i18n/exerciseNames.js';
 
@@ -405,4 +406,73 @@ export function extractTopPrsAndLatestWeights(logs = [], catalogMap = {}, limit 
     .map(({ createdMs: _ms, ...rest }) => rest);
 
   return { topPrs, latestWeightsByCode };
+}
+
+const PRIORITY_RANK = { urgent: 0, attention: 1, quiet: 2, ok: 3 };
+const STALE_DAYS = 4;
+
+/** Dias de calendário (locais) desde uma data: 0 = hoje, 1 = ontem. Null sem data válida. */
+export function calendarDaysSince(iso, now = new Date()) {
+  const date = iso ? new Date(iso) : null;
+  if (!date || Number.isNaN(date.getTime())) return null;
+  const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  return Math.max(0, Math.round((dayStart(now) - dayStart(date)) / DAY_MS));
+}
+
+const whenLabel = (days) => {
+  if (days === 0) return tr('trainer:priority.hoje');
+  if (days === 1) return tr('trainer:priority.ontem');
+  return tr('trainer:priority.haDias', { days });
+};
+
+const dueLabel = (days) => {
+  if (days === 0) return tr('trainer:priority.hoje');
+  if (days === 1) return tr('trainer:priority.amanha');
+  return tr('trainer:priority.emDias', { days });
+};
+
+/**
+ * Quem precisa do PT e porquê, numa regra só para toda a app:
+ * urgent = dor ou esforço no limite; attention = treino expirado, mensalidade em atraso ou 7 treinos em 7 dias;
+ * quiet = sem treinar há 4 dias ou mais, treino a expirar ou mensalidade a vencer; ok = o resto.
+ */
+export function getAthletePriority(ath, now = new Date()) {
+  const days = calendarDaysSince(ath?.last_session_at, now);
+  const expiry = getProgramExpiryStatus(ath?.nearest_program_expires_at, now);
+  const billing = computeEffectiveBillingStatus(ath, now);
+
+  if (ath?.last_pain_flag) {
+    return { level: 'urgent', reason: tr('trainer:priority.dor', { when: days == null ? '' : whenLabel(days) }).trim(), tone: 'danger' };
+  }
+  if (Number(ath?.last_actual_rpe) >= 9.5) {
+    return { level: 'urgent', reason: tr('trainer:priority.noLimite'), tone: 'danger' };
+  }
+  if (expiry?.expired) return { level: 'attention', reason: tr('trainer:priority.treinoExpirado'), tone: 'warning' };
+  if (billing.status === 'overdue') return { level: 'attention', reason: tr('trainer:priority.mensalidadeEmAtraso'), tone: 'warning' };
+  if (Number(ath?.workouts_7d) >= 7) {
+    return { level: 'attention', reason: tr('trainer:priority.muitosTreinos', { count: Number(ath.workouts_7d) }), tone: 'warning' };
+  }
+  if (days == null) return { level: 'quiet', reason: tr('trainer:priority.semTreinos'), tone: 'muted' };
+  if (days >= STALE_DAYS) return { level: 'quiet', reason: tr('trainer:priority.semTreinar', { days }), tone: 'muted' };
+  if (expiry?.expiringSoon) return { level: 'quiet', reason: tr('trainer:priority.treinoAExpirar', { when: dueLabel(expiry.daysLeft) }), tone: 'muted' };
+  if (billing.status === 'due_soon') {
+    return {
+      level: 'quiet',
+      reason: billing.daysUntilDue == null
+        ? tr('trainer:priority.mensalidadeAVencerSemData')
+        : tr('trainer:priority.mensalidadeAVencer', { when: dueLabel(billing.daysUntilDue) }),
+      tone: 'muted'
+    };
+  }
+  return { level: 'ok', reason: tr('trainer:priority.treinou', { when: whenLabel(days) }), tone: 'ok' };
+}
+
+/** O atleta precisa do PT hoje (dor, limite, expirado, atraso ou excesso de treino). */
+export const needsTrainer = (priority) => priority.level === 'urgent' || priority.level === 'attention';
+
+/** Ordena por prioridade; no mesmo nível, primeiro quem não treina há mais tempo. */
+export function comparePriority(a, b, now = new Date()) {
+  const diff = PRIORITY_RANK[getAthletePriority(a, now).level] - PRIORITY_RANK[getAthletePriority(b, now).level];
+  if (diff !== 0) return diff;
+  return (new Date(a?.last_session_at || 0).getTime() || 0) - (new Date(b?.last_session_at || 0).getTime() || 0);
 }

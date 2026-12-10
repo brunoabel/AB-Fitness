@@ -141,7 +141,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                 <button
                   type="button"
                   onClick={() => setTagFilter(null)}
-                  className={`shrink-0 min-h-[30px] px-3 rounded-full text-[11px] font-semibold border cursor-pointer ${
+                  className={`shrink-0 min-h-[44px] px-3 rounded-full text-[11px] font-semibold border cursor-pointer ${
                     !tagFilter ? 'bg-primary border-primary text-app' : 'bg-white/[0.03] border-white/[0.08] text-zinc-300'
                   }`}
                 >
@@ -152,7 +152,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                     key={t}
                     type="button"
                     onClick={() => setTagFilter(tagFilter === t ? null : t)}
-                    className={`shrink-0 min-h-[30px] px-3 rounded-full text-[11px] font-semibold border cursor-pointer ${
+                    className={`shrink-0 min-h-[44px] px-3 rounded-full text-[11px] font-semibold border cursor-pointer ${
                       tagFilter === t ? 'bg-primary border-primary text-app' : 'bg-white/[0.03] border-white/[0.08] text-zinc-300'
                     }`}
                   >
@@ -233,7 +233,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                       key={d.id}
                       type="button"
                       onClick={() => toggleDay(d.id)}
-                      className={`min-h-[34px] rounded-xl text-[12px] font-semibold border cursor-pointer transition-colors ${
+                      className={`min-h-[44px] rounded-xl text-[12px] font-semibold border cursor-pointer transition-colors ${
                         active
                           ? 'bg-primary border-primary text-app'
                           : 'bg-white/[0.03] border-white/[0.08] text-zinc-300'
@@ -256,7 +256,7 @@ export default function BulkAssignModal({ trainerId, template, roster = [], onCl
                     key={opt.weeks}
                     type="button"
                     onClick={() => { triggerHaptic(6); setExpiryWeeks(opt.weeks); }}
-                    className={`min-h-[34px] rounded-xl text-[12px] font-semibold border tabular-nums cursor-pointer transition-colors ${
+                    className={`min-h-[44px] rounded-xl text-[12px] font-semibold border tabular-nums cursor-pointer transition-colors ${
                       expiryWeeks === opt.weeks
                         ? 'bg-accent/70 border-accent-hover text-white'
                         : 'bg-white/[0.03] border-white/[0.08] text-zinc-300'
