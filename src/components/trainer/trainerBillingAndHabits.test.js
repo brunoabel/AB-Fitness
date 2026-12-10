@@ -6,6 +6,7 @@ import {
   computeHabitProgress,
   computeMonthlyRevenueSummary,
   computeNextMonthlyDueDate,
+  nextDueAfterPayment,
   formatCurrencyCents,
   normalizeHabitTargets
 } from './trainerBillingAndHabits.js';
@@ -86,4 +87,16 @@ test('normalizeHabitTargets e computeHabitProgress calculam metas e percentagens
   const sleepItem = progress.find((i) => i.key === 'sleep_hours');
   assert.equal(sleepItem.pct, 100);
   assert.equal(sleepItem.met, true);
+});
+
+test('nextDueAfterPayment avanca a partir da data em divida', () => {
+  const at = (iso) => new Date(`${iso}T10:00:00Z`);
+  const row = (next_due_date, billing_due_day = null) => ({ next_due_date, billing_due_day });
+  // Pago antes do vencimento, na viragem do mes: nao pode ficar na mesma data
+  assert.equal(nextDueAfterPayment(row('2027-01-02', 2), at('2026-12-30')), '2027-02-02');
+  // Em atraso desde 30/11 e pago a 10/12: o proximo e 30/12, nao 30/01
+  assert.equal(nextDueAfterPayment(row('2026-11-30', 30), at('2026-12-10')), '2026-12-30');
+  // Varios meses em atraso: primeira data futura
+  assert.equal(nextDueAfterPayment(row('2026-08-05'), at('2026-12-10')), '2027-01-05');
+  assert.equal(nextDueAfterPayment(row(null, 15), at('2026-12-10')), '2027-01-15');
 });

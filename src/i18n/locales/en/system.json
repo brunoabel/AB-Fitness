@@ -254,7 +254,8 @@
     "athlete": "Athlete",
     "thisAthlete": "this athlete",
     "thisDevice": "this device",
-    "copy": "{{a}} (Copy)"
+    "copy": "{{a}} (Copy)",
+    "close": "Close"
   },
   "levels": {
     "beginner": "Adaptation",

@@ -5,7 +5,7 @@ import {
   buildBillingReminderWhatsAppUrl,
   computeEffectiveBillingStatus,
   computeHabitProgress,
-  computeNextMonthlyDueDate,
+  nextDueAfterPayment,
   formatCurrencyCents,
   normalizeHabitTargets
 } from './trainerBillingAndHabits';
@@ -203,7 +203,7 @@ export default function AthleteBillingHabitsPanel({
     setSavingBilling(true);
     setActionError('');
     triggerHaptic(12);
-    const nextDate = computeNextMonthlyDueDate(activeBilling.billing_due_day);
+    const nextDate = nextDueAfterPayment(activeBilling);
     const { error } = await markRosterPaid(athleteId, nextDate);
     setSavingBilling(false);
     if (error) {
@@ -273,7 +273,7 @@ export default function AthleteBillingHabitsPanel({
   }
 
   return (
-    <section className="space-y-6 pt-2 border-t border-white/[0.08]">
+    <section className="space-y-6 py-5">
       {actionError && (
         <p className="text-[12px] text-rose-400" role="alert">
           {actionError}
@@ -311,7 +311,7 @@ export default function AthleteBillingHabitsPanel({
                   type="button"
                   onClick={handleMarkPaid}
                   disabled={savingBilling}
-                  className="min-h-[44px] px-3.5 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
+                  className="min-h-[44px] px-3.5 rounded-full glass-btn text-white text-[12px] font-bold cursor-pointer disabled:opacity-50"
                 >
                   {tr('trainer:billing.marcarPago')}
                 </button>
@@ -338,7 +338,7 @@ export default function AthleteBillingHabitsPanel({
         </div>
 
         {editingBilling && (
-          <form onSubmit={handleSaveBilling} className="p-4 rounded-2xl bg-[#07090E] border border-white/[0.09] space-y-3">
+          <form onSubmit={handleSaveBilling} className="p-4 rounded-2xl bg-surface border border-white/[0.09] space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <label className="space-y-1 sm:col-span-2">
                 <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.nomeDoPlano')}</span>
@@ -406,7 +406,7 @@ export default function AthleteBillingHabitsPanel({
             <button
               type="submit"
               disabled={savingBilling}
-              className="w-full min-h-[46px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
+              className="w-full min-h-[46px] rounded-full glass-btn text-white font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
             >
               {savingBilling ? tr('trainer:billing.aGuardar') : tr('trainer:billing.guardarPlano')}
             </button>
@@ -448,7 +448,7 @@ export default function AthleteBillingHabitsPanel({
         </div>
 
         {editingHabits && (
-          <form onSubmit={handleSaveHabits} className="p-4 rounded-2xl bg-[#07090E] border border-white/[0.09] space-y-3">
+          <form onSubmit={handleSaveHabits} className="p-4 rounded-2xl bg-surface border border-white/[0.09] space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               <label className="space-y-1">
                 <span className="text-[11px] text-zinc-400 block">{tr('trainer:billing.aguaMlDia')}</span>
@@ -498,7 +498,7 @@ export default function AthleteBillingHabitsPanel({
             <button
               type="submit"
               disabled={savingHabits}
-              className="w-full min-h-[46px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
+              className="w-full min-h-[46px] rounded-full glass-btn text-white font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
             >
               {savingHabits ? tr('trainer:billing.aGuardar') : tr('trainer:billing.guardarMetas')}
             </button>

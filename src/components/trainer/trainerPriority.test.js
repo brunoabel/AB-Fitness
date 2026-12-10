@@ -10,7 +10,7 @@ const check = (patch) => getAthletePriority({ ...base, ...patch }, NOW);
 
 describe('getAthletePriority', () => {
   it('urgent: dor reportada ou esforço 9,5 ou mais', () => {
-    assert.deepEqual(check({ last_pain_flag: true, last_session_at: daysAgo(19) }), { level: 'urgent', reason: 'Reportou dor há 19 d', tone: 'danger' });
+    assert.deepEqual(check({ last_pain_flag: true, last_session_at: daysAgo(19) }), { level: 'urgent', reason: 'Reportou dor há 19 d', tone: 'danger', kind: 'pain' });
     assert.equal(check({ last_actual_rpe: 9.5 }).level, 'urgent');
     assert.equal(check({ last_actual_rpe: 9 }).level, 'ok');
   });
@@ -23,7 +23,7 @@ describe('getAthletePriority', () => {
   });
 
   it('quiet: sem treinar há 4 dias ou mais, treino a expirar ou mensalidade a vencer', () => {
-    assert.deepEqual(check({ last_session_at: daysAgo(4) }), { level: 'quiet', reason: 'Sem treinar há 4 d', tone: 'muted' });
+    assert.deepEqual(check({ last_session_at: daysAgo(4) }), { level: 'quiet', reason: 'Sem treinar há 4 d', tone: 'muted', kind: 'inactive' });
     assert.equal(check({ last_session_at: daysAgo(3) }).level, 'ok');
     assert.equal(check({ last_session_at: null }).level, 'quiet');
     assert.equal(check({ nearest_program_expires_at: inDays(3) }).reason, 'O treino prescrito expira em 3 d');
@@ -31,7 +31,7 @@ describe('getAthletePriority', () => {
   });
 
   it('ok: o resto, com o último treino', () => {
-    assert.deepEqual(check({}), { level: 'ok', reason: 'Treinou hoje', tone: 'ok' });
+    assert.deepEqual(check({}), { level: 'ok', reason: 'Treinou hoje', tone: 'ok', kind: 'ok' });
     assert.equal(check({ last_session_at: daysAgo(1) }).reason, 'Treinou ontem');
   });
 

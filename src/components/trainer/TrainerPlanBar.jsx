@@ -1,49 +1,58 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { Trans } from 'react-i18next';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { getMyTrainerPlan } from '../../services/trainerService';
 import { triggerHaptic } from '../../utils/audio';
+import { Skeleton } from '../ui/Skeleton';
+import SectionError from './SectionError';
 import { tr } from '../../i18n/tr.js';
 
 const ProUpgradeSheet = lazy(() => import('../pro/ProUpgradeSheet'));
 
-/** Linha do plano grátis no Hub ("Plano grátis · 2 de 3 alunos"). Some quando o PT não tem limite. */
-export default function TrainerPlanBar({ refreshKey = 0 }) {
-  const [plan, setPlan] = useState(null);
+/**
+ * Plano do PT e limite de alunos. Na folha "Plano e limite de alunos" mostra sempre o estado; com `invite` (folha do
+ * convite) só aparece se houver limite, e explica porque é que um aluno novo não consegue entrar.
+ */
+export default function TrainerPlanBar({ invite = false }) {
+  const [state, setState] = useState(null); // null = a carregar, depois { data, error }
   const [upgradeOpen, setUpgradeOpen] = useState(false);
 
+  const load = useCallback(() => getMyTrainerPlan().then(setState), []);
   useEffect(() => {
-    let alive = true;
-    getMyTrainerPlan().then(({ data }) => { if (alive) setPlan(data); });
-    return () => { alive = false; };
-  }, [refreshKey]);
+    load();
+  }, [load]);
 
-  if (!plan || plan.limit == null) return null;
+  const plan = state?.data;
+  const limited = plan?.limit != null;
+  if (invite && !limited) return null;
+  if (!state) return <Skeleton className="h-16" />;
+  if (state.error) return <SectionError message={tr('trainer:planBar.falha')} onRetry={load} className="py-2" />;
+  if (!limited) return <p className="py-2 text-body text-zinc-300">{tr('trainer:planBar.semLimite')}</p>;
+
   const full = plan.activeCount >= plan.limit;
-
+  const usage = { count: plan.limit, active: plan.activeCount };
   return (
     <>
-      <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
-        <div className="min-w-0">
-          <p className="text-[12px] text-zinc-300 tabular-nums">
-            <Trans i18nKey="trainer:planBar.c0C0De" values={{ l: tr('trainer:planBar.planoGratis'), activeCount: plan.activeCount, limit: plan.limit, l2: tr('trainer:planBar.alunos') }} components={{ c0: <strong className="text-white font-semibold" /> }} />
-          </p>
-          {full && (
-            <p className="text-[11px] text-zinc-500 mt-0.5 leading-snug">
-              {tr('trainer:planBar.limiteAtingidoNovosAlunos')}
-            </p>
-          )}
-        </div>
+      {invite ? (
+        <p className="text-[13px] text-zinc-400 leading-snug tabular-nums">{tr(full ? 'trainer:planBar.conviteCheio' : 'trainer:planBar.conviteUso', usage)}</p>
+      ) : (
+        <>
+          <p className="pt-2 font-display text-title-xl font-bold text-white tabular-nums">{tr('trainer:planBar.uso', usage)}</p>
+          <p className="mt-1 text-body text-zinc-400">{full ? tr('trainer:planBar.cheio') : tr('trainer:planBar.planoGratis')}</p>
+        </>
+      )}
+      {(full || !invite) && (
         <button
           type="button"
           onClick={() => {
             triggerHaptic(8);
             setUpgradeOpen(true);
           }}
-          className="min-h-[44px] px-3.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer glass-btn text-zinc-100"
+          className={`w-full rounded-full font-semibold text-body cursor-pointer ${
+            invite ? 'mt-3 min-h-[48px] glass-btn text-white' : 'mt-5 min-h-[54px] bg-primary hover:bg-primary-hover glass-btn-primary text-app'
+          }`}
         >
-          {tr('trainer:planBar.alunosIlimitados')}
+          {tr('trainer:planBar.verPlanoSemLimite')}
         </button>
-      </div>
+      )}
       {upgradeOpen && (
         <Suspense fallback={null}>
           <ProUpgradeSheet plan="trainer" onClose={() => setUpgradeOpen(false)} />

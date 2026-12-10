@@ -35,6 +35,10 @@ window.addEventListener('vite:preloadError', (event) => {
 // Páginas legais públicas (/termos, /privacidade, /aviso-medico): fora da app, sem login e sem puxar os textos legais para o bundle principal
 const legalPath = window.location.pathname.replace(/\/+$/, '') || '/';
 
+// Dados fictícios do Trainer Hub (?demo=hub-15): só em `vite dev`, o build de produção não leva este ficheiro
+const demo = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('demo') : null;
+const demoReady = import.meta.env.DEV && demo ? import('./dev/trainerDemo.js').then((m) => m.installTrainerDemo(demo)) : null;
+
 const page = legalPath === '/ao-vivo'
   ? import('./components/live/LiveTrackPage.jsx').then(({ default: LiveTrackPage }) => <LiveTrackPage />)
   : LEGAL_PATHS.has(legalPath)
@@ -42,7 +46,7 @@ const page = legalPath === '/ao-vivo'
       import('./legal/index.js').then(({ loadLegalDocs }) => loadLegalDocs(i18n.resolvedLanguage)),
       import('./components/legal/LegalPageLayout.jsx')
     ]).then(([LEGAL_DOCS, { default: Layout }]) => <Layout doc={LEGAL_DOCS[legalPath]} path={legalPath} />)
-  : import('./App.jsx').then(({ default: App }) => <App />);
+  : Promise.resolve(demoReady).then(() => import('./App.jsx')).then(({ default: App }) => <App />);
 
 page
   .then((element) => {

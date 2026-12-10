@@ -277,7 +277,7 @@ export function useHorizontalPager(ref, onSwipe, { enabled = true, follow = 0.35
 }
 
 /**
- * Puxar para atualizar no topo da página (scroll da janela). `onRefresh` devolve uma Promise.
+ * Puxar para atualizar no topo da página ou do contentor com scroll próprio. `onRefresh` devolve uma Promise.
  * `pull`: MotionValue com a distância visível (para o indicador).
  */
 export function usePullToRefresh(ref, pull, onRefresh, { enabled = true, threshold = 72 } = {}) {
@@ -292,7 +292,7 @@ export function usePullToRefresh(ref, pull, onRefresh, { enabled = true, thresho
     let s = null;
     let busy = false;
     const onStart = (e) => {
-      if (busy || e.touches.length !== 1 || window.scrollY > 0 || isEditable(e.target) || isIgnored(e.target) || document.body.dataset.scrollLocked === '1' || e.target.closest?.('[aria-modal="true"]')) {
+      if (busy || e.touches.length !== 1 || window.scrollY > 0 || verticalScrollTop(e.target, root) > 0 || isEditable(e.target) || isIgnored(e.target) || document.body.dataset.scrollLocked === '1' || e.target.closest?.('[aria-modal="true"]')) {
         s = null;
         return;
       }
@@ -353,6 +353,73 @@ export function usePullToRefresh(ref, pull, onRefresh, { enabled = true, thresho
       root.removeEventListener('touchcancel', onEnd);
     };
   }, [ref, pull, enabled, threshold]);
+}
+
+/**
+ * Linha de lista que desliza para a esquerda e mostra ações de `width` px, como no Mail. `x`: MotionValue da linha.
+ * Os primeiros 18 px do ecrã ficam livres para o gesto de voltar.
+ */
+export function useRowSwipe(ref, x, { width, open, onOpenChange }) {
+  const state = useRef({ width, open, onOpenChange });
+  useEffect(() => {
+    state.current = { width, open, onOpenChange };
+  }, [width, open, onOpenChange]);
+
+  useEffect(() => {
+    const controls = animate(x, open ? -width : 0, prefersReduced() ? { duration: 0 } : SPRING_BACK);
+    return () => controls.stop();
+  }, [x, open, width]);
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return undefined;
+    let s = null;
+    const onStart = (e) => {
+      const t = e.touches[0];
+      s = e.touches.length === 1 && t.clientX > 18 ? { x: t.clientX, y: t.clientY, from: x.get(), axis: null, samples: [] } : null;
+    };
+    const onMove = (e) => {
+      if (!s) return;
+      const t = e.touches[0];
+      const dx = t.clientX - s.x;
+      if (!s.axis) {
+        s.axis = decideAxis(dx, t.clientY - s.y);
+        if (!s.axis) return;
+        if (s.axis !== 'x' || (dx > 0 && s.from >= 0)) {
+          s = null;
+          return;
+        }
+      }
+      e.preventDefault();
+      x.set(-rubberband(-(s.from + dx), state.current.width));
+      s.samples.push({ t: e.timeStamp, v: dx });
+      if (s.samples.length > 8) s.samples.shift();
+    };
+    const onEnd = () => {
+      if (!s?.axis) {
+        s = null;
+        return;
+      }
+      const v = velocityOf(s.samples);
+      const { width: w, open: wasOpen, onOpenChange: change } = state.current;
+      const next = Math.abs(v) > 0.4 ? v < 0 : x.get() < -w / 2;
+      s = null;
+      if (next !== wasOpen) {
+        if (next) triggerHaptic(8);
+        change(next);
+      } else animate(x, next ? -w : 0, prefersReduced() ? { duration: 0 } : SPRING_BACK);
+    };
+    root.addEventListener('touchstart', onStart, { passive: true });
+    root.addEventListener('touchmove', onMove, { passive: false });
+    root.addEventListener('touchend', onEnd);
+    root.addEventListener('touchcancel', onEnd);
+    return () => {
+      root.removeEventListener('touchstart', onStart);
+      root.removeEventListener('touchmove', onMove);
+      root.removeEventListener('touchend', onEnd);
+      root.removeEventListener('touchcancel', onEnd);
+    };
+  }, [ref, x]);
 }
 
 /**

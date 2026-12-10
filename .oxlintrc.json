@@ -5,7 +5,9 @@
     "video/**",
     "tools/**",
     "marketing/**",
-    "dist/**"
+    "dist/**",
+    "/data/**",
+    "/tmp/**"
   ],
   "plugins": [
     "react",

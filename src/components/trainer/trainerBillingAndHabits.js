@@ -95,6 +95,18 @@ export function computeNextMonthlyDueDate(dueDay, fromDate = new Date()) {
   return `${year}-${mm}-${dd}`;
 }
 
+/** Vencimento seguinte depois de receber a mensalidade: conta a partir da data em dívida, nunca fica no passado nem na mesma data. */
+export function nextDueAfterPayment(row, now = new Date()) {
+  const due = String(row?.next_due_date || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return computeNextMonthlyDueDate(row?.billing_due_day, now);
+  const dueDay = row.billing_due_day || Number(due.slice(8, 10));
+  const today = now.toISOString().slice(0, 10);
+  let next = due;
+  do next = computeNextMonthlyDueDate(dueDay, new Date(`${next}T12:00:00Z`));
+  while (next <= today);
+  return next;
+}
+
 /** Resumo financeiro mensal do roster ativo do PT. */
 export function computeMonthlyRevenueSummary(roster = [], now = new Date()) {
   let totalCents = 0;

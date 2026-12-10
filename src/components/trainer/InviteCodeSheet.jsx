@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useOverlay } from '../../hooks/useOverlay';
 import { motion, useReducedMotion } from 'motion/react';
 import QRCode from 'qrcode';
@@ -8,6 +8,8 @@ import { buildTrainerWhatsAppUrl } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
 
 import { publicOrigin } from '../../platform/native.js';
+import TrainerPlanBar from './TrainerPlanBar';
+import SectionError from './SectionError';
 import { tr } from '../../i18n/tr.js';
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 };
 
@@ -16,15 +18,27 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
   useOverlay(onClose);
   const reducedMotion = useReducedMotion();
   const [code, setCode] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [copiedType, setCopiedType] = useState(null); // 'code' | 'link' | null
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
-    getMyInviteCode(trainerId).then(({ data }) => setCode(data));
     return () => window.removeEventListener('keydown', onKey);
-  }, [trainerId, onClose]);
+  }, [onClose]);
+
+  const loadCode = useCallback(
+    () =>
+      getMyInviteCode(trainerId).then(({ data }) => {
+        setCode(data);
+        setLoadFailed(!data);
+      }),
+    [trainerId]
+  );
+  useEffect(() => {
+    loadCode();
+  }, [loadCode]);
 
   const link = code ? `${publicOrigin()}/?trainer=${code}` : '';
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -107,9 +121,12 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
             {tr('trainer:invite.partilhaEsteCodigoCom')}
           </p>
 
-          <div className="py-5 border-y border-white/[0.08] text-center space-y-4">
+          <TrainerPlanBar invite />
+          {loadFailed && <SectionError message={tr('trainer:invite.falhaCodigo')} onRetry={loadCode} />}
+
+          <div className="py-5 border-y border-white/[0.06] text-center space-y-4">
             <div>
-              <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-500 mb-1.5">
+              <span className="block text-[13px] text-zinc-400 mb-1.5">
                 {tr('trainer:invite.codigoDeVinculo')}
               </span>
               <span className="font-display text-[36px] font-bold tracking-[0.26em] text-white tabular-nums">
@@ -180,7 +197,7 @@ export default function InviteCodeSheet({ trainerId, onClose }) {
               type="button"
               onClick={shareNative}
               disabled={!code}
-              className="w-full min-h-[52px] rounded-2xl bg-primary text-app font-bold text-body inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full min-h-[54px] rounded-full bg-primary glass-btn-primary text-app font-semibold text-body inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Share2 className="w-4 h-4" strokeWidth={2} />
               {tr('trainer:invite.partilharConvite')}

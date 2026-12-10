@@ -333,6 +333,15 @@ export function computeFourWeekVolumeTrend(sessions = [], logs = [], now = new D
   };
 }
 
+/** Formata uma série de volumes na mesma unidade: tudo em toneladas se algum chegar a 1000 kg, senão tudo em kg. */
+export function formatVolumes(values = []) {
+  const tons = values.some((v) => v >= 1000);
+  const tag = tr('common:localeTag');
+  return values.map((v) => (tons && v > 0
+    ? `${(v / 1000).toLocaleString(tag, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} t`
+    : `${Math.round(v).toLocaleString(tag)} ${tons ? 't' : 'kg'}`));
+}
+
 /** Extrai Top PRs estimados (e1RM) e última carga real por exercício a partir de logs de trabalho. */
 export function extractTopPrsAndLatestWeights(logs = [], catalogMap = {}, limit = 4) {
   const bestByCode = new Map();
@@ -435,6 +444,7 @@ const dueLabel = (days) => {
  * Quem precisa do PT e porquê, numa regra só para toda a app:
  * urgent = dor ou esforço no limite; attention = treino expirado, mensalidade em atraso ou 7 treinos em 7 dias;
  * quiet = sem treinar há 4 dias ou mais, treino a expirar ou mensalidade a vencer; ok = o resto.
+ * `kind` diz de que trata o motivo (pain, load, program, billing, inactive, ok), para a ficha oferecer a ação certa.
  */
 export function getAthletePriority(ath, now = new Date()) {
   const days = calendarDaysSince(ath?.last_session_at, now);
@@ -442,29 +452,30 @@ export function getAthletePriority(ath, now = new Date()) {
   const billing = computeEffectiveBillingStatus(ath, now);
 
   if (ath?.last_pain_flag) {
-    return { level: 'urgent', reason: tr('trainer:priority.dor', { when: days == null ? '' : whenLabel(days) }).trim(), tone: 'danger' };
+    return { level: 'urgent', reason: tr('trainer:priority.dor', { when: days == null ? '' : whenLabel(days) }).trim(), tone: 'danger', kind: 'pain' };
   }
   if (Number(ath?.last_actual_rpe) >= 9.5) {
-    return { level: 'urgent', reason: tr('trainer:priority.noLimite'), tone: 'danger' };
+    return { level: 'urgent', reason: tr('trainer:priority.noLimite'), tone: 'danger', kind: 'load' };
   }
-  if (expiry?.expired) return { level: 'attention', reason: tr('trainer:priority.treinoExpirado'), tone: 'warning' };
-  if (billing.status === 'overdue') return { level: 'attention', reason: tr('trainer:priority.mensalidadeEmAtraso'), tone: 'warning' };
+  if (expiry?.expired) return { level: 'attention', reason: tr('trainer:priority.treinoExpirado'), tone: 'warning', kind: 'program' };
+  if (billing.status === 'overdue') return { level: 'attention', reason: tr('trainer:priority.mensalidadeEmAtraso'), tone: 'warning', kind: 'billing' };
   if (Number(ath?.workouts_7d) >= 7) {
-    return { level: 'attention', reason: tr('trainer:priority.muitosTreinos', { count: Number(ath.workouts_7d) }), tone: 'warning' };
+    return { level: 'attention', reason: tr('trainer:priority.muitosTreinos', { count: Number(ath.workouts_7d) }), tone: 'warning', kind: 'load' };
   }
-  if (days == null) return { level: 'quiet', reason: tr('trainer:priority.semTreinos'), tone: 'muted' };
-  if (days >= STALE_DAYS) return { level: 'quiet', reason: tr('trainer:priority.semTreinar', { days }), tone: 'muted' };
-  if (expiry?.expiringSoon) return { level: 'quiet', reason: tr('trainer:priority.treinoAExpirar', { when: dueLabel(expiry.daysLeft) }), tone: 'muted' };
+  if (days == null) return { level: 'quiet', reason: tr('trainer:priority.semTreinos'), tone: 'muted', kind: 'inactive' };
+  if (days >= STALE_DAYS) return { level: 'quiet', reason: tr('trainer:priority.semTreinar', { days }), tone: 'muted', kind: 'inactive' };
+  if (expiry?.expiringSoon) return { level: 'quiet', reason: tr('trainer:priority.treinoAExpirar', { when: dueLabel(expiry.daysLeft) }), tone: 'muted', kind: 'program' };
   if (billing.status === 'due_soon') {
     return {
       level: 'quiet',
       reason: billing.daysUntilDue == null
         ? tr('trainer:priority.mensalidadeAVencerSemData')
         : tr('trainer:priority.mensalidadeAVencer', { when: dueLabel(billing.daysUntilDue) }),
-      tone: 'muted'
+      tone: 'muted',
+      kind: 'billing'
     };
   }
-  return { level: 'ok', reason: tr('trainer:priority.treinou', { when: whenLabel(days) }), tone: 'ok' };
+  return { level: 'ok', reason: tr('trainer:priority.treinou', { when: whenLabel(days) }), tone: 'ok', kind: 'ok' };
 }
 
 /** O atleta precisa do PT hoje (dor, limite, expirado, atraso ou excesso de treino). */
@@ -475,4 +486,10 @@ export function comparePriority(a, b, now = new Date()) {
   const diff = PRIORITY_RANK[getAthletePriority(a, now).level] - PRIORITY_RANK[getAthletePriority(b, now).level];
   if (diff !== 0) return diff;
   return (new Date(a?.last_session_at || 0).getTime() || 0) - (new Date(b?.last_session_at || 0).getTime() || 0);
+}
+
+/** Dor do último treino, para o topo da prescrição: { text } com a frase do atleta (pode vir vazia), ou null. */
+export function painReportOf(athlete, feedback) {
+  if (!athlete?.last_pain_flag) return null;
+  return { text: (feedback || []).find((s) => s.pain_flag)?.athlete_feedback?.trim() || '' };
 }

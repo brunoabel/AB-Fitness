@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { supabase } from '../lib/supabase.js';
 import { getAthleteContext, getMyTrainerPlan, getRosterMember, getRosterOverview } from './trainerService.js';
 import { getAthleteWeeklyRunsCount, getMyHabitTargets, getUnreadTrainerMessagesCount } from './trainerProService.js';
-import { ensureMonthlyCharges, getMyOpenCharges, getMyPixSettings, listAthleteCharges } from './trainerPixService.js';
+import { ensureMonthlyCharges, getMyOpenCharges, getMyPixSettings, listAthleteCharges, settleRosterPayment } from './trainerPixService.js';
 
 const ME = 'c0ffee00-1111-2222-3333-444455556666';
 const ATHLETE = 'a7717e7e-1111-2222-3333-444455556666';
@@ -104,5 +104,25 @@ describe('Trainer Hub: lista e ficha do atleta', () => {
   it('sem perfil a ficha falha', async () => {
     mockClient({ profiles: { data: null, error: { code: '42501', message: 'permission denied' } } });
     assert.equal((await getAthleteContext(ATHLETE)).error, 'permission denied');
+  });
+});
+
+describe('marcar como pago a partir da lista', () => {
+  const ath = { athlete_id: ATHLETE, billing_due_day: 5, next_due_date: '2026-12-05' };
+  const now = new Date('2026-12-10T10:00:00Z');
+
+  it('com cobrança Pix em aberto confirma essa cobrança; sem ela regista só o pagamento', async () => {
+    mockClient({ trainer_charges: { data: [{ id: 'c1', status: 'reported', due_date: '2026-12-05' }], error: null } });
+    assert.equal((await settleRosterPayment(ME, ath, now)).error, null);
+    assert.deepEqual(calls, ['trainer_charges', 'confirm_trainer_charge_paid']);
+    mockClient({ trainer_charges: { data: [{ id: 'c0', status: 'paid', due_date: '2026-11-05' }], error: null } });
+    assert.equal((await settleRosterPayment(ME, ath, now)).error, null);
+    assert.deepEqual(calls, ['trainer_charges', 'mark_roster_paid']);
+  });
+
+  it('se as cobranças não carregarem, não regista nada', async () => {
+    mockClient({ trainer_charges: { data: null, error: { code: '42501', message: 'permission denied' } } });
+    assert.equal((await settleRosterPayment(ME, ath, now)).error, 'permission denied');
+    assert.deepEqual(calls, ['trainer_charges']);
   });
 });

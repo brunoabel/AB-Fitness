@@ -5,6 +5,8 @@
 import { supabase } from '../lib/supabase.js';
 import { canUseTrainerHub } from './trainerService.js';
 import { readFailure } from './trainerReadResult.js';
+import { markRosterPaid } from './trainerProService.js';
+import { computeNextMonthlyDueDate, nextDueAfterPayment } from '../components/trainer/trainerBillingAndHabits.js';
 import { normalizeMerchantText, normalizePixKey } from '../utils/pixBrCode.js';
 import { tr } from '../i18n/tr.js';
 
@@ -101,6 +103,17 @@ export async function confirmChargePaid(chargeId, nextDueDate = null) {
   });
   if (error) return fail(error);
   return { data: true, error: null };
+}
+
+/** "Marcar como pago" a partir da lista: confirma a cobrança Pix em aberto, se houver, ou regista só o pagamento. */
+export async function settleRosterPayment(trainerId, ath, now = new Date()) {
+  const { data: charges, error } = await listAthleteCharges(trainerId, ath?.athlete_id);
+  if (error) return fail(error);
+  const open = charges.find((c) => c.status === 'pending' || c.status === 'reported');
+  if (!open) return markRosterPaid(ath?.athlete_id, nextDueAfterPayment(ath, now));
+  // Cada mês tem a sua cobrança: avança um mês a partir da data dela, como na ficha do atleta
+  const due = String(open.due_date).slice(0, 10);
+  return confirmChargePaid(open.id, computeNextMonthlyDueDate(ath.billing_due_day || Number(due.slice(8, 10)), new Date(`${due}T12:00:00Z`)));
 }
 
 export async function cancelCharge(chargeId) {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Trans } from 'react-i18next';
-import { MessageSquareText, AlertTriangle, ChevronDown, CheckCircle2, CornerDownRight, Send } from 'lucide-react';
-import { listAthleteSessionLogs, replyToAthleteSession } from '../../services/trainerService';
+import { ChevronDown } from 'lucide-react';
+import { listAthleteSessionLogs } from '../../services/trainerService';
 import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
 import { groupSessionLogsForReview } from './trainerAnalytics';
 import { triggerHaptic } from '../../utils/audio';
@@ -39,59 +39,19 @@ const formatSetChip = (set) => {
 };
 
 /** Registo linear de sessões e feedback pós-treino do atleta com inspeção série a série e resposta direta do PT. */
-export default function AthleteFeedback({ sessions, athleteId = null, programs = [], onReplySaved }) {
+export default function AthleteFeedback({ sessions, athleteId = null, programs = [], onReply }) {
   const [expandedId, setExpandedId] = useState(null);
   const [logsBySession, setLogsBySession] = useState({});
   const [loadingId, setLoadingId] = useState(null);
   const [errorBySession, setErrorBySession] = useState({});
-  const [replyingSessionId, setReplyingSessionId] = useState(null);
-  const [replyDraft, setReplyDraft] = useState('');
-  const [savingReply, setSavingReply] = useState(false);
-  const [replyError, setReplyError] = useState('');
 
   if (!sessions.length) {
     return (
-      <div className="py-5 border-y border-white/[0.06] text-[13px] text-zinc-500">
+      <div className="mt-2 text-body text-zinc-400">
         {tr('trainer:feedback.aindaSemSessoesConcluidas')}
       </div>
     );
   }
-
-  const openReply = (session) => {
-    triggerHaptic(6);
-    if (replyingSessionId === session.id) {
-      setReplyingSessionId(null);
-      setReplyDraft('');
-      setReplyError('');
-      return;
-    }
-    setReplyingSessionId(session.id);
-    setReplyDraft(session.coach_reply || '');
-    setReplyError('');
-  };
-
-  const submitReply = async (e, sessionId) => {
-    e.preventDefault();
-    if (savingReply) return;
-    setSavingReply(true);
-    setReplyError('');
-    try {
-      const clean = replyDraft.trim();
-      const { error } = await replyToAthleteSession(sessionId, clean);
-      if (error) {
-        setReplyError(tr('trainer:feedback.naoFoiPossivelEnviar'));
-        return;
-      }
-      triggerHaptic(10);
-      setReplyingSessionId(null);
-      setReplyDraft('');
-      onReplySaved?.(sessionId, clean);
-    } catch {
-      setReplyError(tr('trainer:feedback.naoFoiPossivelEnviar'));
-    } finally {
-      setSavingReply(false);
-    }
-  };
 
   const toggleExpand = async (session) => {
     if (!athleteId) return;
@@ -120,7 +80,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
   };
 
   return (
-    <div className="divide-y divide-white/[0.06] border-y border-white/[0.08]">
+    <div className="mt-1 divide-y divide-white/[0.06]">
       {sessions.map((s) => {
         const mins = s.duration_seconds ? Math.max(1, Math.round(s.duration_seconds / 60)) : null;
         const isExpanded = expandedId === s.id;
@@ -145,11 +105,11 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
               onClick={() => toggleExpand(s)}
               disabled={!athleteId}
               aria-expanded={athleteId ? isExpanded : undefined}
-              className={`w-full text-left ${athleteId ? 'cursor-pointer' : 'cursor-default'}`}
+              className={`w-full min-h-[44px] text-left ${athleteId ? 'cursor-pointer' : 'cursor-default'}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[14px] font-semibold text-white truncate">{s.workout_title}</p>
-                <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-400 tabular-nums shrink-0">
+                <p className="text-body font-semibold text-white truncate">{s.workout_title}</p>
+                <span className="inline-flex items-center gap-1.5 text-[13px] text-zinc-400 tabular-nums shrink-0">
                   <span>{timeAgo(s.completed_at)}</span>
                   {athleteId && (
                     <ChevronDown
@@ -160,18 +120,15 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                 </span>
               </div>
 
-              <div className="mt-1 flex items-center gap-2 flex-wrap text-[12px] tabular-nums">
+              <div className="mt-1 flex items-center gap-2 flex-wrap text-[13px] tabular-nums">
                 {mins && <span className="text-zinc-400">{tr('trainer:feedback.min', { mins })}</span>}
                 {s.actual_rpe != null && (
                   <span className={`font-semibold ${rpeBadgeClass(s.actual_rpe)}`}>
-                    {tr('trainer:feedback.rpe', { actual_rpe: s.actual_rpe })}
+                    {tr('trainer:feedback.esforco', { actual_rpe: s.actual_rpe })}
                   </span>
                 )}
                 {s.pain_flag && (
-                  <span className="font-semibold text-rose-400 inline-flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3" strokeWidth={2} />
-                    {tr('trainer:feedback.dorReportada')}
-                  </span>
+                  <span className="font-semibold text-rose-400">{tr('trainer:feedback.dorReportada')}</span>
                 )}
                 {s.assigned_program_id && (
                   <span className="text-zinc-300 font-medium">{tr('trainer:feedback.prescritoPorTi')}</span>
@@ -180,74 +137,38 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
             </button>
 
             {s.athlete_feedback && (
-              <p className="mt-1.5 text-[13px] text-zinc-300 leading-relaxed flex items-start gap-1.5">
-                <MessageSquareText className="w-3.5 h-3.5 text-zinc-500 shrink-0 mt-0.5" strokeWidth={1.75} />
-                <span>"{s.athlete_feedback}"</span>
-              </p>
+              <p className="mt-1.5 text-body text-white text-pretty">"{s.athlete_feedback}"</p>
             )}
 
             {s.coach_reply && (
-              <p className="mt-1.5 pl-2.5 border-l-2 border-accent-hover text-[12px] text-zinc-200 leading-relaxed flex items-start gap-1.5">
-                <CornerDownRight className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" strokeWidth={1.75} />
-                <span>
-                  <strong className="text-white">{tr('trainer:feedback.tuaResposta')}</strong> "{s.coach_reply}"
-                </span>
+              <p className="mt-1.5 text-[14px] text-zinc-400 text-pretty">
+                {tr('trainer:feedback.tuaResposta')} <span className="text-zinc-200">{s.coach_reply}</span>
               </p>
             )}
 
-            {athleteId && (
-              <div className="mt-2">
-                {replyingSessionId === s.id ? (
-                  <form onSubmit={(e) => submitReply(e, s.id)} className="space-y-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="text"
-                        value={replyDraft}
-                        onChange={(e) => setReplyDraft(e.target.value.slice(0, 500))}
-                        placeholder={tr('trainer:feedback.escreveUmaNotaRapida')}
-                        className="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-base sm:text-[12px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-accent-hover"
-                      />
-                      <button
-                        type="submit"
-                        disabled={savingReply}
-                        className="min-h-[44px] px-3 rounded-xl bg-primary text-app text-[12px] font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-50 shrink-0"
-                      >
-                        <Send className="w-3 h-3" strokeWidth={2.2} />
-                        <span>{savingReply ? '...' : tr('trainer:feedback.enviar')}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openReply(s)}
-                        className="min-h-[44px] px-2 text-[11px] font-medium text-zinc-400 hover:text-white cursor-pointer shrink-0"
-                      >
-                        {tr('trainer:feedback.cancelar')}
-                      </button>
-                    </div>
-                    {replyError && <p className="text-[11px] text-rose-400">{replyError}</p>}
-                  </form>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => openReply(s)}
-                    className="text-[11px] font-semibold text-zinc-400 hover:text-white inline-flex items-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <CornerDownRight className="w-3 h-3" strokeWidth={1.9} />
-                    <span>{s.coach_reply ? tr('trainer:feedback.editarResposta') : tr('trainer:feedback.responder')}</span>
-                  </button>
-                )}
-              </div>
+            {onReply && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(6);
+                  onReply(s);
+                }}
+                className="-mb-2 min-h-[44px] text-[13px] font-semibold text-zinc-300 hover:text-white cursor-pointer"
+              >
+                {s.coach_reply ? tr('trainer:feedback.editarResposta') : tr('trainer:feedback.responder')}
+              </button>
             )}
 
             {isExpanded && (
               <div className="mt-2.5 pt-2.5 border-t border-white/[0.06] space-y-2.5">
                 {isLoading && (
-                  <p className="text-[12px] text-zinc-500">{tr('trainer:feedback.aCarregarSeriesExecutadas')}</p>
+                  <p className="text-[13px] text-zinc-400">{tr('trainer:feedback.aCarregarSeriesExecutadas')}</p>
                 )}
                 {!isLoading && sessionErr && (
-                  <p className="text-[12px] text-rose-400">{sessionErr}</p>
+                  <p className="text-[13px] text-rose-400">{sessionErr}</p>
                 )}
                 {!isLoading && !sessionErr && review && review.exercises.length === 0 && (
-                  <p className="text-[12px] text-zinc-500">{tr('trainer:feedback.semSeriesDetalhadasRegistadas')}</p>
+                  <p className="text-[13px] text-zinc-400">{tr('trainer:feedback.semSeriesDetalhadasRegistadas')}</p>
                 )}
                 {!isLoading && !sessionErr && review && review.exercises.length > 0 && (
                   <>
@@ -255,18 +176,15 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                       {review.exercises.map((ex) => (
                         <div key={ex.exerciseCode} className="space-y-1">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <span className="text-[12px] font-semibold text-white">{exerciseName(ex.name)}</span>
-                            <div className="flex items-center gap-2 text-[11px] tabular-nums">
+                            <span className="text-[14px] font-medium text-white">{exerciseName(ex.name)}</span>
+                            <div className="flex items-center gap-2 text-[12px] tabular-nums">
                               {ex.prescribed && (
                                 <span className="text-zinc-400">
                                   {tr('trainer:feedback.prescrito', { sets: ex.prescribed.sets, value: ex.prescribed.repsRange || 'alvo', value2: ex.prescribed.targetWeight ? tr('trainer:feedback.kg', { targetWeight: ex.prescribed.targetWeight }) : '' })}
                                 </span>
                               )}
                               {ex.adherenceStatus === 'hit' && (
-                                <span className="inline-flex items-center gap-0.5 text-emerald-400 font-semibold">
-                                  <CheckCircle2 className="w-3 h-3" strokeWidth={2.2} />
-                                  {tr('trainer:feedback.cumprido')}
-                                </span>
+                                <span className="text-emerald-400 font-semibold">{tr('trainer:feedback.cumprido')}</span>
                               )}
                               {ex.adherenceStatus === 'under' && (
                                 <span className="text-zinc-300 font-semibold">{tr('trainer:feedback.abaixoDoAlvo')}</span>
@@ -277,7 +195,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                             {ex.sets.map((set, i) => (
                               <span
                                 key={`${ex.exerciseCode}-${set.setNumber}-${i}`}
-                                className={`px-2 py-0.5 rounded-md border text-[11px] tabular-nums ${
+                                className={`px-2 py-0.5 rounded-md border text-[12px] tabular-nums ${
                                   set.completed === false
                                     ? 'border-white/[0.05] text-zinc-600 line-through'
                                     : set.setType === 'W'
@@ -292,7 +210,7 @@ export default function AthleteFeedback({ sessions, athleteId = null, programs =
                         </div>
                       ))}
                     </div>
-                    <p className="text-[11px] text-zinc-400 tabular-nums pt-1 border-t border-white/[0.04]">
+                    <p className="text-[12px] text-zinc-400 tabular-nums pt-1 border-t border-white/[0.04]">
                       <Trans i18nKey="trainer:feedback.totalC0C0Series" values={{ totalCompletedSets: review.totalCompletedSets, value: review.totalVolumeKg.toLocaleString(tr('common:localeTag')) }} components={{ c0: <strong className="text-white" />, c1: <strong className="text-white" /> }} />
                     </p>
                   </>

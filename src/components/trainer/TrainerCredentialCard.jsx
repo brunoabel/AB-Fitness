@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, Clock3, AlertCircle } from 'lucide-react';
+import { ShieldCheck, Clock3 } from 'lucide-react';
 import {
   CREDENTIAL_COUNTRIES,
   credentialLabel,
@@ -12,6 +12,8 @@ import { hubLocale } from '../../utils/hubLocale';
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
 import { friendlyError } from '../ui/friendlyError';
+import { Skeleton } from '../ui/Skeleton';
+import SectionError from './SectionError';
 
 /** Selo pequeno "CREF 012345-G/SP verificado" ao lado do nome do PT (só aparece se aprovado). */
 export function VerifiedTrainerBadge({ trainerId, credential = null, className = '' }) {
@@ -35,12 +37,13 @@ export function VerifiedTrainerBadge({ trainerId, credential = null, className =
 }
 
 const inputClass =
-  'w-full min-h-[44px] px-3 rounded-xl bg-black/40 border border-white/[0.08] text-[14px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-accent-hover';
+  'w-full min-h-[44px] px-3 rounded-xl bg-surface-2 border border-white/[0.08] text-base text-white placeholder:text-zinc-400 focus:outline-none focus:border-accent-hover';
 
-/** Cartão do PT para pedir o selo. Opcional: nunca bloqueia o Hub. Some quando o selo está aprovado. */
+/** Conteúdo da folha "Selo verificado": estado do pedido ou formulário. Opcional, nunca bloqueia o Hub. */
 export default function TrainerCredentialCard({ trainerId }) {
   const [cred, setCred] = useState(undefined); // undefined = a carregar
-  const [open, setOpen] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [country, setCountry] = useState(() => (hubLocale() === 'pt-BR' ? 'BR' : 'PT'));
   const [registry, setRegistry] = useState('');
   const [registryName, setRegistryName] = useState('');
@@ -49,11 +52,24 @@ export default function TrainerCredentialCard({ trainerId }) {
 
   useEffect(() => {
     let alive = true;
-    getMyCredential(trainerId).then(({ data }) => { if (alive) setCred(data); });
+    getMyCredential(trainerId).then(({ data, error: err }) => {
+      if (!alive) return;
+      setLoadFailed(Boolean(err));
+      setCred(data);
+    });
     return () => { alive = false; };
-  }, [trainerId]);
+  }, [trainerId, attempt]);
 
-  if (cred === undefined || cred?.status === 'approved') return null;
+  if (cred === undefined) return <Skeleton className="h-24" />;
+  if (loadFailed) return <SectionError message={tr('trainer:credential.falha')} onRetry={() => setAttempt((n) => n + 1)} className="py-2" />;
+  if (cred?.status === 'approved') {
+    return (
+      <div className="py-2 space-y-3">
+        <VerifiedTrainerBadge credential={cred} />
+        <p className="text-body text-zinc-300">{tr('trainer:credential.seloAtivo')}</p>
+      </div>
+    );
+  }
 
   const info = CREDENTIAL_COUNTRIES[country];
   const submit = async (e) => {
@@ -74,48 +90,26 @@ export default function TrainerCredentialCard({ trainerId }) {
     }
     triggerHaptic([12, 40, 12]);
     setCred({ country, registry: norm.value, status: 'pending' });
-    setOpen(false);
   };
 
-  if (cred?.status === 'pending' && !open) {
+  if (cred?.status === 'pending') {
     return (
-      <div className="px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center gap-2.5 text-[12px] text-zinc-300">
-        <Clock3 className="w-4 h-4 text-zinc-400 shrink-0" strokeWidth={1.75} />
+      <p className="py-2 flex items-center gap-2.5 text-body text-zinc-300">
+        <Clock3 className="w-5 h-5 text-zinc-400 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="min-w-0">
-          {tr('trainer:credential.seloVerificadoEmAnalise')}: <strong className="text-white">{credentialLabel(cred)}</strong>
+          {tr('trainer:credential.seloVerificadoEmAnalise')}: <strong className="text-white font-semibold">{credentialLabel(cred)}</strong>
         </span>
-      </div>
-    );
-  }
-
-  if (!open) {
-    return (
-      <div className="px-4 py-3 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-3">
-        <div className="flex items-start gap-2.5 min-w-0">
-          {cred?.status === 'rejected' ? (
-            <AlertCircle className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" strokeWidth={1.75} />
-          ) : (
-            <ShieldCheck className="w-4 h-4 text-zinc-300 shrink-0 mt-0.5" strokeWidth={1.75} />
-          )}
-          <p className="text-[12px] text-zinc-300 leading-relaxed">
-            {cred?.status === 'rejected'
-              ? `${tr('trainer:credential.oSeloNaoFoi')}${cred.review_note ? `: ${cred.review_note}` : '.'}`
-              : tr('trainer:credential.mostraAosAlunosQue')}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => { triggerHaptic(8); setOpen(true); }}
-          className="min-h-[44px] px-3.5 rounded-full glass-btn text-white font-semibold text-[12px] shrink-0 cursor-pointer"
-        >
-          {cred?.status === 'rejected' ? tr('trainer:credential.reenviar') : tr('trainer:credential.pedirSelo')}
-        </button>
-      </div>
+      </p>
     );
   }
 
   return (
-    <form onSubmit={submit} className="p-4 rounded-2xl bg-surface-2 border border-white/[0.08] space-y-3">
+    <form onSubmit={submit} className="space-y-3">
+      <p className="text-body text-zinc-300">
+        {cred?.status === 'rejected'
+          ? `${tr('trainer:credential.oSeloNaoFoi')}${cred.review_note ? `: ${cred.review_note}` : '.'}`
+          : tr('trainer:credential.mostraAosAlunosQue')}
+      </p>
       <div className="flex gap-2" role="radiogroup" aria-label={tr('trainer:credential.paisDoRegisto')}>
         {Object.entries(CREDENTIAL_COUNTRIES).map(([id, c]) => (
           <button
@@ -125,7 +119,7 @@ export default function TrainerCredentialCard({ trainerId }) {
             aria-checked={country === id}
             onClick={() => setCountry(id)}
             className={`min-h-[44px] px-3.5 rounded-full border text-[12px] font-semibold cursor-pointer ${
-              country === id ? 'bg-accent/70 text-white border-accent-hover' : 'bg-black/30 text-zinc-400 border-white/[0.08]'
+              country === id ? 'bg-accent/70 text-white border-accent-hover' : 'text-zinc-400 border-white/[0.08]'
             }`}
           >
             {c.label} · {c.registry}
@@ -146,18 +140,13 @@ export default function TrainerCredentialCard({ trainerId }) {
         className={inputClass}
         maxLength={120}
       />
-      <p className="text-[11px] text-zinc-500">
+      <p className="text-[13px] text-zinc-400">
         {tr('trainer:credential.conferimosNoRegistoPublico')} ({info.source}). {tr('trainer:credential.oSeloEOpcional')}
       </p>
       {error && <p className="text-[12px] text-rose-300" role="alert">{error}</p>}
-      <div className="flex gap-2">
-        <button type="button" onClick={() => setOpen(false)} className="min-h-[44px] px-4 rounded-full text-zinc-400 text-[13px] font-semibold cursor-pointer">
-          {tr('trainer:credential.cancelar')}
-        </button>
-        <button type="submit" disabled={saving} className="flex-1 min-h-[44px] rounded-full bg-primary text-app font-bold text-[13px] cursor-pointer disabled:opacity-50">
-          {saving ? tr('trainer:credential.aEnviar') : tr('trainer:credential.enviarParaVerificacao')}
-        </button>
-      </div>
+      <button type="submit" disabled={saving} className="w-full min-h-[54px] rounded-full bg-primary glass-btn-primary text-app font-semibold text-body cursor-pointer disabled:opacity-50">
+        {saving ? tr('trainer:credential.aEnviar') : tr('trainer:credential.enviarParaVerificacao')}
+      </button>
     </form>
   );
 }

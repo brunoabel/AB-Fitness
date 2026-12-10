@@ -397,7 +397,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
   const anamnesisNeedsClearance = anamnesis?.answers ? parqNeedsClearance(anamnesis.answers) : false;
 
   return (
-    <section className="space-y-6 pt-2 border-t border-white/[0.08]">
+    <section className="space-y-6 py-5">
       {loadNotice && (
         <p className="text-[12px] text-zinc-400 leading-relaxed">{loadNotice}</p>
       )}
@@ -575,7 +575,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
                 type="button"
                 onClick={handleSaveExtras}
                 disabled={savingExtras}
-                className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] px-4 rounded-full glass-btn text-white text-[12px] font-bold cursor-pointer disabled:opacity-50"
               >
                 {savingExtras ? tr('trainer:assessments.aGuardar') : tr('trainer:assessments.guardarPerguntas')}
               </button>
@@ -625,7 +625,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
               className={`min-h-[44px] px-4 rounded-full text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                 creating
                   ? 'bg-white/[0.08] text-zinc-200 hover:bg-white/[0.12]'
-                  : 'bg-primary hover:bg-primary-hover text-app'
+                  : 'glass-btn text-white'
               }`}
             >
               {creating ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" strokeWidth={2.5} />}
@@ -635,7 +635,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
         </div>
 
         {creating && (
-          <form onSubmit={handleSaveAssessment} className="p-4 rounded-2xl bg-[#07090E] border border-white/[0.09] space-y-4">
+          <form onSubmit={handleSaveAssessment} className="p-4 rounded-2xl bg-surface border border-white/[0.09] space-y-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
                 {tr('trainer:assessments.equacaoBiologica')}
@@ -882,7 +882,7 @@ export default function AthleteAssessmentsPanel({ athleteId, trainerId, athleteF
             <button
               type="submit"
               disabled={savingAssessment}
-              className="w-full min-h-[48px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
+              className="w-full min-h-[48px] rounded-full glass-btn text-white font-bold text-[13px] cursor-pointer disabled:opacity-50 transition-colors"
             >
               {savingAssessment ? tr('trainer:assessments.aGuardarAvaliacao') : tr('trainer:assessments.guardarAvaliacao')}
             </button>

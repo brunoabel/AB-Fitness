@@ -252,7 +252,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
       )}
 
       {editingKey ? (
-        <form onSubmit={handleSaveKey} className="p-4 rounded-2xl bg-[#07090E] border border-white/[0.09] space-y-3">
+        <form onSubmit={handleSaveKey} className="p-4 rounded-2xl bg-surface border border-white/[0.09] space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="space-y-1">
               <span className="text-[11px] text-zinc-400 block">{tr('trainer:pix.tipoDeChave')}</span>
@@ -306,7 +306,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
             <button
               type="submit"
               disabled={busy}
-              className="flex-1 min-h-[46px] rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] cursor-pointer disabled:opacity-50"
+              className="flex-1 min-h-[46px] rounded-full glass-btn text-white font-bold text-[13px] cursor-pointer disabled:opacity-50"
             >
               {busy ? tr('trainer:pix.salvando') : tr('trainer:pix.salvarChavePix')}
             </button>
@@ -345,7 +345,7 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
               type="button"
               onClick={handleConfirm}
               disabled={busy}
-              className="min-h-[44px] px-3.5 rounded-full bg-primary hover:bg-primary-hover text-app text-[12px] font-bold cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] px-3.5 rounded-full glass-btn text-white text-[12px] font-bold cursor-pointer disabled:opacity-50"
             >
               {tr('trainer:pix.confirmarRecebimento')}
             </button>

@@ -1,267 +1,236 @@
-import React, { useMemo, useState } from 'react';
-import { Search, ChevronRight, AlertTriangle, ClipboardPlus, ArrowUpDown, Loader2, UserPlus } from 'lucide-react';
-import { SkeletonList } from '../ui/Skeleton';
-import WeekStrip from './WeekStrip';
-import { isAlert } from './RedFlagList';
-import { comparePriority, getAthletePriority } from './trainerAnalytics';
+import React, { useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useMotionValue, useTransform } from 'motion/react';
+import { Banknote, ChevronRight, ClipboardPlus, ListFilter, MessageSquare, RefreshCw, Search, UserPlus, X } from 'lucide-react';
+import { usePullToRefresh } from '../../hooks/useGestures';
+import Sheet, { ActionSheet, ChoiceList } from '../ui/Sheet';
+import { Skeleton } from '../ui/Skeleton';
+import RosterRow from './RosterRow';
+import SectionError from './SectionError';
+import { getAthletePriority, needsTrainer } from './trainerAnalytics';
 import { computeEffectiveBillingStatus } from './trainerBillingAndHabits';
+import { SEARCH_FROM, groupRoster } from './rosterView';
 import { triggerHaptic } from '../../utils/audio';
 import { currentLocale, tr } from '../../i18n/tr.js';
 
-const isSameDay = (iso) => {
-  if (!iso) return false;
-  return new Date(iso).toDateString() === new Date().toDateString();
-};
-
-const timeAgo = (iso) => {
-  if (!iso) return tr('trainer:roster.semSessoes');
-  const diffMs = Date.now() - new Date(iso).getTime();
-  const hours = Math.floor(diffMs / 3600000);
-  if (hours < 1) return tr('trainer:roster.agoraHaPouco');
-  if (hours < 24) return tr('trainer:roster.haH', { hours: hours });
-  const days = Math.floor(hours / 24);
-  return tr('trainer:roster.haD', { days: days });
-};
+/** Esqueleto com a forma do ecrã real: frase, resumo e linhas. */
+function RosterSkeleton() {
+  return (
+    <div role="status" aria-label={tr('trainer:roster.aCarregarAtletas')} className="px-4 sm:px-5 pt-6">
+      <Skeleton className="h-12 w-3/5" />
+      <Skeleton className="mt-3 mb-8 h-4 w-2/5 rounded-md" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} className="h-[60px] flex items-center gap-3 border-b border-white/[0.06]">
+          <Skeleton className="w-10 h-10 rounded-full shrink-0" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className={`h-3.5 rounded-md ${i % 2 ? 'w-1/3' : 'w-1/2'}`} />
+            <Skeleton className="h-3 w-2/5 rounded-md" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /**
- * Coluna de roster em fluxo editorial OLED sem caixas: ordenação por urgência clínica,
- * telemetria tabular (sem font-mono) e prescrição rápida com alvo de toque seguro.
+ * Coluna principal do Hub: quantos atletas precisam do PT hoje, um resumo de uma linha e a lista por grupos.
+ * Tudo rola junto; puxar para baixo atualiza.
  */
 export default function RosterPanel({
-  roster, loading, selectedAthleteId, onSelect, onQuickAssign, pendingAssignId = null, onOpenInvite,
-  search, onSearchChange, filter, onFilterChange
+  roster, loading, loadError, onRefresh, summary, onOpenSummary,
+  selectedAthleteId, onSelect, onQuickAssign, onMessage, onMarkPaid, pendingAssignId = null, onOpenInvite
 }) {
-  const [sortBy, setSortBy] = useState('priority');
+  const [view, setView] = useState({ search: '', filter: 'all', sort: 'priority' });
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [menuFor, setMenuFor] = useState(null);
+  const [swipedId, setSwipedId] = useState(null);
+  const rootRef = useRef(null);
+  const pull = useMotionValue(0);
+  const pullOpacity = useTransform(pull, [0, 40, 72], [0, 0.5, 1]);
+  const pullRotate = useTransform(pull, [0, 72], [0, 270]);
+  usePullToRefresh(rootRef, pull, onRefresh);
+
   const locale = currentLocale();
-  const { filters, sortModes } = useMemo(
+  const tags = useMemo(() => Array.from(new Set(roster.flatMap((a) => a.tags || []))).sort((a, b) => a.localeCompare(b)), [roster]);
+  const { shown, sorts, groupTitles } = useMemo(
     () => ({
-      filters: [
+      shown: [
         { id: 'all', label: tr('trainer:roster.todos') },
-        { id: 'today', label: tr('trainer:roster.hoje') },
-        { id: 'alert', label: tr('trainer:roster.alerta') }
+        { id: 'today', label: tr('trainer:roster.treinaramHoje') },
+        ...tags.map((tag) => ({ id: `tag:${tag}`, label: `#${tag}` }))
       ],
-      sortModes: [
-        { id: 'priority', label: tr('trainer:roster.urgencia') },
-        { id: 'recent', label: tr('trainer:roster.recentes') },
-        { id: 'adherence', label: tr('trainer:roster.aderencia') },
-        { id: 'name', label: 'A-Z' }
-      ]
+      sorts: [
+        { id: 'priority', label: tr('trainer:roster.quemPrecisaDeTi') },
+        { id: 'recent', label: tr('trainer:roster.treinoMaisRecente') },
+        { id: 'adherence', label: tr('trainer:roster.maisTreinos') },
+        { id: 'name', label: tr('trainer:roster.nomeAZ') }
+      ],
+      groupTitles: { needs: tr('trainer:roster.precisamDeTi'), quiet: tr('trainer:roster.semNoticias'), ok: tr('trainer:roster.emDia') }
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [locale]
+    [locale, tags]
   );
-  const alerts = roster.filter(isAlert);
-  const allTags = Array.from(new Set(roster.flatMap((a) => a.tags || []))).sort();
-  const isTagFilter = filter.startsWith('tag:');
 
-  const filtered = roster
-    .filter((ath) => {
-      if (search && !(ath.full_name || '').toLowerCase().includes(search.toLowerCase())) return false;
-      if (filter === 'today') return isSameDay(ath.last_session_at);
-      if (filter === 'alert') return isAlert(ath);
-      if (isTagFilter) return (ath.tags || []).includes(filter.slice(4));
-      return true;
-    })
-    .slice()
-    .sort((a, b) => {
-      if (sortBy === 'priority') return comparePriority(a, b);
-      if (sortBy === 'recent') {
-        const ta = a.last_session_at ? new Date(a.last_session_at).getTime() : 0;
-        const tb = b.last_session_at ? new Date(b.last_session_at).getTime() : 0;
-        return tb - ta;
-      }
-      if (sortBy === 'adherence') {
-        return (b.workouts_7d || 0) - (a.workouts_7d || 0);
-      }
-      return (a.full_name || '').localeCompare(b.full_name || '', 'pt');
-    });
+  const groups = groupRoster(roster, view);
+  const needCount = roster.filter((a) => needsTrainer(getAthletePriority(a))).length;
+  const patch = (next) => setView((v) => ({ ...v, ...next }));
+  const activeFilter = view.filter === 'all' ? null : shown.find((f) => f.id === view.filter);
 
-  const cycleSort = () => {
-    triggerHaptic(8);
-    const idx = sortModes.findIndex((m) => m.id === sortBy);
-    setSortBy(sortModes[(idx + 1) % sortModes.length].id);
+  const actionsFor = (ath) => {
+    const billing = computeEffectiveBillingStatus(ath).status;
+    return [
+      { id: 'assign', icon: ClipboardPlus, label: tr('trainer:roster.prescrever'), menuLabel: tr('trainer:roster.prescreverTreino'), onSelect: () => onQuickAssign(ath.athlete_id) },
+      { id: 'message', icon: MessageSquare, label: tr('trainer:roster.mensagem'), menuLabel: tr('trainer:roster.enviarMensagem'), onSelect: () => onMessage(ath) },
+      (billing === 'overdue' || billing === 'due_soon') && {
+        id: 'paid', icon: Banknote, label: tr('trainer:roster.marcarPago'), menuLabel: tr('trainer:roster.marcarComoPago'), onSelect: () => onMarkPaid(ath)
+      }
+    ].filter(Boolean);
   };
 
-  const currentSortLabel = sortModes.find((m) => m.id === sortBy)?.label || tr('trainer:roster.urgencia');
-
-  return (
-    <div className="flex flex-col h-full">
-      <div className="shrink-0 px-4 sm:px-5 pt-3 pb-3 space-y-2.5 border-b border-white/[0.08]">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            {filters.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => { triggerHaptic(8); onFilterChange(f.id); }}
-                className={`shrink-0 min-h-[44px] px-3.5 rounded-full border text-[12px] font-semibold tabular-nums cursor-pointer transition-colors ${
-                  filter === f.id
-                    ? 'bg-white border-white text-black'
-                    : 'bg-surface border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20'
-                }`}
-              >
-                {f.label}{f.id === 'alert' && alerts.length > 0 ? ` (${alerts.length})` : ''}
-              </button>
-            ))}
-            {allTags.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => { triggerHaptic(8); onFilterChange(filter === `tag:${tag}` ? 'all' : `tag:${tag}`); }}
-                className={`shrink-0 min-h-[44px] px-3.5 rounded-full border text-[12px] font-semibold cursor-pointer transition-colors ${
-                  filter === `tag:${tag}`
-                    ? 'bg-white border-white text-black'
-                    : 'bg-surface border-white/[0.08] text-zinc-400 hover:text-white hover:border-white/20'
-                }`}
-              >
-                #{tag}
-              </button>
-            ))}
+  let body;
+  if (loading) body = <RosterSkeleton />;
+  else if (loadError && roster.length === 0) body = <SectionError message={loadError} onRetry={onRefresh} className="px-4 sm:px-5 py-8" />;
+  else if (roster.length === 0) {
+    body = (
+      <div className="px-6 pt-16 pb-10 text-center">
+        <h2 className="font-heading text-title-xl font-bold text-white text-balance">{tr('trainer:roster.aindaSemAtletas')}</h2>
+        <p className="mt-2 text-body text-zinc-400 max-w-xs mx-auto text-pretty">{tr('trainer:roster.partilhaOTeuCodigo')}</p>
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic(10);
+            onOpenInvite();
+          }}
+          className="mt-6 min-h-[54px] px-7 rounded-full bg-primary hover:bg-primary-hover glass-btn-primary text-app font-semibold text-body inline-flex items-center gap-2 cursor-pointer"
+        >
+          <UserPlus className="w-5 h-5" strokeWidth={1.75} />
+          {tr('trainer:roster.convidarPrimeiroAtleta')}
+        </button>
+      </div>
+    );
+  } else {
+    body = (
+      <>
+        {loadError && <SectionError message={loadError} onRetry={onRefresh} className="px-4 sm:px-5 pt-3" />}
+        <div className="pl-4 sm:pl-5 pr-1 pt-5 flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="font-heading font-bold text-white text-[22px] leading-tight tracking-tight flex flex-wrap items-baseline gap-x-2.5">
+              {needCount > 0 ? (
+                <>
+                  <span className="font-display text-[56px] leading-none tabular-nums">{needCount}</span>
+                  <span>{tr('trainer:roster.precisamHoje', { count: needCount })}</span>
+                </>
+              ) : (
+                <span className="text-[34px] leading-none py-[11px]">{tr('trainer:roster.tudoEmDia')}</span>
+              )}
+            </h2>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(8);
+                onOpenSummary();
+              }}
+              className="min-h-[44px] max-w-full inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-white tabular-nums text-left cursor-pointer"
+            >
+              <span className="min-w-0">{summary}</span>
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            </button>
           </div>
+          {roster.length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic(8);
+                setFilterOpen(true);
+              }}
+              aria-label={tr('trainer:roster.filtrarEOrdenar')}
+              className="w-11 h-11 mt-3 rounded-full flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer shrink-0"
+            >
+              <ListFilter className="w-5 h-5" strokeWidth={1.75} />
+            </button>
+          )}
+        </div>
 
+        {roster.length >= SEARCH_FROM && (
+          <div className="relative mx-4 sm:mx-5 mt-1">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.75} aria-hidden="true" />
+            <input
+              type="search"
+              value={view.search}
+              onChange={(e) => patch({ search: e.target.value })}
+              aria-label={tr('trainer:roster.pesquisarAtleta')}
+              placeholder={tr('trainer:roster.pesquisarAtleta')}
+              className="w-full min-h-[44px] pl-10 pr-4 rounded-full bg-surface border border-white/[0.08] text-base text-white placeholder:text-zinc-400 focus:outline-none focus:border-accent-hover"
+            />
+          </div>
+        )}
+
+        {activeFilter && (
           <button
             type="button"
-            onClick={cycleSort}
-            title={tr('trainer:roster.alternarOrdenacaoDaLista')}
-            className="shrink-0 min-h-[44px] px-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-[11px] font-semibold text-zinc-300 inline-flex items-center gap-1 cursor-pointer transition-colors"
+            onClick={() => patch({ filter: 'all' })}
+            aria-label={tr('trainer:roster.limparFiltro', { filtro: activeFilter.label })}
+            className="ml-4 sm:ml-5 mt-2 min-h-[44px] pl-3.5 pr-3 rounded-full bg-accent/70 border border-accent-hover text-[13px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <ArrowUpDown className="w-3 h-3 text-zinc-400" strokeWidth={1.75} />
-            <span>{currentSortLabel}</span>
+            {activeFilter.label}
+            <X className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
           </button>
-        </div>
-
-        <div className="relative">
-          <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={tr('trainer:roster.pesquisarAtleta')}
-            className="w-full min-h-[44px] pl-10 pr-4 py-1.5 rounded-full bg-surface border border-white/[0.08] text-base sm:text-[13px] text-white placeholder-zinc-500 focus:outline-none focus:border-accent-hover transition-colors"
-          />
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto divide-y divide-white/[0.05]">
-        {loading ? (
-          <div className="p-4"><SkeletonList rows={4} label={tr('trainer:roster.aCarregarAtletas')} /></div>
-        ) : filtered.length === 0 ? (
-          <div className="px-6 py-10 text-center space-y-3">
-            <p className="text-[14px] font-medium text-zinc-300">
-              {roster.length === 0 ? tr('trainer:roster.aindaSemAtletasVinculados') : tr('trainer:roster.nenhumAtletaParaEste')}
-            </p>
-            {roster.length === 0 && onOpenInvite && (
-              <>
-                <p className="text-[12px] text-zinc-500 max-w-xs mx-auto">
-                  {tr('trainer:roster.partilhaOTeuCodigo')}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => { triggerHaptic(10); onOpenInvite(); }}
-                  className="mt-1 min-h-[44px] px-5 rounded-full bg-primary hover:bg-primary-hover text-app font-bold text-[13px] inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                >
-                  <UserPlus className="w-4 h-4" strokeWidth={2} />
-                  {tr('trainer:roster.convidarPrimeiroAtleta')}
-                </button>
-              </>
-            )}
-          </div>
-        ) : (
-          filtered.map((ath) => {
-            const initials = (ath.full_name || 'A').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
-            const selected = ath.athlete_id === selectedAthleteId;
-            const priority = getAthletePriority(ath);
-            const pending = pendingAssignId === ath.athlete_id;
-            const billing = computeEffectiveBillingStatus(ath);
-            return (
-              <div
-                key={ath.roster_id}
-                className={`group px-4 sm:px-5 py-3 transition-colors ${
-                  selected
-                    ? 'bg-accent/20 border-l-2 border-l-accent-hover'
-                    : 'border-l-2 border-l-transparent hover:bg-white/[0.025]'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => onSelect(ath.athlete_id)}
-                  aria-current={selected ? 'true' : undefined}
-                  className="w-full min-h-[44px] flex items-center gap-3 text-left cursor-pointer"
-                >
-                  <span className="w-9 h-9 rounded-full bg-white/[0.08] ring-1 ring-white/[0.14] text-white flex items-center justify-center font-heading font-bold text-[12px] shrink-0 overflow-hidden">
-                    {ath.avatar_url ? (
-                      <img src={ath.avatar_url} alt="" className="w-full h-full object-cover" />
-                    ) : (
-                      initials
-                    )}
-                  </span>
-                  <span className="block min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5">
-                      <span className="text-[14px] font-semibold text-white truncate">{ath.full_name}</span>
-                      {priority.level !== 'ok' && (
-                        <>
-                          <AlertTriangle
-                            className={`w-3.5 h-3.5 shrink-0 ${priority.level === 'urgent' ? 'text-rose-400' : 'text-zinc-300'}`}
-                            strokeWidth={2}
-                            aria-hidden="true"
-                          />
-                          <span className="sr-only">{priority.reason}</span>
-                        </>
-                      )}
-                    </span>
-                    <span className="block text-[11px] text-zinc-400 tabular-nums truncate mt-0.5">
-                      <span>{timeAgo(ath.last_session_at)}</span>
-                      <span aria-hidden="true" className="mx-1.5 text-zinc-600">·</span>
-                      <span>{tr('trainer:roster.sessoes7d', { value: ath.workouts_7d || 0 })}</span>
-                      {Number(ath.streak) > 0 && (
-                        <>
-                          <span aria-hidden="true" className="mx-1.5 text-zinc-600">·</span>
-                          <span className="text-white font-semibold">{ath.streak}d</span>
-                        </>
-                      )}
-                      {(billing.status === 'overdue' || billing.status === 'due_soon') && (
-                        <>
-                          <span aria-hidden="true" className="mx-1.5 text-zinc-600">·</span>
-                          <span className={`font-semibold ${billing.status === 'overdue' ? 'text-rose-400' : 'text-amber-300'}`}>
-                            {billing.label}
-                          </span>
-                        </>
-                      )}
-                    </span>
-                    {ath.tags?.length > 0 && (
-                      <span className="flex items-center gap-1.5 mt-1 flex-wrap">
-                        {ath.tags.map((tag) => (
-                          <span key={tag} className="text-[10px] font-semibold text-zinc-400">#{tag}</span>
-                        ))}
-                      </span>
-                    )}
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-zinc-600 shrink-0 md:hidden" strokeWidth={1.75} aria-hidden="true" />
-                </button>
-
-                <div className="mt-2.5 flex items-center justify-between gap-2">
-                  <WeekStrip daysTrainedThisWeek={ath.days_trained_this_week} size={15} />
-                  <button
-                    type="button"
-                    onClick={() => { triggerHaptic(10); onQuickAssign(ath.athlete_id); }}
-                    disabled={pending}
-                    aria-busy={pending}
-                    aria-label={pending ? tr('trainer:roster.aPrepararTreino') : `${tr('trainer:roster.prescreverTreino')}: ${ath.full_name}`}
-                    className="min-h-[44px] px-3 rounded-full bg-surface hover:bg-accent/30 border border-white/[0.08] hover:border-accent-hover text-zinc-200 hover:text-white text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5 shrink-0 transition-colors"
-                  >
-                    {pending ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={2} />
-                    ) : (
-                      <ClipboardPlus className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    )}
-                    <span>{tr('trainer:roster.prescrever')}</span>
-                  </button>
-                </div>
-              </div>
-            );
-          })
         )}
+
+        {groups.length === 0 && <p className="px-5 py-10 text-center text-body text-zinc-400">{tr('trainer:roster.nenhumAtletaParaEste')}</p>}
+        {groups.map((group) => (
+          <section key={group.id} className="pt-4">
+            <h3 className="px-4 sm:px-5 pb-1 text-[13px] font-semibold text-zinc-400">
+              {groupTitles[group.id] || sorts.find((o) => o.id === view.sort).label}
+            </h3>
+            <ul className="border-t border-white/[0.06]">
+              {group.rows.map(({ ath, priority }) => (
+                <RosterRow
+                  key={ath.athlete_id}
+                  ath={ath}
+                  priority={priority}
+                  actions={actionsFor(ath)}
+                  selected={ath.athlete_id === selectedAthleteId}
+                  pending={pendingAssignId === ath.athlete_id}
+                  swiped={swipedId === ath.athlete_id}
+                  onSwipedChange={(open) => setSwipedId(open ? ath.athlete_id : null)}
+                  onSelect={() => onSelect(ath.athlete_id)}
+                  onOpenMenu={() => setMenuFor(ath)}
+                />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </>
+    );
+  }
+
+  return (
+    <div ref={rootRef} className="h-full">
+      <div className="h-full overflow-y-auto overscroll-contain pb-[calc(24px+env(safe-area-inset-bottom,0px))]" onScroll={() => swipedId && setSwipedId(null)}>
+        <motion.div aria-hidden="true" style={{ height: pull, opacity: pullOpacity }} className="flex items-end justify-center overflow-hidden">
+          <motion.span style={{ rotate: pullRotate }} className="mb-2 w-8 h-8 flex items-center justify-center text-zinc-300">
+            <RefreshCw className="w-4 h-4" strokeWidth={1.75} />
+          </motion.span>
+        </motion.div>
+        {body}
       </div>
+
+      <AnimatePresence>
+        {filterOpen && (
+          <Sheet key="filter" title={tr('trainer:roster.filtrarEOrdenar')} onClose={() => setFilterOpen(false)}>
+            <ChoiceList label={tr('trainer:roster.mostrar')} options={shown} value={view.filter} onChange={(filter) => patch({ filter })} />
+            <ChoiceList label={tr('trainer:roster.ordenarPor')} options={sorts} value={view.sort} onChange={(sort) => patch({ sort })} />
+          </Sheet>
+        )}
+        {menuFor && (
+          <ActionSheet
+            key="row"
+            title={menuFor.full_name}
+            onClose={() => setMenuFor(null)}
+            actions={actionsFor(menuFor).map((a) => ({ ...a, label: a.menuLabel }))}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
