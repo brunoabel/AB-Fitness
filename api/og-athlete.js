@@ -10,6 +10,16 @@ function extractUsername(req) {
   }
 }
 
+/** Idioma de quem partilhou o link (&l=en ou &l=pt-BR). */
+function extractLocale(req) {
+  if (req?.query?.l) return String(req.query.l);
+  try {
+    return new URL(req?.url || '/', 'https://www.abfitness.app').searchParams.get('l') || '';
+  } catch {
+    return '';
+  }
+}
+
 async function fetchPublicAthletePass(username) {
   if (!username) return null;
   const supabaseUrl = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '').trim();
@@ -49,7 +59,7 @@ export default async function handler(req, res) {
 
   const username = extractUsername(req);
   const athlete = await fetchPublicAthletePass(username);
-  const html = buildAthleteOgHtml({ username, athlete });
+  const html = buildAthleteOgHtml({ username, athlete, locale: extractLocale(req) });
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');

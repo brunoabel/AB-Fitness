@@ -29,7 +29,9 @@ function deviceLanguages() {
   return navigator.languages?.length ? navigator.languages : [navigator.language];
 }
 
-const initial = detectLocale({ stored: readStored(), languages: deviceLanguages() });
+const currentPath = () => (typeof window === 'undefined' ? '' : window.location.pathname);
+
+const initial = detectLocale({ stored: readStored(), path: currentPath(), languages: deviceLanguages() });
 
 i18n.use(initReactI18next).init({
   resources,
@@ -45,7 +47,12 @@ i18n.use(initReactI18next).init({
 });
 
 function syncDocumentLang(lng) {
-  if (typeof document !== 'undefined') document.documentElement.lang = lng;
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang = lng;
+  // Título da aba e manifesto da instalação. Robôs de pesquisa ficam com os do HTML, próprios de cada endereço.
+  if (/bot|crawl|spider/i.test(navigator.userAgent)) return;
+  document.title = i18n.t('system:web.title');
+  document.querySelector('link[rel="manifest"]')?.setAttribute('href', lng === SOURCE_LOCALE ? '/manifest.json' : `/manifest.${lng}.json`);
 }
 syncDocumentLang(initial);
 i18n.on('languageChanged', syncDocumentLang);
@@ -56,7 +63,7 @@ export function setAppLocale(lng) {
     if (lng) localStorage.setItem(LOCALE_STORAGE_KEY, lng);
     else localStorage.removeItem(LOCALE_STORAGE_KEY);
   } catch {}
-  return i18n.changeLanguage(detectLocale({ stored: lng, languages: deviceLanguages() }));
+  return i18n.changeLanguage(detectLocale({ stored: lng, path: currentPath(), languages: deviceLanguages() }));
 }
 
 export default i18n;

@@ -537,5 +537,8 @@
     "whoop": "WHOOP conectado",
     "one": "Dispositivo conectado",
     "none": "Conectar wearables"
+  },
+  "web": {
+    "title": "AB Fitness: treino, corrida e recuperação muscular"
   }
 }

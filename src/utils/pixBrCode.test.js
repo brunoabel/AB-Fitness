@@ -87,6 +87,7 @@ test('normalizeMerchantText tira acentos e símbolos e respeita o limite', () =>
 
 test('formatReferenceMonth e mensagem de WhatsApp com o código', () => {
   assert.equal(formatReferenceMonth('2026-12-01'), 'dezembro de 2026');
+  assert.equal(formatReferenceMonth('2026-12-01', 'en'), 'December 2026');
   const url = buildPixChargeWhatsAppUrl({
     athleteName: 'Ana Lima',
     amountLabel: 'R$ 150',

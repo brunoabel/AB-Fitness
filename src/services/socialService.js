@@ -7,7 +7,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 import { publicOrigin } from '../platform/native.js';
 import { validateCleanText } from '../utils/contentFilter.js';
-import { tr } from '../i18n/tr.js';
+import { currentLocale, tr } from '../i18n/tr.js';
 const GUEST_ID = 'guest-local-user';
 export const canUseSocial = (userId) => Boolean(isSupabaseConfigured() && supabase && userId && userId !== GUEST_ID);
 
@@ -273,7 +273,9 @@ const PENDING_INVITE_KEY = 'ab_pending_invite_username';
 export function athleteLink(username) {
   const clean = String(username || '').trim().replace(/^@+/, '').toLowerCase();
   if (!clean) return publicOrigin();
-  return `${publicOrigin()}/?u=${encodeURIComponent(clean)}`;
+  // `l`: a pré-visualização do link sai no idioma de quem convida
+  const locale = currentLocale();
+  return `${publicOrigin()}/?u=${encodeURIComponent(clean)}${locale === 'pt-PT' ? '' : `&l=${locale}`}`;
 }
 
 export function savePendingInviteUsername(username) {

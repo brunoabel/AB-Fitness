@@ -3,6 +3,8 @@
  * O dinheiro vai direto do banco do aluno para a chave do PT: a AB Fitness não intermedeia.
  */
 
+import { currentLocale } from '../i18n/tr.js';
+
 export const PIX_KEY_TYPES = ['cpf', 'cnpj', 'phone', 'email', 'evp'];
 
 const onlyDigits = (s) => String(s || '').replace(/\D/g, '');
@@ -108,10 +110,13 @@ export function buildPixPayload({ pixKey, receiverName, receiverCity, amountCent
 
 const MONTHS_BR = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-/** "dezembro de 2026" a partir de uma data `YYYY-MM-DD`. */
-export function formatReferenceMonth(isoDate) {
+/** "dezembro de 2026" (ou "December 2026" em inglês) a partir de uma data `YYYY-MM-DD`. */
+export function formatReferenceMonth(isoDate, locale = currentLocale()) {
   const m = String(isoDate || '').match(/^(\d{4})-(\d{2})/);
   if (!m) return '';
+  if (locale === 'en') {
+    return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1)).toLocaleDateString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
   return `${MONTHS_BR[Number(m[2]) - 1]} de ${m[1]}`;
 }
 
@@ -119,7 +124,7 @@ export function formatReferenceMonth(isoDate) {
 export function buildPixChargeWhatsAppUrl({ athleteName = '', amountLabel = '', referenceMonth = '', payload = '' } = {}) {
   const firstName = String(athleteName || '').trim().split(/\s+/)[0] || '';
   const greeting = firstName ? `Oi ${firstName}!` : 'Oi!';
-  const month = formatReferenceMonth(referenceMonth);
+  const month = formatReferenceMonth(referenceMonth, 'pt-BR');
   const what = `a mensalidade${month ? ` de ${month}` : ''}${amountLabel ? ` (${amountLabel})` : ''}`;
   const msg = `${greeting} Segue o Pix para ${what}. É só copiar o código abaixo e colar no app do seu banco, em Pix copia e cola. Ele também está no AB Fitness.\n\n${payload}`;
   return `https://wa.me/?text=${encodeURIComponent(msg)}`;

@@ -20,6 +20,13 @@ test('o primeiro idioma decide e o resto cai em inglês', () => {
   assert.equal(resolveLocale(['', null, 'pt-BR']), 'pt-BR');
 });
 
+test('o endereço /en ou /pt-br ganha ao aparelho, mas não à escolha guardada', () => {
+  assert.equal(detectLocale({ path: '/en', languages: ['pt-PT'] }), 'en');
+  assert.equal(detectLocale({ path: '/pt-br/', languages: ['en-US'] }), 'pt-BR');
+  assert.equal(detectLocale({ path: '/', languages: ['pt-PT'] }), 'pt-PT');
+  assert.equal(detectLocale({ stored: 'pt-PT', path: '/en', languages: [] }), 'pt-PT');
+});
+
 test('a escolha guardada ganha ao aparelho, se for suportada', () => {
   assert.equal(detectLocale({ stored: 'pt-PT', languages: ['en-US'] }), 'pt-PT');
   assert.equal(detectLocale({ stored: 'fr', languages: ['pt-BR'] }), 'pt-BR');

@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { LEGAL_DOCS } from '../src/legal/index.js';
 import { SITE_URL as DEFAULT_SITE, formatDatePt, LAST_UPDATED } from '../src/legal/config.js';
 import { tokenize } from '../src/legal/markup.js';
+import { HOME_LOCALES, localizeHome } from './home_locales.mjs';
 
 const SITE = (process.env.SITE_URL || DEFAULT_SITE).replace(/\/$/, '');
 const template = readFileSync('dist/index.html', 'utf8');
@@ -44,6 +45,8 @@ for (const [path, doc] of Object.entries(LEGAL_DOCS)) {
   html = setTag(html, /<title>.*?<\/title>/s, `<title>${esc(title)}</title>`);
   html = setTag(html, /<meta name="description" content=".*?" \/>/s, `<meta name="description" content="${esc(doc.description)}" />`);
   html = setTag(html, /<link rel="canonical" href=".*?" \/>/, `<link rel="canonical" href="${url}" />`);
+  // O HTML estático das páginas legais só existe em português: sem alternativa inglesa
+  html = html.replace(/\s*<link rel="alternate" hreflang="en" [^>]*>/, '');
   html = html.replace(/(<link rel="alternate" hreflang="[^"]+" href=")[^"]*(" \/>)/g, `$1${url}$2`);
   html = setTag(html, /<meta property="og:url" content=".*?" \/>/, `<meta property="og:url" content="${url}" />`);
   html = setTag(html, /<meta property="og:title" content=".*?" \/>/, `<meta property="og:title" content="${esc(title)}" />`);
@@ -75,15 +78,22 @@ for (const [path, doc] of Object.entries(LEGAL_DOCS)) {
   pages.push(path);
 }
 
+// Página inicial em PT-BR e inglês (/pt-br, /en) para motores de busca
+for (const home of HOME_LOCALES) {
+  mkdirSync(`dist${home.path}`, { recursive: true });
+  writeFileSync(`dist${home.path}/index.html`, localizeHome(template, home, SITE));
+}
+
 // Garante que o callback OAuth de wearables tem um ficheiro index.html físico
 mkdirSync('dist/auth/callback/wearable', { recursive: true });
 writeFileSync('dist/auth/callback/wearable/index.html', template);
 
-const urls = ['/', ...pages]
+const homePaths = ['/', ...HOME_LOCALES.map((h) => h.path)];
+const urls = [...homePaths, ...pages]
   .map((p) => {
-    const isHome = p === '/';
+    const isHome = homePaths.includes(p);
     return `  <url>
-    <loc>${SITE}${isHome ? '/' : p}</loc>
+    <loc>${SITE}${p}</loc>
     <lastmod>${LAST_UPDATED}</lastmod>
     <changefreq>${isHome ? 'weekly' : 'monthly'}</changefreq>
     <priority>${isHome ? '1.0' : '0.6'}</priority>
@@ -99,4 +109,4 @@ writeFileSync('dist/robots.txt', robotsContent);
 writeFileSync('public/sitemap.xml', sitemapContent);
 writeFileSync('public/robots.txt', robotsContent);
 
-console.log(`Prerender: ${pages.join(', ')} + sitemap.xml + robots.txt`);
+console.log(`Prerender: ${[...homePaths, ...pages].join(', ')} + sitemap.xml + robots.txt`);

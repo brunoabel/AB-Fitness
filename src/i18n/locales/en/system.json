@@ -537,5 +537,8 @@
     "whoop": "WHOOP connected",
     "one": "Device connected",
     "none": "Connect wearables"
+  },
+  "web": {
+    "title": "AB Fitness: strength training, running and muscle recovery"
   }
 }

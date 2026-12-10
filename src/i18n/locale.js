@@ -18,8 +18,14 @@ export function resolveLocale(languages = []) {
   return 'en';
 }
 
-/** Escolha manual guardada (Definições) ou, sem ela, o idioma do aparelho. */
-export function detectLocale({ stored = null, languages = [] } = {}) {
+/** Idioma pedido no endereço (/en, /pt-br): as páginas iniciais que os motores de busca mostram em cada idioma. */
+export function localeFromPath(path = '') {
+  const clean = String(path).toLowerCase().replace(/\/+$/, '');
+  return { '/en': 'en', '/pt-br': 'pt-BR' }[clean] || null;
+}
+
+/** Escolha manual guardada (Definições) ou, sem ela, o idioma do endereço e depois o do aparelho. */
+export function detectLocale({ stored = null, path = '', languages = [] } = {}) {
   if (SUPPORTED_LOCALES.includes(stored)) return stored;
-  return resolveLocale(languages);
+  return localeFromPath(path) || resolveLocale(languages);
 }

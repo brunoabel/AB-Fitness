@@ -44,4 +44,14 @@ describe('ogAthleteHtml (Open Graph dinâmico para Athlete Pass)', () => {
     assert.match(html, /property="og:url" content="https:\/\/www\.abfitness\.app\/"/);
     assert.match(html, /<title>AB Fitness: treino, corrida e recuperação muscular<\/title>/);
   });
+
+  it('usa o idioma de quem partilhou e ignora idiomas desconhecidos', () => {
+    const athlete = { username: 'bruno', full_name: 'Bruno', athlete_tag: 'Força', total_workouts: 1 };
+    const en = buildAthleteOgHtml({ athlete, locale: 'en' });
+    assert.match(en, /<html lang="en">/);
+    assert.match(en, /Strength · 1 workout · Join AB Fitness\./);
+    assert.match(en, /og:url" content="https:\/\/www\.abfitness\.app\/\?u=bruno&amp;l=en"/);
+    assert.match(buildAthleteOgHtml({ username: 'bruno', locale: 'pt-BR' }), /Adicione @bruno/);
+    for (const locale of ['"><script>', 'toString']) assert.match(buildAthleteOgHtml({ username: 'bruno', locale }), /<html lang="pt-PT">/);
+  });
 });
