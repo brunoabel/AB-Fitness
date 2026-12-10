@@ -1,9 +1,10 @@
 /**
  * Cobrança por Pix do Trainer Hub (migration 20261207). O dinheiro vai direto do aluno para a chave do PT.
- * Degrada em silêncio se a migration ainda não tiver sido aplicada.
+ * As leituras devolvem o erro real; só uma tabela que ainda não existe conta como vazio (readFailure).
  */
 import { supabase } from '../lib/supabase.js';
 import { canUseTrainerHub } from './trainerService.js';
+import { readFailure } from './trainerReadResult.js';
 import { normalizeMerchantText, normalizePixKey } from '../utils/pixBrCode.js';
 import { tr } from '../i18n/tr.js';
 
@@ -17,10 +18,10 @@ export async function getMyPixSettings(trainerId) {
       .select('trainer_id, key_type, pix_key, receiver_name, receiver_city, updated_at')
       .eq('trainer_id', trainerId)
       .maybeSingle();
-    if (error) return { data: null, error: null };
+    if (error) return readFailure(null, error);
     return { data: data || null, error: null };
-  } catch {
-    return { data: null, error: null };
+  } catch (err) {
+    return readFailure(null, err);
   }
 }
 
@@ -62,10 +63,10 @@ export async function listAthleteCharges(trainerId, athleteId, limit = 6) {
       .order('reference_month', { ascending: false })
       .order('created_at', { ascending: false })
       .limit(limit);
-    if (error) return { data: [], error: null };
+    if (error) return readFailure([], error);
     return { data: data || [], error: null };
-  } catch {
-    return { data: [], error: null };
+  } catch (err) {
+    return readFailure([], err);
   }
 }
 
@@ -80,15 +81,15 @@ export async function createCharge({ athleteId, amountCents, dueDate }) {
   return { data, error: null };
 }
 
-/** Cria as cobranças do mês que vencem em até 5 dias. Devolve quantas criou (0 se a migration faltar). */
+/** Cria as cobranças do mês que vencem em até 5 dias. Devolve quantas criou. */
 export async function ensureMonthlyCharges() {
   if (!canUseTrainerHub()) return { data: 0, error: null };
   try {
     const { data, error } = await supabase.rpc('ensure_trainer_monthly_charges');
-    if (error) return { data: 0, error: null };
+    if (error) return readFailure(0, error);
     return { data: Number(data) || 0, error: null };
-  } catch {
-    return { data: 0, error: null };
+  } catch (err) {
+    return readFailure(0, err);
   }
 }
 
@@ -114,10 +115,10 @@ export async function getMyOpenCharges(userId) {
   if (!canUseTrainerHub(userId) || !userId) return { data: [], error: null };
   try {
     const { data, error } = await supabase.rpc('get_my_trainer_charges');
-    if (error) return { data: [], error: null };
+    if (error) return readFailure([], error);
     return { data: Array.isArray(data) ? data : [], error: null };
-  } catch {
-    return { data: [], error: null };
+  } catch (err) {
+    return readFailure([], err);
   }
 }
 

@@ -1,9 +1,9 @@
 import { tr } from '../../i18n/tr.js';
 export const BLOCK_PHASES = [
-  { id: 'base', label: tr('trainer:periodization.base') },
-  { id: 'carga', label: tr('trainer:periodization.carga') },
-  { id: 'pico', label: tr('trainer:periodization.pico') },
-  { id: 'deload', label: tr('trainer:periodization.deload') },
+  { id: 'base', get label() { return tr('trainer:periodization.base'); } },
+  { id: 'carga', get label() { return tr('trainer:periodization.carga'); } },
+  { id: 'pico', get label() { return tr('trainer:periodization.pico'); } },
+  { id: 'deload', get label() { return tr('trainer:periodization.deload'); } },
 ];
 
 const BLOCK_PHASE_SET = new Set(BLOCK_PHASES.map((p) => p.id));

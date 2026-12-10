@@ -1,32 +1,30 @@
-import React from 'react';
-import { tr } from '../../i18n/tr.js';
-
-const DAY_LABELS = [1, 2, 3, 4, 5, 6, 0].map((d) => tr(`common:weekdaysShort.${d}`));
+import React, { useMemo } from 'react';
+import { currentLocale, tr } from '../../i18n/tr.js';
 
 /**
- * Grelha semanal de aderência (padrão "GitHub contribution graph"): 7 células Seg..Dom.
- * Nunca só cor — célula preenchida tem um ponto central + aria-label, pra não depender
- * só do heat token pra passar a informação (regra de acessibilidade de heatmap).
+ * Semana do atleta em 7 células, de segunda a domingo: branco = treinou, quase preto = não treinou, contorno = hoje.
+ * Sem tokens de calor: esses são só do mapa de recuperação. O leitor de ecrã recebe o total no aria-label.
  */
-export default function WeekStrip({ daysTrainedThisWeek = [], size = 18 }) {
+export default function WeekStrip({ daysTrainedThisWeek = [], size = 18, today = new Date() }) {
+  const locale = currentLocale();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const dayLabels = useMemo(() => [1, 2, 3, 4, 5, 6, 0].map((d) => tr(`common:weekdaysShort.${d}`)), [locale]);
   const trained = new Set((daysTrainedThisWeek || []).map(Number));
+  const todayIso = today.getDay() || 7;
   return (
     <div className="flex items-center gap-1" role="img" aria-label={tr('trainer:week.treinouDe7Dias', { size: trained.size })}>
-      {DAY_LABELS.map((label, idx) => {
-        const isoDay = idx + 1;
-        const did = trained.has(isoDay);
+      {dayLabels.map((label, idx) => {
+        const did = trained.has(idx + 1);
         return (
           <span
-            key={label}
-            title={`${label}${did ? ' — treinou' : ''}`}
+            key={idx}
+            title={did ? tr('trainer:week.treinou', { dia: label }) : label}
             aria-hidden="true"
             style={{ width: size, height: size }}
-            className={`rounded-[4px] border flex items-center justify-center shrink-0 ${
-              did ? 'bg-[var(--color-heat-3,#F4F7FF)] border-white/[0.15]' : 'bg-[var(--color-heat-0,#121C33)] border-white/[0.06]'
+            className={`rounded-[4px] border shrink-0 ${did ? 'bg-white border-white' : 'bg-white/[0.06] border-white/[0.06]'} ${
+              idx + 1 === todayIso ? 'outline outline-1 outline-offset-1 outline-white/50' : ''
             }`}
-          >
-            {did && <span className="w-[5px] h-[5px] rounded-full bg-app" />}
-          </span>
+          />
         );
       })}
     </div>

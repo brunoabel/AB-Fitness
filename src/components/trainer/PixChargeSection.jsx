@@ -19,6 +19,7 @@ import { computeNextMonthlyDueDate, formatCurrencyCents } from './trainerBilling
 import { triggerHaptic } from '../../utils/audio';
 import { tr } from '../../i18n/tr.js';
 import { friendlyError } from '../ui/friendlyError';
+import SectionError from './SectionError';
 
 // Pix só existe no Brasil: os textos desta secção são sempre PT-BR.
 const KEY_TYPE_LABEL = { cpf: 'CPF', cnpj: 'CNPJ', get phone() { return tr('trainer:pix.celular'); }, email: 'E-mail', get evp() { return tr('trainer:pix.aleatoria'); } };
@@ -67,20 +68,20 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [flash, setFlash] = useState('');
-  useEffect(() => {
-    let alive = true;
-    getMyPixSettings(trainerId).then(({ data }) => { if (alive) setSettings(data); });
-    return () => { alive = false; };
-  }, [trainerId]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let alive = true;
     const requested = athleteId;
-    listAthleteCharges(trainerId, requested).then(({ data }) => {
-      if (alive) setCharges({ athleteId: requested, list: data || [] });
+    Promise.all([getMyPixSettings(trainerId), listAthleteCharges(trainerId, requested)]).then(([settingsRes, chargesRes]) => {
+      if (!alive) return;
+      setLoadFailed(Boolean(settingsRes.error || chargesRes.error));
+      setSettings(settingsRes.data);
+      setCharges({ athleteId: requested, list: chargesRes.data || [] });
     });
     return () => { alive = false; };
-  }, [trainerId, athleteId]);
+  }, [trainerId, athleteId, attempt]);
 
   const list = charges.athleteId === athleteId ? charges.list : [];
   const openCharge = list.find((c) => c.status === 'pending' || c.status === 'reported') || null;
@@ -204,6 +205,15 @@ export default function PixChargeSection({ athleteId, athleteName = '', billing 
   };
 
   if (settings === undefined || !trainerId) return null;
+  if (loadFailed) {
+    return (
+      <SectionError
+        message={tr('trainer:common.falhaPix')}
+        onRetry={() => setAttempt((n) => n + 1)}
+        className="pt-3 border-t border-white/[0.06]"
+      />
+    );
+  }
 
   const amountLabel = openCharge ? formatCurrencyCents(openCharge.amount_cents, 'BRL') : null;
   const whatsappUrl = openCharge && payload

@@ -211,7 +211,8 @@
     "respondeEm2Minutos": "Answer in 2 minutes to personalise your plan.",
     "oTeuPt": "Your trainer",
     "metasDoTeuPt": "Your trainer's goals:",
-    "oTeuPt2": "your trainer"
+    "oTeuPt2": "your trainer",
+    "falhaPagamentos": "Couldn't check for payments to your trainer."
   },
   "sidebar": {
     "treino": "Workout",

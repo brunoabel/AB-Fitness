@@ -10,12 +10,12 @@ export const EQUIPMENT_LABELS = localizedMap('trainer:labels.equipment', {
 });
 
 export const EQUIPMENT_FILTERS = [
-  { id: 'barbell', label: tr('trainer:builderData.barra') },
-  { id: 'dumbbell', label: tr('trainer:builderData.halteres') },
-  { id: 'machine', label: tr('trainer:builderData.maquina') },
-  { id: 'cable', label: tr('trainer:builderData.polia') },
-  { id: 'bodyweight', label: tr('trainer:builderData.pesoCorporal') },
-  { id: 'bands', label: tr('trainer:builderData.elasticos') }
+  { id: 'barbell', get label() { return tr('trainer:builderData.barra'); } },
+  { id: 'dumbbell', get label() { return tr('trainer:builderData.halteres'); } },
+  { id: 'machine', get label() { return tr('trainer:builderData.maquina'); } },
+  { id: 'cable', get label() { return tr('trainer:builderData.polia'); } },
+  { id: 'bodyweight', get label() { return tr('trainer:builderData.pesoCorporal'); } },
+  { id: 'bands', get label() { return tr('trainer:builderData.elasticos'); } }
 ];
 
 /** Normaliza texto para pesquisa sem acentos nem maiúsculas. */
@@ -73,32 +73,32 @@ export function filterExerciseCatalog(catalogList, { search = '', muscle = null,
 export const STARTER_TEMPLATES = [
   {
     id: 'starter-upper-a',
-    title: tr('trainer:builderData.upperAForcaE'),
+    get title() { return tr('trainer:builderData.upperAForcaE'); },
     category: 'Upper/Lower',
     structure_json: [
       {
         exerciseCode: 'supino-reto-barra',
-        name: tr('trainer:builderData.supinoRetoComBarra'),
+        get name() { return tr('trainer:builderData.supinoRetoComBarra'); },
         targetMuscle: 'Peito',
         equipment: 'barbell',
         sets: 4,
         repsRange: '6-8',
         restSeconds: 120,
-        coachNote: tr('trainer:builderData.controlaADescidaE')
+        get coachNote() { return tr('trainer:builderData.controlaADescidaE'); }
       },
       {
         exerciseCode: 'remada-curvada-barra',
-        name: tr('trainer:builderData.remadaCurvadaComBarra'),
+        get name() { return tr('trainer:builderData.remadaCurvadaComBarra'); },
         targetMuscle: 'Costas',
         equipment: 'barbell',
         sets: 4,
         repsRange: '6-8',
         restSeconds: 120,
-        coachNote: tr('trainer:builderData.troncoEstavelSemBalancar')
+        get coachNote() { return tr('trainer:builderData.troncoEstavelSemBalancar'); }
       },
       {
         exerciseCode: 'supino-inclinado-halteres',
-        name: tr('trainer:builderData.supinoInclinadoComHalteres'),
+        get name() { return tr('trainer:builderData.supinoInclinadoComHalteres'); },
         targetMuscle: 'Peito',
         equipment: 'dumbbell',
         sets: 3,
@@ -108,121 +108,121 @@ export const STARTER_TEMPLATES = [
       },
       {
         exerciseCode: 'puxada-frontal-aberta',
-        name: tr('trainer:builderData.puxadaFrontalAberta'),
+        get name() { return tr('trainer:builderData.puxadaFrontalAberta'); },
         targetMuscle: 'Costas',
         equipment: 'machine',
         sets: 3,
         repsRange: '8-10',
         restSeconds: 90,
-        coachNote: tr('trainer:builderData.puxaComOsCotovelos')
+        get coachNote() { return tr('trainer:builderData.puxaComOsCotovelos'); }
       },
       {
         exerciseCode: 'elevacao-lateral-halteres',
-        name: tr('trainer:builderData.elevacaoLateralComHalteres'),
+        get name() { return tr('trainer:builderData.elevacaoLateralComHalteres'); },
         targetMuscle: 'Ombros',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '12-15',
         restSeconds: 60,
-        coachNote: tr('trainer:builderData.sobeAteAAltura')
+        get coachNote() { return tr('trainer:builderData.sobeAteAAltura'); }
       },
       {
         exerciseCode: 'triceps-corda',
-        name: tr('trainer:builderData.tricepsCorda'),
+        get name() { return tr('trainer:builderData.tricepsCorda'); },
         targetMuscle: 'Tríceps',
         equipment: 'cable',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 60,
-        coachNote: tr('trainer:builderData.abreACordaEm')
+        get coachNote() { return tr('trainer:builderData.abreACordaEm'); }
       }
     ]
   },
   {
     id: 'starter-lower-a',
-    title: tr('trainer:builderData.lowerAQuadricepsE'),
+    get title() { return tr('trainer:builderData.lowerAQuadricepsE'); },
     category: 'Upper/Lower',
     structure_json: [
       {
         exerciseCode: 'agachamento-livre',
-        name: tr('trainer:builderData.agachamentoLivre'),
+        get name() { return tr('trainer:builderData.agachamentoLivre'); },
         targetMuscle: 'Quadríceps',
         equipment: 'barbell',
         sets: 4,
         repsRange: '6-8',
         restSeconds: 150,
-        coachNote: tr('trainer:builderData.profundidadeParalelaOuAbaixo')
+        get coachNote() { return tr('trainer:builderData.profundidadeParalelaOuAbaixo'); }
       },
       {
         exerciseCode: 'terra-romeno-rdl',
-        name: tr('trainer:builderData.levantamentoTerraRomenoRdl'),
+        get name() { return tr('trainer:builderData.levantamentoTerraRomenoRdl'); },
         targetMuscle: 'Posteriores',
         equipment: 'barbell',
         sets: 4,
         repsRange: '8-10',
         restSeconds: 120,
-        coachNote: tr('trainer:builderData.empurraAAncaPara')
+        get coachNote() { return tr('trainer:builderData.empurraAAncaPara'); }
       },
       {
         exerciseCode: 'leg-press-45',
-        name: tr('trainer:builderData.legPress45'),
+        get name() { return tr('trainer:builderData.legPress45'); },
         targetMuscle: 'Quadríceps',
         equipment: 'machine',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 90,
-        coachNote: tr('trainer:builderData.naoBloqueiesOsJoelhos')
+        get coachNote() { return tr('trainer:builderData.naoBloqueiesOsJoelhos'); }
       },
       {
         exerciseCode: 'cadeira-flexora',
-        name: tr('trainer:builderData.cadeiraFlexora'),
+        get name() { return tr('trainer:builderData.cadeiraFlexora'); },
         targetMuscle: 'Posteriores',
         equipment: 'machine',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 75,
-        coachNote: tr('trainer:builderData.faseExcentricaControladaEm')
+        get coachNote() { return tr('trainer:builderData.faseExcentricaControladaEm'); }
       },
       {
         exerciseCode: 'prancha-isometrica',
-        name: tr('trainer:builderData.pranchaIsometrica'),
+        get name() { return tr('trainer:builderData.pranchaIsometrica'); },
         targetMuscle: 'Abdômen',
         equipment: 'bodyweight',
         sets: 3,
         repsRange: '45s',
         restSeconds: 60,
-        coachNote: tr('trainer:builderData.gluteosContraidosEAbdomen')
+        get coachNote() { return tr('trainer:builderData.gluteosContraidosEAbdomen'); }
       }
     ]
   },
   {
     id: 'starter-fullbody',
-    title: tr('trainer:builderData.fullBody3xBase'),
+    get title() { return tr('trainer:builderData.fullBody3xBase'); },
     category: 'Full Body',
     structure_json: [
       {
         exerciseCode: 'agachamento-livre',
-        name: tr('trainer:builderData.agachamentoLivre'),
+        get name() { return tr('trainer:builderData.agachamentoLivre'); },
         targetMuscle: 'Quadríceps',
         equipment: 'barbell',
         sets: 3,
         repsRange: '8-10',
         restSeconds: 120,
-        coachNote: tr('trainer:builderData.priorizaTecnicaLimpaE')
+        get coachNote() { return tr('trainer:builderData.priorizaTecnicaLimpaE'); }
       },
       {
         exerciseCode: 'supino-inclinado-halteres',
-        name: tr('trainer:builderData.supinoInclinadoComHalteres'),
+        get name() { return tr('trainer:builderData.supinoInclinadoComHalteres'); },
         targetMuscle: 'Peito',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '8-10',
         restSeconds: 90,
-        coachNote: tr('trainer:builderData.amplitudeConfortavelSemElevar')
+        get coachNote() { return tr('trainer:builderData.amplitudeConfortavelSemElevar'); }
       },
       {
         exerciseCode: 'puxada-frontal-aberta',
-        name: tr('trainer:builderData.puxadaFrontalAberta'),
+        get name() { return tr('trainer:builderData.puxadaFrontalAberta'); },
         targetMuscle: 'Costas',
         equipment: 'machine',
         sets: 3,
@@ -232,90 +232,90 @@ export const STARTER_TEMPLATES = [
       },
       {
         exerciseCode: 'terra-romeno-rdl-halteres',
-        name: tr('trainer:builderData.levantamentoTerraRomenoRdl2'),
+        get name() { return tr('trainer:builderData.levantamentoTerraRomenoRdl2'); },
         targetMuscle: 'Posteriores',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 90,
-        coachNote: tr('trainer:builderData.senteOAlongamentoDos')
+        get coachNote() { return tr('trainer:builderData.senteOAlongamentoDos'); }
       },
       {
         exerciseCode: 'desenvolvimento-com-halteres',
-        name: tr('trainer:builderData.desenvolvimentoComHalteres'),
+        get name() { return tr('trainer:builderData.desenvolvimentoComHalteres'); },
         targetMuscle: 'Ombros',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 75,
-        coachNote: tr('trainer:builderData.cotovelosLigeiramenteAFrente')
+        get coachNote() { return tr('trainer:builderData.cotovelosLigeiramenteAFrente'); }
       },
       {
         exerciseCode: 'prancha-isometrica',
-        name: tr('trainer:builderData.pranchaIsometrica'),
+        get name() { return tr('trainer:builderData.pranchaIsometrica'); },
         targetMuscle: 'Abdômen',
         equipment: 'bodyweight',
         sets: 3,
         repsRange: '40s',
         restSeconds: 60,
-        coachNote: tr('trainer:builderData.mantemARespiracaoFluida')
+        get coachNote() { return tr('trainer:builderData.mantemARespiracaoFluida'); }
       }
     ]
   },
   {
     id: 'starter-gluteos',
-    title: tr('trainer:builderData.inferiorFocoGluteos'),
+    get title() { return tr('trainer:builderData.inferiorFocoGluteos'); },
     category: 'Glúteos',
     structure_json: [
       {
         exerciseCode: 'elevacao-pelvica-hip-thrust',
-        name: tr('trainer:builderData.elevacaoPelvicaHipThrust'),
+        get name() { return tr('trainer:builderData.elevacaoPelvicaHipThrust'); },
         targetMuscle: 'Glúteos',
         equipment: 'barbell',
         sets: 4,
         repsRange: '8-10',
         restSeconds: 120,
-        coachNote: tr('trainer:builderData.pausaDe1Segundo')
+        get coachNote() { return tr('trainer:builderData.pausaDe1Segundo'); }
       },
       {
         exerciseCode: 'agachamento-bulgaro',
-        name: tr('trainer:builderData.agachamentoBulgaro'),
+        get name() { return tr('trainer:builderData.agachamentoBulgaro'); },
         targetMuscle: 'Quadríceps',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 90,
-        coachNote: tr('trainer:builderData.inclinaLigeiramenteOTronco')
+        get coachNote() { return tr('trainer:builderData.inclinaLigeiramenteOTronco'); }
       },
       {
         exerciseCode: 'terra-romeno-rdl-halteres',
-        name: tr('trainer:builderData.levantamentoTerraRomenoRdl2'),
+        get name() { return tr('trainer:builderData.levantamentoTerraRomenoRdl2'); },
         targetMuscle: 'Posteriores',
         equipment: 'dumbbell',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 90,
-        coachNote: tr('trainer:builderData.colunaNeutraDoInicio')
+        get coachNote() { return tr('trainer:builderData.colunaNeutraDoInicio'); }
       },
       {
         exerciseCode: 'cadeira-abdutora',
-        name: tr('trainer:builderData.cadeiraAbdutora'),
+        get name() { return tr('trainer:builderData.cadeiraAbdutora'); },
         targetMuscle: 'Glúteos',
         equipment: 'machine',
         sets: 3,
         repsRange: '12-15',
         restSeconds: 60,
-        coachNote: tr('trainer:builderData.controlaOFechoSem')
+        get coachNote() { return tr('trainer:builderData.controlaOFechoSem'); }
       },
       {
         exerciseCode: 'cadeira-flexora',
-        name: tr('trainer:builderData.cadeiraFlexora'),
+        get name() { return tr('trainer:builderData.cadeiraFlexora'); },
         targetMuscle: 'Posteriores',
         equipment: 'machine',
         sets: 3,
         repsRange: '10-12',
         restSeconds: 75,
-        coachNote: tr('trainer:builderData.extensaoCompletaEmCada')
+        get coachNote() { return tr('trainer:builderData.extensaoCompletaEmCada'); }
       }
     ]
   }

@@ -45,6 +45,7 @@ import ProgramBuilderSheet from './ProgramBuilderSheet';
 import TrainerChatSheet from './TrainerChatSheet';
 import { getUnreadTrainerMessagesCount } from '../../services/trainerProService';
 import { formatBlockBadge } from './trainerPeriodization';
+import SectionError from './SectionError';
 import AthleteFeedback from './AthleteFeedback';
 import AthleteAssessmentsPanel from './AthleteAssessmentsPanel';
 import AthleteBillingHabitsPanel from './AthleteBillingHabitsPanel';
@@ -132,13 +133,8 @@ export default function AthleteWorkspace({
       }
       if (!ctx.error) {
         setContext(ctx.data);
-        const resolvedNote = ctx.data && 'privateNote' in ctx.data
-          ? (ctx.data.privateNote ?? '')
-          : (athleteSummary?.private_notes ?? '');
-        setNote(resolvedNote);
-        if (ctx.data?.tags?.length && (!initialTags || initialTags.length === 0)) {
-          setTags(ctx.data.tags);
-        }
+        setNote((ctx.data?.member || athleteSummary)?.private_notes ?? '');
+        if (ctx.data?.member) setTags(ctx.data.member.tags || []);
       }
       setReadiness(checkins);
       setPrograms(progs.data || []);
@@ -630,6 +626,8 @@ export default function AthleteWorkspace({
             )}
           </section>
 
+          {context?.fitnessError && <SectionError message={tr('trainer:common.falhaFicha')} onRetry={load} />}
+
           {/* Restrições / Lesões em linha editorial */}
           {injuries.length > 0 && (
             <div className="border-l-2 border-rose-400 pl-3.5 py-1 flex items-start gap-2.5">
@@ -842,8 +840,9 @@ export default function AthleteWorkspace({
           <AthleteBillingHabitsPanel
             athleteId={athleteId}
             athleteName={displayName}
-            initialBilling={athleteSummary}
-            initialHabits={athleteSummary?.habit_targets}
+            member={context?.member}
+            loadError={context ? context.memberError : loadError}
+            onRetry={load}
             biometrics={context?.recovery?.biometrics}
             onBillingUpdated={onTagsChanged}
           />
@@ -944,6 +943,7 @@ export default function AthleteWorkspace({
           editingProgram={buildingProgram.mode === 'edit' ? buildingProgram.program : null}
           athleteRecovery={context?.recovery}
           athleteInjuries={injuries}
+          healthDataMissing={!context || Boolean(context.fitnessError)}
           athleteLatestWeights={strengthStats.latestWeightsByCode}
           onClose={() => setBuildingProgram(null)}
           onSaved={() => {

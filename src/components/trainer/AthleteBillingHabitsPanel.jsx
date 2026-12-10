@@ -17,6 +17,7 @@ import {
 } from '../../services/trainerProService';
 import { triggerHaptic } from '../../utils/audio';
 import PixChargeSection from './PixChargeSection';
+import SectionError from './SectionError';
 import { tr } from '../../i18n/tr.js';
 
 const INPUT_CLASS =
@@ -42,8 +43,9 @@ const fmtDate = (iso) => {
 export default function AthleteBillingHabitsPanel({
   athleteId,
   athleteName = '',
-  initialBilling = null,
-  initialHabits = null,
+  member = null,
+  loadError = null,
+  onRetry,
   biometrics = null,
   onBillingUpdated
 }) {
@@ -86,12 +88,12 @@ export default function AthleteBillingHabitsPanel({
   }, [athleteId]);
 
   const activeBilling = useMemo(
-    () => (billingOverride?.athleteId === athleteId ? billingOverride.data : (initialBilling || {})),
-    [billingOverride, athleteId, initialBilling]
+    () => (billingOverride?.athleteId === athleteId ? billingOverride.data : (member || {})),
+    [billingOverride, athleteId, member]
   );
   const activeHabits = useMemo(
-    () => (habitsOverride?.athleteId === athleteId ? habitsOverride.data : (initialHabits || {})),
-    [habitsOverride, athleteId, initialHabits]
+    () => (habitsOverride?.athleteId === athleteId ? habitsOverride.data : (member?.habit_targets || {})),
+    [habitsOverride, athleteId, member]
   );
   const weeklyRuns = runsData.athleteId === athleteId ? runsData.count : 0;
 
@@ -264,6 +266,11 @@ export default function AthleteBillingHabitsPanel({
     currency: activeBilling.currency || 'EUR',
     nextDueDate: activeBilling.next_due_date
   });
+
+  // Sem a linha do vínculo não se sabe o plano: mostrar "Sem plano" (e deixar editar por cima) seria errado
+  if (loadError) {
+    return <SectionError message={tr('trainer:common.falhaMensalidade')} onRetry={onRetry} />;
+  }
 
   return (
     <section className="space-y-6 pt-2 border-t border-white/[0.08]">

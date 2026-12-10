@@ -162,7 +162,7 @@ function TabFallback() {
 
 
 function AppContent() {
-  const { user, isGuest, loading, isTrainer, isAdmin, isCeo, isPro, hasProAccess, hasActiveTrainer, refreshProfile } = useAuth();
+  const { user, session, isGuest, loading, isTrainer, isAdmin, isCeo, isPro, hasProAccess, hasActiveTrainer, refreshProfile } = useAuth();
   const { celebrate } = useProPaywall();
   const celebratedRef = useRef(false);
   const checkoutPollRef = useRef(null);
@@ -225,11 +225,12 @@ function AppContent() {
   }, [bootJustEnded]);
 
   const [schedule, setSchedule] = useState(() => getLocalCustomPlan() || WEEKLY_SCHEDULE);
+  const accessToken = session?.user?.id === user?.id ? session?.access_token : null;
   const [trainerSync, setTrainerSync] = useState({ userId: null, programs: [], trainer: null, latestReply: null });
 
   useEffect(() => {
     const uid = user?.id;
-    if (!uid || isGuest || !canUseTrainerHub(uid)) return undefined;
+    if (!uid || isGuest || !accessToken || !canUseTrainerHub(uid)) return undefined;
     let alive = true;
     Promise.all([
       listMyAssignedPrograms(uid).catch(() => ({ data: [] })),
@@ -247,7 +248,7 @@ function AppContent() {
     return () => {
       alive = false;
     };
-  }, [user?.id, isGuest, hasActiveTrainer]);
+  }, [user?.id, isGuest, accessToken, hasActiveTrainer]);
 
   const activeTrainerSync = useMemo(() => {
     if (!user?.id || isGuest || trainerSync.userId !== user.id) {

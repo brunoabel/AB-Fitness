@@ -14,6 +14,7 @@ import {
   getProgramExpiryStatus
 } from '../components/trainer/trainerAnalytics.js';
 import { normalizeBlockInput } from '../components/trainer/trainerPeriodization.js';
+import { readFailure } from './trainerReadResult.js';
 import { tr } from '../i18n/tr.js';
 
 export const CHECKIN_SYNC_QUEUE_KEY = 'ab_fitness_checkin_sync_queue_v1';
@@ -124,57 +125,24 @@ export function computeRosterAdherence(roster = []) {
   return Math.round((sum / roster.length) * 100);
 }
 
-/** Visão do Command Center: um registo por atleta ativo, já com aderência de 7 dias, dias/semana e validade de ficha. */
+/** Lista do Hub num só pedido: aderência de 7 dias, mensalidade, metas, dias por semana e validade do treino (20261228). */
 export async function getRosterOverview() {
   if (!canUseTrainerHub()) return { data: [], error: null };
   const { data, error } = await supabase.rpc('get_roster_overview');
   if (error) return { data: [], error: error.message };
-  const rows = data || [];
-  if (rows.length === 0) return { data: [], error: null };
+  return { data: data || [], error: null };
+}
 
+/** Nota, etiquetas, mensalidade e metas de um atleta do PT com sessão (RPC: as colunas não têm SELECT direto). */
+export async function getRosterMember(athleteId) {
+  if (!canUseTrainerHub() || !athleteId) return { data: null, error: null };
   try {
-    const athleteIds = rows.map((r) => r.athlete_id).filter(Boolean);
-    if (athleteIds.length > 0) {
-      const [profilesRes, programsRes] = await Promise.all([
-        supabase
-          .from('user_fitness_profiles')
-          .select('user_id, days_per_week')
-          .in('user_id', athleteIds),
-        supabase
-          .from('assigned_programs')
-          .select('athlete_id, expires_at')
-          .in('athlete_id', athleteIds)
-          .eq('status', 'active')
-          .not('expires_at', 'is', null)
-      ]);
-      const daysMap = new Map(
-        Array.isArray(profilesRes?.data)
-          ? profilesRes.data.map((p) => [p.user_id, p.days_per_week])
-          : []
-      );
-      const expiryMap = new Map();
-      if (Array.isArray(programsRes?.data)) {
-        for (const p of programsRes.data) {
-          if (!p?.athlete_id || !p?.expires_at) continue;
-          const prev = expiryMap.get(p.athlete_id);
-          if (!prev || new Date(p.expires_at).getTime() < new Date(prev).getTime()) {
-            expiryMap.set(p.athlete_id, p.expires_at);
-          }
-        }
-      }
-      return {
-        data: rows.map((r) => ({
-          ...r,
-          days_per_week: daysMap.has(r.athlete_id) ? daysMap.get(r.athlete_id) : null,
-          nearest_program_expires_at: expiryMap.get(r.athlete_id) || null
-        })),
-        error: null
-      };
-    }
-  } catch {
-    // fallback silencioso para aderência base 4x/semana e sem validade
+    const { data, error } = await supabase.rpc('get_roster_member', { p_athlete_id: athleteId });
+    if (error) return readFailure(null, error);
+    return { data: (Array.isArray(data) ? data[0] : data) || null, error: null };
+  } catch (err) {
+    return readFailure(null, err);
   }
-  return { data: rows, error: null };
 }
 
 /** Nota privada do trainer sobre o atleta (RPC: só o próprio trainer escreve, coluna fora do GRANT direto). */
@@ -346,29 +314,32 @@ export async function deleteTemplate(templateId) {
   return { data: true, error: null };
 }
 
-/** Dados de contexto do atleta (lesões + ficha completa + nota privada) visíveis ao trainer via RLS (is_active_trainer_of). */
+/**
+ * Dados do atleta visíveis ao trainer via RLS (is_active_trainer_of). Só o perfil é crítico: se a ficha física ou
+ * o vínculo (nota, etiquetas, mensalidade) falharem, o resto chega na mesma, com fitnessError ou memberError.
+ */
 export async function getAthleteContext(athleteId) {
   if (!canUseTrainerHub()) return { data: null, error: null };
-  const [profileRes, fitnessRes, rosterRes, recoveryRes] = await Promise.all([
+  const [profileRes, fitnessRes, memberRes, recoveryRes] = await Promise.all([
     supabase.from('profiles').select('id, full_name, avatar_url, created_at, is_verified, is_pro, trial_ends_at, role').eq('id', athleteId).maybeSingle(),
     supabase
       .from('user_fitness_profiles')
       .select('injuries, priority_muscles, experience_level, primary_goal, weight_kg, height_cm, age, training_location, days_per_week, session_minutes, equipment')
       .eq('user_id', athleteId)
       .maybeSingle(),
-    supabase.from('trainer_rosters').select('private_notes, tags').eq('athlete_id', athleteId).eq('status', 'active').maybeSingle(),
+    getRosterMember(athleteId),
     Promise.resolve(supabase.rpc('get_athlete_recovery_for_trainer', { p_athlete_id: athleteId })).catch(() => ({ data: null }))
   ]);
-  const criticalErr = profileRes.error || rosterRes.error;
-  if (criticalErr) {
-    return { data: null, error: criticalErr.message || tr('trainer:service.erroAoCarregarDados') };
+  if (profileRes.error) {
+    return { data: null, error: profileRes.error.message || tr('trainer:service.erroAoCarregarDados') };
   }
   return {
     data: {
       profile: profileRes.data || null,
       fitness: fitnessRes?.data || null,
-      privateNote: rosterRes?.data?.private_notes ?? null,
-      tags: rosterRes?.data?.tags ?? null,
+      fitnessError: fitnessRes?.error?.message || null,
+      member: memberRes?.data || null,
+      memberError: memberRes?.error || null,
       recovery: recoveryRes?.data || null
     },
     error: null,
@@ -777,12 +748,12 @@ export async function startFreeTrainer() {
   return { data: true, error: null };
 }
 
-/** { freeTier, limit, activeCount } do PT com sessão; `limit` null = sem limite. Null se a migration faltar. */
+/** { freeTier, limit, activeCount } do PT com sessão; `limit` null = sem limite. */
 export async function getMyTrainerPlan() {
   if (!canUseTrainerHub()) return { data: null, error: null };
   try {
     const { data, error } = await supabase.rpc('get_my_trainer_plan');
-    if (error) return { data: null, error: null };
+    if (error) return readFailure(null, error);
     const row = Array.isArray(data) ? data[0] : data;
     if (!row) return { data: null, error: null };
     return {
@@ -793,7 +764,7 @@ export async function getMyTrainerPlan() {
       },
       error: null
     };
-  } catch {
-    return { data: null, error: null };
+  } catch (err) {
+    return readFailure(null, err);
   }
 }

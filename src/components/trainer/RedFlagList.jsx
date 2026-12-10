@@ -9,9 +9,9 @@ export const alertDetails = (ath) => {
   if (ath.last_pain_flag) {
     return { label: tr('trainer:redFlags.dorReportada'), barClass: 'bg-rose-400', textClass: 'text-rose-400' };
   }
-  if (Number(ath.acwr_ratio) > 1.5 || Number(ath.workouts_7d) >= 7) {
+  if (Number(ath.workouts_7d) >= 7) {
     return {
-      label: Number(ath.acwr_ratio) > 1.5 ? tr('trainer:redFlags.acwr', { value: Number(ath.acwr_ratio).toFixed(2) }) : tr('trainer:redFlags.treinos7dPico', { workouts_7d: ath.workouts_7d }),
+      label: tr('trainer:redFlags.treinos7dPico', { workouts_7d: ath.workouts_7d }),
       barClass: 'bg-amber-400',
       textClass: 'text-amber-300'
     };

@@ -20,6 +20,7 @@ import TrainerChatSheet from './TrainerChatSheet';
 import { formatBlockBadge } from './trainerPeriodization';
 import { VerifiedTrainerBadge } from './TrainerCredentialCard';
 import PixChargeCard from './PixChargeCard';
+import SectionError from './SectionError';
 import { getMyOpenCharges } from '../../services/trainerPixService';
 import { Trans } from 'react-i18next';
 import { tr, decimalMark } from '../../i18n/tr.js';
@@ -32,9 +33,11 @@ export default function AssignedProgramsCard({
   latestCoachReply: externalReply = null,
   externalData = false
 }) {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const reducedMotion = useReducedMotion();
   const userId = user?.id;
+  // Sem sessão do próprio utilizador o pedido sai como anónimo e leva 401 (arranque, troca de conta, token expirado)
+  const accessToken = session?.user?.id === userId ? session?.access_token : null;
   const [fetchedPrograms, setFetchedPrograms] = useState([]);
   const [fetchedTrainer, setFetchedTrainer] = useState(null);
   const [fetchedReply, setFetchedReply] = useState(null);
@@ -45,6 +48,8 @@ export default function AssignedProgramsCard({
   const [chatOpen, setChatOpen] = useState(false);
   const [unreadChat, setUnreadChat] = useState(0);
   const [openCharges, setOpenCharges] = useState([]);
+  const [chargesFailed, setChargesFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const isSimple = isBeginnerProfile(getLocalFitnessProfile());
 
   useEffect(() => {
@@ -66,22 +71,23 @@ export default function AssignedProgramsCard({
   }, [userId, externalData]);
 
   useEffect(() => {
-    if (!canUseTrainerHub(userId)) return undefined;
+    if (!canUseTrainerHub(userId) || !accessToken) return undefined;
     let alive = true;
     Promise.all([
       getMyAnamnesisRequest(userId).catch(() => ({ data: null })),
       getMyHabitTargets(userId).catch(() => ({ data: null })),
-      getMyOpenCharges(userId).catch(() => ({ data: [] }))
+      getMyOpenCharges(userId)
     ]).then(([anamRes, habRes, chargesRes]) => {
       if (!alive) return;
       setAnamnesisRequest(anamRes?.data || null);
       setHabitTargets(habRes?.data || null);
       setOpenCharges(chargesRes?.data || []);
+      setChargesFailed(Boolean(chargesRes?.error));
     });
     return () => {
       alive = false;
     };
-  }, [userId]);
+  }, [userId, accessToken, attempt]);
 
   const habitSummaryParts = useMemo(() => {
     const clean = normalizeHabitTargets(habitTargets || {});
@@ -100,7 +106,7 @@ export default function AssignedProgramsCard({
   const resolvedTrainerId = trainer?.trainer_id || trainer?.id || null;
 
   useEffect(() => {
-    if (!canUseTrainerHub(userId) || !resolvedTrainerId || !userId) return undefined;
+    if (!canUseTrainerHub(userId) || !resolvedTrainerId || !accessToken) return undefined;
     let alive = true;
     getUnreadTrainerMessagesCount({
       trainerId: resolvedTrainerId,
@@ -112,7 +118,7 @@ export default function AssignedProgramsCard({
     return () => {
       alive = false;
     };
-  }, [resolvedTrainerId, userId]);
+  }, [resolvedTrainerId, userId, accessToken]);
 
   if (
     !programs.length &&
@@ -134,6 +140,10 @@ export default function AssignedProgramsCard({
             <Check className="w-4 h-4 shrink-0" strokeWidth={2.25} />
             <span>{tr('home:assigned.anamneseEnviadaAoTeu')}</span>
           </div>
+        )}
+
+        {chargesFailed && resolvedTrainerId && (
+          <SectionError message={tr('home:assigned.falhaPagamentos')} onRetry={() => setAttempt((n) => n + 1)} />
         )}
 
         {openCharges.map((charge) => (

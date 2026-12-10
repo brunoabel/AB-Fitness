@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, RefreshCw, Ticket, Layers, MoreHorizontal } from 'lucide-react';
 import { useAuth } from '../../context';
 import {
@@ -9,7 +9,6 @@ import {
   getAthleteStrengthSnapshot,
   computeRosterAdherence
 } from '../../services/trainerService';
-import { getRosterBillingAndHabits } from '../../services/trainerProService';
 import { ensureMonthlyCharges } from '../../services/trainerPixService';
 import { computeMonthlyRevenueSummary, formatCurrencyCents } from './trainerBillingAndHabits';
 import { EXERCISE_CATALOG } from '../../data/exerciseMedia.js';
@@ -45,58 +44,26 @@ export default function TrainerHubView({ onBack }) {
   const [loadError, setLoadError] = useState(null);
   const [actionError, setActionError] = useState(null);
 
-  const mergeBillingIntoRoster = async (rows) => {
-    const list = rows || [];
-    const ids = list.map((r) => r.athlete_id).filter(Boolean);
-    if (ids.length === 0) return list;
-    const { data: billingMap } = await getRosterBillingAndHabits(ids);
-    if (!billingMap) return list;
-    return list.map((r) => ({ ...r, ...billingMap[r.athlete_id] }));
-  };
+  const mountedRef = useRef(false);
 
-  const load = async () => {
-    setLoadError(null);
-    try {
-      const { data, error } = await getRosterOverview();
-      if (error) {
-        setLoadError(tr('trainer:hub.naoFoiPossivelCarregar'));
-      } else {
-        setRoster(await mergeBillingIntoRoster(data || []));
-      }
-    } catch {
-      setLoadError(tr('trainer:hub.naoFoiPossivelCarregar'));
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
+  const load = useCallback(async () => {
+    const { data, error } = await getRosterOverview().catch((err) => ({ data: [], error: err?.message || String(err) }));
+    if (!mountedRef.current) return;
+    setLoadError(error ? tr('trainer:hub.naoFoiPossivelCarregar') : null);
+    if (!error) setRoster(data);
+    setLoading(false);
+    setRefreshing(false);
+  }, []);
 
   useEffect(() => {
-    let alive = true;
-    ensureMonthlyCharges().catch(() => {});
-    getRosterOverview()
-      .then(async ({ data, error }) => {
-        if (!alive) return;
-        if (error) {
-          setLoadError(tr('trainer:hub.naoFoiPossivelCarregar'));
-        } else {
-          const enriched = await mergeBillingIntoRoster(data || []);
-          if (alive) setRoster(enriched);
-        }
-      })
-      .catch(() => {
-        if (alive) setLoadError(tr('trainer:hub.naoFoiPossivelCarregar'));
-      })
-      .finally(() => {
-        if (alive) {
-          setLoading(false);
-          setRefreshing(false);
-        }
-      });
+    mountedRef.current = true;
+    // Melhor esforço: se falhar, a cobrança do mês é criada na próxima abertura do Hub
+    ensureMonthlyCharges();
+    load();
     return () => {
-      alive = false;
+      mountedRef.current = false;
     };
-  }, []);
+  }, [load]);
 
   const activeToday = roster.filter((a) => isSameDay(a.last_session_at)).length;
   const avgAdherence = computeRosterAdherence(roster);
@@ -140,6 +107,7 @@ export default function TrainerHubView({ onBack }) {
         lastProgram: progsRes.data?.[0] || null,
         recovery: ctxRes?.data?.recovery || null,
         injuries: ctxRes?.data?.fitness?.injuries || [],
+        healthDataMissing: !ctxRes?.data || Boolean(ctxRes.data.fitnessError),
         latestWeights: latestWeightsByCode
       });
     } catch {
@@ -410,6 +378,7 @@ export default function TrainerHubView({ onBack }) {
           lastProgram={quickAssign.lastProgram}
           athleteRecovery={quickAssign.recovery}
           athleteInjuries={quickAssign.injuries}
+          healthDataMissing={quickAssign.healthDataMissing}
           athleteLatestWeights={quickAssign.latestWeights}
           onClose={() => setQuickAssign(null)}
           onSaved={() => {

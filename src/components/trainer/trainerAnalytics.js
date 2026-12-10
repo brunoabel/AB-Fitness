@@ -3,24 +3,24 @@ import { localizedMap, tr } from '../../i18n/tr.js';
 import { exerciseName } from '../../i18n/exerciseNames.js';
 
 export const WEEKDAY_OPTIONS = [
-  { id: 1, short: tr('trainer:analytics.seg') },
-  { id: 2, short: tr('trainer:analytics.ter') },
-  { id: 3, short: tr('trainer:analytics.qua') },
-  { id: 4, short: tr('trainer:analytics.qui') },
-  { id: 5, short: tr('trainer:analytics.sex') },
-  { id: 6, short: tr('trainer:analytics.sab') },
-  { id: 0, short: tr('trainer:analytics.dom') }
+  { id: 1, get short() { return tr('trainer:analytics.seg'); } },
+  { id: 2, get short() { return tr('trainer:analytics.ter'); } },
+  { id: 3, get short() { return tr('trainer:analytics.qua'); } },
+  { id: 4, get short() { return tr('trainer:analytics.qui'); } },
+  { id: 5, get short() { return tr('trainer:analytics.sex'); } },
+  { id: 6, get short() { return tr('trainer:analytics.sab'); } },
+  { id: 0, get short() { return tr('trainer:analytics.dom'); } }
 ];
 
 export const EXPIRY_WEEKS_OPTIONS = [
-  { weeks: 0, label: tr('trainer:analytics.semPrazo') },
-  { weeks: 4, label: tr('trainer:analytics.t4Sem') },
-  { weeks: 6, label: tr('trainer:analytics.t6Sem') },
-  { weeks: 8, label: tr('trainer:analytics.t8Sem') }
+  { weeks: 0, get label() { return tr('trainer:analytics.semPrazo'); } },
+  { weeks: 4, get label() { return tr('trainer:analytics.t4Sem'); } },
+  { weeks: 6, get label() { return tr('trainer:analytics.t6Sem'); } },
+  { weeks: 8, get label() { return tr('trainer:analytics.t8Sem'); } }
 ];
 
 const WEEKDAY_ORDER = new Map(WEEKDAY_OPTIONS.map((d, idx) => [d.id, idx]));
-const WEEKDAY_SHORT_BY_ID = new Map(WEEKDAY_OPTIONS.map((d) => [d.id, d.short]));
+const WEEKDAY_BY_ID = new Map(WEEKDAY_OPTIONS.map((d) => [d.id, d]));
 
 /** Normaliza dias da semana (0..6) únicos e ordenados de Segunda a Domingo. */
 export function sanitizeScheduledDays(days) {
@@ -38,7 +38,7 @@ export function sanitizeScheduledDays(days) {
 /** Formata dias da semana selecionados (ex: "Seg · Qua · Sex"). */
 export function formatScheduledDays(days = []) {
   return sanitizeScheduledDays(days)
-    .map((id) => WEEKDAY_SHORT_BY_ID.get(id))
+    .map((id) => WEEKDAY_BY_ID.get(id)?.short)
     .filter(Boolean)
     .join(' · ');
 }

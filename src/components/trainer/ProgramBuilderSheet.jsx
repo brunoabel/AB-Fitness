@@ -111,6 +111,7 @@ export default function ProgramBuilderSheet({
   onBulkAssigned = null,
   athleteRecovery = null,
   athleteInjuries = [],
+  healthDataMissing = false,
   athleteLatestWeights = null,
   onClose,
   onSaved
@@ -463,7 +464,7 @@ export default function ProgramBuilderSheet({
   const recoveryScore = athleteRecovery?.biometrics?.recovery_score;
   const lowRecovery = recoveryScore !== null && recoveryScore !== undefined && Number(recoveryScore) < 55;
   const injuryList = Array.isArray(athleteInjuries) ? athleteInjuries : [];
-  const showClinicalBar = !templateOnly && (overloadedMuscles.length > 0 || lowRecovery || injuryList.length > 0);
+  const showClinicalBar = !templateOnly && (overloadedMuscles.length > 0 || lowRecovery || injuryList.length > 0 || healthDataMissing);
   const hasWeights = rows.some((r) => r.targetWeight !== '' && Number(r.targetWeight) > 0);
 
   const applyDeload = () => {
@@ -650,6 +651,9 @@ export default function ProgramBuilderSheet({
                   <p className="text-[12px] text-zinc-300 tabular-nums">
                     <Trans i18nKey="trainer:builder.recuperacaoDoWearableC0" values={{ value: Math.round(Number(recoveryScore)) }} components={{ c0: <span className="text-white font-semibold" /> }} />
                   </p>
+                )}
+                {healthDataMissing && (
+                  <p className="text-[12px] text-zinc-300">{tr('trainer:common.falhaFicha')}</p>
                 )}
                 {injuryList.length > 0 && (
                   <p className="text-[12px] text-zinc-300">

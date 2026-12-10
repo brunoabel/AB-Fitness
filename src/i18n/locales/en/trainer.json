@@ -571,7 +571,8 @@
     "alunosIlimitados": "Unlimited clients"
   },
   "week": {
-    "treinouDe7Dias": "Trained {{size}} of 7 days this week"
+    "treinouDe7Dias": "Trained {{size}} of 7 days this week",
+    "treinou": "{{dia}}: trained"
   },
   "analytics": {
     "seg": "Mon",
@@ -786,5 +787,12 @@
       "bands": "Bands"
     },
     "exercicio": "Exercise"
+  },
+  "common": {
+    "tentarNovamente": "Try again",
+    "falhaMensalidade": "Couldn't load the plan and habit targets.",
+    "falhaPix": "Couldn't load the Pix details.",
+    "falhaNota": "Couldn't load the private note.",
+    "falhaFicha": "Couldn't load the fitness profile and injuries."
   }
 }

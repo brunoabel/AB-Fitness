@@ -571,7 +571,8 @@
     "alunosIlimitados": "Alunos ilimitados"
   },
   "week": {
-    "treinouDe7Dias": "Treinou {{size}} de 7 dias esta semana"
+    "treinouDe7Dias": "Treinou {{size}} de 7 dias esta semana",
+    "treinou": "{{dia}}: treinou"
   },
   "analytics": {
     "seg": "Seg",
@@ -786,5 +787,12 @@
       "bands": "Elásticos"
     },
     "exercicio": "Exercício"
+  },
+  "common": {
+    "tentarNovamente": "Tentar novamente",
+    "falhaMensalidade": "Não foi possível carregar o plano e as metas.",
+    "falhaPix": "Não foi possível carregar os dados do Pix.",
+    "falhaNota": "Não foi possível carregar a nota privada.",
+    "falhaFicha": "Não foi possível carregar a ficha física e as lesões."
   }
 }

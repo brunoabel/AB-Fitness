@@ -211,7 +211,8 @@
     "respondeEm2Minutos": "Responde em 2 minutos para personalizar o teu plano.",
     "oTeuPt": "O teu PT",
     "metasDoTeuPt": "Metas do teu PT:",
-    "oTeuPt2": "o teu PT"
+    "oTeuPt2": "o teu PT",
+    "falhaPagamentos": "Não foi possível ver se tens pagamentos ao teu treinador."
   },
   "sidebar": {
     "treino": "Treino",
