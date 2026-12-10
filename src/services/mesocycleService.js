@@ -2,8 +2,8 @@
  * Sincroniza o mesociclo (src/utils/mesocycleState.js) com public.mesocycles quando há sessão.
  * O estado local é a fonte da verdade no aparelho; a tabela guarda o histórico e permite retomar noutro aparelho.
  */
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { MESO_STATE_KEY } from '../utils/mesocycleState';
+import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
+import { MESO_STATE_KEY } from '../utils/mesocycleState.js';
 
 const GUEST_ID = 'guest-local-user';
 const canSync = (userId) => Boolean(isSupabaseConfigured() && supabase && userId && userId !== GUEST_ID);
@@ -18,19 +18,28 @@ const toRow = (userId, m, status) => ({
   updated_at: new Date().toISOString()
 });
 
-/** Envia o mesociclo atual (ativo) e os anteriores (concluídos). Falhas ficam só no aviso da consola. */
+const upsert = (rows) => supabase.from('mesocycles').upsert(rows, { onConflict: 'user_id,start_date' });
+
+/**
+ * Envia o mesociclo atual (ativo) e os anteriores (concluídos). Falhas ficam só no aviso da consola.
+ * O ativo e o histórico vão em pedidos separados: num pedido só, as linhas do histórico (sem calibração)
+ * mandariam calibration a null, e um registo do histórico recusado levaria o ativo com ele.
+ */
 export async function syncMesocycle(userId, state) {
   if (!canSync(userId) || !state?.startDate) return { synced: false };
-  const history = (state.history || []).map((h) => toRow(userId, { ...h, deloadWeek: h.reactive ? h.weeks : null }, 'completed'));
-  // Calibração individual (motor P2) vai no mesociclo ativo; sem a migration 20261143 sincroniza sem ela
+  // Calibração individual (motor P2) vai só no mesociclo ativo; o histórico não a envia, para não apagar a que já lá está
   const active = { ...toRow(userId, state, 'active'), calibration: state.calibration || {}, volume_records: state.volumeRecords || [] };
-  let { error } = await supabase.from('mesocycles').upsert([active, ...history], { onConflict: 'user_id,start_date' });
-  if (error && /calibration|volume_records/.test(error.message || '')) {
-    ({ error } = await supabase.from('mesocycles').upsert([toRow(userId, state, 'active'), ...history], { onConflict: 'user_id,start_date' }));
-  }
+  let { error } = await upsert([active]);
+  if (error && /calibration|volume_records/.test(error.message || '')) ({ error } = await upsert([toRow(userId, state, 'active')]));
   if (error) {
     console.warn('Mesociclo guardado só localmente (Supabase):', error.message);
     return { synced: false, error: error.message };
+  }
+  // Um deload reativo pode fechar o mesociclo antes da 4.ª semana (migration 20261229 aceita 1 a 6 semanas)
+  const history = (state.history || []).map((h) => toRow(userId, { ...h, deloadWeek: h.reactive ? h.weeks : null }, 'completed'));
+  if (history.length) {
+    const { error: historyError } = await upsert(history);
+    if (historyError) console.warn('Histórico de mesociclos guardado só localmente (Supabase):', historyError.message);
   }
   return { synced: true };
 }
