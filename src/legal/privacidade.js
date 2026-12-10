@@ -26,7 +26,7 @@ export default {
           table: {
             head: ['Categoria', 'Dados', 'Origem'],
             rows: [
-              ['Conta e perfil', 'Nome, e-mail, palavra-passe (guardada cifrada pelo Supabase Auth, nunca em texto simples), fotografia, nome de utilizador, biografia, ginásio habitual, etiqueta de atleta', 'Fornecidos por si'],
+              ['Conta e perfil', 'Nome, e-mail, palavra-passe (guardada cifrada pelo Supabase Auth, nunca em texto simples), fotografia, nome de utilizador, biografia, ginásio habitual, etiqueta de atleta', 'Fornecidos por si. Se entrar com a Apple ou com a Google, recebemos desse serviço o nome e o e-mail (a Apple permite ocultar o e-mail real e enviar um endereço reencaminhado) e, no caso da Google, também a fotografia da conta, usada como fotografia de perfil inicial; nesse caso não existe palavra-passe no AB Fitness'],
               ['Dados biométricos e de saúde (categoria especial)', 'Peso, altura, idade, sexo, objetivo, nível de experiência, lesões ou dores articulares e musculares que indique, músculos prioritários, avaliações de esforço e desconforto nos check-ins pós-treino, nível estimado de fadiga muscular', 'Fornecidos por si e calculados pela aplicação'],
               ['Treino', 'Planos, sessões, exercícios, cargas, repetições, duração, recordes, sequência de treinos', 'Registados por si'],
               ['Corrida e localização', 'Percurso GPS (coordenadas), distância, ritmo, parciais, altimetria, calorias estimadas', 'Dispositivo, durante uma corrida ativa e com a sua permissão (na app iOS, pode continuar em segundo plano com o ecrã bloqueado enquanto a corrida decorre)'],
@@ -79,6 +79,7 @@ export default {
             head: ['Prestador', 'Função', 'Dados', 'Localização e garantias'],
             rows: [
               ['Supabase Inc.', 'Base de dados, autenticação, armazenamento de fotografias, funções de servidor', 'Conta, perfil, saúde, treinos, corridas, social, fotografia', 'Infraestrutura na região configurada para o projeto; cláusulas contratuais-tipo e certificações do fornecedor'],
+              ['Apple Inc. e Google LLC (Iniciar sessão com a Apple e com a Google)', 'Autenticação, apenas se escolher um destes métodos de início de sessão', 'Identificador da conta, nome, e-mail (ou o e-mail reencaminhado da Apple) e, no caso da Google, fotografia da conta. Nunca recebemos a palavra-passe da conta Apple ou Google', 'EUA; Quadro de Privacidade UE-EUA e cláusulas contratuais-tipo'],
               ['Vercel Inc.', 'Alojamento e entrega da aplicação (CDN)', 'IP e dados técnicos de pedido', 'EUA e rede global; Quadro de Privacidade UE-EUA e cláusulas contratuais-tipo'],
               ['Google LLC (Gemini API)', 'Geração das respostas do AB Coach', 'Mensagens da conversa e resumo do perfil de treino (cargas, últimos treinos, objetivos, check-ins, lesões indicadas; dados do Apple Health só quando o utilizador ativa essa autorização explícita)', 'EUA; Quadro de Privacidade UE-EUA e cláusulas contratuais-tipo'],
               ['Apple Inc. (App Store) e RevenueCat, Inc.', 'Processamento e validação de compras dentro da app iOS', 'Identificador de conta de subscrição e recibos de compra na App Store (sem dados de saúde)', 'EUA e rede global; cláusulas contratuais-tipo'],
@@ -147,7 +148,7 @@ export default {
         'Em **Perfil, Definições, Eliminar conta**, o utilizador confirma escrevendo "ELIMINAR". A eliminação é imediata e irreversível e remove:',
         {
           ul: [
-            'a conta de autenticação e o perfil de atleta;',
+            'a conta de autenticação e o perfil de atleta (se entrou com a Apple e eliminar a conta na app iOS, pedimos também à Apple que revogue a autorização dada à aplicação; pode sempre revogá-la nas definições da sua conta Apple);',
             'dados de saúde, planos, sessões, cargas e corridas (incluindo percursos GPS);',
             'amizades, pedidos e "respeitos";',
             'a fotografia de perfil;',

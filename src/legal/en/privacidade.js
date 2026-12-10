@@ -26,7 +26,7 @@ export default {
           table: {
             head: ['Category', 'Data', 'Source'],
             rows: [
-              ['Account and profile', 'Name, email, password (stored encrypted by Supabase Auth, never in plain text), photo, username, bio, usual gym, athlete tag', 'Provided by you'],
+              ['Account and profile', 'Name, email, password (stored encrypted by Supabase Auth, never in plain text), photo, username, bio, usual gym, athlete tag', 'Provided by you. If you sign in with Apple or Google, we receive your name and email from that service (Apple lets you hide your real email and share a relay address) and, with Google, also your account photo, used as your initial profile photo; in that case there is no AB Fitness password'],
               ['Biometric and health data (special category)', 'Weight, height, age, sex, goal, experience level, injuries or joint and muscle pain you report, priority muscles, effort and discomfort ratings in post-workout check-ins, estimated muscle fatigue level', 'Provided by you and calculated by the app'],
               ['Training', 'Plans, sessions, exercises, weights, reps, duration, records, training streak', 'Logged by you'],
               ['Running and location', 'GPS route (coordinates), distance, pace, splits, elevation, estimated calories', 'Device, during an active run and with your permission (in the iOS app, it can continue in the background with the screen locked while the run is in progress)'],
@@ -79,6 +79,7 @@ export default {
             head: ['Provider', 'Role', 'Data', 'Location and safeguards'],
             rows: [
               ['Supabase Inc.', 'Database, authentication, photo storage, server functions', 'Account, profile, health, workouts, runs, social, photo', 'Infrastructure in the region configured for the project; standard contractual clauses and provider certifications'],
+              ['Apple Inc. and Google LLC (Sign in with Apple and Sign in with Google)', 'Authentication, only if you choose one of these sign-in methods', 'Account identifier, name, email (or the Apple relay email) and, with Google, account photo. We never receive your Apple or Google account password', 'USA; EU-US Data Privacy Framework and standard contractual clauses'],
               ['Vercel Inc.', 'Hosting and delivery of the app (CDN)', 'IP and technical request data', 'USA and global network; EU-US Data Privacy Framework and standard contractual clauses'],
               ['Google LLC (Gemini API)', 'Generating AB Coach replies', 'Conversation messages and a summary of the training profile (weights, latest workouts, goals, check-ins, reported injuries; Apple Health data only when the user turns on that explicit authorisation)', 'USA; EU-US Data Privacy Framework and standard contractual clauses'],
               ['Apple Inc. (App Store) and RevenueCat, Inc.', 'Processing and validating purchases in the iOS app', 'Subscription account identifier and App Store purchase receipts (no health data)', 'USA and global network; standard contractual clauses'],
@@ -147,7 +148,7 @@ export default {
         'In **Profile, Settings, Delete account**, the user confirms by typing "DELETE". Deletion is immediate and irreversible and removes:',
         {
           ul: [
-            'the authentication account and the athlete profile;',
+            'the authentication account and the athlete profile (if you signed in with Apple and delete the account in the iOS app, we also ask Apple to revoke the app\'s authorisation; you can always revoke it in your Apple account settings);',
             'health data, plans, sessions, weights and runs (including GPS routes);',
             'friendships, requests and "respects";',
             'the profile photo;',
