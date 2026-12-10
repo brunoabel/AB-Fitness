@@ -8,6 +8,7 @@ import { getExerciseMedia } from '../../data/exerciseMedia';
 import { triggerHaptic } from '../../utils/audio';
 import { exerciseName } from '../../i18n/exerciseNames.js';
 import { tr } from '../../i18n/tr.js';
+import { useExerciseContent } from '../../i18n/exerciseContent.js';
 
 const pill = 'h-9 px-3 rounded-full text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-md border transition-colors cursor-pointer select-none';
 
@@ -49,7 +50,9 @@ export default function ExerciseVideoPlayer({ exercise, sticky = false, stickyTo
     };
   }, [needsRichCues, exercise, exKey]);
 
+  const ct = useExerciseContent();
   const displayCues = bioCues?.id === exKey && bioCues.cues.length > 0 ? bioCues.cues : media.cues;
+  const shownCues = ct(displayCues);
 
   const setRate = (isSlow) => {
     setSlow(isSlow);
@@ -81,7 +84,7 @@ export default function ExerciseVideoPlayer({ exercise, sticky = false, stickyTo
           {homeButton}
         </div>
         <ul className="flex flex-wrap gap-2">
-          {displayCues.map((c) => (
+          {shownCues.map((c) => (
             <li key={c} className="px-2.5 py-1.5 rounded-lg bg-accent/70 border border-accent-hover text-white text-xs font-semibold">{c}</li>
           ))}
         </ul>
@@ -114,7 +117,7 @@ export default function ExerciseVideoPlayer({ exercise, sticky = false, stickyTo
           {isMini ? (
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold text-white truncate">{exerciseName(name)}</p>
-              <p className="text-xs text-white truncate">{displayCues[0]}</p>
+              <p className="text-xs text-white truncate">{shownCues[0]}</p>
             </div>
           ) : (
             <>
@@ -138,7 +141,7 @@ export default function ExerciseVideoPlayer({ exercise, sticky = false, stickyTo
                     transition={{ duration: 0.2 }}
                     className="flex gap-1.5 overflow-x-auto -mx-3 px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                   >
-                    {displayCues.map((c) => (
+                    {shownCues.map((c) => (
                       <li key={c} className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-white">{c}</li>
                     ))}
                   </motion.ul>
