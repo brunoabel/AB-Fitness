@@ -57,9 +57,9 @@ describe('exerciseAnimations', () => {
   });
 });
 
-describe('lote de 133 exercícios com animação', () => {
+describe('lotes de exercícios com animação (133 + 108)', () => {
   it('entra na biblioteca, no catálogo e na ficha técnica com ids únicos', () => {
-    assert.equal(OPEN_EXERCISES_BATCH.length, 133);
+    assert.equal(OPEN_EXERCISES_BATCH.length, 241);
     const ids = EXERCISES_100.map((e) => e.id);
     assert.equal(new Set(ids).size, ids.length);
     const slugs = EXERCISES_100.map((e) => e.slug);

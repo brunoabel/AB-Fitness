@@ -1,5 +1,5 @@
 /**
- * Textos da ficha técnica do lote de 133 exercícios (src/data/openExercisesBatch.js), escritos pelo AB Fitness.
+ * Textos da ficha técnica dos lotes de exercícios com animação (src/data/openExercisesBatch.js), escritos pelo AB Fitness.
  * Ficam num ficheiro à parte porque só a ficha técnica (exerciseBiomechanics) os usa.
  * Campos: alvo, equip (texto do equipamento), pos (posição inicial), con (fase concêntrica), exc (fase excêntrica),
  * passos, erro (erro comum), ben (benefício) e resp (respiração, opcional; por omissão vem do tipo).
@@ -1355,7 +1355,1091 @@ export const OPEN_EXERCISES_TEXT = {
     passos: ['Entre na barra e levante-a como num terra.', 'Endireite o tronco.', 'Caminha com passos curtos.', 'Pousa com as costas direitas.'],
     erro: 'Encolher os ombros e curvar as costas.',
     ben: 'Permite cargas muito altas para pega, trapézio e core.'
+  },
+  // ── Lote de 2026-12-09: Ginásio ──
+  'hack-squat-barra-por-tras': {
+    alvo: 'Quadríceps',
+    equip: 'Barra olímpica',
+    pos: 'Em pé, barra no chão logo atrás das panturrilhas, pés à largura dos ombros, pega pronada atrás das pernas.',
+    con: 'Empurra o chão com os pés inteiros e sobe com a barra a deslizar junto à parte de trás das pernas.',
+    exc: 'Dobra joelhos e quadril e desce a barra por trás das panturrilhas até ao chão.',
+    passos: ['Agacha com o peito alto e agarra a barra atrás das pernas.', 'Contrai o abdómen e empurra o chão.', 'Sobe até ficar direito, com a barra junto às pernas.', 'Desce devagar até a barra tocar no chão.'],
+    erro: 'Arredondar as costas para chegar à barra.',
+    ben: 'Carrega os quadríceps com o tronco mais direito do que no levantamento terra.'
+  },
+  'agachamento-afundo-barra': {
+    alvo: 'Quadríceps',
+    equip: 'Barra olímpica',
+    pos: 'Barra apoiada no trapézio, pés afastados à frente e atrás, calcanhar de trás levantado.',
+    con: 'Empurra com o pé da frente e sobe sem mexer os pés.',
+    exc: 'Dobra os dois joelhos e desce o joelho de trás em direção ao chão.',
+    passos: ['Coloca a barra nas costas e dá um passo largo para trás.', 'Desce na vertical dobrando os dois joelhos.', 'Para com o joelho de trás perto do chão.', 'Sobe pelo pé da frente e troca de lado no fim da série.'],
+    erro: 'Pés em linha, como num arame, o que tira o equilíbrio.',
+    ben: 'Força unilateral das pernas com carga alta e menos exigência de equilíbrio que a passada.'
+  },
+  'z-press-barra': {
+    alvo: 'Deltoide Anterior',
+    equip: 'Barra olímpica e rack',
+    pos: 'Sentado no chão dentro do rack, pernas esticadas em V, barra apoiada à frente dos ombros.',
+    con: 'Empurra a barra na vertical até esticar os braços, com a cabeça a recuar um pouco para a barra passar.',
+    exc: 'Desce a barra devagar até à frente dos ombros, sem inclinar o tronco para trás.',
+    passos: ['Senta-te no chão com as pernas em V e o tronco direito.', 'Tira a barra do rack para a frente dos ombros.', 'Empurra a barra acima da cabeça.', 'Desce controlado até aos ombros.'],
+    erro: 'Inclinar o tronco para trás para ajudar a barra a subir.',
+    ben: 'Ombros e tronco fortes sem ajuda das pernas nem da lombar.'
+  },
+  'bradford-press-barra': {
+    alvo: 'Deltoide Anterior',
+    equip: 'Barra olímpica',
+    pos: 'Em pé, barra à frente dos ombros, mãos um pouco mais afastadas que os ombros.',
+    con: 'Empurra a barra só até passar por cima da cabeça.',
+    exc: 'Desce a barra por trás da cabeça até à altura das orelhas e volta à frente pelo mesmo caminho.',
+    passos: ['Barra à frente dos ombros e abdómen firme.', 'Sobe a barra só até passar a cabeça.', 'Desce por trás até à altura das orelhas.', 'Sobe de novo e desce à frente: é uma repetição.'],
+    erro: 'Usar carga alta e esticar os braços por completo no topo.',
+    ben: 'Tensão contínua nos ombros com cargas leves.'
+  },
+  'supino-guilhotina-barra': {
+    alvo: 'Peitoral Superior',
+    equip: 'Barra olímpica e banco',
+    pos: 'Deitado no banco, pega larga e pronada com os polegares à volta da barra.',
+    con: 'Empurra a barra para cima até esticar os braços.',
+    exc: 'Desce a barra com os cotovelos abertos até logo abaixo das clavículas.',
+    passos: ['Deita-te e aproxima as omoplatas.', 'Tira a barra por cima da parte alta do peito.', 'Desce com os cotovelos abertos até perto das clavículas.', 'Sobe antes de chegar perto do pescoço.'],
+    erro: 'Usar carga alta ou pega sem polegar.',
+    ben: 'Ênfase na parte alta do peito; pede carga leve e muito controlo.'
+  },
+  'remada-deltoide-posterior-barra': {
+    alvo: 'Deltoide Posterior',
+    equip: 'Barra olímpica',
+    pos: 'Inclinado à frente pelo quadril, costas direitas, barra pendurada com pega larga.',
+    con: 'Puxa a barra até à parte alta do peito com os cotovelos bem abertos.',
+    exc: 'Estica os braços devagar mantendo o ângulo do tronco.',
+    passos: ['Inclina o tronco com as costas direitas.', 'Agarra a barra com pega larga.', 'Puxa abrindo os cotovelos para os lados.', 'Desce devagar até esticar os braços.'],
+    erro: 'Endireitar o tronco a cada repetição para puxar mais carga.',
+    ben: 'Trabalha a parte de trás do ombro, muitas vezes esquecida.'
+  },
+  'rollout-barra': {
+    alvo: 'Reto Abdominal',
+    equip: 'Barra com anilhas redondas',
+    pos: 'Ajoelhado atrás da barra, mãos à largura dos ombros por baixo dos ombros.',
+    con: 'Pressiona a barra para baixo e puxa-a de volta com o abdómen e as costas.',
+    exc: 'Rola a barra para a frente até onde consegues manter as costas direitas.',
+    passos: ['Ajoelha-te e agarra a barra.', 'Contrai abdómen e glúteos.', 'Rola a barra para a frente devagar.', 'Volta puxando com o abdómen.'],
+    erro: 'Deixar a lombar afundar no fim do percurso.',
+    ben: 'Um dos exercícios mais fortes para o abdómen resistir à extensão.'
+  },
+  'triceps-frances-em-pe-barra': {
+    alvo: 'Tríceps Braquial',
+    equip: 'Barra olímpica ou EZ',
+    pos: 'Em pé, barra acima da cabeça com pega à largura dos ombros, braços junto às orelhas.',
+    con: 'Estica os cotovelos e leva a barra de volta acima da cabeça.',
+    exc: 'Dobra os cotovelos e desce a barra por trás da cabeça até sentires o tríceps esticar.',
+    passos: ['Sobe a barra acima da cabeça.', 'Mantém os braços junto às orelhas.', 'Desce a barra por trás da cabeça.', 'Estica os cotovelos sem mexer os braços.'],
+    erro: 'Abrir os cotovelos para os lados.',
+    ben: 'Trabalha a cabeça longa do tríceps em posição alongada.'
+  },
+  'landmine-press-unilateral': {
+    alvo: 'Deltoide Anterior',
+    equip: 'Barra presa num landmine',
+    pos: 'De frente para a barra presa na ponta, ponta livre junto a um ombro.',
+    con: 'Empurra a barra para cima e para a frente com um braço.',
+    exc: 'Desce a ponta da barra de volta ao ombro.',
+    passos: ['Segura a ponta da barra junto ao ombro.', 'Contrai o tronco.', 'Empurra para cima e para a frente.', 'Volta ao ombro e troca de lado no fim da série.'],
+    erro: 'Rodar o tronco ou inclinar para trás.',
+    ben: 'Empurrar acima da cabeça com um ângulo mais amigo do ombro.'
+  },
+  'jefferson-curl-barra': {
+    alvo: 'Isquiotibiais',
+    equip: 'Barra leve e caixa',
+    pos: 'Em pé numa caixa, pés juntos e joelhos esticados, barra leve à frente das coxas.',
+    con: 'Sobe desenrolando a coluna de baixo para cima até ficar direito.',
+    exc: 'Enrola a coluna para baixo vértebra a vértebra, com a barra a passar pelos pés.',
+    passos: ['Sobe para a caixa com uma barra leve.', 'Encosta o queixo ao peito e enrola para baixo.', 'Faz uma pausa no fundo, a respirar.', 'Sobe desenrolando a coluna devagar.'],
+    erro: 'Usar carga a sério ou descer depressa.',
+    ben: 'Mobilidade da coluna e dos posteriores com carga muito leve e controlada.'
+  },
+  'agachamento-salto-barra': {
+    alvo: 'Quadríceps',
+    equip: 'Barra leve',
+    pos: 'Em pé, barra leve nas costas, pés à largura dos ombros.',
+    con: 'Desce rápido a um quarto ou meio agachamento e salta na vertical.',
+    exc: 'Aterra suave nos dois pés, dobrando quadril e joelhos.',
+    passos: ['Segura a barra firme contra as costas.', 'Desce rápido a meio agachamento.', 'Salta na vertical.', 'Aterra suave e prepara o salto seguinte.'],
+    erro: 'Carga alta ou deixar a barra saltar nos ombros.',
+    ben: 'Potência das pernas para desporto e sprint.'
+  },
+  'sumo-deadlift-high-pull-barra': {
+    alvo: 'Trapézio',
+    equip: 'Barra olímpica',
+    pos: 'Base larga, pontas dos pés para fora, pega estreita por dentro dos joelhos.',
+    con: 'Estica quadril e joelhos com força e puxa a barra até às clavículas com os cotovelos altos.',
+    exc: 'Desce a barra às ancas e leva-a ao chão dobrando o quadril.',
+    passos: ['Coloca-te sobre a barra com base larga.', 'Empurra o chão e estica o quadril.', 'Encolhe os ombros e puxa os cotovelos para cima.', 'Desce a barra controlada até ao chão.'],
+    erro: 'Puxar com os braços antes de esticar o quadril.',
+    ben: 'Potência de corpo inteiro, muito usado em treino funcional.'
+  },
+  'remada-caiaque-polia': {
+    alvo: 'Grande Dorsal',
+    equip: 'Polia alta e barra reta',
+    pos: 'De frente para a polia alta, pega larga na barra, braços à frente e joelhos soltos.',
+    con: 'Leva uma ponta da barra até junto da anca, rodando o peito para esse lado.',
+    exc: 'Sobe a barra controlada e alterna de lado, como a remar.',
+    passos: ['Agarra a barra com pega larga.', 'Puxa uma ponta até à anca rodando o tronco.', 'Volta ao centro controlado.', 'Repete para o outro lado.'],
+    erro: 'Dar esticões à barra em vez de rodar o tronco.',
+    ben: 'Dorsais e rotação do tronco no mesmo movimento.'
+  },
+  'puxada-cruzada-polia': {
+    alvo: 'Grande Dorsal',
+    equip: 'Duas polias altas',
+    pos: 'Em pé entre duas polias altas, uma pega em cada mão acima dos ombros.',
+    con: 'Puxa os cotovelos para baixo até às costelas, com as pegas junto às ancas.',
+    exc: 'Deixa os braços subir e abrir até esticarem.',
+    passos: ['Agarra as duas pegas com os braços em cima.', 'Contrai o abdómen.', 'Puxa os cotovelos até às costelas.', 'Volta a subir devagar.'],
+    erro: 'Encolher os ombros em direção às orelhas.',
+    ben: 'Puxada com percurso livre que respeita o ângulo natural dos ombros.'
+  },
+  'rosca-arrastada-polia': {
+    alvo: 'Bíceps Braquial',
+    equip: 'Polia baixa e barra',
+    pos: 'De frente para a polia baixa, barra com palmas para cima junto às coxas.',
+    con: 'Leva os cotovelos para trás enquanto dobras os braços, com a barra a subir encostada ao tronco.',
+    exc: 'Estica os braços pelo mesmo caminho junto ao corpo.',
+    passos: ['Segura a barra junto às coxas.', 'Leva os cotovelos para trás.', 'Sobe a barra encostada ao tronco.', 'Desce pelo mesmo caminho.'],
+    erro: 'Balançar o tronco para trás.',
+    ben: 'Ênfase na cabeça longa do bíceps, com o ombro em extensão.'
+  },
+  'rosca-polia-alta-duplo-biceps': {
+    alvo: 'Bíceps Braquial',
+    equip: 'Duas polias altas',
+    pos: 'Entre duas polias altas, uma pega em cada mão, braços abertos à altura dos ombros e palmas para cima.',
+    con: 'Dobra os cotovelos e leva as mãos às têmporas.',
+    exc: 'Estica os braços devagar para os lados.',
+    passos: ['Abre os braços à altura dos ombros.', 'Mantém os cotovelos nessa altura.', 'Dobra os braços até às têmporas.', 'Estica devagar.'],
+    erro: 'Deixar os cotovelos descer ou inclinar o tronco.',
+    ben: 'Bíceps com o braço elevado, um ângulo diferente da rosca comum.'
+  },
+  'triceps-cruzado-polia': {
+    alvo: 'Tríceps Braquial',
+    equip: 'Duas polias à altura dos ombros',
+    pos: 'De frente para as polias, braços cruzados a segurar o cabo do lado oposto em cada mão.',
+    con: 'Estica os cotovelos para baixo e para fora até os braços ficarem esticados.',
+    exc: 'Dobra os cotovelos devagar e volta com as mãos à frente do peito.',
+    passos: ['Cruza os braços e agarra os cabos.', 'Dá um passo atrás.', 'Estica os cotovelos para fora.', 'Volta devagar à frente do peito.'],
+    erro: 'Inclinar o tronco sobre os cabos para terminar.',
+    ben: 'Trabalha a cabeça lateral do tríceps com tensão constante.'
+  },
+  'abdominal-invertido-polia': {
+    alvo: 'Reto Abdominal',
+    equip: 'Polia baixa e corda',
+    pos: 'Deitado de costas com os pés virados para a polia baixa, corda entre as pernas segura acima do peito.',
+    con: 'Enrola a bacia e leva os joelhos ao peito.',
+    exc: 'Desenrola e estica as pernas em direção à polia, sem arquear a lombar.',
+    passos: ['Deita-te com a corda entre as pernas.', 'Dobra os joelhos.', 'Enrola a bacia e traz os joelhos ao peito.', 'Volta devagar.'],
+    erro: 'Balançar as pernas em vez de enrolar a bacia.',
+    ben: 'Parte baixa do abdómen com carga que se pode progredir.'
+  },
+  'agachamento-com-remada-polia': {
+    alvo: 'Quadríceps',
+    equip: 'Polia à altura da cintura',
+    pos: 'De frente para a polia, pés à largura dos ombros, pega com os braços esticados.',
+    con: 'Sobe do agachamento e puxa a pega até às costelas.',
+    exc: 'Estica os braços e desce para o agachamento seguinte.',
+    passos: ['Agacha com os braços esticados à frente.', 'Empurra o chão para subir.', 'Puxa a pega às costelas ao chegar em cima.', 'Estica os braços ao descer.'],
+    erro: 'Inclinar o tronco para trás na remada.',
+    ben: 'Pernas e costas num só movimento, bom para circuitos.'
+  },
+  'crucifixo-invertido-curvado-polia': {
+    alvo: 'Deltoide Posterior',
+    equip: 'Duas polias baixas',
+    pos: 'Entre duas polias baixas, cabos cruzados, tronco inclinado à frente com as costas direitas.',
+    con: 'Abre os braços para os lados até ficarem alinhados com as costas.',
+    exc: 'Volta devagar com as mãos por baixo do peito.',
+    passos: ['Agarra os cabos cruzados.', 'Inclina o tronco com as costas direitas.', 'Abre os braços para os lados.', 'Fecha devagar sem bater os pesos.'],
+    erro: 'Levantar o tronco enquanto abres os braços.',
+    ben: 'Deltoide posterior com tensão em todo o percurso.'
+  },
+  'elevacao-pernas-cadeira-romana': {
+    alvo: 'Reto Abdominal',
+    equip: 'Cadeira romana',
+    pos: 'Antebraços nos apoios, costas encostadas e pernas penduradas.',
+    con: 'Sobe as pernas juntas até à altura do quadril.',
+    exc: 'Desce as pernas devagar até ficarem paradas.',
+    passos: ['Apoia os antebraços e encosta as costas.', 'Deixa as pernas penduradas.', 'Sobe as pernas até ao quadril.', 'Desce sem balançar.'],
+    erro: 'Balançar as pernas para ganhar impulso.',
+    ben: 'Abdómen e flexores do quadril com o tronco apoiado.'
+  },
+  'rosca-scott-martelo-halteres': {
+    alvo: 'Braquial',
+    equip: 'Banco Scott e halteres',
+    pos: 'Sentado no banco Scott, braços no apoio, halteres com os polegares para cima.',
+    con: 'Dobra os cotovelos e leva os halteres aos ombros.',
+    exc: 'Desce até os braços ficarem quase esticados.',
+    passos: ['Apoia os braços no banco.', 'Segura os halteres com os polegares para cima.', 'Sobe até aos ombros.', 'Desce devagar.'],
+    erro: 'Tirar os braços do apoio para subir.',
+    ben: 'Braquial e antebraço, que dão espessura ao braço.'
+  },
+  'abdominal-ghd': {
+    alvo: 'Reto Abdominal',
+    equip: 'Banco GHD',
+    pos: 'Sentado no GHD com os pés presos nos rolos e o quadril um pouco à frente do apoio.',
+    con: 'Estica os joelhos com força e dobra o tronco para a frente até tocar nos pés.',
+    exc: 'Desce o tronco para trás, passando a horizontal, até onde for confortável.',
+    passos: ['Prende os pés e senta-te no apoio.', 'Desce o tronco para trás devagar.', 'Chega às mãos no chão ou ao teu limite.', 'Sobe com força até aos pés.'],
+    erro: 'Fazer muitas repetições logo na primeira vez.',
+    ben: 'Abdómen e flexores do quadril em percurso total; muito exigente.'
+  },
+  'rotacao-tronco-maquina': {
+    alvo: 'Oblíquos',
+    equip: 'Máquina de rotação',
+    pos: 'Sentado na máquina com as pernas presas e o peito contra os apoios.',
+    con: 'Roda o quadril e a parte de baixo do tronco contra a resistência.',
+    exc: 'Volta devagar ao ângulo inicial e depois troca de lado.',
+    passos: ['Ajusta o assento para um lado.', 'Agarra as pegas e fixa os ombros.', 'Roda com os oblíquos.', 'Volta devagar e troca de lado.'],
+    erro: 'Puxar com os braços em vez de rodar o tronco.',
+    ben: 'Oblíquos com carga controlada e segura.'
+  },
+  'elevacao-pernas-paralelas': {
+    alvo: 'Reto Abdominal',
+    equip: 'Paralelas',
+    pos: 'Apoiado nas paralelas com os braços esticados e as pernas penduradas.',
+    con: 'Sobe as pernas à frente enrolando a bacia.',
+    exc: 'Desce as pernas devagar até à vertical.',
+    passos: ['Sobe para as paralelas com os braços esticados.', 'Contrai o abdómen.', 'Sobe as pernas enrolando a bacia.', 'Desce sem balançar.'],
+    erro: 'Deixar os ombros afundar em direção às orelhas.',
+    ben: 'Abdómen e estabilidade dos ombros ao mesmo tempo.'
+  },
+  'afundo-velocista-smith': {
+    alvo: 'Glúteo Máximo',
+    equip: 'Máquina Smith',
+    pos: 'Barra do Smith nas costas, um pé à frente e o calcanhar de trás levantado.',
+    con: 'Empurra com o pé da frente e sobe, levantando a perna de trás do chão.',
+    exc: 'Volta a pôr a ponta do pé de trás no chão e desce para o afundo.',
+    passos: ['Coloca a barra nas costas e solta os ganchos.', 'Desce com o tronco ligeiramente inclinado.', 'Sobe e leva o joelho de trás à frente.', 'Volta ao afundo e troca de lado no fim.'],
+    erro: 'Pés em linha, o que tira o equilíbrio.',
+    ben: 'Força unilateral com o padrão da passada de corrida.'
+  },
+  'mergulho-barra-reta': {
+    alvo: 'Peitoral Maior',
+    equip: 'Barra horizontal à altura do quadril',
+    pos: 'Apoiado em cima de uma barra horizontal, braços esticados e pernas um pouco à frente.',
+    con: 'Empurra a barra para baixo até esticar os braços.',
+    exc: 'Dobra os cotovelos e desce o peito em direção à barra.',
+    passos: ['Sobe para a barra com os braços esticados.', 'Inclina o peito um pouco à frente.', 'Desce até os braços ficarem paralelos ao chão.', 'Empurra para voltar acima.'],
+    erro: 'Encolher os ombros em direção às orelhas.',
+    ben: 'Peito e tríceps com o peso do corpo, passo para o muscle-up.'
+  },
+  'corda-naval-ondas-duplas': {
+    alvo: 'Deltoide Anterior',
+    equip: 'Corda naval',
+    pos: 'Em meio agachamento de frente para a âncora, uma ponta da corda em cada mão.',
+    con: 'Sobe e desce os dois braços juntos com força.',
+    exc: 'Mantém o ritmo contínuo durante o tempo da série.',
+    passos: ['Agarra as duas pontas da corda.', 'Fica em meio agachamento com o peito alto.', 'Bate os braços juntos para cima e para baixo.', 'Mantém o ritmo até ao fim do tempo.'],
+    erro: 'Balançar o tronco para a frente e para trás.',
+    ben: 'Cardio intenso com baixo impacto nas articulações.'
+  },
+  // ── Lote de 2026-12-09: Casa com material ──
+  'agachamento-bulgaro-banco-peso-corporal': {
+    alvo: 'Quadríceps',
+    equip: 'Banco, cadeira ou sofá',
+    pos: 'De costas para um banco, peito do pé de trás apoiado nele e pé da frente bem à frente.',
+    con: 'Empurra com o pé da frente e sobe.',
+    exc: 'Dobra o joelho da frente e desce o joelho de trás em direção ao chão.',
+    passos: ['Apoia o pé de trás no banco.', 'Afasta o pé da frente o suficiente.', 'Desce na vertical.', 'Sobe pelo pé da frente e troca de lado no fim.'],
+    erro: 'Pé da frente demasiado perto, com o calcanhar a levantar.',
+    ben: 'Força e equilíbrio de cada perna sem precisar de pesos.'
+  },
+  'subida-caixa-peso-corporal': {
+    alvo: 'Quadríceps',
+    equip: 'Caixa ou degrau firme',
+    pos: 'De frente para uma caixa firme, pés à largura do quadril.',
+    con: 'Empurra com o pé que está na caixa e sobe até esticar joelho e quadril.',
+    exc: 'Desce o pé de trás devagar até ao chão.',
+    passos: ['Põe o pé inteiro em cima da caixa.', 'Empurra com essa perna para subir.', 'Fica direito em cima da caixa.', 'Desce devagar e troca de perna no fim.'],
+    erro: 'Dar impulso com o pé que está no chão.',
+    ben: 'Força das pernas com transferência direta para escadas e corrida.'
+  },
+  'subida-lateral-caixa': {
+    alvo: 'Glúteo Médio',
+    equip: 'Caixa ou degrau firme',
+    pos: 'De lado para a caixa, pé mais próximo apoiado em cima.',
+    con: 'Empurra com o pé de cima e sobe até ficar direito.',
+    exc: 'Desce o pé de baixo devagar até ao chão.',
+    passos: ['Coloca-te de lado e põe um pé na caixa.', 'Inclina um pouco o tronco sobre esse pé.', 'Sobe sem saltar com o outro pé.', 'Desce devagar e troca de lado no fim.'],
+    erro: 'Deixar o joelho de cima cair para dentro.',
+    ben: 'Glúteo médio e estabilidade do joelho no plano lateral.'
+  },
+  'descida-unilateral-degrau': {
+    alvo: 'Quadríceps',
+    equip: 'Degrau ou caixa baixa',
+    pos: 'De lado na beira de um degrau baixo, um pé apoiado e o outro no ar.',
+    con: 'Empurra com o pé de apoio e volta a ficar direito.',
+    exc: 'Dobra o joelho de apoio e desce até o calcanhar livre tocar de leve no chão.',
+    passos: ['Fica na beira do degrau num pé.', 'Mantém a bacia nivelada.', 'Desce devagar até tocar com o calcanhar.', 'Sobe sem apoiar o outro pé e troca no fim.'],
+    erro: 'Pôr peso no pé que toca no chão.',
+    ben: 'Controlo do joelho; usado na prevenção e no regresso de lesões.'
+  },
+  'hip-thrust-peso-corporal': {
+    alvo: 'Glúteo Máximo',
+    equip: 'Banco ou sofá',
+    pos: 'Sentado no chão com a parte alta das costas apoiada na beira de um banco, pés no chão.',
+    con: 'Empurra pelos calcanhares e sobe o quadril até tronco e coxas ficarem alinhados.',
+    exc: 'Desce o quadril devagar em direção ao chão.',
+    passos: ['Apoia as costas na beira do banco.', 'Pés à largura do quadril.', 'Sobe o quadril pelos calcanhares.', 'Aperta os glúteos no topo e desce.'],
+    erro: 'Arquear a lombar no topo em vez de usar os glúteos.',
+    ben: 'Ativação forte dos glúteos sem material de ginásio.'
+  },
+  'hip-thrust-unilateral-peso-corporal': {
+    alvo: 'Glúteo Máximo',
+    equip: 'Banco ou sofá',
+    pos: 'Costas na beira de um banco, um pé no chão e o outro joelho levantado.',
+    con: 'Empurra pelo calcanhar de apoio e estica o quadril.',
+    exc: 'Desce o quadril devagar.',
+    passos: ['Apoia as costas no banco.', 'Levanta um joelho.', 'Sobe o quadril pelo pé de apoio.', 'Desce devagar e troca de perna no fim.'],
+    erro: 'Deixar o lado da perna levantada cair.',
+    ben: 'Glúteos com carga alta sem pesos e correção de diferenças entre lados.'
+  },
+  'ponte-gluteos-pes-no-banco': {
+    alvo: 'Glúteo Máximo',
+    equip: 'Banco, cadeira ou sofá',
+    pos: 'Deitado de costas, calcanhares em cima do banco e joelhos dobrados a cerca de 90 graus.',
+    con: 'Empurra pelos calcanhares e sobe o quadril até ombros, quadril e joelhos ficarem em linha.',
+    exc: 'Desce o quadril devagar ao chão.',
+    passos: ['Deita-te com os calcanhares no banco.', 'Contrai o abdómen.', 'Sobe o quadril.', 'Aperta os glúteos no topo e desce.'],
+    erro: 'Subir demais e arquear a lombar.',
+    ben: 'Ponte com mais percurso e mais trabalho dos posteriores.'
+  },
+  'elevacao-quadril-degrau-hip-hike': {
+    alvo: 'Glúteo Médio',
+    equip: 'Degrau ou caixa baixa',
+    pos: 'De lado na beira de um degrau, perna de apoio esticada e a outra pendurada.',
+    con: 'Contrai a anca da perna de apoio e sobe o lado solto da bacia.',
+    exc: 'Deixa o lado solto da bacia descer devagar.',
+    passos: ['Fica num pé na beira do degrau.', 'Mãos na cintura e ombros nivelados.', 'Deixa a bacia descer do lado solto.', 'Sobe-a com a anca de apoio e troca no fim.'],
+    erro: 'Inclinar o tronco para levantar a bacia.',
+    ben: 'Glúteo médio, importante para corredores e para os joelhos.'
+  },
+  'barra-fixa-arqueiro': {
+    alvo: 'Grande Dorsal',
+    equip: 'Barra fixa',
+    pos: 'Pendurado na barra com pega larga e braços esticados.',
+    con: 'Puxa o peito em direção a uma mão enquanto o outro braço estica ao longo da barra.',
+    exc: 'Desce devagar ao centro e repete para o outro lado.',
+    passos: ['Agarra a barra com pega larga.', 'Puxa o peito para uma mão.', 'Estica o outro braço ao longo da barra.', 'Desce ao centro e alterna.'],
+    erro: 'Balançar as pernas para ajudar.',
+    ben: 'Passo intermédio para a barra fixa a um braço.'
+  },
+  'barra-fixa-ate-ao-peito': {
+    alvo: 'Grande Dorsal',
+    equip: 'Barra fixa',
+    pos: 'Pendurado com pega pronada um pouco mais larga que os ombros.',
+    con: 'Puxa os cotovelos para baixo e para trás até o peito tocar na barra.',
+    exc: 'Desce controlado até esticar os braços.',
+    passos: ['Pendura-te com os braços esticados.', 'Baixa as omoplatas.', 'Puxa até o peito tocar na barra.', 'Desce devagar.'],
+    erro: 'Esticar o pescoço em vez de puxar mais alto.',
+    ben: 'Mais percurso que a barra fixa normal, mais costas.'
+  },
+  'barra-fixa-negativa': {
+    alvo: 'Grande Dorsal',
+    equip: 'Barra fixa e um apoio para subir',
+    pos: 'Por baixo da barra, sobe com um salto ou um apoio até o queixo passar a barra.',
+    con: 'Não há subida: começa em cima com a ajuda do salto ou do apoio.',
+    exc: 'Desce o mais devagar possível até esticar os braços.',
+    passos: ['Sobe até ao topo com um salto.', 'Faz uma pausa com o peito alto.', 'Desce em 3 a 5 segundos.', 'Volta ao chão e repete.'],
+    erro: 'Cair depressa na segunda metade da descida.',
+    ben: 'A melhor forma de chegar à primeira barra fixa.'
+  },
+  'suspensao-ativa-barra': {
+    alvo: 'Grande Dorsal',
+    equip: 'Barra fixa',
+    pos: 'Pendurado na barra com pega à largura dos ombros e braços esticados.',
+    con: 'Puxa as omoplatas para baixo sem dobrar os cotovelos.',
+    exc: 'Mantém a posição durante o tempo e depois relaxa.',
+    passos: ['Pendura-te com os braços esticados.', 'Baixa as omoplatas, longe das orelhas.', 'Mantém pernas juntas e abdómen firme.', 'Aguenta o tempo e desce.'],
+    erro: 'Dobrar os cotovelos em vez de baixar as omoplatas.',
+    ben: 'Pega, ombros e base para a barra fixa.'
+  },
+  'remada-gorila-kettlebell': {
+    alvo: 'Grande Dorsal',
+    equip: 'Dois kettlebells',
+    pos: 'Dois kettlebells entre os pés afastados, tronco inclinado pelo quadril, uma mão em cada pega.',
+    con: 'Puxa um kettlebell até à anca enquanto empurras o outro contra o chão.',
+    exc: 'Pousa o kettlebell e troca de mão.',
+    passos: ['Inclina o tronco com as costas direitas.', 'Agarra os dois kettlebells.', 'Puxa um até à anca.', 'Pousa e alterna.'],
+    erro: 'Rodar o tronco ao puxar.',
+    ben: 'Costas e estabilidade do tronco em simultâneo.'
+  },
+  'desenvolvimento-bottoms-up-kettlebell': {
+    alvo: 'Deltoide Anterior',
+    equip: 'Kettlebell leve',
+    pos: 'Em pé, kettlebell virado ao contrário em cima do punho, à altura do ombro.',
+    con: 'Empurra o kettlebell na vertical acima da cabeça, mantendo-o equilibrado.',
+    exc: 'Desce devagar até ao ombro.',
+    passos: ['Segura o kettlebell com o fundo para cima.', 'Cotovelo por baixo do punho.', 'Empurra acima da cabeça.', 'Desce devagar e troca de braço no fim.'],
+    erro: 'Usar a carga do desenvolvimento normal.',
+    ben: 'Estabilidade do ombro e força de pega.'
+  },
+  'caminhada-rack-kettlebells': {
+    alvo: 'Core',
+    equip: 'Dois kettlebells',
+    pos: 'Dois kettlebells à frente dos ombros, punhos junto às clavículas.',
+    con: 'Caminha em frente com passos firmes e o tronco direito.',
+    exc: 'Para no fim da distância e pousa os kettlebells.',
+    passos: ['Leva os kettlebells à frente dos ombros.', 'Contrai o abdómen.', 'Caminha com o tronco direito.', 'Para e pousa com cuidado.'],
+    erro: 'Inclinar o tronco para trás com o peso.',
+    ben: 'Tronco forte e postura sob carga.'
+  },
+  'caminhada-kettlebell-acima-cabeca': {
+    alvo: 'Deltoide Anterior',
+    equip: 'Kettlebell',
+    pos: 'Kettlebell acima da cabeça com o braço esticado, bíceps junto à orelha.',
+    con: 'Caminha com passos firmes mantendo o kettlebell sobre o ombro.',
+    exc: 'Para, desce o kettlebell e troca de braço.',
+    passos: ['Sobe o kettlebell acima da cabeça.', 'Estica bem o braço.', 'Caminha sem arquear a lombar.', 'Para e troca de braço.'],
+    erro: 'Deixar o braço dobrar ou ir para a frente.',
+    ben: 'Estabilidade do ombro e do tronco de um só lado.'
+  },
+  'high-pull-sumo-kettlebell': {
+    alvo: 'Trapézio',
+    equip: 'Kettlebell',
+    pos: 'Base larga com as pontas dos pés para fora, kettlebell no chão entre os pés.',
+    con: 'Estica quadril e joelhos e puxa o kettlebell até ao peito com os cotovelos altos.',
+    exc: 'Desce o kettlebell e volta a dobrar o quadril.',
+    passos: ['Dobra o quadril e agarra o kettlebell.', 'Empurra o chão e estica o quadril.', 'Puxa até ao peito com os cotovelos altos.', 'Desce controlado.'],
+    erro: 'Puxar com os braços antes de esticar o quadril.',
+    ben: 'Potência de corpo inteiro com um só kettlebell.'
+  },
+  'figura-8-kettlebell': {
+    alvo: 'Core',
+    equip: 'Kettlebell',
+    pos: 'Pés afastados, meio agachamento com o tronco inclinado, kettlebell numa mão.',
+    con: 'Passa o kettlebell entre as pernas para a outra mão, à volta de cada coxa.',
+    exc: 'Continua o movimento em oito sem levantar o tronco.',
+    passos: ['Fica em meio agachamento.', 'Passa o kettlebell por baixo de uma perna.', 'Recebe-o com a outra mão.', 'Continua em oito.'],
+    erro: 'Arredondar a lombar ao passar o kettlebell.',
+    ben: 'Coordenação, pega e tronco num exercício dinâmico.'
+  },
+  'devil-press-halteres': {
+    alvo: 'Deltoide Anterior',
+    equip: 'Dois halteres',
+    pos: 'Mãos nos halteres no chão, à largura dos ombros.',
+    con: 'Depois do burpee, balança os halteres entre as pernas e leva-os acima da cabeça com a força do quadril.',
+    exc: 'Desce os halteres aos ombros e depois ao chão.',
+    passos: ['Faz um burpee com as mãos nos halteres.', 'Salta com os pés para fora dos halteres.', 'Balança e leva os halteres acima da cabeça.', 'Desce-os ao chão para repetir.'],
+    erro: 'Subir os halteres com a lombar em vez do quadril.',
+    ben: 'Condicionamento de corpo inteiro muito intenso.'
+  },
+  'cuban-press-halteres': {
+    alvo: 'Manguito Rotador',
+    equip: 'Halteres leves',
+    pos: 'Em pé, halteres à frente das coxas com as palmas para ti.',
+    con: 'Sobe os cotovelos à altura dos ombros, roda os braços até as mãos apontarem para cima e empurra acima da cabeça.',
+    exc: 'Desfaz o caminho: desce, roda para baixo e volta às coxas.',
+    passos: ['Sobe os cotovelos à altura dos ombros.', 'Roda os antebraços para cima.', 'Empurra acima da cabeça.', 'Volta pelo mesmo caminho.'],
+    erro: 'Deixar os cotovelos descer durante a rotação.',
+    ben: 'Saúde do ombro e força dos rotadores externos.'
+  },
+  'rotacao-externa-deitado-lado-halter': {
+    alvo: 'Infraespinhal',
+    equip: 'Halter leve',
+    pos: 'Deitado de lado, cotovelo de cima dobrado a 90 graus e encostado às costelas.',
+    con: 'Roda o ombro para fora e sobe o halter em direção ao teto.',
+    exc: 'Desce o halter devagar até à frente da barriga.',
+    passos: ['Deita-te de lado com a cabeça apoiada.', 'Encosta o cotovelo às costelas.', 'Roda o braço para cima.', 'Desce devagar e troca de lado no fim.'],
+    erro: 'Rodar o tronco para trás para subir mais.',
+    ben: 'Fortalece o manguito rotador e protege o ombro.'
+  },
+  'crucifixo-no-chao-halteres': {
+    alvo: 'Peitoral Maior',
+    equip: 'Halteres',
+    pos: 'Deitado no chão, joelhos dobrados, halteres acima do peito com as palmas viradas uma para a outra.',
+    con: 'Fecha os braços num arco largo até os halteres voltarem acima do peito.',
+    exc: 'Abre os braços até a parte de trás dos braços tocar de leve no chão.',
+    passos: ['Deita-te com os halteres acima do peito.', 'Dobra um pouco os cotovelos.', 'Abre os braços até tocar no chão.', 'Fecha pelo mesmo arco.'],
+    erro: 'Transformar o crucifixo num supino, dobrando mais os cotovelos.',
+    ben: 'Peito em casa, com o chão a proteger o ombro no fim do percurso.'
+  },
+  'burpee-halteres': {
+    alvo: 'Peitoral Maior',
+    equip: 'Halteres de lados planos',
+    pos: 'Em pé com um halter em cada mão ao lado do corpo.',
+    con: 'Faz a flexão, traz os pés aos halteres e sobe até ficar direito.',
+    exc: 'Agacha, pousa os halteres e leva os pés atrás para a prancha.',
+    passos: ['Agacha e pousa os halteres.', 'Leva os pés atrás para a prancha.', 'Faz uma flexão.', 'Traz os pés e levanta-te com os halteres.'],
+    erro: 'Deixar a lombar afundar na prancha.',
+    ben: 'Condicionamento e força de corpo inteiro.'
+  },
+  'burpee-salto-caixa': {
+    alvo: 'Quadríceps',
+    equip: 'Caixa firme',
+    pos: 'De frente para uma caixa firme, com espaço para o burpee.',
+    con: 'Depois do burpee, salta com os dois pés para cima da caixa.',
+    exc: 'Desce da caixa um pé de cada vez.',
+    passos: ['Faz um burpee à frente da caixa.', 'Levanta-te e balança os braços.', 'Salta para a caixa.', 'Desce a pé, um pé de cada vez.'],
+    erro: 'Saltar para trás da caixa já cansado.',
+    ben: 'Potência e condicionamento num só exercício.'
+  },
+  'agachamento-espanhol-elastico': {
+    alvo: 'Quadríceps',
+    equip: 'Elástico forte preso a um ponto fixo',
+    pos: 'Elástico preso à altura dos joelhos e passado por trás deles, corpo inclinado para trás contra ele.',
+    con: 'Empurra o chão e sobe, mantendo a tensão no elástico.',
+    exc: 'Desce com as canelas verticais até as coxas ficarem quase paralelas ao chão.',
+    passos: ['Passa o elástico por trás dos joelhos.', 'Dá um passo atrás para o esticar.', 'Desce com as canelas verticais.', 'Sobe pelos pés.'],
+    erro: 'Usar um elástico fino que não segura o peso.',
+    ben: 'Quadríceps com pouca carga no joelho; usado em tendinopatias.'
+  },
+  'marcha-elastico-flexores-quadril': {
+    alvo: 'Flexores do Quadril',
+    equip: 'Mini elástico',
+    pos: 'Em pé com um mini elástico à volta dos dois pés.',
+    con: 'Sobe um joelho acima da altura do quadril contra o elástico.',
+    exc: 'Desce o pé devagar e troca de perna.',
+    passos: ['Coloca o elástico nos pés.', 'Fica direito com o abdómen firme.', 'Sobe um joelho.', 'Desce devagar e alterna.'],
+    erro: 'Inclinar o tronco para trás para subir mais.',
+    ben: 'Flexores do quadril fortes, úteis para a corrida e o sprint.'
+  },
+  'soco-serratil-elastico': {
+    alvo: 'Serrátil Anterior',
+    equip: 'Elástico preso atrás',
+    pos: 'De costas para o ponto de fixação, braço esticado à frente à altura do ombro.',
+    con: 'Leva a omoplata para a frente para o braço chegar mais longe.',
+    exc: 'Deixa a omoplata voltar devagar ao lugar.',
+    passos: ['Segura o elástico com o braço esticado.', 'Mantém o cotovelo trancado.', 'Empurra o ombro para a frente.', 'Volta devagar e troca de lado.'],
+    erro: 'Dobrar o cotovelo e transformar em supino.',
+    ben: 'Serrátil e omoplatas estáveis, bons para os ombros.'
+  },
+  'stiff-elastico': {
+    alvo: 'Isquiotibiais',
+    equip: 'Elástico',
+    pos: 'Em pé em cima do elástico, pontas nas mãos ao lado das coxas.',
+    con: 'Aperta glúteos e posteriores e leva o quadril à frente até ficares direito.',
+    exc: 'Dobra pelo quadril até sentires os posteriores esticar.',
+    passos: ['Pisa o elástico e agarra as pontas.', 'Joelhos ligeiramente dobrados.', 'Inclina pelo quadril.', 'Sobe apertando os glúteos.'],
+    erro: 'Transformar a descida num agachamento.',
+    ben: 'Posteriores e padrão de dobrar o quadril em casa.'
+  },
+  'supino-elastico': {
+    alvo: 'Peitoral Maior',
+    equip: 'Elástico e banco',
+    pos: 'Deitado num banco com o elástico passado por trás das costas ou por baixo do banco.',
+    con: 'Empurra as mãos para cima até esticar os braços.',
+    exc: 'Desce as mãos à altura do peito contra a força do elástico.',
+    passos: ['Passa o elástico e deita-te.', 'Mãos ao lado do peito, cotovelos a 45 graus.', 'Empurra para cima.', 'Desce devagar.'],
+    erro: 'Deixar o elástico escorregar para o pescoço.',
+    ben: 'Supino em casa com resistência que aumenta no fim.'
+  },
+  'rosca-alternada-elastico': {
+    alvo: 'Bíceps Braquial',
+    equip: 'Elástico',
+    pos: 'Em pé em cima do elástico, uma ponta em cada mão com as palmas para a frente.',
+    con: 'Dobra um braço e leva a mão ao ombro.',
+    exc: 'Desce devagar e faz o outro braço.',
+    passos: ['Pisa o elástico.', 'Cotovelos junto ao corpo.', 'Sobe uma mão ao ombro.', 'Desce e alterna.'],
+    erro: 'Balançar o tronco no topo.',
+    ben: 'Bíceps em casa sem halteres.'
+  },
+  'arremesso-rotacional-bola-medicinal': {
+    alvo: 'Oblíquos',
+    equip: 'Bola medicinal (slam ball)',
+    pos: 'Pés um pouco mais largos que os ombros, bola junto a uma anca.',
+    con: 'Leva a bola num arco por cima da cabeça e atira-a com força ao chão do outro lado.',
+    exc: 'Apanha a bola e repete para o lado oposto.',
+    passos: ['Segura a bola junto à anca.', 'Leva-a num arco por cima da cabeça.', 'Atira-a ao chão do outro lado.', 'Apanha e alterna.'],
+    erro: 'Usar uma bola que ressalta para a cara.',
+    ben: 'Potência de rotação para desportos de raquete e de contacto.'
+  },
+  'arremesso-bola-medicinal-para-tras': {
+    alvo: 'Glúteo Máximo',
+    equip: 'Bola medicinal e espaço livre',
+    pos: 'Em pé com espaço livre atrás, bola à frente das coxas.',
+    con: 'Estica quadril, joelhos e tornozelos com força e atira a bola alto para trás.',
+    exc: 'Aterra equilibrado e vai buscar a bola.',
+    passos: ['Confirma que não há ninguém atrás.', 'Dobra o quadril com a bola entre as pernas.', 'Estica tudo e atira por cima da cabeça.', 'Recupera a bola e repete.'],
+    erro: 'Atirar com a lombar em vez do quadril.',
+    ben: 'Potência de extensão do quadril, como no salto e no sprint.'
+  },
+  'salto-lateral-caixa': {
+    alvo: 'Quadríceps',
+    equip: 'Caixa firme e baixa',
+    pos: 'De lado para uma caixa firme, pés à largura do quadril.',
+    con: 'Desce rápido e salta para o lado para cima da caixa.',
+    exc: 'Desce da caixa a pé para o mesmo lado.',
+    passos: ['Fica de lado para a caixa.', 'Desce a um quarto de agachamento.', 'Salta para o lado para cima da caixa.', 'Desce a pé e troca de lado no fim.'],
+    erro: 'Usar a caixa do salto frontal logo de início.',
+    ben: 'Potência lateral para mudanças de direção.'
+  },
+  'queda-caixa-aterragem-unilateral': {
+    alvo: 'Quadríceps',
+    equip: 'Caixa baixa',
+    pos: 'Em pé na beira de uma caixa baixa, de frente para espaço livre.',
+    con: 'Estabiliza no pé de aterragem antes de pousar o outro.',
+    exc: 'Deixa-te cair da caixa e aterra num pé, dobrando quadril e joelho.',
+    passos: ['Sobe para uma caixa baixa.', 'Dá um passo em frente para cair.', 'Aterra num pé, suave.', 'Estabiliza e troca de lado no fim.'],
+    erro: 'Deixar o joelho cair para dentro na aterragem.',
+    ben: 'Treina a aterragem segura, chave na prevenção do ligamento cruzado.'
+  },
+  'stir-the-pot-bola-suica': {
+    alvo: 'Reto Abdominal',
+    equip: 'Bola suíça',
+    pos: 'Prancha com os antebraços em cima de uma bola suíça e os pés afastados.',
+    con: 'Faz pequenos círculos com os antebraços em cima da bola.',
+    exc: 'Inverte o sentido dos círculos sem mexer o quadril.',
+    passos: ['Apoia os antebraços na bola.', 'Fica em prancha com glúteos contraídos.', 'Faz círculos pequenos.', 'Troca o sentido a meio.'],
+    erro: 'Deixar a lombar afundar ao alargar os círculos.',
+    ben: 'Abdómen anti-rotação, mais difícil que a prancha.'
+  },
+  'pike-bola-suica': {
+    alvo: 'Reto Abdominal',
+    equip: 'Bola suíça',
+    pos: 'Prancha alta com as mãos por baixo dos ombros e as canelas em cima da bola.',
+    con: 'Sobe o quadril em direção ao teto e rola a bola para as mãos.',
+    exc: 'Volta à prancha rolando a bola para trás.',
+    passos: ['Põe as canelas na bola e fica em prancha.', 'Contrai o abdómen.', 'Sobe o quadril com as pernas esticadas.', 'Volta devagar à prancha.'],
+    erro: 'Dobrar os joelhos e trazê-los ao peito.',
+    ben: 'Abdómen e ombros num exercício avançado.'
+  },
+  'rolo-espuma-costas-altas': {
+    alvo: 'Romboides',
+    equip: 'Rolo de espuma',
+    pos: 'Deitado de costas com o rolo atravessado a meio das costas, joelhos dobrados.',
+    con: 'Rola devagar até à parte de cima das omoplatas.',
+    exc: 'Volta a rolar até ao meio das costas.',
+    passos: ['Coloca o rolo a meio das costas.', 'Cruza os braços sobre o peito.', 'Levanta o quadril.', 'Rola entre o meio das costas e as omoplatas.'],
+    erro: 'Rolar a lombar ou o pescoço.',
+    ben: 'Solta a parte alta das costas e ajuda a postura.'
+  },
+  'rolo-espuma-canela': {
+    alvo: 'Tibial Anterior',
+    equip: 'Rolo de espuma',
+    pos: 'De gatas com o rolo por baixo da parte de fora da canela.',
+    con: 'Rola do tornozelo até logo abaixo do joelho.',
+    exc: 'Volta ao tornozelo e troca de perna no fim.',
+    passos: ['Coloca o rolo debaixo da canela.', 'Roda a perna para ficar fora do osso.', 'Rola entre tornozelo e joelho.', 'Troca de perna.'],
+    erro: 'Rolar em cima do osso da canela.',
+    ben: 'Alivia o tibial, que fica tenso em corredores.'
+  },
+  'elevacao-joelhos-obliqua-barra-fixa': {
+    alvo: 'Oblíquos',
+    equip: 'Barra fixa',
+    pos: 'Pendurado na barra com os braços esticados e as pernas juntas.',
+    con: 'Sobe os joelhos dobrados em direção a um ombro.',
+    exc: 'Desce as pernas ao centro e alterna de lado.',
+    passos: ['Pendura-te na barra.', 'Sobe os joelhos para um ombro.', 'Desce ao centro.', 'Sobe para o outro ombro.'],
+    erro: 'Rodar o corpo todo debaixo da barra.',
+    ben: 'Oblíquos e pega com o corpo suspenso.'
+  },
+  // ── Lote de 2026-12-09: Casa sem material ──
+  'agachamento-cossaco-peso-corporal': {
+    alvo: 'Quadríceps',
+    equip: 'Peso corporal',
+    pos: 'Em pé com os pés muito afastados e as pontas ligeiramente para fora.',
+    con: 'Empurra com a perna dobrada e volta ao centro.',
+    exc: 'Leva o peso para um lado e agacha sobre esse pé, com a outra perna esticada.',
+    passos: ['Afasta bem os pés.', 'Desce para um lado.', 'Mantém a outra perna esticada.', 'Volta ao centro e alterna.'],
+    erro: 'Levantar o calcanhar da perna que agacha.',
+    ben: 'Força e mobilidade da anca e dos adutores ao mesmo tempo.'
+  },
+  'agachamento-camarao': {
+    alvo: 'Quadríceps',
+    equip: 'Peso corporal',
+    pos: 'Num pé, a segurar o outro pé atrás do glúteo com a mão do mesmo lado.',
+    con: 'Empurra o chão e volta a ficar direito.',
+    exc: 'Dobra o joelho de apoio e desce até o joelho de trás tocar de leve no chão.',
+    passos: ['Segura um pé atrás do glúteo.', 'Estica o outro braço à frente.', 'Desce até o joelho tocar de leve.', 'Sobe e troca de perna no fim.'],
+    erro: 'Deixar cair o peso em cima do joelho de trás.',
+    ben: 'Força de uma perna ao nível do pistol, sem precisar de tanta mobilidade.'
+  },
+  'flexao-hindu': {
+    alvo: 'Peitoral Maior',
+    equip: 'Peso corporal',
+    pos: 'Em V invertido, mãos um pouco mais largas que os ombros e quadril alto.',
+    con: 'Estica os braços com o peito para a frente e volta a subir o quadril.',
+    exc: 'Dobra os cotovelos e desliza o peito rente ao chão, para a frente.',
+    passos: ['Começa em V invertido.', 'Desce o peito rente ao chão.', 'Sobe o peito esticando os braços.', 'Empurra de volta ao V.'],
+    erro: 'Arquear a lombar com força no fim.',
+    ben: 'Peito, ombros e mobilidade da coluna num movimento.'
+  },
+  'flexao-com-palma': {
+    alvo: 'Peitoral Maior',
+    equip: 'Peso corporal',
+    pos: 'Prancha alta com as mãos um pouco mais largas que os ombros.',
+    con: 'Empurra o chão com força, tira as mãos e bate uma palma.',
+    exc: 'Aterra com os cotovelos dobrados e desce o peito.',
+    passos: ['Começa em prancha alta.', 'Desce o peito.', 'Empurra com força e bate uma palma.', 'Aterra suave e repete.'],
+    erro: 'Aterrar com os cotovelos trancados.',
+    ben: 'Potência do tronco sem material.'
+  },
+  'flexao-com-prancha-lateral': {
+    alvo: 'Peitoral Maior',
+    equip: 'Peso corporal',
+    pos: 'Prancha alta com as mãos um pouco mais largas que os ombros.',
+    con: 'Depois da flexão, roda para uma prancha lateral com o braço apontado ao teto.',
+    exc: 'Volta com a mão ao chão e faz outra flexão para o outro lado.',
+    passos: ['Faz uma flexão.', 'Roda para um lado.', 'Aponta o braço de cima ao teto.', 'Volta e alterna o lado.'],
+    erro: 'Rodar só os ombros e deixar a lombar cair.',
+    ben: 'Peito e oblíquos em conjunto.'
+  },
+  'prancha-urso': {
+    alvo: 'Reto Abdominal',
+    equip: 'Peso corporal',
+    pos: 'De gatas, mãos por baixo dos ombros, joelhos por baixo do quadril e dedos dos pés apoiados.',
+    con: 'Levanta os joelhos alguns centímetros do chão.',
+    exc: 'Mantém a posição a respirar e pousa os joelhos no fim.',
+    passos: ['Fica de gatas.', 'Contrai o abdómen.', 'Levanta os joelhos do chão.', 'Aguenta o tempo e pousa.'],
+    erro: 'Subir o quadril em vez de manter os joelhos baixos.',
+    ben: 'Tronco e ombros com muito pouco impacto.'
+  },
+  'prancha-com-polichinelo': {
+    alvo: 'Core',
+    equip: 'Peso corporal',
+    pos: 'Prancha alta com os pés juntos.',
+    con: 'Salta com os pés para fora.',
+    exc: 'Salta de volta com os pés juntos, sem parar.',
+    passos: ['Fica em prancha alta.', 'Salta com os pés para fora.', 'Salta para juntar os pés.', 'Mantém o ritmo até ao fim do tempo.'],
+    erro: 'Deixar o quadril subir e descer.',
+    ben: 'Cardio e tronco sem sair do lugar.'
+  },
+  'escalador-cruzado': {
+    alvo: 'Oblíquos',
+    equip: 'Peso corporal',
+    pos: 'Prancha alta com o corpo em linha.',
+    con: 'Leva um joelho na diagonal em direção ao cotovelo contrário.',
+    exc: 'Volta à prancha enquanto troca de perna.',
+    passos: ['Fica em prancha alta.', 'Leva um joelho ao cotovelo contrário.', 'Volta e troca de perna.', 'Mantém o ritmo.'],
+    erro: 'Deixar o quadril saltar com a velocidade.',
+    ben: 'Cardio com ênfase nos oblíquos.'
+  },
+  'prancha-lateral-com-rotacao': {
+    alvo: 'Oblíquos',
+    equip: 'Peso corporal',
+    pos: 'Prancha lateral no antebraço, braço de cima apontado ao teto.',
+    con: 'Abre o peito e aponta o braço de novo ao teto.',
+    exc: 'Passa o braço de cima por baixo do tronco, rodando o peito para o chão.',
+    passos: ['Fica em prancha lateral.', 'Aponta o braço ao teto.', 'Passa-o por baixo do tronco.', 'Volta a abrir e troca de lado no fim.'],
+    erro: 'Deixar o quadril descer ao rodar.',
+    ben: 'Oblíquos e mobilidade da parte alta das costas.'
+  },
+  'prancha-lateral-descida-quadril': {
+    alvo: 'Oblíquos',
+    equip: 'Peso corporal',
+    pos: 'Prancha lateral no antebraço, pés juntos e quadril alto.',
+    con: 'Sobe o quadril um pouco acima da linha do corpo.',
+    exc: 'Desce o quadril até tocar de leve no chão.',
+    passos: ['Fica em prancha lateral.', 'Desce o quadril devagar.', 'Toca de leve no chão.', 'Sobe e troca de lado no fim.'],
+    erro: 'Rodar o peito para o chão.',
+    ben: 'Oblíquos e glúteo médio com peso corporal.'
+  },
+  'curl-up-mcgill': {
+    alvo: 'Reto Abdominal',
+    equip: 'Peso corporal',
+    pos: 'Deitado de costas, uma perna esticada e a outra dobrada, mãos por baixo da lombar.',
+    con: 'Levanta cabeça e ombros em bloco alguns centímetros.',
+    exc: 'Desce devagar e troca a perna dobrada a meio da série.',
+    passos: ['Põe as mãos debaixo da lombar.', 'Contrai o abdómen sem achatar as costas.', 'Sobe cabeça e ombros em bloco.', 'Desce devagar.'],
+    erro: 'Puxar o queixo ao peito.',
+    ben: 'Abdómen sem dobrar a lombar; muito usado com dores nas costas.'
+  },
+  'hollow-rock': {
+    alvo: 'Reto Abdominal',
+    equip: 'Peso corporal',
+    pos: 'Deitado de costas em forma de canoa, braços atrás da cabeça e pernas esticadas acima do chão.',
+    con: 'Balança para a frente em direção aos glúteos.',
+    exc: 'Balança para trás em direção às omoplatas, sem mudar a forma do corpo.',
+    passos: ['Encosta a lombar ao chão.', 'Levanta ombros e pernas.', 'Balança para a frente e para trás.', 'Mantém a mesma forma até ao fim.'],
+    erro: 'Dar balanço com as pernas.',
+    ben: 'Tronco em tensão total, base da ginástica.'
+  },
+  'v-sit': {
+    alvo: 'Reto Abdominal',
+    equip: 'Peso corporal',
+    pos: 'Sentado, tronco inclinado para trás em equilíbrio nos ísquios.',
+    con: 'Estica as pernas para cima a formar um V com o tronco.',
+    exc: 'Mantém a posição e desce os pés devagar no fim.',
+    passos: ['Senta-te e inclina um pouco o tronco.', 'Levanta as pernas.', 'Aponta os braços à frente.', 'Aguenta o tempo e desce.'],
+    erro: 'Arredondar a lombar.',
+    ben: 'Abdómen e flexores do quadril numa posição avançada.'
+  },
+  'tesoura-abdominal': {
+    alvo: 'Reto Abdominal',
+    equip: 'Peso corporal',
+    pos: 'Deitado de costas, braços ao lado do corpo e pernas esticadas acima do chão.',
+    con: 'Cruza uma perna por cima da outra.',
+    exc: 'Abre as pernas e cruza com a outra por cima.',
+    passos: ['Encosta a lombar ao chão.', 'Levanta as pernas.', 'Cruza uma perna por cima da outra.', 'Alterna em ritmo controlado.'],
+    erro: 'Baixar demais as pernas e arquear as costas.',
+    ben: 'Parte baixa do abdómen sem material.'
+  },
+  'limpa-para-brisas-deitado': {
+    alvo: 'Oblíquos',
+    equip: 'Peso corporal',
+    pos: 'Deitado de costas com os braços abertos e as pernas esticadas para o teto.',
+    con: 'Traz as pernas de volta ao centro com os oblíquos.',
+    exc: 'Desce as pernas juntas para um lado até onde a omoplata contrária ficar no chão.',
+    passos: ['Abre os braços no chão.', 'Aponta as pernas ao teto.', 'Desce-as para um lado.', 'Volta ao centro e alterna.'],
+    erro: 'Deixar cair as pernas no fim.',
+    ben: 'Oblíquos fortes na rotação.'
+  },
+  'toque-alternado-calcanhares': {
+    alvo: 'Oblíquos',
+    equip: 'Peso corporal',
+    pos: 'Deitado de costas com os joelhos dobrados e os ombros levantados do chão.',
+    con: 'Inclina para o lado e leva a mão ao calcanhar do mesmo lado.',
+    exc: 'Volta ao centro e toca no outro calcanhar.',
+    passos: ['Levanta os ombros do chão.', 'Toca num calcanhar.', 'Volta ao centro.', 'Toca no outro calcanhar.'],
+    erro: 'Subir e descer o tronco em vez de ir para o lado.',
+    ben: 'Oblíquos fáceis de aprender.'
+  },
+  'aducao-quadril-deitado-lado': {
+    alvo: 'Adutores',
+    equip: 'Peso corporal',
+    pos: 'Deitado de lado, perna de baixo esticada e pé de cima apoiado à frente.',
+    con: 'Sobe a perna de baixo esticada em direção ao teto.',
+    exc: 'Desce devagar sem pousar no chão.',
+    passos: ['Deita-te de lado.', 'Apoia o pé de cima à frente.', 'Sobe a perna de baixo.', 'Desce devagar e troca de lado no fim.'],
+    erro: 'Rodar o tronco para subir mais a perna.',
+    ben: 'Adutores sem material; útil para o futebol.'
+  },
+  'flexora-em-pe-peso-corporal': {
+    alvo: 'Isquiotibiais',
+    equip: 'Peso corporal e apoio',
+    pos: 'Em pé junto a uma parede ou cadeira, peso numa perna.',
+    con: 'Dobra o joelho e leva o calcanhar ao glúteo.',
+    exc: 'Desce o pé devagar sem pousar.',
+    passos: ['Apoia-te de leve.', 'Dobra um joelho para trás.', 'Aperta no topo.', 'Desce devagar e troca no fim.'],
+    erro: 'Deixar o joelho ir para a frente.',
+    ben: 'Posteriores isolados em casa, fáceis de aprender.'
+  },
+  'agachamento-sumo-peso-corporal': {
+    alvo: 'Adutores',
+    equip: 'Peso corporal',
+    pos: 'Pés bem mais largos que os ombros, pontas viradas para fora a 45 graus.',
+    con: 'Empurra o chão e aperta glúteos e adutores no topo.',
+    exc: 'Desce na vertical até as coxas ficarem paralelas ao chão.',
+    passos: ['Afasta bem os pés.', 'Vira as pontas para fora.', 'Desce com o peito alto.', 'Sobe apertando os glúteos.'],
+    erro: 'Deixar os joelhos cair para dentro.',
+    ben: 'Parte de dentro das coxas e glúteos sem material.'
+  },
+  'sentar-levantar-cadeira': {
+    alvo: 'Quadríceps',
+    equip: 'Cadeira firme',
+    pos: 'Sentado na ponta de uma cadeira firme, pés à largura do quadril e braços cruzados.',
+    con: 'Inclina o tronco e levanta-te até ficar direito.',
+    exc: 'Leva o quadril atrás e senta-te devagar.',
+    passos: ['Senta-te na ponta da cadeira.', 'Inclina o tronco à frente.', 'Levanta-te sem usar as mãos.', 'Senta-te devagar.'],
+    erro: 'Deixar-te cair na cadeira.',
+    ben: 'O melhor começo para quem não consegue agachar; força para o dia a dia.'
+  },
+  'caminhada-caranguejo': {
+    alvo: 'Tríceps Braquial',
+    equip: 'Peso corporal',
+    pos: 'Sentado com os pés no chão e as mãos atrás do quadril, quadril levantado.',
+    con: 'Avança a mão e o pé contrários ao mesmo tempo.',
+    exc: 'Alterna os lados em frente ou para trás sem pousar o quadril.',
+    passos: ['Levanta o quadril do chão.', 'Move mão e pé contrários.', 'Continua em frente ou para trás.', 'Mantém até ao fim do tempo.'],
+    erro: 'Deixar o quadril arrastar no chão.',
+    ben: 'Ombros, tríceps e coordenação num aquecimento diferente.'
+  },
+  'carioca-passada-cruzada': {
+    alvo: 'Gastrocnêmio',
+    equip: 'Espaço livre',
+    pos: 'De lado para a direção do percurso, joelhos soltos.',
+    con: 'Cruza a perna de trás à frente da outra enquanto rodas o quadril.',
+    exc: 'Afasta a perna e cruza-a depois por trás, sempre de lado.',
+    passos: ['Fica de lado para o percurso.', 'Cruza uma perna à frente.', 'Depois cruza-a por trás.', 'Volta virado para o outro lado.'],
+    erro: 'Rodar o tronco todo em vez do quadril.',
+    ben: 'Coordenação e mobilidade do quadril; clássico no aquecimento de futebol e corrida.'
+  },
+  'saltos-alternados-bounding': {
+    alvo: 'Gastrocnêmio',
+    equip: 'Espaço livre',
+    pos: 'Em corrida leve, com espaço livre à frente.',
+    con: 'Salta para a frente e para cima de um pé, com o joelho contrário alto.',
+    exc: 'Aterra elástico e salta logo com a outra perna.',
+    passos: ['Começa com uma corrida leve.', 'Salta de um pé para o outro.', 'Leva o joelho alto.', 'Aterra por baixo do quadril.'],
+    erro: 'Aterrar com o calcanhar muito à frente.',
+    ben: 'Potência e elasticidade para correr mais rápido.'
+  },
+  'skip-de-potencia': {
+    alvo: 'Gastrocnêmio',
+    equip: 'Espaço livre',
+    pos: 'Em pé no início de um percurso livre, braços em posição de corrida.',
+    con: 'Empurra com um pé e leva o joelho contrário e o braço para cima, a saltitar.',
+    exc: 'Aterra no mesmo pé e passa ao outro, sempre a avançar.',
+    passos: ['Saltita para a frente.', 'Leva o joelho alto a cada salto.', 'Usa os braços.', 'Abranda no fim do percurso.'],
+    erro: 'Saltar sem usar o tornozelo.',
+    ben: 'Técnica de corrida e potência ao mesmo tempo.'
+  },
+  'saltos-num-pe': {
+    alvo: 'Gastrocnêmio',
+    equip: 'Espaço livre',
+    pos: 'Num pé, com o outro levantado atrás.',
+    con: 'Salta em frente com o pé de apoio, a balançar os braços.',
+    exc: 'Aterra no mesmo pé com o joelho dobrado e estabiliza.',
+    passos: ['Fica num pé.', 'Dobra um pouco o joelho.', 'Salta em frente.', 'Aterra, estabiliza e repete antes de trocar.'],
+    erro: 'Deixar o joelho cair para dentro na aterragem.',
+    ben: 'Força e estabilidade de uma perna para corrida e desportos.'
+  },
+  'saltos-laterais-linha': {
+    alvo: 'Gastrocnêmio',
+    equip: 'Linha no chão',
+    pos: 'Ao lado de uma linha no chão, pés juntos e joelhos soltos.',
+    con: 'Salta para o outro lado da linha com os dois pés.',
+    exc: 'Aterra e volta logo a saltar para o lado inicial.',
+    passos: ['Fica ao lado da linha.', 'Salta para o outro lado.', 'Volta logo de seguida.', 'Mantém os saltos baixos e rápidos.'],
+    erro: 'Saltar alto demais e perder o ritmo.',
+    ben: 'Pés rápidos e tornozelos fortes.'
+  },
+  'salto-estrela': {
+    alvo: 'Quadríceps',
+    equip: 'Peso corporal',
+    pos: 'Pés juntos em meio agachamento, braços junto às pernas.',
+    con: 'Salta e abre braços e pernas em X no ar.',
+    exc: 'Junta tudo e aterra suave em meio agachamento.',
+    passos: ['Desce a meio agachamento.', 'Salta e abre em X.', 'Junta braços e pernas.', 'Aterra suave e repete.'],
+    erro: 'Aterrar com as pernas esticadas.',
+    ben: 'Potência e cardio num só salto.'
+  },
+  'corrida-vaivem': {
+    alvo: 'Quadríceps',
+    equip: 'Duas marcas no chão',
+    pos: 'Atrás de uma linha, em posição de partida, com outra linha a alguns metros.',
+    con: 'Corre até à outra linha, toca nela e muda de direção.',
+    exc: 'Trava com o quadril baixo antes de cada viragem.',
+    passos: ['Marca duas linhas.', 'Corre até à outra linha.', 'Trava baixo e toca na linha.', 'Volta a correr até ao fim do tempo.'],
+    erro: 'Travar com as pernas esticadas.',
+    ben: 'Resistência e mudança de direção, como no futebol.'
+  },
+  'sprint': {
+    alvo: 'Quadríceps',
+    equip: 'Espaço livre',
+    pos: 'Em posição de partida, um pé à frente, tronco um pouco inclinado.',
+    con: 'Empurra o chão com força e corre à velocidade máxima, com os braços ativos.',
+    exc: 'Abranda aos poucos no fim do percurso.',
+    passos: ['Aquece com acelerações progressivas.', 'Parte com força.', 'Sobe o tronco e mantém os joelhos altos.', 'Abranda aos poucos.'],
+    erro: 'Fazer sprint sem aquecer.',
+    ben: 'Velocidade, potência e cardio em poucos segundos.'
+  },
+  'pes-rapidos': {
+    alvo: 'Gastrocnêmio',
+    equip: 'Peso corporal',
+    pos: 'Meio agachamento com os pés à largura dos ombros.',
+    con: 'Levanta e pousa os pés no mesmo lugar o mais rápido possível.',
+    exc: 'Abranda até uma marcha no fim do tempo.',
+    passos: ['Fica em meio agachamento.', 'Bate os pés no chão rapidamente.', 'Mantém o quadril baixo.', 'Abranda no fim.'],
+    erro: 'Bater com os calcanhares no chão.',
+    ben: 'Agilidade e cardio em pouco espaço.'
+  },
+  'skip-alto-parede': {
+    alvo: 'Flexores do Quadril',
+    equip: 'Parede',
+    pos: 'Mãos na parede à altura do peito, corpo inclinado em linha reta.',
+    con: 'Leva um joelho ao peito com força.',
+    exc: 'Troca de perna rapidamente, sem parar.',
+    passos: ['Inclina-te contra a parede.', 'Sobe um joelho com força.', 'Troca de perna depressa.', 'Mantém até ao fim do tempo.'],
+    erro: 'Deixar o quadril ir para trás.',
+    ben: 'Ensina a posição de aceleração do sprint.'
+  },
+  'equilibrio-unipodal': {
+    alvo: 'Gastrocnêmio',
+    equip: 'Peso corporal',
+    pos: 'Num pé junto a uma parede ou cadeira, joelho solto.',
+    con: 'Mantém o equilíbrio com pequenos ajustes do tornozelo.',
+    exc: 'Pousa o pé e troca no fim do tempo.',
+    passos: ['Fica num pé.', 'Olha para um ponto fixo.', 'Mantém a bacia nivelada.', 'Aguenta o tempo e troca.'],
+    erro: 'Trancar o joelho de apoio.',
+    ben: 'Tornozelos estáveis; ajuda a prevenir entorses.'
+  },
+  'escorpiao-deitado': {
+    alvo: 'Flexores do Quadril',
+    equip: 'Peso corporal',
+    pos: 'Deitado de barriga para baixo com os braços abertos em T.',
+    con: 'Dobra um joelho e leva esse pé em direção à mão contrária.',
+    exc: 'Volta devagar e alterna de lado.',
+    passos: ['Abre os braços em T.', 'Dobra um joelho.', 'Roda o quadril e leva o pé à mão contrária.', 'Volta e alterna.'],
+    erro: 'Atirar a perna com balanço.',
+    ben: 'Solta a anca, a coluna e o peito antes do treino.'
+  },
+  'agachamento-alcance-acima-cabeca': {
+    alvo: 'Quadríceps',
+    equip: 'Peso corporal',
+    pos: 'Em pé, pés à largura dos ombros e braços ao lado do corpo.',
+    con: 'Sobe e estica os braços acima da cabeça.',
+    exc: 'Desce num agachamento confortável enquanto baixas os braços.',
+    passos: ['Agacha devagar.', 'Sobe e levanta os braços.', 'Estica-te bem em cima.', 'Repete em ritmo fluido.'],
+    erro: 'Arquear a lombar ao levantar os braços.',
+    ben: 'Aquece anca, joelhos, tornozelos e ombros de uma vez.'
+  },
+  'balanco-lateral-perna': {
+    alvo: 'Adutores',
+    equip: 'Parede para apoio',
+    pos: 'De frente para uma parede com as mãos apoiadas, peso numa perna.',
+    con: 'Balança a perna para fora.',
+    exc: 'Balança a perna a cruzar à frente da outra.',
+    passos: ['Apoia as mãos na parede.', 'Balança a perna para fora.', 'Cruza à frente da outra.', 'Aumenta a amplitude aos poucos e troca.'],
+    erro: 'Rodar a lombar para ganhar amplitude.',
+    ben: 'Prepara adutores e anca para correr ou jogar.'
+  },
+  'abraco-joelho-caminhar': {
+    alvo: 'Glúteo Máximo',
+    equip: 'Espaço livre',
+    pos: 'Em pé no início de um percurso livre.',
+    con: 'Dá um passo, puxa o outro joelho ao peito e sobe na ponta do pé.',
+    exc: 'Solta e avança com essa perna para o passo seguinte.',
+    passos: ['Dá um passo em frente.', 'Puxa o joelho ao peito.', 'Sobe na ponta do pé de apoio.', 'Avança e alterna.'],
+    erro: 'Dobrar as costas para chegar ao joelho.',
+    ben: 'Aquecimento simples dos glúteos e da anca.'
+  },
+  'caminhada-frankenstein': {
+    alvo: 'Isquiotibiais',
+    equip: 'Espaço livre',
+    pos: 'Em pé com os braços esticados à frente à altura dos ombros.',
+    con: 'Dá um passo e sobe a outra perna esticada em direção às mãos.',
+    exc: 'Desce a perna controlada e avança para o passo seguinte.',
+    passos: ['Estica os braços à frente.', 'Sobe uma perna esticada.', 'Desce controlado.', 'Avança e alterna.'],
+    erro: 'Arredondar as costas para tocar nas mãos.',
+    ben: 'Alongamento dinâmico dos posteriores antes de correr.'
+  },
+  'afundo-atras-alcance-acima-cabeca': {
+    alvo: 'Flexores do Quadril',
+    equip: 'Peso corporal',
+    pos: 'Em pé com os pés à largura do quadril.',
+    con: 'Volta a ficar direito e baixa os braços.',
+    exc: 'Dá um passo largo atrás para o afundo e estica os braços acima da cabeça.',
+    passos: ['Dá um passo largo atrás.', 'Levanta os braços.', 'Sente a frente da anca de trás a esticar.', 'Volta e alterna.'],
+    erro: 'Arquear a lombar para levantar os braços.',
+    ben: 'Abre a anca e os ombros antes do treino.'
+  },
+  'alongamento-soleo-parede': {
+    alvo: 'Sóleo',
+    equip: 'Parede',
+    pos: 'Mãos na parede, um pé atrás com o joelho dobrado.',
+    con: 'Inclina-te em direção à parede com o calcanhar de trás no chão.',
+    exc: 'Mantém e depois troca de lado.',
+    passos: ['Apoia as mãos na parede.', 'Dá um passo atrás.', 'Dobra o joelho de trás.', 'Mantém e troca de lado.'],
+    erro: 'Levantar o calcanhar de trás.',
+    ben: 'Alonga o sóleo e o tendão de Aquiles, importantes para corredores.'
+  },
+  'alongamento-canela-ajoelhado': {
+    alvo: 'Tibial Anterior',
+    equip: 'Tapete',
+    pos: 'Ajoelhado num tapete, peito dos pés no chão e glúteos nos calcanhares.',
+    con: 'Apoia as mãos atrás e inclina-te um pouco para trás.',
+    exc: 'Mantém a respirar e volta devagar à frente.',
+    passos: ['Ajoelha-te e senta-te nos calcanhares.', 'Apoia as mãos atrás.', 'Inclina-te para trás.', 'Mantém e volta devagar.'],
+    erro: 'Forçar se doer o tornozelo.',
+    ben: 'Alivia a frente da canela, zona que dói em quem começa a correr.'
+  },
+  'alongamento-esfinge': {
+    alvo: 'Reto Abdominal',
+    equip: 'Tapete',
+    pos: 'Deitado de barriga para baixo, cotovelos por baixo dos ombros.',
+    con: 'Empurra os antebraços e levanta o peito.',
+    exc: 'Mantém a respirar e desce devagar.',
+    passos: ['Coloca os cotovelos por baixo dos ombros.', 'Levanta o peito.', 'Mantém o quadril no chão.', 'Respira e desce devagar.'],
+    erro: 'Apertar a lombar em vez de alongar o tronco.',
+    ben: 'Alonga a frente do tronco depois de muito tempo sentado.'
   }
+
 };
 
 /** Fichas técnicas (EXERCISE_BIOMECHANICS), com o mesmo id numérico da biblioteca. */

@@ -148,8 +148,11 @@ export function findNearestExercise(grupo = '', porcao = '', excludeIds = new Se
   return EXERCISE_CATALOG.find((e) => !excludeIds.has(e.id) && candidates.has(e.grupo)) || null;
 }
 
-export function formatCatalogForPrompt(): string {
-  return EXERCISE_CATALOG.map(
+/** Catálogo em texto para o prompt. Com \`allowedIds\` envia só os exercícios que o motor permite (menos tokens e custo). */
+export function formatCatalogForPrompt(allowedIds?: string[] | null): string {
+  const allowed = Array.isArray(allowedIds) && allowedIds.length ? new Set(allowedIds) : null;
+  const list = allowed ? EXERCISE_CATALOG.filter((e) => allowed.has(e.id)) : EXERCISE_CATALOG;
+  return list.map(
     (e) => \`\${e.id}|\${e.nome}|\${e.grupo}|\${e.porcao}|\${e.equipamento}|\${e.tipo}\`
   ).join('\\n');
 }

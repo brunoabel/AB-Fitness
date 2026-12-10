@@ -1,7 +1,8 @@
 # Estudo: 108 exercícios novos do Open Exercises Dataset (2026-12-09)
 
 Fonte: laurentwu/open-exercises-dataset (CC BY 4.0), commit 02e4fd1. Cada animação foi vista em 4 frames.
-Catálogo atual 508 (478 com vídeo). Com estes: 616.
+Antes: 508 exercícios (478 com vídeo). Agora: 616 (586 com vídeo).
+Estado: os 108 estão no código (ids 2134 a 2241). Para o servidor, falta aplicar a migration 20261227 e fazer deploy da função ab-coach.
 
 ## Ginásio (28)
 - barbell-hack-squat: Hack Squat com Barra (barra por trás)

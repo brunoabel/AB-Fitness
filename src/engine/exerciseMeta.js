@@ -1,5 +1,5 @@
 /**
- * Metadados de treino de cada exercício do catálogo (508): padrão de movimento, classe de prescrição, tipo de carga,
+ * Metadados de treino de cada exercício do catálogo (616): padrão de movimento, classe de prescrição, tipo de carga,
  * carga axial, músculos com peso fracionado (1 = alvo, 0.5 = sinergista), ênfase em comprimento longo, nível técnico,
  * contraindicações por articulação, equipamento necessário e grupo de substituição.
  *
@@ -130,7 +130,41 @@ const OVERRIDES = {
   'remada-cavalinho-unilateral': { equipment: ['gym'] },
   'toes-to-bar-pes-barra': { loadType: 'bodyweight' },
   'limpador-para-brisa-barra-wipers': { loadType: 'bodyweight' },
-  'abdominal-russo-russian-twist': { loadType: 'bodyweight' }
+  'abdominal-russo-russian-twist': { loadType: 'bodyweight' },
+  // Lote de 2026-12-09: material, nível e lesões que o nome não deixa deduzir
+  'mergulho-barra-reta': { equipment: ['gym'], skill: 'intermediate' },
+  'supino-guilhotina-barra': { skill: 'advanced', contra: { shoulder: 'avoid' } },
+  'z-press-barra': { skill: 'advanced' },
+  'bradford-press-barra': { skill: 'advanced' },
+  'landmine-press-unilateral': { axial: 2, repClass: 'compound', contra: { shoulder: 'caution' } },
+  'rollout-barra': { loadType: 'bodyweight', equipment: ['barbell'], skill: 'advanced', contra: { lower_back: 'avoid', shoulder: 'caution' } },
+  'abdominal-ghd': { loadType: 'bodyweight', equipment: ['gym'], skill: 'advanced', contra: { lower_back: 'avoid' } },
+  'jefferson-curl-barra': { skill: 'advanced', contra: { lower_back: 'avoid' } },
+  'agachamento-salto-barra': { pattern: 'power', skill: 'advanced', contra: { lower_back: 'avoid', knee: 'avoid', hip: 'caution' } },
+  'sumo-deadlift-high-pull-barra': { pattern: 'power', skill: 'advanced', contra: { lower_back: 'avoid', shoulder: 'avoid', hip: 'avoid' } },
+  'high-pull-sumo-kettlebell': { pattern: 'power', contra: { lower_back: 'caution', shoulder: 'avoid', hip: 'avoid' } },
+  'devil-press-halteres': { skill: 'advanced', contra: { lower_back: 'avoid', shoulder: 'avoid', knee: 'caution', wrist_elbow: 'caution' } },
+  'cuban-press-halteres': { pattern: 'shoulder_rotation', skill: 'intermediate', contra: { shoulder: 'avoid' } },
+  'soco-serratil-elastico': { pattern: 'mobility' },
+  'caminhada-kettlebell-acima-cabeca': { pattern: 'carry', muscles: { front_delt: 0.5, abs: 0.5 }, contra: { shoulder: 'avoid' } },
+  'caminhada-rack-kettlebells': { pattern: 'carry', muscles: { abs: 0.5, traps: 0.5 } },
+  'suspensao-ativa-barra': { pattern: 'grip', muscles: { forearms: 1 }, skill: 'beginner', contra: { shoulder: 'caution' } },
+  'subida-lateral-caixa': { pattern: 'knee_dominant' },
+  'elevacao-quadril-degrau-hip-hike': { pattern: 'hip_abduction' },
+  'marcha-elastico-flexores-quadril': { muscles: { abs: 0.5 } },
+  'queda-caixa-aterragem-unilateral': { skill: 'intermediate', contra: { knee: 'avoid' } },
+  'agachamento-camarao': { skill: 'advanced', contra: { knee: 'avoid', hip: 'avoid' } },
+  'agachamento-cossaco-peso-corporal': { skill: 'intermediate', contra: { knee: 'avoid', hip: 'avoid' } },
+  'flexao-hindu': { skill: 'intermediate', contra: { shoulder: 'caution', lower_back: 'caution' } },
+  'flexao-com-palma': { pattern: 'conditioning', skill: 'advanced', contra: { shoulder: 'avoid', wrist_elbow: 'avoid' } },
+  'flexao-com-prancha-lateral': { skill: 'intermediate' },
+  'v-sit': { skill: 'intermediate' },
+  'limpa-para-brisas-deitado': { pattern: 'core_rotation', skill: 'intermediate', contra: { lower_back: 'caution' } },
+  'caminhada-caranguejo': { contra: { shoulder: 'caution', wrist_elbow: 'avoid' } },
+  'skip-de-potencia': { contra: { knee: 'avoid' } },
+  'corrida-vaivem': { contra: { knee: 'avoid' } },
+  'pes-rapidos': { contra: { knee: 'avoid' } },
+  sprint: { skill: 'intermediate', contra: { knee: 'avoid' } }
 };
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -346,10 +380,10 @@ export function deriveMeta(entry, libraryEntry, manual = null) {
     repClass,
     loadType,
     axial,
-    muscles: musclesOf(pattern, primary),
+    muscles: ov.muscles || musclesOf(pattern, primary),
     unilateral,
     lengthened: lengthenedOf(pattern, n),
-    skill: skillOf(pattern, n, loadType),
+    skill: ov.skill || skillOf(pattern, n, loadType),
     contra: ov.contra || contraOf(pattern, n, axial, loadType),
     equipment: ov.equipment || equipmentOf(n, loadType, pattern),
     group: pattern ? `${pattern}:${primary || group}` : null
