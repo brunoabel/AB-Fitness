@@ -11,9 +11,7 @@
       ],
       "destination": "https://www.abfitness.app/:path*",
       "permanent": true
-    }
-  ],
-  "rewrites": [
+    },
     {
       "source": "/",
       "has": [
@@ -24,11 +22,20 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": "(?i).*(whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|discordbot|linkedinbot|slackbot|slack-imgproxy|pinterest|applebot|vkshare|embedly|skypeuripreview).*"
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Discordbot|LinkedInBot|Slackbot|Slack-ImgProxy|Pinterestbot|Applebot|vkShare|Embedly|SkypeUriPreview).*"
         }
       ],
-      "destination": "/api/og-athlete"
-    },
+      "missing": [
+        {
+          "type": "query",
+          "key": "og"
+        }
+      ],
+      "destination": "/api/og-athlete",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
     {
       "source": "/((?!api/|assets/|\\.well-known/|favicon|robots\\.txt|sitemap\\.xml).*)",
       "destination": "/index.html"

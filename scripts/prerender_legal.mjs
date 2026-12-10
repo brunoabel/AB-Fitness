@@ -102,7 +102,7 @@ const urls = [...homePaths, ...pages]
   .join('\n');
 
 const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
-const robotsContent = `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /dashboard\nDisallow: /profile\n\nSitemap: ${SITE}/sitemap.xml\n`;
+const robotsContent = `User-agent: *\nAllow: /\nAllow: /api/og-athlete\nDisallow: /api/\nDisallow: /dashboard\nDisallow: /profile\n\nSitemap: ${SITE}/sitemap.xml\n`;
 
 writeFileSync('dist/sitemap.xml', sitemapContent);
 writeFileSync('dist/robots.txt', robotsContent);

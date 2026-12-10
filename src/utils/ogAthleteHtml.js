@@ -109,6 +109,8 @@ export function buildAthleteOgHtml({ username = '', athlete = null, locale = 'pt
   const eTitle = escapeHtml(title);
   const eDesc = escapeHtml(description);
   const eUrl = escapeHtml(canonicalUrl);
+  // og=0: quem chega aqui pelo redirecionamento do vercel.json abre a app sem voltar a ser redirecionado
+  const eOpenUrl = escapeHtml(cleanUser ? `${canonicalUrl}&og=0` : canonicalUrl);
   const eImage = escapeHtml(imageUrl);
   const eAlt = escapeHtml(t.imageAlt(displayName));
 
@@ -132,13 +134,13 @@ export function buildAthleteOgHtml({ username = '', athlete = null, locale = 'pt
     <meta name="twitter:title" content="${eTitle}" />
     <meta name="twitter:description" content="${eDesc}" />
     <meta name="twitter:image" content="${eImage}" />
-    <meta http-equiv="refresh" content="0;url=${eUrl}" />
+    <meta http-equiv="refresh" content="0;url=${eOpenUrl}" />
   </head>
   <body style="background:#000000;color:#ffffff;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center;">
     <main>
       <h1 style="font-size:20px;margin:0 0 8px;">${eTitle}</h1>
       <p style="font-size:14px;color:#8e929f;margin:0 0 16px;">${eDesc}</p>
-      <a href="${eUrl}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#ffffff;color:#000000;text-decoration:none;font-weight:600;font-size:14px;">${t.open}</a>
+      <a href="${eOpenUrl}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#ffffff;color:#000000;text-decoration:none;font-weight:600;font-size:14px;">${t.open}</a>
     </main>
   </body>
 </html>

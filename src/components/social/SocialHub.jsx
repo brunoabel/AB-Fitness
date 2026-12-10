@@ -116,6 +116,7 @@ export default function SocialHub({ onNavigateTab }) {
           url.searchParams.delete('u');
           url.searchParams.delete('add');
           url.searchParams.delete('l');
+          url.searchParams.delete('og');
           window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
         }
       } catch {

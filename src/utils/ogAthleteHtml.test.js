@@ -51,6 +51,7 @@ describe('ogAthleteHtml (Open Graph dinâmico para Athlete Pass)', () => {
     assert.match(en, /<html lang="en">/);
     assert.match(en, /Strength · 1 workout · Join AB Fitness\./);
     assert.match(en, /og:url" content="https:\/\/www\.abfitness\.app\/\?u=bruno&amp;l=en"/);
+    assert.match(en, /http-equiv="refresh" content="0;url=https:\/\/www\.abfitness\.app\/\?u=bruno&amp;l=en&amp;og=0"/);
     assert.match(buildAthleteOgHtml({ username: 'bruno', locale: 'pt-BR' }), /Adicione @bruno/);
     for (const locale of ['"><script>', 'toString']) assert.match(buildAthleteOgHtml({ username: 'bruno', locale }), /<html lang="pt-PT">/);
   });
