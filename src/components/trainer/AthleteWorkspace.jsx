@@ -500,6 +500,7 @@ export default function AthleteWorkspace({
           athleteId={athleteId}
           currentUserId={user.id}
           peerName={displayName}
+          peerAvatarUrl={context?.profile?.avatar_url || athleteSummary?.avatar_url}
           onClose={() => setChatOpen(false)}
           onRead={() => setUnreadChat(0)}
         />

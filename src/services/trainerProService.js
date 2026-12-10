@@ -95,6 +95,7 @@ const safeHttpUrl = (raw) => {
   }
 };
 
+/** As `limit` mensagens mais recentes da conversa, da mais antiga para a mais nova. */
 export async function listTrainerMessages(trainerId, athleteId, limit = 80) {
   if (!canUseTrainerHub() || !trainerId || !athleteId) return { data: [], error: null };
   try {
@@ -103,10 +104,10 @@ export async function listTrainerMessages(trainerId, athleteId, limit = 80) {
       .select('id, trainer_id, athlete_id, sender_id, body, video_url, read_at, created_at')
       .eq('trainer_id', trainerId)
       .eq('athlete_id', athleteId)
-      .order('created_at', { ascending: true })
+      .order('created_at', { ascending: false })
       .limit(limit);
     if (error) return fail(error);
-    return { data: data || [], error: null };
+    return { data: (data || []).slice().reverse(), error: null };
   } catch (err) {
     return fail(err);
   }

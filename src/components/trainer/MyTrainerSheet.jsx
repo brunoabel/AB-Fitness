@@ -192,7 +192,7 @@ export default function MyTrainerSheet({ userId, mine, onStartProgram, onUseOthe
         )}
       </AnimatePresence>
       {chatOpen && (
-        <TrainerChatSheet trainerId={trainer.trainer_id} athleteId={userId} currentUserId={userId} peerName={name} onClose={() => setChatOpen(false)} onRead={mine.markRead} />
+        <TrainerChatSheet trainerId={trainer.trainer_id} athleteId={userId} currentUserId={userId} peerName={name} peerAvatarUrl={trainer?.avatar_url} onClose={() => setChatOpen(false)} onRead={mine.markRead} />
       )}
       {formOpen && (
         <AnamnesisFormSheet

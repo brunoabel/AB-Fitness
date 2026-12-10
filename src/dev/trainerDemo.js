@@ -102,11 +102,24 @@ function scenarioData(name) {
       workout_sessions: isTrainer ? SESSIONS : name === 'atleta-resposta' ? [{ ...SESSIONS[1], user_id: ATHLETE.id, coach_replied_at: ago(1) }] : [],
       exercise_logs: isTrainer ? LOGS : [],
       athlete_readiness_checkins: isTrainer ? [0, 1, 2, 4].map((d) => ({ user_id: ATHLETE.id, checkin_date: dateIn(-d), score: 58 + d * 7, status: 'moderate', sleep: 3, energy: 3, soreness: 2 })) : [],
-      trainer_messages: name === 'atleta-mensagem' || pending || isTrainer
-        ? [{ id: uid(600), trainer_id: TRAINER.id, athlete_id: ATHLETE.id, sender_id: isTrainer ? ATHLETE.id : TRAINER.id, body: 'Como está o ombro hoje?', video_url: null, read_at: null, created_at: ago(0) }]
-        : []
+      trainer_messages: name === 'atleta-mensagem' || pending || isTrainer ? chatThread(isTrainer) : []
     }
   };
+}
+
+/** Conversa PT-atleta com vários dias, um vídeo e, no fim, uma mensagem por ler para quem abre. */
+function chatThread(isTrainer) {
+  const msg = (n, from, body, created_at, extra = {}) => ({ id: uid(600 + n), trainer_id: TRAINER.id, athlete_id: ATHLETE.id, sender_id: from.id, body, video_url: null, read_at: created_at, created_at, ...extra });
+  return [
+    msg(1, TRAINER, 'Bom treino ontem! No agachamento desce mais devagar, 3 segundos na descida.', ago(3, 5)),
+    msg(2, TRAINER, 'Vê este vídeo antes do próximo treino.', ago(3, 4.95), { video_url: 'https://www.youtube.com/watch?v=ultWZbUMPL8' }),
+    msg(3, ATHLETE, 'Vi o vídeo, obrigado. Senti o ombro direito no supino na última série.', ago(2, 3)),
+    msg(4, TRAINER, 'Baixa a carga do supino para 60 kg esta semana e diz-me como reage.', ago(2, 2.9)),
+    msg(5, ATHLETE, 'Combinado.', ago(2, 2.8)),
+    isTrainer
+      ? msg(6, ATHLETE, 'O ombro está melhor, mas ainda sinto no fim da série.', ago(0, 1), { read_at: null })
+      : msg(6, TRAINER, 'Como está o ombro hoje?', ago(0, 1), { read_at: null })
+  ];
 }
 
 /** Filtros do PostgREST que a app usa: eq, neq, is, in, gte, not.is.null, order e limit. */
@@ -178,6 +191,17 @@ export function installTrainerDemo(name) {
     }
     const [, table] = url.pathname.match(/^\/rest\/v1\/([^/]+)/) || [];
     if (!table) return json(200, null);
+    // A conversa guarda o que se envia e as leituras, para a demo se comportar como a app real
+    if (table === 'trainer_messages' && method === 'POST') {
+      const row = { id: uid(700 + data.tables.trainer_messages.length), read_at: null, video_url: null, created_at: new Date().toISOString(), ...JSON.parse(init.body || '{}') };
+      data.tables.trainer_messages.push(row);
+      return accept.includes('pgrst.object') ? json(201, row) : json(201, [row]);
+    }
+    if (table === 'trainer_messages' && method === 'PATCH') {
+      const patch = JSON.parse(init.body || '{}');
+      for (const r of query(data.tables.trainer_messages, url.searchParams)) Object.assign(r, patch);
+      return json(204);
+    }
     const rows = query(data.tables[table] || [], url.searchParams);
     if (accept.includes('pgrst.object')) return rows.length === 1 ? json(200, rows[0]) : json(406, { code: 'PGRST116', details: 'The result contains 0 rows', message: '' });
     if (method === 'HEAD') return new Response(null, { status: 200, headers: { 'content-range': `*/${rows.length}` } });
