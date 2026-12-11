@@ -55,7 +55,8 @@ export async function fetchUserSchedule(userId) {
 
     if (daysError) {
       console.warn('Erro ao carregar treinos do Supabase, usando padrão local:', daysError.message);
-      return WEEKLY_SCHEDULE;
+      // Sem rede o Supabase devolve erro (não lança): fica o plano pessoal guardado, não o plano genérico
+      return getLocalCustomPlan() || WEEKLY_SCHEDULE;
     }
 
     // Se o usuário ainda não possui treinos cadastrados no Supabase, semeia o plano padrão para ele
