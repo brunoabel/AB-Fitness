@@ -18,6 +18,7 @@ import { renderProfileCardBlob } from '../../utils/profileCardExport';
 import NewPostModal from '../social/NewPostModal';
 import ProfileDashboard from './ProfileDashboard';
 import { buildAthletePassContent, shareAthletePassStory } from '../../utils/athletePassCard';
+import { avatarForDisplay, cacheAvatarImage, readProfileCache, writeProfileCache } from '../../utils/profileCache';
 import { tr } from '../../i18n/tr.js';
 import { exerciseName } from '../../i18n/exerciseNames.js';
 
@@ -34,7 +35,13 @@ export default function ProfileView() {
   const userId = user?.id;
   const social = canUseSocial(userId);
 
-  const [state, setState] = useState({ loaded: !social, profile: null, stats: null, error: '' });
+  // Último perfil carregado: aparece logo, também sem rede (utils/profileCache.js)
+  const [state, setState] = useState(() => {
+    const cached = social ? readProfileCache(userId) : null;
+    return cached
+      ? { loaded: true, profile: cached.profile, stats: cached.stats, error: '' }
+      : { loaded: !social, profile: null, stats: null, error: '' };
+  });
   const [reloadTick, setReloadTick] = useState(0);
   const [nowMs] = useState(() => Date.now());
   const [editing, setEditing] = useState(false);
@@ -58,12 +65,17 @@ export default function ProfileView() {
     Promise.all([getMyProfile(userId), getMyCardStats()])
       .then(([p, st]) => {
         if (alive) {
-          setState({
+          if (p?.data) {
+            writeProfileCache(userId, p.data, st);
+            cacheAvatarImage(userId, p.data.avatar_url);
+          }
+          // Sem rede o servidor não responde: fica o perfil que já estava no ecrã
+          setState((prev) => ({
             loaded: true,
-            profile: p?.data || null,
-            stats: st || null,
+            profile: p?.data || prev.profile,
+            stats: st || prev.stats,
             error: p?.error ? friendlyError(p.error, tr('profile:view.naoFoiPossivelCarregar')) : ''
-          });
+          }));
         }
       })
       .catch((err) => {
@@ -124,8 +136,12 @@ export default function ProfileView() {
   const ceo = isCeo || isAthleteCeo(state.profile || fallbackProfile, user);
   const pro = isPro || isAthletePro(state.profile || fallbackProfile, user);
   const verified = isAthleteVerified(state.profile || fallbackProfile, user, isAdmin);
+  // Foto: a cópia guardada no aparelho quando é a mesma (aparece sem rede); só para exibir, nunca para gravar
+  const rawAvatarUrl = (state.profile || fallbackProfile).avatar_url;
+  const displayAvatarUrl = useMemo(() => avatarForDisplay(userId, rawAvatarUrl), [userId, rawAvatarUrl]);
   const profile = {
     ...(state.profile || fallbackProfile),
+    avatar_url: displayAvatarUrl,
     is_ceo: ceo,
     is_pro: pro,
     is_premium: pro,

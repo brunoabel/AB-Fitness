@@ -181,6 +181,8 @@ export default function SidebarDrawer({
     wearablesStatus,
     refreshWearables
   } = useAthleteIdentity({ refreshKey: isOpen, completedDays, schedule });
+  // Foto que não carregou (ex.: sem rede e fora da cache): ficam as iniciais
+  const [failedAvatar, setFailedAvatar] = useState(null);
 
   useOverlay(onClose, { enabled: Boolean(isOpen) });
   useEffect(() => {
@@ -241,8 +243,8 @@ export default function SidebarDrawer({
             {/* Hero: Cabeçalho de Dossiê Atlético */}
             <div className="relative flex items-start gap-3.5 px-5 pb-5">
               <span className="relative w-14 h-14 rounded-full overflow-hidden bg-zinc-900 ring-2 ring-white/[0.16] flex items-center justify-center text-[18px] font-semibold text-white shrink-0">
-                {avatar ? (
-                  <img src={avatar} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                {avatar && avatar !== failedAvatar ? (
+                  <img src={avatar} alt="" onError={() => setFailedAvatar(avatar)} className="absolute inset-0 w-full h-full object-cover" />
                 ) : (
                   initials
                 )}

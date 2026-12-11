@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context';
 import { canUseSocial, getMyProfile } from '../services/socialService';
+import { avatarForDisplay, readProfileCache } from '../utils/profileCache';
 import { getAthleteRank, isAthleteVerified, isAthleteCeo, isAthletePro } from '../utils/userVerification';
 import { computeStreak } from '../utils/streak';
 import { getCompletedDays, getRunsHistory, getWorkoutHistory } from '../utils/storage';
@@ -47,14 +48,18 @@ export function useAthleteIdentity({
     setWearablesTick((n) => n + 1);
   }, []);
 
-  const avatar = profile?.avatar_url || user?.user_metadata?.avatar_url || null;
-  const fullName = profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || tr('system:ui.athlete');
-  const username = profile?.username || null;
+  // Sem rede (ou enquanto carrega): o último perfil guardado no aparelho (utils/profileCache.js)
+  const cachedProfile = useMemo(() => readProfileCache(userId)?.profile || null, [userId]);
+  const shownProfile = profile || cachedProfile;
+  const rawAvatar = shownProfile?.avatar_url || user?.user_metadata?.avatar_url || null;
+  const avatar = useMemo(() => avatarForDisplay(userId, rawAvatar), [userId, rawAvatar]);
+  const fullName = shownProfile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || tr('system:ui.athlete');
+  const username = shownProfile?.username || null;
   const initials = fullName.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'A';
 
-  const ceo = isCeo || isAthleteCeo(profile || { full_name: fullName }, user);
-  const pro = isPro || isAthletePro(profile || { full_name: fullName }, user);
-  const verified = isAthleteVerified(profile || { full_name: fullName }, user, isAdmin);
+  const ceo = isCeo || isAthleteCeo(shownProfile || { full_name: fullName }, user);
+  const pro = isPro || isAthletePro(shownProfile || { full_name: fullName }, user);
+  const verified = isAthleteVerified(shownProfile || { full_name: fullName }, user, isAdmin);
   const synced = isConfigured && !isGuest;
 
   const today = useToday();

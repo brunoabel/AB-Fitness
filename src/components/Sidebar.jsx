@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   Dumbbell,
@@ -100,6 +100,8 @@ export default function Sidebar({
     streak,
     rank
   } = useAthleteIdentity({ refreshKey: true, completedDays, schedule });
+  // Foto que não carregou (ex.: sem rede e fora da cache): ficam as iniciais
+  const [failedAvatar, setFailedAvatar] = useState(null);
 
   const handleDockAction = () => {
     triggerHaptic(10);
@@ -208,8 +210,8 @@ export default function Sidebar({
           className="group w-full min-h-[50px] px-2 py-1.5 rounded-2xl hover:bg-white/[0.04] flex items-center gap-3 text-left cursor-pointer touch-manipulation transition-colors"
         >
           <span className="relative w-9 h-9 rounded-full overflow-hidden bg-zinc-900 ring-1 ring-white/[0.16] flex items-center justify-center text-[13px] font-semibold text-white shrink-0">
-            {avatar ? (
-              <img src={avatar} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            {avatar && avatar !== failedAvatar ? (
+              <img src={avatar} alt="" onError={() => setFailedAvatar(avatar)} className="absolute inset-0 w-full h-full object-cover" />
             ) : (
               initials
             )}

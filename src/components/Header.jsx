@@ -11,6 +11,7 @@ import { useToday } from '../hooks/useToday';
 import { getShieldedDays, shieldStatus } from '../utils/streakShield';
 import { localDateKey } from '../utils/dateKey.js';
 import { getRunsHistory } from '../utils/storage';
+import { avatarForDisplay, readProfileCache } from '../utils/profileCache';
 import { buildGreeting } from '../utils/greetings';
 import { tr } from '../i18n/tr.js';
 
@@ -41,23 +42,30 @@ function useProfileIdentity(user) {
       alive = false;
     };
   }, [id]);
-  const own = remote.id === id ? remote : {};
+  // Sem rede (ou enquanto carrega): foto e nome do último perfil guardado no aparelho (utils/profileCache.js)
+  const cached = useMemo(() => readProfileCache(id)?.profile || null, [id]);
+  const own = remote.id === id ? remote : { avatar: cached?.avatar_url || null, name: cached?.full_name || null };
   const fullName = own.name || user?.user_metadata?.full_name || '';
+  const rawAvatar = own.avatar || user?.user_metadata?.avatar_url || null;
+  const avatar = useMemo(() => avatarForDisplay(id, rawAvatar), [id, rawAvatar]);
   return {
-    avatar: own.avatar || user?.user_metadata?.avatar_url || null,
+    avatar,
     fullName,
     firstName: fullName.trim().split(/\s+/)[0] || ''
   };
 }
 
 function Avatar({ url, name, size = 36 }) {
+  // Foto que não carregou (ex.: sem rede e fora da cache): ficam as iniciais
+  const [failedUrl, setFailedUrl] = useState(null);
+  const shownUrl = url && url !== failedUrl ? url : null;
   const initials = (name || 'A').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   return (
     <span
       style={{ width: size, height: size }}
       className="relative rounded-full overflow-hidden bg-surface-3 border border-white/[0.1] flex items-center justify-center text-[11px] font-semibold text-white shrink-0"
     >
-      {url ? <img src={url} alt="" className="absolute inset-0 w-full h-full object-cover" /> : initials}
+      {shownUrl ? <img src={shownUrl} alt="" onError={() => setFailedUrl(shownUrl)} className="absolute inset-0 w-full h-full object-cover" /> : initials}
     </span>
   );
 }

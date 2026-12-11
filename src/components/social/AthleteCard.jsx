@@ -43,6 +43,9 @@ export default function AthleteCard({
     : buildCardMetrics([featured.id, ...FEATURED_STATS.map((f) => f.id)], stats);
   const name = profile?.full_name || tr('profile:card.atletaAb');
   const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  // Foto que não carregou (ex.: sem rede e fora da cache): ficam as iniciais
+  const [failedAvatar, setFailedAvatar] = useState(null);
+  const avatarSrc = avatarPreview || (profile?.avatar_url && profile.avatar_url !== failedAvatar ? profile.avatar_url : null);
   const cleanUsername = sanitizeUsername(profile?.username);
   const isCeo = Boolean(profile?.is_ceo) || isAthleteCeo(profile);
   const isPro = isCeo || Boolean(profile?.is_premium || profile?.is_pro) || isAthletePro(profile);
@@ -154,14 +157,15 @@ export default function AthleteCard({
       {/* Identidade: avatar recortado + nome, selo e handle */}
       <div className="flex items-center gap-3.5 relative z-10">
         <div className="relative shrink-0">
-          {avatarPreview || profile?.avatar_url ? (
+          {avatarSrc ? (
             <div
               className="relative overflow-hidden rounded-2xl"
               style={{ width: compact ? 52 : 64, height: compact ? 52 : 64 }}
             >
               <img
-                src={avatarPreview || profile.avatar_url}
+                src={avatarSrc}
                 alt=""
+                onError={() => !avatarPreview && setFailedAvatar(profile?.avatar_url)}
                 loading="lazy"
                 decoding="async"
                 className="absolute inset-0 w-full h-full object-cover"
