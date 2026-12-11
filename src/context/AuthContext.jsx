@@ -5,6 +5,7 @@ import { CONSENT_VERSION } from '../legal/config';
 import { PRIVATE_LAUNCH_MODE } from '../config/launchMode';
 import { claimLocalDataOwner, clearUserScopedData, GUEST_USER_ID } from '../utils/userDataReset';
 import { isRepeatedSignupResponse } from '../utils/vipPass.js';
+import { OFFLINE_AUTH_WAIT_MS, readStoredSession, resolveInitialSession } from '../utils/offlineSession.js';
 
 import { publicOrigin, isNativeApp } from '../platform/native.js';
 import SocialConsentGate, { needsSocialConsentCheck } from '../components/legal/SocialConsentGate';
@@ -91,27 +92,44 @@ export function AuthProvider({ children }) {
         return;
       }
 
+      const applySession = (initialSession) => {
+        setSession(initialSession);
+        if (initialSession?.user) {
+          setUser(initialSession.user);
+          setIsGuest(false);
+          localStorage.removeItem(GUEST_STORAGE_KEY);
+        } else if (hasStoredGuestFlag()) {
+          setUser(GUEST_USER);
+          setIsGuest(true);
+        } else {
+          setUser(null);
+        }
+      };
+
+      // Sem rede, a renovação da sessão demora ~30 s: ao fim de 4 s abre já com a sessão guardada (utils/offlineSession.js)
+      const waitTimer = readStoredSession(supabase.storageKey)
+        ? setTimeout(() => {
+            const stored = readStoredSession(supabase.storageKey);
+            if (mounted && stored) {
+              applySession(stored);
+              setLoading(false);
+            }
+          }, OFFLINE_AUTH_WAIT_MS)
+        : null;
+
       try {
         const { data: { session: initialSession }, error } = await supabase.auth.getSession();
         if (error) {
           console.warn('Erro ao obter sessão do Supabase:', error.message);
         }
         if (mounted) {
-          setSession(initialSession);
-          if (initialSession?.user) {
-            setUser(initialSession.user);
-            setIsGuest(false);
-            localStorage.removeItem(GUEST_STORAGE_KEY);
-          } else if (hasStoredGuestFlag()) {
-            setUser(GUEST_USER);
-            setIsGuest(true);
-          } else {
-            setUser(null);
-          }
+          // Lida depois do getSession: se a sessão foi revogada, o Supabase já a apagou e não há sessão guardada
+          applySession(resolveInitialSession({ session: initialSession, error, stored: readStoredSession(supabase.storageKey) }).session);
         }
       } catch (err) {
         console.error('Falha na inicialização da autenticação:', err);
       } finally {
+        if (waitTimer) clearTimeout(waitTimer);
         if (mounted) setLoading(false);
       }
     }
@@ -122,7 +140,8 @@ export function AuthProvider({ children }) {
     let authListener = null;
     if (configured && supabase) {
       const { data } = supabase.auth.onAuthStateChange((event, currentSession) => {
-        if (!mounted) return;
+        // A sessão inicial é decidida no initSession (que mantém a sessão guardada quando falta a rede)
+        if (!mounted || event === 'INITIAL_SESSION') return;
         if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
         setSession(currentSession);
         if (currentSession?.user) {
