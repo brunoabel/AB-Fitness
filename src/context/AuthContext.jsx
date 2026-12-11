@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { supabase, isSupabaseConfigured, OPENED_FROM_RECOVERY_LINK } from '../lib/supabase';
 import { AuthContext } from './authContextDef';
 import { CONSENT_VERSION } from '../legal/config';
@@ -6,6 +6,7 @@ import { PRIVATE_LAUNCH_MODE } from '../config/launchMode';
 import { claimLocalDataOwner, clearUserScopedData, GUEST_USER_ID } from '../utils/userDataReset';
 import { isRepeatedSignupResponse } from '../utils/vipPass.js';
 import { OFFLINE_AUTH_WAIT_MS, readStoredSession, resolveInitialSession } from '../utils/offlineSession.js';
+import { readRoleCache, writeRoleCache } from '../utils/roleCache.js';
 
 import { publicOrigin, isNativeApp } from '../platform/native.js';
 import SocialConsentGate, { needsSocialConsentCheck } from '../components/legal/SocialConsentGate';
@@ -56,7 +57,13 @@ export function AuthProvider({ children }) {
     ]).then(([{ data, error }, trainerRes]) => {
       if (!active) return;
       if (error) console.warn('Não foi possível ler o papel do utilizador:', error.message);
-      setRoleState({
+      // Sem rede: mantém o estatuto da última leitura (quem paga o PRO não passa a grátis offline)
+      const cached = error && !data ? readRoleCache(userId) : null;
+      if (cached) {
+        setRoleState(cached);
+        return;
+      }
+      const next = {
         userId,
         role: data?.role || null,
         isPro: Boolean(data?.is_pro || data?.is_premium),
@@ -69,14 +76,16 @@ export function AuthProvider({ children }) {
         hasActiveTrainer: Boolean(!trainerRes?.error && Array.isArray(trainerRes?.data) && trainerRes.data.length > 0),
         suspendedAt: data?.suspended_at || null,
         suspendedReason: data?.suspended_reason || null
-      });
+      };
+      setRoleState(next);
+      if (!error) writeRoleCache(next);
       // Fuso do aparelho no perfil: o servidor agrupa streak e estatísticas por dia local
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (data && 'timezone' in data && tz && data.timezone !== tz) {
         supabase.from('profiles').update({ timezone: tz }).eq('id', userId).then(() => {});
       }
     }).catch(() => {
-      if (active) setRoleState({ userId, role: null });
+      if (active) setRoleState(readRoleCache(userId) || { userId, role: null });
     });
     return () => {
       active = false;
@@ -420,11 +429,13 @@ export function AuthProvider({ children }) {
   // Só para mostrar/ocultar a UI de admin/trainer: o acesso real aos dados é garantido pelas políticas RLS.
   // Role protegido na base de dados por trigger (prevent_profile_role_change) — "coach" é o papel de PT.
   // O papel 'ceo' possui acesso supremo a todo o ecossistema (Admin + PT + Pro). Lido só da base, nunca por e-mail.
-  const profileRole = roleState.userId === userId ? roleState.role : null;
+  // Enquanto a leitura não chega (ou sem rede), vale o estatuto guardado no aparelho (utils/roleCache.js)
+  const cachedRole = useMemo(() => readRoleCache(userId), [userId]);
+  const profileRole = (roleState.userId === userId ? roleState.role : cachedRole?.role) || null;
   const isCeo = profileRole === 'ceo';
   const isAdmin = isCeo || Boolean(profileRole === 'admin');
   const isTrainer = isCeo || Boolean(profileRole === 'coach');
-  const ownState = roleState.userId === userId ? roleState : {};
+  const ownState = roleState.userId === userId ? roleState : cachedRole || {};
   const trialEndsAt = ownState.trialEndsAt || null;
   const isTrialActive = Boolean(ownState.isTrialActive);
   const trialDaysLeft = ownState.trialDaysLeft ?? null;
