@@ -12,7 +12,8 @@ import { useOverlay } from '../../hooks/useOverlay';
 import { isNativeApp } from '../../platform/native.js';
 import ProPlanPicker from './ProPlanPicker';
 import { useProOffer } from './useProOffer';
-import { FREE_KEEPS, REASON_TITLES, pillarsFor } from './proCopy';
+import { FREE_KEEPS, reasonTitle, pillarsFor } from './proCopy';
+import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
 import { tr } from '../../i18n/tr.js';
 
 // Plano Personal Trainer: o que o Trainer Hub já faz hoje (inclui tudo do PRO)
@@ -38,7 +39,8 @@ export default function ProUpgradeSheet({ reason = 'default', plan = 'pro', prev
   const reduce = useReducedMotion();
   const [freeStatus, setFreeStatus] = useState('idle');
   const [error, setError] = useState('');
-  const title = isTrainerPlan ? tr('system:trainer.paywall') : proActive ? tr('pro:sheet.oTeuProEsta') : REASON_TITLES[reason] || REASON_TITLES.default;
+  const [fitness] = useState(() => getLocalFitnessProfile());
+  const title = isTrainerPlan ? tr('system:trainer.paywall') : proActive ? tr('pro:sheet.oTeuProEsta') : reasonTitle(reason, fitness);
 
   useEffect(() => {
     if (!proActive) trackFunnel('paywall_view', { reason: isTrainerPlan ? 'trainer' : reason });
@@ -93,7 +95,7 @@ export default function ProUpgradeSheet({ reason = 'default', plan = 'pro', prev
         <div className="space-y-3">
           {/* O que o PRO faz, em concreto (o nome do pilar sozinho não diz nada) */}
           <ul className="space-y-2">
-            {pillarsFor(reason).map((p) => (
+            {pillarsFor(reason, fitness).map((p) => (
               <li key={p.id} className="flex items-start gap-2.5 text-[14px] font-medium text-white">
                 <Check className="w-4 h-4 text-pro shrink-0 mt-[3px]" aria-hidden="true" />
                 {p.short || p.title}

@@ -336,7 +336,8 @@
     "ultimos7DiasC0": "Last 7 days: <c0>{{acuteLoad}}</c0>",
     "mediaSemanalC0C0": "Weekly average: <c0>{{chronicLoad}}</c0>",
     "verATendenciaDe": "See the 28-day trend",
-    "treino": "Workout"
+    "treino": "Workout",
+    "previsaoForcaEm": "Max strength in {{weeks}} weeks"
   },
   "badgesView": {
     "muralDeMedalhasConquistas": "Badges & Achievements",

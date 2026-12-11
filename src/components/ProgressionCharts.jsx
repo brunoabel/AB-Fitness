@@ -206,8 +206,9 @@ export default function ProgressionCharts() {
   const hasEnoughData = sessions.length >= 2;
   const forecast = useMemo(() => {
     const list = currentEx?.sessions || [];
-    return isSimpleMode ? null : project1RM(list.map((x) => ({ ts: x.ts, e1rm: x.estimated1RM })));
-  }, [currentEx, isSimpleMode]);
+    // Também no modo simples (com o nome "força máxima"): é a previsão que o fim do treino promete ao iniciante
+    return project1RM(list.map((x) => ({ ts: x.ts, e1rm: x.estimated1RM })));
+  }, [currentEx]);
 
   // Recorde de cada exercício: a melhor sessão (1RM estimado; no modo simples, a maior carga)
   const records = useMemo(
@@ -437,7 +438,7 @@ export default function ProgressionCharts() {
             {forecast && (
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="block text-[11px] text-zinc-400">{tr('profile:charts.previsaoDo1rmEm', { weeks: forecast.weeks })}</span>
+                  <span className="block text-[11px] text-zinc-400">{tr(isSimpleMode ? 'profile:charts.previsaoForcaEm' : 'profile:charts.previsaoDo1rmEm', { weeks: forecast.weeks })}</span>
                   {hasProAccess ? (
                     <span className="block text-sm font-bold font-display tabular-nums text-white mt-0.5">
                       <Trans i18nKey="profile:charts.kgC0EstimativaC0" values={{ value: forecast.projected.toLocaleString(tr('common:localeTag')), value2: forecast.gainPct >= 0 ? '+' : '', value3: forecast.gainPct.toLocaleString(tr('common:localeTag')) }} components={{ c0: <span className="ml-1.5 text-[11px] font-medium text-zinc-400" /> }} />

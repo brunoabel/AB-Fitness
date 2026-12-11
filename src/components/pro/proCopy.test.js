@@ -1,6 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { firstNameOf, goalPhrase, openingCopy, pillarsFor, ctaLabel, REASON_TITLES, PRO_PILLARS, FREE_KEEPS, PRO_CARD, FREE_CARD, plansHeadline, faqItems } from './proCopy.js';
+import { firstNameOf, goalPhrase, openingCopy, pillarsFor, ctaLabel, REASON_TITLES, PRO_PILLARS, FREE_KEEPS, PRO_CARD, FREE_CARD, plansHeadline, faqItems, proCard, freeCard, reasonTitle } from './proCopy.js';
+
+const ADV = { experienceLevel: 'advanced' };
+const JARGON = /mesociclo|deload|1RM|RIR|plat[ôo]/i;
 
 const allCopy = () => [
   ...Object.values(REASON_TITLES),
@@ -9,7 +12,9 @@ const allCopy = () => [
   ...FREE_CARD.rows.map((r) => r.label), FREE_CARD.tagline, FREE_CARD.footer,
   ...Object.values(openingCopy({ name: 'Ana', profile: { primaryGoal: 'strength' } })),
   ...Object.values(plansHeadline({ trialDays: 7, name: 'Ana' })),
-  ...['apple', 'web'].flatMap((store) => faqItems({ trialDays: 7, store }).flatMap((f) => [f.q, f.a]))
+  ...['apple', 'web'].flatMap((store) => faqItems({ trialDays: 7, store }).flatMap((f) => [f.q, f.a])),
+  ...pillarsFor('default', ADV).flatMap((p) => [p.short, p.line]),
+  ...proCard(ADV).rows, proCard(ADV).tagline, ...freeCard(ADV).rows.map((r) => r.label)
 ];
 
 describe('cena dos planos', () => {
@@ -46,5 +51,20 @@ describe('copy do PRO', () => {
       assert.equal(/[—–]/.test(line), false, line);
       assert.equal(/\p{Extended_Pictographic}/u.test(line), false, line);
     }
+  });
+});
+
+describe('copy por nível', () => {
+  it('sem jargão para quem não é avançado, com o termo técnico para o avançado', () => {
+    const plain = [
+      ...pillarsFor('default').flatMap((p) => [p.short, p.line]),
+      PRO_CARD.tagline, ...PRO_CARD.rows, ...FREE_CARD.rows.map((r) => r.label),
+      reasonTitle('mesocycles', { experienceLevel: 'intermediate' }),
+      faqItems({}).find((f) => f.id === 'why').a
+    ];
+    for (const line of plain) assert.equal(JARGON.test(line), false, line);
+    assert.match(proCard(ADV).tagline, /deload/);
+    assert.match(reasonTitle('mesocycles', ADV), /mesociclo/);
+    assert.equal(reasonTitle('history'), REASON_TITLES.history);
   });
 });

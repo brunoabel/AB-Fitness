@@ -2,14 +2,14 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Trans } from 'react-i18next';
 import { AnimatePresence, motion, animate, useReducedMotion } from 'motion/react';
 import { ModalBackdrop, ModalPanel } from './ui/Modal';
-import { Trophy, Share2 } from 'lucide-react';
+import { Trophy, Share2, Lock } from 'lucide-react';
 import { sound, triggerHaptic } from '../utils/audio';
 import { buildWorkoutResultCard, shareWorkoutResultCard } from '../utils/workoutResultCard';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { isBeginnerProfile } from './onboarding/profileSchema';
 import { useAuth } from '../context';
 import { useProPaywall } from '../hooks/useProPaywall';
-import { PRO_INTRO_KEY, hasSeenOnce, markSeenOnce } from '../utils/paywallCadence';
+import { PRO_INTRO_KEY, hasSeenOnce, markSeenOnce, canShowTrigger, markTriggerShown } from '../utils/paywallCadence';
 import { tr } from '../i18n/tr.js';
 import { exerciseName, planText } from '../i18n/exerciseNames.js';
 
@@ -35,6 +35,8 @@ export default function CelebrationModal({
   insights = null,
   coachNarrative = null,
   nextSession = [],
+  forecast = null,
+  sessionsLogged = 0,
   onClose
 }) {
   const reduce = useReducedMotion();
@@ -51,12 +53,18 @@ export default function CelebrationModal({
   const hasPRs = Array.isArray(newPRs) && newPRs.length > 0;
   const hasNext = Array.isArray(nextSession) && nextSession.length > 0;
   const { user, isGuest, hasProAccess } = useAuth();
-  const { openExperience } = useProPaywall();
+  const { openExperience, openSheet } = useProPaywall();
   // Convite para o PRO uma única vez, no fim de um treino (com conta e sem PRO): o valor já se sentiu
   const [proInvite] = useState(() => hasNext && Boolean(user) && !isGuest && !hasProAccess && !hasSeenOnce(PRO_INTRO_KEY));
   useEffect(() => {
     if (proInvite) markSeenOnce(PRO_INTRO_KEY);
   }, [proInvite]);
+  // Previsão a 8 semanas com o número desfocado: o valor do PRO mostrado, não explicado (utils/postWorkoutForecast.js)
+  const [showForecast] = useState(() => Boolean(forecast) && Boolean(user) && !isGuest && !hasProAccess && !proInvite
+    && canShowTrigger('forecast', { sessions: sessionsLogged, hasPro: hasProAccess }));
+  useEffect(() => {
+    if (showForecast) markTriggerShown('forecast');
+  }, [showForecast]);
 
   const workoutSubtitle = (workout?.title && workout?.name && workout.title !== workout.name)
     ? `${planText(workout.title)} · ${planText(workout.name)}`
@@ -185,7 +193,7 @@ export default function CelebrationModal({
   };
 
   const hasHighlights = Boolean(!coachNarrative && insights?.highlights && insights.highlights.length > 0);
-  const hasCallouts = hasPRs || Boolean(coachNarrative) || hasHighlights || hasNext;
+  const hasCallouts = hasPRs || Boolean(coachNarrative) || hasHighlights || hasNext || showForecast;
 
   return (
     <ModalBackdrop className="fixed inset-0 z-50 flex items-center justify-center bg-black/82 backdrop-blur-md px-4 pt-[calc(env(safe-area-inset-top,0px)+16px)] pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
@@ -393,6 +401,36 @@ export default function CelebrationModal({
                   </p>
                 )}
               </div>
+            )}
+
+            {showForecast && (
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic(8);
+                  const name = exerciseName(forecast.name);
+                  openSheet('forecast', { preview: <p className="text-[13px] text-zinc-300 leading-relaxed">{tr('workout:celebration.previsaoPreview', { count: forecast.sessions, name })}</p> });
+                }}
+                className="w-full border-l-2 border-pro/50 pl-3.5 text-left space-y-1 cursor-pointer select-none"
+              >
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
+                  {tr('workout:celebration.daquiASemanas', { weeks: forecast.weeks })}
+                </span>
+                <span className="flex items-baseline justify-between gap-3 text-[13px] leading-snug">
+                  <span className="text-zinc-200 truncate">{exerciseName(forecast.name)}</span>
+                  <span className="shrink-0 inline-flex items-center gap-1.5 tabular-nums font-medium text-white">
+                    <Lock className="w-3 h-3 text-pro self-center" strokeWidth={2.2} aria-hidden="true" />
+                    <span className="blur-[5px] select-none" aria-hidden="true">
+                      {String(Math.round(forecast.projected)).replace(/\d/g, '8')} kg
+                    </span>
+                    <span className="sr-only">{tr('workout:celebration.previsaoNoPro')}</span>
+                  </span>
+                </span>
+                <span className="flex items-baseline justify-between gap-3 text-[12px] leading-snug">
+                  <span className="text-zinc-400">{tr(getLocalFitnessProfile()?.experienceLevel === 'advanced' ? 'workout:celebration.previsaoNotaAvancado' : 'workout:celebration.previsaoNotaSimples')}</span>
+                  <span className="shrink-0 font-semibold text-pro">{tr('workout:celebration.verComOPro')}</span>
+                </span>
+              </button>
             )}
           </motion.div>
         )}

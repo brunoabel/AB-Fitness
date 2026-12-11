@@ -32,7 +32,9 @@ export default function PostWorkoutModals({
   prevIndex,
   selectedExerciseForModal,
   sessionFacts,
+  sessionForecast,
   sessionNewPRs,
+  sessionsLogged,
   showCelebration,
   streakInfo,
   swapExcludeIds,
@@ -78,6 +80,8 @@ export default function PostWorkoutModals({
               totalVolumeKg={totalVolumeKg}
               unlockedBadge={newlyUnlockedBadge}
               newPRs={sessionNewPRs}
+              forecast={sessionForecast}
+              sessionsLogged={sessionsLogged}
               nextSession={nextSession}
               insights={sessionFacts}
               coachNarrative={coachNarrative}

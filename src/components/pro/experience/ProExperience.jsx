@@ -9,7 +9,7 @@ import { defaultCurvePoints, mesocycleCurvePoints } from '../../../utils/mesocyc
 import { useOverlay } from '../../../hooks/useOverlay';
 import { triggerHaptic } from '../../../utils/audio';
 import { trackFunnel } from '../../../services/funnelEvents';
-import { firstNameOf, openingCopy } from '../proCopy';
+import { firstNameOf, isAdvancedProfile, openingCopy } from '../proCopy';
 import { useProOffer } from '../useProOffer';
 import { DEMO_PROFILE, pickDemoSession } from './demoSession';
 import { EASE, TRAVEL, UNIT } from './motionSpec';
@@ -116,7 +116,7 @@ export default function ProExperience({ onClose, source = 'menu', initialScene =
     cover_style: social?.cover_style || PRO_DEBUT_THEME
   };
   const metrics = [
-    { id: 'meso', label: tr('pro:experience.mesociclo'), value: 'S1', unit: '/5' },
+    { id: 'meso', label: tr(isAdvancedProfile(fitness) ? 'pro:experience.mesociclo' : 'pro:experience.semana'), value: isAdvancedProfile(fitness) ? 'S1' : '1', unit: '/5' },
     { id: 'days', label: tr('pro:experience.diasSemana'), value: String(fitness?.daysPerWeek || 4), unit: '' },
     { id: 'session', label: tr('pro:experience.porSessao'), value: String(fitness?.sessionMinutes || 60), unit: 'min' }
   ];

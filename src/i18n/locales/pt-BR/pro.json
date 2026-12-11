@@ -84,7 +84,18 @@
     "assinarPro": "Assinar PRO",
     "ganharMassaMuscular": "ganhar massa muscular",
     "ficarMaisForte": "ficar mais forte",
-    "lembretesDiarios": "Lembre do que importa, todo dia"
+    "lembretesDiarios": "Lembre do que importa, todo dia",
+    "cargaVolumeEDeloadSimples": "Ajusta a carga a cada treino e a como você está",
+    "mesocicloComDeloadAjustesSimples": "Diz quanto subir em cada treino e te dá uma semana leve antes do cansaço. Muda o treino do dia quando você dormiu mal, fala com você no descanso e guia o retorno depois de uma lesão.",
+    "historicoSemLimiteESimples": "Histórico sem limite e previsão da sua força",
+    "historicoSemLimitePrevisaoSimples": "Histórico sem limite, quanto você vai levantar daqui a 8 semanas, seu tempo de prova e um relatório por semana.",
+    "cargaDeloadEAjustesSimples": "Quanto peso usar hoje, ajustado a como você está.",
+    "platoApanhadoEm3Simples": "Se estagnar, você sabe em 3 treinos",
+    "previsaoDe1rmESimples": "Previsão da sua força e da prova",
+    "platoSemAvisoSimples": "Você estagna sem aviso",
+    "semPrevisaoDe1rmSimples": "Sem previsão de força nem de prova",
+    "oProDecidePorSimples": "O PRO diz quanto colocar na barra em cada treino, quando fazer uma semana mais leve e o que mudar quando você dormiu mal, correu ontem ou está com dor.",
+    "oTeuMesocicloEstaSimples": "Suas próximas semanas estão planejadas"
   },
   "offer": {
     "naoFoiPossivelCarregar": "Não foi possível carregar os planos da App Store."
@@ -124,10 +135,10 @@
     "verOPro": "Ver o PRO"
   },
   "gain": {
-    "ilustracaoComOPro": "Ilustração: com o PRO a carga sobe semana a semana, com um deload na semana 5.",
+    "ilustracaoComOPro": "Ilustração: com o PRO a carga sobe semana a semana, com uma semana leve na semana 5.",
     "ilustracaoSemAjusteA": "Ilustração: sem ajuste, a carga estagna a partir da semana 4.",
-    "deload": "Deload",
-    "plato": "Platô"
+    "deload": "Semana leve",
+    "plato": "Estagnou"
   },
   "curve": {
     "deload": "Deload",
@@ -156,7 +167,8 @@
     "fechar": "Fechar",
     "cenaDe2": "Cena {{value}} de {{length}}: {{value2}}",
     "verComoFunciona": "Ver como funciona",
-    "continuar": "Continuar"
+    "continuar": "Continuar",
+    "semana": "Semana"
   },
   "sceneCoach": {
     "abCoach": "AB Coach",
@@ -169,7 +181,7 @@
   "sceneAdaptive": {
     "planoQueSeAjusta": "Plano que se ajusta",
     "quatroSemanasASubir": "Quatro semanas subindo. Uma para recuperar.",
-    "aCargaSobeUm": "A carga sobe um pouco a cada semana e o deload chega antes do cansaço.",
+    "aCargaSobeUm": "A carga sobe um pouco a cada semana e a semana leve chega antes do cansaço.",
     "tocaNumCenarioE": "Toque num cenário e veja o treino de hoje mudar.",
     "exemplo": "Exemplo",
     "series": "{{defaultSets}} séries"

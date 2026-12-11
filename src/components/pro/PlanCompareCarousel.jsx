@@ -3,7 +3,8 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { ArrowLeft, Check, HandMetal, Lock, X } from 'lucide-react';
 import { triggerHaptic } from '../../utils/audio';
 import ProGainChart from './ProGainChart';
-import { FREE_CARD, PRO_CARD } from './proCopy';
+import { freeCard, proCard } from './proCopy';
+import { getLocalFitnessProfile } from '../../services/fitnessProfileService';
 import { tr } from '../../i18n/tr.js';
 
 /**
@@ -17,6 +18,11 @@ export default function PlanCompareCarousel() {
   const cardRefs = useRef([]);
   const touched = useRef(false);
   const [active, setActive] = useState(0);
+  // Texto pelo nível: o avançado lê deload e 1RM, os outros leem o resultado
+  const [{ PRO_CARD, FREE_CARD }] = useState(() => {
+    const profile = getLocalFitnessProfile();
+    return { PRO_CARD: proCard(profile), FREE_CARD: freeCard(profile) };
+  });
   const { scrollXProgress } = useScroll({ container: scrollerRef });
   const proScale = useTransform(scrollXProgress, [0, 1], reduce ? [1, 1] : [1, 0.95]);
   const proOpacity = useTransform(scrollXProgress, [0, 1], [1, 0.55]);

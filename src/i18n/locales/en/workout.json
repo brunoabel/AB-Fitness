@@ -124,9 +124,15 @@
     "formatoDoCartao": "Card format",
     "aPreparar": "Preparing...",
     "partilharAgora": "Share now",
-    "oProAjustaIsto": "PRO adjusts this to your mesocycle week and your day, and tells you when you plateau. <c0> {{tr}} </c0>",
+    "oProAjustaIsto": "PRO changes these numbers when you slept badly or feel tired, and tells you if you stall. <c0> {{tr}} </c0>",
     "exercicio": "Exercise",
-    "oneRmEst": "est. 1RM"
+    "oneRmEst": "est. 1RM",
+    "daquiASemanas": "In {{weeks}} weeks",
+    "verComOPro": "See with PRO",
+    "previsaoNoPro": "Forecast available with PRO",
+    "previsaoNotaSimples": "Your max strength if you keep this up.",
+    "previsaoNotaAvancado": "Estimated 1RM at your current rate.",
+    "previsaoPreview": "With {{count}} {{name}} sessions, there is enough data to forecast how much you will lift 8 weeks from now."
   },
   "plate": {
     "calculadoraDeAnilhas": "Plate calculator",

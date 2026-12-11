@@ -336,7 +336,8 @@
     "ultimos7DiasC0": "Últimos 7 dias: <c0>{{acuteLoad}}</c0>",
     "mediaSemanalC0C0": "Média semanal: <c0>{{chronicLoad}}</c0>",
     "verATendenciaDe": "Ver a tendência de 28 dias",
-    "treino": "Treino"
+    "treino": "Treino",
+    "previsaoForcaEm": "Força máxima daqui a {{weeks}} semanas"
   },
   "badgesView": {
     "muralDeMedalhasConquistas": "Mural de Medalhas & Conquistas",

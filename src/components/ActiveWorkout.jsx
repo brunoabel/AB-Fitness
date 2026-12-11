@@ -64,6 +64,7 @@ import { canAccessFeature } from '../utils/userVerification';
 import { getLocalFitnessProfile } from '../services/fitnessProfileService';
 import { progressionConfigFor } from '../engine/progressionConfig';
 import { nextSessionPreview } from '../utils/nextSessionPreview';
+import { postWorkoutForecast } from '../utils/postWorkoutForecast';
 import { applyMesoWeekToHint, applyTodayAdjustmentToHint, mesoWeekLabel } from '../utils/mesocycleWeek';
 import { applyPlateauToHint, detectPlateau } from '../utils/plateauDetection';
 import { currentMesoParams } from '../utils/mesocycleState';
@@ -278,6 +279,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
   }, [user?.id]);
 
   const [sessionNewPRs, setSessionNewPRs] = useState([]);
+  const [sessionForecast, setSessionForecast] = useState(null);
   const [nextSession, setNextSession] = useState([]);
   const [sessionFacts, setSessionFacts] = useState(null);
   const [coachNarrative, setCoachNarrative] = useState(null);
@@ -590,6 +592,7 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
 
     setSessionNewPRs(detectSessionPRs(currentExercisesList, cleanedExercisesData, pastHistory));
     setNextSession(nextSessionPreview(currentExercisesList, cleanedExercisesData, (ex) => progressionConfigFor(ex, localProfile)));
+    setSessionForecast(postWorkoutForecast(pastHistory, currentExercisesList, cleanedExercisesData));
 
     const finalSeconds = computeElapsed();
     const computedMinutes = Math.max(1, Math.round(finalSeconds / 60));
@@ -1091,6 +1094,8 @@ export default function ActiveWorkout({ workout, onBackToDashboard }) {
         selectedExerciseForModal={selectedExerciseForModal}
         sessionFacts={sessionFacts}
         sessionNewPRs={sessionNewPRs}
+        sessionForecast={sessionForecast}
+        sessionsLogged={(pastHistory?.length || 0) + 1}
         nextSession={nextSession}
         showCelebration={showCelebration}
         streakInfo={streakInfo}

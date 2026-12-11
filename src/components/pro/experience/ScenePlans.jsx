@@ -5,6 +5,7 @@ import ProPlanPicker from '../ProPlanPicker';
 import ProFaq from '../ProFaq';
 import PlanCompareCarousel from '../PlanCompareCarousel';
 import { faqItems, plansHeadline } from '../proCopy';
+import { getLocalFitnessProfile } from '../../../services/fitnessProfileService';
 import { SPRING } from './motionSpec';
 import { tr } from '../../../i18n/tr.js';
 
@@ -70,7 +71,7 @@ export default function ScenePlans({ offer, isPro, name = '', onClose, onActivat
       </motion.div>
 
       <motion.div variants={item} className="mt-10">
-        <ProFaq items={faqItems({ trialDays: offer.trialDays, store })} />
+        <ProFaq items={faqItems({ trialDays: offer.trialDays, store, profile: getLocalFitnessProfile() })} />
       </motion.div>
     </motion.div>
   );

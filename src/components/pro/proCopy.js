@@ -39,14 +39,24 @@ export function openingCopy({ name, profile, isPro = false }) {
   };
 }
 
+/**
+ * Vende o resultado, não o mecanismo: quem não é avançado lê "quanto pesar" e "semana leve";
+ * o avançado lê mesociclo, deload e 1RM, que para ele são prova de método.
+ */
+export const isAdvancedProfile = (profile) => profile?.experienceLevel === 'advanced';
+const byLevel = (profile, key) => tr(isAdvancedProfile(profile) ? `pro:copy.${key}` : `pro:copy.${key}Simples`);
+
 /** Os 5 pilares (nutrição entra na v1.2). */
-export const PRO_PILLARS = [
-  { id: 'plan', title: tr('pro:copy.planoQueSeAjusta'), short: tr('pro:copy.cargaVolumeEDeload'), line: tr('pro:copy.mesocicloComDeloadAjustes') },
-  { id: 'progress', title: tr('pro:copy.evolucaoCompleta'), short: tr('pro:copy.historicoSemLimiteE'), line: tr('pro:copy.historicoSemLimitePrevisao') },
-  { id: 'running', title: tr('pro:copy.corridaComPlano'), short: tr('pro:copy.planosDeMeiaE'), line: tr('pro:copy.meiaEMaratonaCom') },
-  { id: 'recovery', title: tr('pro:copy.recuperacaoDeAtleta'), short: tr('pro:copy.prontidaoERecuperacaoCalibradas'), line: tr('pro:copy.prontidaoCalibradaATi') },
-  { id: 'status', title: tr('pro:copy.estatutoEClube'), short: tr('pro:copy.seloPro10Temas'), line: tr('pro:copy.seloProEmTudo') }
-];
+export function proPillars(profile = null) {
+  return [
+    { id: 'plan', title: tr('pro:copy.planoQueSeAjusta'), short: byLevel(profile, 'cargaVolumeEDeload'), line: byLevel(profile, 'mesocicloComDeloadAjustes') },
+    { id: 'progress', title: tr('pro:copy.evolucaoCompleta'), short: byLevel(profile, 'historicoSemLimiteE'), line: byLevel(profile, 'historicoSemLimitePrevisao') },
+    { id: 'running', title: tr('pro:copy.corridaComPlano'), short: tr('pro:copy.planosDeMeiaE'), line: tr('pro:copy.meiaEMaratonaCom') },
+    { id: 'recovery', title: tr('pro:copy.recuperacaoDeAtleta'), short: tr('pro:copy.prontidaoERecuperacaoCalibradas'), line: tr('pro:copy.prontidaoCalibradaATi') },
+    { id: 'status', title: tr('pro:copy.estatutoEClube'), short: tr('pro:copy.seloPro10Temas'), line: tr('pro:copy.seloProEmTudo') }
+  ];
+}
+export const PRO_PILLARS = proPillars();
 
 /** O que fica no grátis, dito na folha para a escolha ser clara. */
 export const FREE_KEEPS = tr('pro:copy.continuaGratisRegistoPlano');
@@ -56,33 +66,40 @@ export const FREE_KEEPS = tr('pro:copy.continuaGratisRegistoPlano');
  * linha i do PRO, para a diferença se ler ao deslizar. Cada frase do Grátis é verdadeira (proFeatures.js FREE_LIMITS,
  * FREE_RACE_DISTANCES, 6 temas base): contraste forte, nenhuma mentira (Guideline 2.3.1 da Apple).
  */
-export const PRO_CARD = {
-  title: tr('pro:copy.pro'),
-  tagline: tr('pro:copy.cargaDeloadEAjustes'),
-  rows: [
-    tr('pro:copy.treinoAjustadoATua'),
-    tr('pro:copy.platoApanhadoEm3'),
-    tr('pro:copy.previsaoDe1rmE'),
-    tr('pro:copy.meiaEMaratonaCom2'),
-    tr('pro:copy.historicoCompletoSemLimite'),
-    tr('pro:copy.seloProE10')
-  ],
-  footer: tr('pro:copy.maisTudoOQue')
-};
+export function proCard(profile = null) {
+  return {
+    title: tr('pro:copy.pro'),
+    tagline: byLevel(profile, 'cargaDeloadEAjustes'),
+    rows: [
+      tr('pro:copy.treinoAjustadoATua'),
+      byLevel(profile, 'platoApanhadoEm3'),
+      byLevel(profile, 'previsaoDe1rmE'),
+      tr('pro:copy.meiaEMaratonaCom2'),
+      tr('pro:copy.historicoCompletoSemLimite'),
+      tr('pro:copy.seloProE10')
+    ],
+    footer: tr('pro:copy.maisTudoOQue')
+  };
+}
 
-export const FREE_CARD = {
-  title: tr('pro:copy.gratis'),
-  tagline: tr('pro:copy.registasEDecidesTu'),
-  rows: [
-    { label: tr('pro:copy.ajusteDoDiaManual'), kind: 'limit' },
-    { label: tr('pro:copy.platoSemAviso'), kind: 'no' },
-    { label: tr('pro:copy.semPrevisaoDe1rm'), kind: 'no' },
-    { label: tr('pro:copy.soPlanosDe5k'), kind: 'limit' },
-    { label: tr('pro:copy.so3MesesDe'), kind: 'limit' },
-    { label: tr('pro:copy.semSeloSoOs'), kind: 'limit' }
-  ],
-  footer: tr('pro:copy.incluiRegistoPlanoSemanal')
-};
+export function freeCard(profile = null) {
+  return {
+    title: tr('pro:copy.gratis'),
+    tagline: tr('pro:copy.registasEDecidesTu'),
+    rows: [
+      { label: tr('pro:copy.ajusteDoDiaManual'), kind: 'limit' },
+      { label: byLevel(profile, 'platoSemAviso'), kind: 'no' },
+      { label: byLevel(profile, 'semPrevisaoDe1rm'), kind: 'no' },
+      { label: tr('pro:copy.soPlanosDe5k'), kind: 'limit' },
+      { label: tr('pro:copy.so3MesesDe'), kind: 'limit' },
+      { label: tr('pro:copy.semSeloSoOs'), kind: 'limit' }
+    ],
+    footer: tr('pro:copy.incluiRegistoPlanoSemanal')
+  };
+}
+
+export const PRO_CARD = proCard();
+export const FREE_CARD = freeCard();
 
 /** Topo da cena 4 (quem ainda não é PRO), com o primeiro nome quando existe. */
 export function plansHeadline({ trialDays = 0, name = '' } = {}) {
@@ -101,7 +118,7 @@ export function plansHeadline({ trialDays = 0, name = '' } = {}) {
  * o aviso antes de cobrar é a notificação local do iOS (scheduleTrialReminder), por isso só aparece na Apple.
  * @param {{ trialDays?: number, store?: 'apple'|'web' }} p
  */
-export function faqItems({ trialDays = 0, store = 'apple' } = {}) {
+export function faqItems({ trialDays = 0, store = 'apple', profile = null } = {}) {
   const items = [];
   if (trialDays > 0) {
     const remind = Math.max(1, trialDays - 2);
@@ -123,7 +140,7 @@ export function faqItems({ trialDays = 0, store = 'apple' } = {}) {
   items.push({
     id: 'why',
     q: tr('pro:copy.oGratisJaRegista'),
-    a: tr('pro:copy.oProDecidePor')
+    a: byLevel(profile, 'oProDecidePor')
   });
   items.push({
     id: 'downgrade',
@@ -136,7 +153,7 @@ export function faqItems({ trialDays = 0, store = 'apple' } = {}) {
 /** Títulos da folha por contexto. */
 export const REASON_TITLES = {
   default: tr('pro:copy.oGratisRegistaO2'),
-  mesocycles: tr('pro:copy.oTeuMesocicloEsta'),
+  mesocycles: tr('pro:copy.oTeuMesocicloEstaSimples'),
   plan_adjusted: tr('pro:copy.oTeuPlanoPede'),
   today_adjusted: tr('pro:copy.oTeuTreinoDe'),
   forecast: tr('pro:copy.veAteOndeChegas'),
@@ -160,6 +177,12 @@ export const REASON_TITLES = {
   trial_ended: tr('pro:copy.oTeuTestePro2')
 };
 
+/** Título da folha para o contexto, com o termo técnico só para o avançado. */
+export function reasonTitle(reason, profile = null) {
+  if (reason === 'mesocycles') return byLevel(profile, 'oTeuMesocicloEsta');
+  return REASON_TITLES[reason] || REASON_TITLES.default;
+}
+
 /** Pilar a destacar primeiro em cada contexto. */
 export const REASON_PILLAR = {
   plan_adjusted: 'plan', today_adjusted: 'plan', mesocycles: 'plan', return_to_training: 'plan', extra_workouts: 'plan', custom_workouts: 'plan', plan_regenerate: 'plan',
@@ -169,10 +192,11 @@ export const REASON_PILLAR = {
   streak_shield: 'status', daily_reminders: 'status', coach_limit: 'status', card_themes: 'status', private_challenges: 'status'
 };
 
-export function pillarsFor(reason) {
+export function pillarsFor(reason, profile = null) {
+  const pillars = proPillars(profile);
   const first = REASON_PILLAR[reason];
-  if (!first) return PRO_PILLARS;
-  return [...PRO_PILLARS.filter((p) => p.id === first), ...PRO_PILLARS.filter((p) => p.id !== first)];
+  if (!first) return pillars;
+  return [...pillars.filter((p) => p.id === first), ...pillars.filter((p) => p.id !== first)];
 }
 
 export function ctaLabel({ trialDays = 0, isTrainer = false } = {}) {

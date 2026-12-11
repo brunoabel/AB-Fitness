@@ -84,7 +84,18 @@
     "assinarPro": "Subscribe to PRO",
     "ganharMassaMuscular": "build muscle",
     "ficarMaisForte": "get stronger",
-    "lembretesDiarios": "Remember what matters, every day"
+    "lembretesDiarios": "Remember what matters, every day",
+    "cargaVolumeEDeloadSimples": "Tunes the load to every session and how you feel",
+    "mesocicloComDeloadAjustesSimples": "Tells you how much to add each session and gives you an easy week before fatigue hits. Changes the day's workout when you slept badly, talks to you during rest and guides your comeback after an injury.",
+    "historicoSemLimiteESimples": "Unlimited history and a strength forecast",
+    "historicoSemLimitePrevisaoSimples": "Unlimited history, how much you will lift 8 weeks from now, your race time and a weekly report.",
+    "cargaDeloadEAjustesSimples": "What to lift today, tuned to how you feel.",
+    "platoApanhadoEm3Simples": "If you stall, you know within 3 sessions",
+    "previsaoDe1rmESimples": "Strength and race forecasts",
+    "platoSemAvisoSimples": "You stall without warning",
+    "semPrevisaoDe1rmSimples": "No strength or race forecast",
+    "oProDecidePorSimples": "PRO tells you how much to put on the bar each session, when to take an easier week and what to change when you slept badly, ran yesterday or are sore.",
+    "oTeuMesocicloEstaSimples": "Your next weeks are planned"
   },
   "offer": {
     "naoFoiPossivelCarregar": "Couldn't load the App Store plans."
@@ -124,10 +135,10 @@
     "verOPro": "See PRO"
   },
   "gain": {
-    "ilustracaoComOPro": "Illustration: with PRO the load goes up week by week, with a deload in week 5.",
+    "ilustracaoComOPro": "Illustration: with PRO the load goes up week by week, with an easy week in week 5.",
     "ilustracaoSemAjusteA": "Illustration: without adjustment, the load stalls from week 4.",
-    "deload": "Deload",
-    "plato": "Plateau"
+    "deload": "Easy week",
+    "plato": "Stalled"
   },
   "curve": {
     "deload": "Deload",
@@ -156,7 +167,8 @@
     "fechar": "Close",
     "cenaDe2": "Scene {{value}} of {{length}}: {{value2}}",
     "verComoFunciona": "See how it works",
-    "continuar": "Continue"
+    "continuar": "Continue",
+    "semana": "Week"
   },
   "sceneCoach": {
     "abCoach": "AB Coach",
@@ -169,7 +181,7 @@
   "sceneAdaptive": {
     "planoQueSeAjusta": "A plan that adapts",
     "quatroSemanasASubir": "Four weeks building. One to recover.",
-    "aCargaSobeUm": "The load goes up a little each week and the deload comes before fatigue does.",
+    "aCargaSobeUm": "The load goes up a little each week and an easy week comes before fatigue does.",
     "tocaNumCenarioE": "Tap a scenario and watch today's workout change.",
     "exemplo": "Example",
     "series": "{{defaultSets}} sets"

@@ -124,9 +124,15 @@
     "formatoDoCartao": "Formato do cartão",
     "aPreparar": "Preparando...",
     "partilharAgora": "Compartilhar agora",
-    "oProAjustaIsto": "O PRO ajusta isso à semana do mesociclo e ao seu dia, e avisa quando você estagna. <c0> {{tr}} </c0>",
+    "oProAjustaIsto": "O PRO muda esses números quando você dormiu mal ou está cansado, e avisa se você estagnar. <c0> {{tr}} </c0>",
     "exercicio": "Exercício",
-    "oneRmEst": "1RM est."
+    "oneRmEst": "1RM est.",
+    "daquiASemanas": "Daqui a {{weeks}} semanas",
+    "verComOPro": "Ver com o PRO",
+    "previsaoNoPro": "Previsão disponível no PRO",
+    "previsaoNotaSimples": "Sua força máxima, se continuar assim.",
+    "previsaoNotaAvancado": "1RM estimado no ritmo atual.",
+    "previsaoPreview": "Com {{count}} treinos de {{name}}, já dá para prever quanto você vai levantar daqui a 8 semanas."
   },
   "plate": {
     "calculadoraDeAnilhas": "Calculadora de anilhas",
