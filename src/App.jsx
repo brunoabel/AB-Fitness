@@ -85,6 +85,7 @@ import { cancelRestEndNotification } from './platform/nativeNotifications.js';
 import { ProPaywallProvider } from './context/ProPaywallProvider';
 import ConfirmSheet from './components/ui/ConfirmSheet';
 import { useProPaywall } from './hooks/useProPaywall';
+import { PRO_ONBOARDING_KEY, hasSeenOnce, markSeenOnce } from './utils/paywallCadence';
 import { useEdgeSwipe, useHorizontalPager } from './hooks/useGestures';
 import { tr } from './i18n/tr.js';
 import { planText } from './i18n/exerciseNames.js';
@@ -166,7 +167,7 @@ function TabFallback() {
 
 function AppContent() {
   const { user, session, isGuest, loading, isTrainer, isAdmin, isCeo, isPro, hasProAccess, hasActiveTrainer, refreshProfile } = useAuth();
-  const { celebrate } = useProPaywall();
+  const { celebrate, openExperience } = useProPaywall();
   const celebratedRef = useRef(false);
   const checkoutPollRef = useRef(null);
   // Regresso do Stripe Checkout (?pro_success / ?pro_cancel definidos em api/stripe-checkout.js)
@@ -1162,7 +1163,12 @@ function AppContent() {
               setCurrentView('dashboard');
               setActiveTab('dashboard');
               window.scrollTo({ top: 0 });
-              // Sem PRO aqui: ainda não treinou. O convite aparece no fim do 1.º treino (CelebrationModal)
+              // Com o plano pessoal no ecrã, a apresentação do PRO uma única vez (82% dos testes começam no dia da instalação).
+              // Quem disser "Continuar grátis" volta a ver o convite no fim do 1.º treino (CelebrationModal, PRO_INTRO_KEY)
+              if (user && !isGuest && !hasProAccess && !hasSeenOnce(PRO_ONBOARDING_KEY)) {
+                markSeenOnce(PRO_ONBOARDING_KEY);
+                setTimeout(() => openExperience({ source: 'onboarding' }), 450);
+              }
             }}
           />
           </Suspense>

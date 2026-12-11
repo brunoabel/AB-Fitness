@@ -1,7 +1,7 @@
 # Product Marketing Context
 
 **Document version:** v1
-**Last updated:** 2026-11-23
+**Last updated:** 2026-12-10
 
 > Fonte única de contexto de marca para `/marketing-man` e todas as skills de marketing. Tudo aqui foi tirado do código (`src/`, `api/`, `index.html`, `src/index.css`, `CLAUDE.md`, `STYLESEED.md`). O que o código não define está marcado **[NÃO DEFINIDO]**: nunca preencher com suposição em peça nenhuma.
 
@@ -10,8 +10,10 @@
 **What it does:** Regista cargas e séries com sobrecarga progressiva, mostra um mapa de recuperação por região muscular com protocolos de mobilidade, faz corrida com GPS e junta tudo num perfil de atleta com conquistas e comunidade. O Personal Trainer convida alunos por código, prescreve programas e vê aderência, esforço e dor reportada de cada um.
 **Product category:** App de treino / registo de musculação e corrida (PWA instalável).
 **Product type:** PWA (Vite + React) e app iOS nativo via Capacitor (`app.abfitness`, pasta `ios/`). O app iOS ainda não está na App Store (submissão em preparação); não dizer "baixe na App Store". Sem build Android.
-**Business model:** Freemium com plano **AB Fitness PRO** por subscrição Stripe, 14 dias grátis (`TRIAL_DAYS = 14`). Preço: **[NÃO DEFINIDO]** no código (vem do `STRIPE_PRO_PRICE_ID`, só aparece no checkout). Nunca citar valor.
-**Estado de lançamento:** `PRIVATE_LAUNCH_MODE = true`. O app está fechado: entram `admin`, `ceo`, `coach` e alunos com vínculo ativo a um PT. Os restantes caem na lista de acesso antecipado (waitlist com link de convite). CTA público hoje = entrar na lista, não "baixe agora".
+**Business model:** Freemium com **AB Fitness PRO**. iOS: compra na App Store (RevenueCat). Web: Stripe. Preços base (docs/APP_STORE_FICHA.md): mensal 4,99 € (R$ 14,90, US$ 5,99) sem teste; anual 34,99 € (R$ 99,90, US$ 39,99) com 7 dias grátis para novos subscritores (`WEB_TRIAL_DAYS = 7` na web). Aluno que entra com o código de um PT recebe 14 dias de PRO (`TRIAL_DAYS = 14`). Só citar preço quando a peça for sobre o PRO e com o valor da loja certa.
+**Regra do PRO:** o grátis regista, cria hábito e partilha; o PRO decide, ajusta e prevê (`src/utils/proFeatures.js`). Grátis: registo, plano semanal com cargas do próximo treino, Clube, planos de 5K e 10K, 3 conversas com o AB Coach por semana, 90 dias de evolução. PRO: mesociclo com semana leve, ajuste do dia, aviso de platô, previsão de força e de prova, meia e maratona com voz, prontidão calibrada, histórico sem limite, Selo PRO e temas, AB Coach até 30 por dia.
+**Como vender o PRO (decisão do utilizador, 2026-12-10):** vender o resultado, não o mecanismo. A iniciantes e intermédios: "quanto pesar hoje, ajustado a como estás", "semana leve", "previsão da tua força". Mesociclo, deload, RIR e 1RM só para avançados ou depois da compra.
+**Estado de lançamento:** `PRIVATE_LAUNCH_MODE = false` (app público). Antes de dizer "baixe na App Store", confirmar que a versão está aprovada e à venda.
 
 ## Target Audience
 **Target companies:** B2B: Personal Trainers independentes que acompanham alunos à distância ou em presencial. B2C: atletas e alunos de musculação, híbridos e corredores.
@@ -52,7 +54,7 @@ Fontes: mfitpersonal.com.br, ajuda.mfitpersonal.com.br, reclameaqui.com.br/empre
 - **Catálogo de exercícios com vídeo 3D anatómico:** 508 exercícios em `EXERCISE_CATALOG` (`src/data/exerciseMedia.js`), 478 com animação 3D (`EXERCISE_ANIMATIONS`), mais 26 drills de recuperação animados. Vídeos do Open Exercises Dataset (CC BY 4.0) servidos pelo app em `public/exercise-videos/`; **crédito obrigatório** em qualquer peça que os mostre. Avatar anatómico com o músculo trabalhado destacado. Manuais de atleta e biomecânica por exercício.
 - **Mapa de recuperação muscular:** 13 regiões musculares, planos por região (13) e 39 drills de recuperação/mobilidade.
 - **Sobrecarga progressiva e mesociclo:** registo de séries/cargas, gráficos de progressão, calculadora de discos, timer de descanso. PRO: mesociclo de 5 semanas com RIR alvo por semana e deload planeado.
-- **AB Coach:** assistente no app. Gratuito: 5 mensagens/dia. PRO: até 50/dia.
+- **AB Coach:** assistente no app. Grátis: 3 conversas por semana. PRO: até 30 por dia (`src/utils/proFeatures.js`).
 - **Trainer Hub (B2B):** código de convite, roster com notas e etiquetas, construtor de programas (carga, descanso, superséries/bi-sets), alertas (Dor reportada, RPE alto, Sem treinar há +4d), contexto do atleta (sessões e volume 7d, recuperação, restrições articulares, wearable), relatório mensal em PDF. Aluno que se vincula a um PT recebe 14 dias de PRO.
 - **Corrida com GPS:** HUD ao vivo, mapa, resumo e cartão de partilha.
 - **iOS nativo (Live Activity e Dynamic Island):** o descanso entre séries aparece no ecrã bloqueado e na Dynamic Island (compacta, mínima, expandida), com logo AB, próximo exercício e botões "+15s" e "Saltar" que funcionam sem abrir o app; "Pronto" no fim do descanso. Também uma Live Activity de sequência ("Acaba à meia-noite") e lembretes de água e de sequência. Fonte: `ios/App/RestTimerWidget/`.
@@ -65,8 +67,8 @@ Fontes: mfitpersonal.com.br, ajuda.mfitpersonal.com.br, reclameaqui.com.br/empre
 ## Objections
 | Objection | Response |
 |-----------|----------|
-| "Quanto custa?" | 14 dias grátis; o preço aparece no checkout antes de confirmar. Não citar valor. |
-| "Posso usar já?" | Lançamento privado: lista de acesso antecipado, convites por ordem da fila. |
+| "Quanto custa?" | O grátis fica grátis. PRO anual com 7 dias grátis para novos subscritores; preço da loja do país. |
+| "O grátis já regista, porque pagar?" | O PRO ajusta a carga a como estás, dá a semana leve antes do cansaço, avisa quando estagnas e prevê a tua força. |
 
 **Anti-persona:** **[NÃO DEFINIDO]**.
 
